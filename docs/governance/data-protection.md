@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Data protection officers and privacy teams
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Data protection screening
 
 > **For:** data protection officers and privacy teams. **Kind:** reference, with a pre-filled screening and a processing record.
-> **Status:** pre-filled from the design of release 0.3.0. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
+> **Status:** pre-filled from the design of release 0.4.1. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection)
 
@@ -33,6 +33,7 @@ Change Radar helps the people who run Power Platform and Copilot keep up with Mi
 | Asset names | Names given by makers, which sometimes include a person's name | Makers | Power Platform inventory | To show which assets a change touches |
 | Decisions | Who confirmed, dismissed or overrode, with the reason; created by and modified by on every row | Change Radar's users | The app | Accountability for decisions about changes |
 | Alert recipients | Teams user ids, channels and email addresses set by an admin; the alert log of what was sent to whom | Admins who receive alerts | Configuration | To deliver alerts and keep a record of them |
+| Feed contact (from 0.4.0, if regulatory feeds are on) | `feed_user_agent`: an organisation name and a web address or email address, set by an admin and sent with every feed request | Whoever the admin names; use a team mailbox or web page, not a person | Configuration | legislation.gov.uk's fair use policy asks callers to name themselves and give contact details |
 | Questions to the agent (optional) | The question asked of Ask Change Radar, in Copilot Studio's conversation records | Users of the agent | The user | To answer the question |
 
 **Not processed:** special category data; data about customers or the public; the contents of apps, flows or business records; message or email content; activity or productivity monitoring of individuals. Change Radar doesn't profile people or make decisions about them.
@@ -63,6 +64,9 @@ Answer these with your own policy; the second column says what Change Radar does
 | Rating | The announcement, and counts and facets of affected assets ("3 cloud flows, 2 in production") | None: no asset, owner or environment names |
 | Text recognition | Microsoft's public licensing guides | None |
 | Ask Change Radar (optional) | The question, and the rows the asker is allowed to read | Possibly: asset names and owner ids, if the asker's role shows them |
+| Regulatory change (from 0.4.0) | Nothing: regulatory items are never fingerprinted or rated | None |
+
+**Regulatory sources** (from 0.4.0, all switched off until an admin chooses). The collectors read public pages and APIs: the EU Publications Office, the European Commission's digital strategy site, legislation.gov.uk and the US Federal Register. Each request carries only the `feed_user_agent` value; no estate data, user data or Change Radar records leave the environment.
 
 Microsoft states that AI Builder prompt inputs and outputs aren't used to train foundation models and aren't shared with the model's maker (Learn, 2026-11-24, [AI Builder architecture](https://learn.microsoft.com/ai-builder/ai-builder-architecture)).
 
@@ -75,7 +79,7 @@ Microsoft states that AI Builder prompt inputs and outputs aren't used to train 
 | Lawful basis | To decide. Legitimate interests (operating and securing IT services) is a common choice; record your balancing test |
 | Data subjects | Makers and owners of Power Platform assets; Change Radar's users; alert recipients |
 | Data categories | Entra object ids; asset names; user records of decisions; Teams ids and email addresses for alerts |
-| Recipients | The platform team and admins with a Change Radar role; alert destinations set by an admin |
+| Recipients | The platform team and admins with a Change Radar role; alert destinations set by an admin; if regulatory feeds are on, the public sites they read receive the `feed_user_agent` contact |
 | Processors | Microsoft (Dataverse, Power Automate, AI Builder, Teams, Exchange), under your existing Microsoft agreements |
 | International transfers | None by design. AI prompts only if an administrator allows data movement across regions, and they contain no personal data |
 | Retention | To decide. Suggested: 13 months for run logs, events and the alert log; the life of the installation for decisions (see Security and Data Handling, section 4) |

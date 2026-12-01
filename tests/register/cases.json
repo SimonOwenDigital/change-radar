@@ -356,6 +356,142 @@
         "datelabel": "Applies from · EYW register",
         "horizon": "future"
       }
+    },
+    {
+      "id": "reg-row-16",
+      "note": "Code of practice prefix (register schema.md, 2026-12-01): voluntary, not law, so labelled like guidance. Title kept as the register writes it.",
+      "row": {
+        "provision_id": "EU-AIACOP50-DOC",
+        "instrument": "Code of Practice on Transparency of AI-Generated Content (AI Act Article 50)",
+        "article": "Whole document",
+        "jurisdiction": "EU",
+        "title": "Code of practice (voluntary): marking and detection of AI-generated content and labelling of deep fakes and certain AI-generated text publications, under AI Act Article 50",
+        "status": "in_force",
+        "applies_from": "2026-06-10",
+        "source_url": "https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content",
+        "as_at": "2026-12-01",
+        "last_changed": "2026-12-01",
+        "change_note": "Final code published on 10 June 2026 (Commission page, last updated 25 November 2026). Adherence is voluntary; the Commission and the AI Board have confirmed it as an adequate voluntary tool to demonstrate compliance with Article 50(2) and (4), which apply from 2 August 2026."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIACOP50-DOC",
+        "title": "Code of practice (voluntary): marking and detection of AI-generated content and labelling of deep fakes and certain AI-generated text publications, under AI Act Article 50",
+        "keydate": "2026-06-10",
+        "datelabel": "Published · EYW register",
+        "jurisdiction": "EU"
+      }
+    },
+    {
+      "id": "reg-row-17",
+      "note": "A DOC row with no non-binding prefix is a binding instrument recorded as a whole (register schema.md, 2026-12-01). Its date is when it took effect, so the law labels apply, never \"Published\". Title: the instrument, then the register title.",
+      "row": {
+        "provision_id": "EU-AIASBX-DOC",
+        "instrument": "Commission Implementing Regulation (EU) 2026/2487 on AI regulatory sandboxes",
+        "article": "Whole instrument",
+        "jurisdiction": "EU",
+        "title": "Rules for the establishment, development, implementation, operation and supervision of AI regulatory sandboxes under the AI Act",
+        "status": "in_force",
+        "applies_from": "2026-12-01",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R2487",
+        "as_at": "2026-12-01",
+        "last_changed": "2026-12-01",
+        "change_note": "Adopted 10 November 2026 under AI Act Article 58(1); published in OJ L on 11 November 2026; in force on the twentieth day following publication (final article), 1 December 2026."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIASBX-DOC",
+        "title": "Commission Implementing Regulation (EU) 2026/2487 on AI regulatory sandboxes: Rules for the establishment, development, implementation, operation and supervision of AI regulatory sandboxes under the AI Act",
+        "keydate": "2026-12-01",
+        "datelabel": "Applies since · EYW register",
+        "horizon": "future"
+      }
+    },
+    {
+      "id": "reg-row-18",
+      "note": "First US-FED row: an executive order recorded as a whole. Binding, so \"Applies since\" the signing date; jurisdiction passed through.",
+      "row": {
+        "provision_id": "US-EO14409-DOC",
+        "instrument": "Executive Order 14409, Promoting Advanced Artificial Intelligence Innovation and Security (91 FR 34565)",
+        "article": "Whole order",
+        "jurisdiction": "US-FED",
+        "title": "Executive order directing federal agencies to prioritise the cyber defence of government information systems for advanced AI, with a policy of working with the private sector on AI security",
+        "status": "in_force",
+        "applies_from": "2026-06-02",
+        "source_url": "https://www.federalregister.gov/documents/2026/06/05/2026-11415/promoting-advanced-artificial-intelligence-innovation-and-security",
+        "as_at": "2026-12-01",
+        "last_changed": "2026-12-01",
+        "change_note": "Signed 2 June 2026; published in the Federal Register on 5 June 2026. Directs agencies (for example 30-day actions by the Committee on National Security Systems, the Secretary of War and CISA)."
+      },
+      "expected": {
+        "externalid": "REG-US-EO14409-DOC",
+        "title": "Executive Order 14409, Promoting Advanced Artificial Intelligence Innovation and Security (91 FR 34565): Executive order directing federal agencies to prioritise the cyber defence of government information systems for advanced AI, with a policy of working with the private sector on AI security",
+        "keydate": "2026-06-02",
+        "datelabel": "Applies since · EYW register",
+        "jurisdiction": "US-FED",
+        "actionrequired": false
+      }
+    },
+    {
+      "id": "reg-row-19",
+      "note": "First UK row: an article, titled as EU articles are.",
+      "row": {
+        "provision_id": "UK-UKGDPR-ART22A",
+        "instrument": "UK General Data Protection Regulation, as amended by the Data (Use and Access) Act 2025",
+        "article": "Art. 22A",
+        "jurisdiction": "UK",
+        "title": "Meaning of a decision 'based solely on automated processing' (no meaningful human involvement) and of a 'significant decision' (legal or similarly significant effect)",
+        "status": "in_force",
+        "applies_from": "2026-02-05",
+        "source_url": "https://www.legislation.gov.uk/ukpga/2025/18/section/80",
+        "as_at": "2026-12-01",
+        "last_changed": "2026-12-01",
+        "change_note": "Inserted by Data (Use and Access) Act 2025, s. 80, which substitutes Articles 22A to 22D for Article 22 UK GDPR; s. 80 in force 5 February 2026 by SI 2026/82, reg. 2(j). Information Commission guidance on these articles was still in draft at the as-at date."
+      },
+      "expected": {
+        "externalid": "REG-UK-UKGDPR-ART22A",
+        "title": "Art. 22A, UK General Data Protection Regulation, as amended by the Data (Use and Access) Act 2025: Meaning of a decision 'based solely on automated processing' (no meaningful human involvement) and of a 'significant decision' (legal or similarly significant effect)",
+        "keydate": "2026-02-05",
+        "datelabel": "Applies since · EYW register",
+        "jurisdiction": "UK"
+      }
+    },
+    {
+      "id": "reg-row-20",
+      "note": "Negative: a binding whole instrument whose own title contains a colon is not guidance. Only a leading \"(non-binding):\" or \"(voluntary):\" prefix marks a non-binding document.",
+      "row": {
+        "provision_id": "XX-TEST-DOC",
+        "instrument": "Test Regulation 1/2026",
+        "article": "Whole instrument",
+        "jurisdiction": "EU",
+        "title": "Sandboxes: rules for their operation",
+        "status": "pending",
+        "applies_from": "",
+        "source_url": "https://example.org/test",
+        "as_at": "2026-12-01"
+      },
+      "expected": {
+        "title": "Test Regulation 1/2026: Sandboxes: rules for their operation",
+        "keydate": "",
+        "datelabel": "Applies from a date not yet fixed · EYW register",
+        "horizon": "future"
+      }
+    },
+    {
+      "id": "reg-row-21",
+      "note": "Negative: the prefix must lead the title. \"Guidance (non-binding):\" later in a binding row's title does not make it guidance.",
+      "row": {
+        "provision_id": "XX-TEST2-DOC",
+        "instrument": "Test Regulation 2/2026",
+        "article": "Whole instrument",
+        "jurisdiction": "UK",
+        "title": "Rules replacing the Guidance (non-binding): earlier text",
+        "status": "in_force",
+        "applies_from": "2026-01-01",
+        "source_url": "https://example.org/test2",
+        "as_at": "2026-12-01"
+      },
+      "expected": {
+        "datelabel": "Applies since · EYW register"
+      }
     }
   ],
   "snapshots": [

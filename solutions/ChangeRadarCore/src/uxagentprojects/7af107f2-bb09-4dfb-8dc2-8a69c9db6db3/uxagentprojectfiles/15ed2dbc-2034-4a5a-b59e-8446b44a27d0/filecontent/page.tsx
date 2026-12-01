@@ -233,11 +233,24 @@ function inPatternWindow(keyDate: string | null | undefined, todayMs: number, sh
   const kd = toUtcDayMs(keyDate);
   return kd === null || kd >= todayMs - PATTERN_WINDOW_DAYS * DAY_MS;
 }
+// Time frame on the Regulatory change section (Simon, 2026-12-01): next30, next90, next365 keep items dated today to
+// today plus N UTC days; past keeps items dated before today. Any of them leaves undated items out; '' or unknown filters
+// nothing. The date is the item's own (applies from, published or the feed's date), so the labels never say "applies".
+const REG_TIME_FRAME_DAYS: { [k: string]: number } = { next30: 30, next90: 90, next365: 365 };
+function inRegulatoryTimeFrame(keyDate: string | null | undefined, todayMs: number, timeFrame: string): boolean {
+  if (!timeFrame || !(Object.prototype.hasOwnProperty.call(REG_TIME_FRAME_DAYS, timeFrame) || timeFrame === 'past')) return true;
+  const kd = toUtcDayMs(keyDate);
+  if (kd === null) return false;
+  const d = Math.round((kd - todayMs) / DAY_MS);
+  if (timeFrame === 'past') return d < 0;
+  return d >= 0 && d <= REG_TIME_FRAME_DAYS[timeFrame];
+}
 // The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
-// jurisdiction when given ('' = all); newest key date first, then title, no date last.
-function getRegulatoryItems<T extends EngineSignal>(signals: T[], todayMs: number, showOlder: boolean, jurisdiction: string): T[] {
+// jurisdiction when given ('' = all), and the time frame when given ('' = any date); newest key date first, then
+// title, no date last.
+function getRegulatoryItems<T extends EngineSignal>(signals: T[], todayMs: number, showOlder: boolean, jurisdiction: string, timeFrame: string = ''): T[] {
   return signals
-    .filter((s) => isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction))
+    .filter((s) => isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame))
     .sort((a, b) => {
       const da = toUtcDayMs(a.keyDate);
       const db = toUtcDayMs(b.keyDate);
@@ -530,6 +543,18 @@ const NATURE_CODES: Record<number, string> = {
 };
 // ADR 0028 claim limit 1: shown with every regulatory signal.
 const CLAIM_LIMITS = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.';
+// Time frame choices on the Regulatory change section. The date is the item's own, so no label says "applies".
+const REG_TIME_FRAME_OPTIONS: { value: string; label: string; text: string }[] = [
+  { value: '', label: 'Any date', text: '' },
+  { value: 'next30', label: 'Next 30 days', text: 'in the next 30 days' },
+  { value: 'next90', label: 'Next 90 days', text: 'in the next 90 days' },
+  { value: 'next365', label: 'Next 12 months', text: 'in the next 12 months' },
+  { value: 'past', label: 'Past dates', text: 'before today' },
+];
+function regTimeFrameText(v: string): string {
+  const o = REG_TIME_FRAME_OPTIONS.filter((x) => x.value === v)[0];
+  return o ? o.text : '';
+}
 const ASSET_SOURCE_LIVE = 169890000;
 const ASSET_SOURCE_SYNTHETIC = 169890002;
 const ASSET_SOURCE_LABELS: Record<number, string> = { 169890000: 'Live', 169890001: 'Fixture', 169890002: 'Synthetic' };
@@ -1380,6 +1405,7 @@ function PageBody(props: GeneratedComponentProps) {
   const [patternsShowOlder, setPatternsShowOlder] = React.useState(false);
   const [regulatoryShowOlder, setRegulatoryShowOlder] = React.useState(false);
   const [regulatoryJurisdiction, setRegulatoryJurisdiction] = React.useState('');
+  const [regulatoryTimeFrame, setRegulatoryTimeFrame] = React.useState('');
   const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>(() => readCollapsed());
   const toggleSection = (id: string) => setCollapsed((prev) => { const next = { ...prev, [id]: !prev[id] }; writeCollapsed(next); return next; });
   const setAllSections = (value: boolean) => {
@@ -1775,8 +1801,8 @@ function PageBody(props: GeneratedComponentProps) {
   const imminent = React.useMemo(() => filtered.filter((i) => i.horizon === 'now' || i.horizon === 'imminent'), [filtered]);
   // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
   const regulatoryItems = React.useMemo(
-    () => getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction),
-    [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction],
+    () => getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame),
+    [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame],
   );
   const regulatoryInJurisdiction = React.useMemo(
     () => model.regulatory.filter((i) => !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction).length,
@@ -2420,9 +2446,17 @@ function PageBody(props: GeneratedComponentProps) {
                     <option value="">All</option>
                     {model.jurisdictions.map((j) => <option key={j} value={j}>{j}</option>)}
                   </Select>
+                  <Label htmlFor="reg-time-frame">Time frame</Label>
+                  <Select id="reg-time-frame" value={regulatoryTimeFrame} onChange={(_, d) => setRegulatoryTimeFrame(d.value)}>
+                    {REG_TIME_FRAME_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </Select>
                 </div>
                 <Caption1 className={styles.muted}>
-                  {regulatoryShowOlder
+                  {regulatoryTimeFrame
+                    ? regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items dated ' + regTimeFrameText(regulatoryTimeFrame) +
+                      (regulatoryTimeFrame === 'past' && !regulatoryShowOlder ? ' (from ' + PATTERN_WINDOW_DAYS + ' days ago)' : '') +
+                      ', newest first. Items without a date are left out. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
+                    : regulatoryShowOlder
                     ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
                     : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'}
                 </Caption1>

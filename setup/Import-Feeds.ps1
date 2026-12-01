@@ -8,9 +8,12 @@
     A new feed is created switched OFF, so nothing is collected or spent until you choose; -UseSeedActive creates new
     feeds with the seed's 'active' column instead (the feeds the project recommends). An existing feed's 'active' is an installer choice and is never changed, except
     for the keys passed with -Activate or -Deactivate. Never deletes; a feed no longer in the seed is reported only.
+    -Activate and -Deactivate take keys separated by commas, as a list or as one string (pwsh -File passes one string;
+    install test Run 3). A key that isn't in the seed, or is in both, is refused before anything changes.
 .EXAMPLE
     ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>'
     ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -Apply -Activate ML-CSM
+    pwsh -File ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -Apply -Activate EU-AIA,UK-DUAA
 #>
 [CmdletBinding()]
 param(
@@ -30,6 +33,14 @@ $EnvironmentUrl = $EnvironmentUrl.TrimEnd('/')
 $dv = "$EnvironmentUrl/api/data/v9.2"
 Import-Module Az.Accounts -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Feeds.psm1') -Force   # Get-FeedQuery (ADR 0028)
+Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Config.psm1') -Force  # ConvertTo-KeyList
+$Activate = @(ConvertTo-KeyList -Value $Activate)
+$Deactivate = @(ConvertTo-KeyList -Value $Deactivate)
+$seedFeedKeys = @(Import-Csv $FeedsPath -Encoding utf8 | ForEach-Object key)
+$unknown = @(@($Activate) + @($Deactivate) | Where-Object { $seedFeedKeys -cnotcontains $_ })
+if ($unknown) { throw "Not a feed in the seed: $($unknown -join ', '). Nothing changed." }
+$both = @($Activate | Where-Object { $Deactivate -ccontains $_ })
+if ($both) { throw "Both -Activate and -Deactivate: $($both -join ', '). Nothing changed." }
 function Invoke-Dv([string]$Path, [string]$Method = 'GET', $Body) {
     $h = @{ Authorization = "Bearer $(ConvertFrom-SecureString (Get-AzAccessToken -ResourceUrl $EnvironmentUrl -AsSecureString).Token -AsPlainText)"; Accept = 'application/json'; 'OData-Version' = '4.0' }
     $p = @{ Method = $Method; Uri = "$dv/$Path"; Headers = $h }

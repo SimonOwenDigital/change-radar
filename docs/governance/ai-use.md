@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: AI governance boards, risk, and architecture review
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # AI use statement
 
 > **For:** AI governance boards, risk, and architecture review. **Kind:** explanation.
-> **Status:** describes release 0.3.0. The accuracy figures come from the test sets in the repository and the development build (November 2026).
+> **Status:** describes release 0.4.1. The accuracy figures come from the test sets in the repository and the development build (November 2026).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use)
 
@@ -28,7 +28,8 @@ breaks: none
 | **Fingerprint** | Reads a Microsoft announcement and describes what it touches, as values from a fixed vocabulary (products, connectors, capabilities, models) with a confidence | Decide whether your estate is affected: that is done by rules | An AI Builder prompt, Microsoft-operated (GPT-6 Sol at the time of writing) |
 | **Rating** | Proposes the change's **generic impact** (how much it matters to any estate, None to Critical) and its nature, and writes the rationale and the recommended action, from structured facts | Set the estate rating alone. The estate impact is computed by rules from the generic impact: plus one if an affected asset is in production, plus one if action is required within 30 days, capped at Critical | The same |
 | **Text recognition** | Reads Microsoft's licensing guide PDFs to find their change logs | Rate them: licensing information is never rated | AI Builder text recognition |
-| **Ask Change Radar** (optional) | Answers questions about Change Radar's data in Teams and Microsoft 365 Copilot, reading as the person asking | Change anything: it has no tool that writes | A Copilot Studio agent, Microsoft-operated model |
+| **Ask Change Radar** (optional) | Answers questions about Change Radar's data in Teams and Microsoft 365 Copilot, reading as the person asking | Change anything: it has no tool that writes. Say whether a law applies to your organisation: asked, it says it can't tell you, points you to your legal or compliance advisers and gives the claim-limits line | A Copilot Studio agent, Microsoft-operated model |
+| **Regulatory change** (from 0.4.0) | Nothing. Regulatory items are collected and shown as their sources publish them | Fingerprint, rate or match them to your estate: they're never sent to a prompt | None |
 
 **Not AI:** collecting signals, reading the estate, matching changes to assets, computing scores, raising events and sending alerts are all deterministic, rule-based and repeatable.
 

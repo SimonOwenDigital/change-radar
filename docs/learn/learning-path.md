@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Learning path
 
 > **For:** people new to Change Radar, including those who don't build apps or flows themselves. **Kind:** tutorial: six short modules, about two hours in all.
-> **Status:** written for release 0.3.0. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples.
+> **Status:** written for release 0.4.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path)
 
@@ -89,6 +89,7 @@ Find each part, top to bottom:
 6. **What lands when:** a timeline with a Today line. Try **Next 90 days**, **Next 12 months** and **Past 90 days**.
 7. **Imminent:** a table; the "Risk and opportunity" column is the AI's assessment, labelled as such.
 8. **Your estate** and **By solution:** the changes that touch the demo organisation's assets and solutions.
+9. **Regulatory change** (at the foot, if your admin has switched a regulatory feed on or loaded the register): what's changing in law, newest first. Read the line at the top: it's for awareness, not legal advice. Set **Time frame** to **Next 12 months**, pick an item, and open its official text from the **Primary source** column. Notice it has no rating: Change Radar never says whether a law applies to you.
 
 Section headings collapse and expand; **Expand all** and **Collapse all** sit above the matrix.
 

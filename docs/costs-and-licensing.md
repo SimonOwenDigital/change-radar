@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, licensing and budget holders
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -27,6 +27,7 @@ breaks: none
 - **Hosting:** none. It runs entirely in your own tenant.
 - **Matching, collection and alerts:** no AI, so no credits.
 - **Reading public sources:** no cost.
+- **Regulatory change** (from 0.4.0, off by default): no credits. Regulatory items are never fingerprinted or rated, and the register is loaded by a script.
 
 ## 2. Licences
 

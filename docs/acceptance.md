@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The service owner, testers and the platform admin who accept an install or upgrade
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Acceptance pack
 
 > **For:** the service owner, testers and the platform admin who accept an install or upgrade. **Kind:** checklist.
-> **Status:** for release 0.3.0. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production.
+> **Status:** for release 0.4.1. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance)
 
@@ -46,7 +46,7 @@ It only reads. Record the totals and keep the output. In the fresh install test,
 | Check | Expected | Pass or fail |
 |---|---|---|
 | Solution | Core installed, managed, at the release's version | ☐ |
-| Flows | All 19 Core flows on | ☐ |
+| Flows | All 20 Core flows on | ☐ |
 | Handlers | Each handler reported on or off as you chose; none queued for a handler that is off | ☐ |
 | Connections | Each needed connection reference bound | ☐ |
 | Variables | All three have a value | ☐ |

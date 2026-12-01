@@ -7,7 +7,7 @@ date: 24 November 2026
 status: Draft
 audience: Whoever plans an install, and the people who approve it: platform owners, licensing and security reviewers
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---

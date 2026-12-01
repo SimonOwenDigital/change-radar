@@ -61,4 +61,31 @@ function Get-SeedStep {
     if ($Reset) { 'deactivate' } else { 'keep' }
 }
 
-Export-ModuleMember -Function Test-DemoDataOn, Get-EstateShown, Get-DemoDataValue, Get-AssessmentStep, Get-EffectiveCap, Get-SeedStep
+function ConvertTo-KeyList {
+    <# Import-Feeds -Activate / -Deactivate (install test Run 3, 2026-12-01): through pwsh -File a list arrives as one
+       string, so each value is split on commas, trimmed, empty parts dropped and repeated keys counted once, in the
+       order given. Cases keys-01 to keys-06. #>
+    param([string[]]$Value = @())
+    $seen = [Collections.Generic.List[string]]::new()
+    foreach ($v in @($Value)) {
+        foreach ($k in "$v" -split ',') {
+            $k = $k.Trim()
+            if ($k -and -not $seen.Contains($k)) { $seen.Add($k) }
+        }
+    }
+    $seen.ToArray()
+}
+
+function Test-FeedUserAgent {
+    <# Import-Config -FeedUserAgent (install test Run 3, 2026-12-01): the User-Agent every feed collector sends. It must
+       name you and give a contact, a web address or an email address (legislation.gov.uk fair use), on one line of at
+       most 200 characters. Returns the reason it is refused, or '' when it is fine. Cases ua-01 to ua-08. #>
+    param([string]$Value)
+    $v = "$Value"
+    if (-not $v.Trim()) { return 'empty' }
+    if ($v -match '[\r\n]') { return 'more than one line' }
+    if ($v.Length -gt 200) { return 'too long' }
+    if ($v -notmatch 'https?://\S+' -and $v -notmatch '[^\s@]+@[^\s@]+\.[^\s@]+') { return 'no contact' }
+    ''
+}
+Export-ModuleMember -Function Test-DemoDataOn, Get-EstateShown, Get-DemoDataValue, Get-AssessmentStep, Get-EffectiveCap, Get-SeedStep, ConvertTo-KeyList, Test-FeedUserAgent

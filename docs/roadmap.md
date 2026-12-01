@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Adopters deciding whether Change Radar is heading where they need, and contributors
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -24,13 +24,14 @@ breaks: none
 | Item | What it would do | Where it stands |
 |---|---|---|
 | One-step install | A Package Deployer package alongside the manual install, so connections, environment variables and seed data are set in one guided run | Idea; the manual install stays the reference |
+| **Regulatory register refreshes** (ADR 0028) | A new snapshot of the EYW regulatory register with each release, so the dates when provisions start to apply stay current. Regulatory change itself shipped in 0.4.0 | The first monthly refresh (1 December 2026, 41 rows, the first UK and US federal rows) ships in 0.4.1 |
+| **One item, not two** (ADR 0028) | Show a document once when it arrives both from a feed and from the register (today: the AI Act Article 50 guidelines and the sandbox regulation) | Open; left until it confuses readers |
 
 ## Later (proposed, not decided or scheduled)
 
 | Item | What it would do | Where it stands |
 |---|---|---|
 | **Solution owners** (ADR 0021, backlog B2) | Solution owners see and manage their own solutions' exposures, get their own alerts, and record remediation; the platform owner keeps the overview | Proposed; open questions on ownership, row-level security and licensing |
-| **Regulatory change** (ADR 0028) | Show what is changing in AI and adjacent regulation (EU, UK and US federal) from official sources, plus legal application dates from a shared regulatory register, as information-only signals. Never legal advice, and never a statement that a law applies to you | Accepted; spike T14 next, build planned for 0.4.0 |
 | **Risk-sized ratings** (spec E1) | Weigh a change's impact by the risk tier of the solution it touches, from a risk-sizing source | Idea; asset ids already stable for it |
 | **Owner facets** | Match changes by who owns an asset (a user or a service principal) | Not collected today; needs principals from the inventory |
 

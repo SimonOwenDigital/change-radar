@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -17,6 +17,31 @@ breaks: none
 > Each release is a set of managed solutions (Core, Handlers and the optional Ask agent since 0.3.0) built by `setup/dev/New-Release.ps1` from the commit named. Check a download against its SHA-256 before importing. Newest first.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
+
+## 0.4.1 (1 December 2026)
+
+Built from commit `8217917`. ChangeRadarCore: 20 tables, 20 flows, 3 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.4.1_managed.zip` | 342 KB | `03f34437bf5abde2eb593aaf269b5599f72d71569ea6f4470e57ad9e799c6269` | 2 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.4.1_managed.zip` | 28 KB | `94cae04370b2de1b55151f32cd658bae93fbbc064550692b52892d49d1a99f1f` | 35 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.4.1_managed.zip` | 36 KB | `89985028400fc24b53fc983ebd9d6566ae136760c011358b7314f100fb4e074d` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+**What's new**:
+
+- **A Time frame filter on the Radar page's Regulatory change section,** next to Jurisdiction: Any date, Next 30 days, Next 90 days, Next 12 months or Past dates. It goes by each item's own date (applies from, published, or the feed's date) and leaves items without a date out. It says "Past dates", not "already applies", because guidance and feed items are dated by publication.
+- **The EYW regulatory register snapshot is refreshed** to `snapshot-2026-12-01.2`, the first monthly refresh: 41 rows (EU 33, UK 6, US federal 2), up from 14. It adds the AI Act's original prohibited practices (Article 5(1)(a) to (h), applying since 2 February 2025), the first UK rows (UK GDPR Articles 22A to 22D, Data (Use and Access) Act 2025 sections 118 and 119), the first US federal rows (Executive Orders 14409 and 14434), and a code of practice.
+- **Binding instruments recorded as a whole are labelled correctly.** The register reader used to label every whole-document row "Published", as if it were guidance. It now does that only for rows whose title starts with a non-binding prefix, such as "Guidance (non-binding):" or "Code of practice (voluntary):". The AI Act sandbox regulation and the two Executive Orders read "Applies since".
+- **`setup/Import-Config.ps1 -FeedUserAgent`** sets `feed_user_agent`, the contact the feed collectors send. It refuses a value without a web address or an email address (install test, run 3).
+- **`setup/Import-Feeds.ps1 -Activate` and `-Deactivate`** accept a comma list passed as one string, as `pwsh -File` passes it, and refuse an unknown key before changing anything (install test, run 3).
+- **The documents cover regulatory change throughout:** the cards guide, data protection, the risk register (R17: a regulatory item read as legal advice; R18: a source blocks requests), AI use, the approval checklist, prerequisites, troubleshooting and costs. The technical reference is regenerated. Security and Data Handling now names the User-Agent the collectors actually send.
+
+**Solution checker review:** the same findings as 0.4.0, reviewed in 0.2.0 and 0.3.0.
+
+**Upgrading from 0.4.0:** upgrade ChangeRadarCore with `--stage-and-upgrade`, then import ChangeRadarHandlers and ChangeRadarAsk, all with `--async` ([`install.md`](install.md#upgrade)). No flow is added, so nothing new needs switching on. Then run `setup/Import-Register.ps1 -Apply` to load the new snapshot: it creates 27 signals and updates 14, and each new one appears in the next digest's Regulatory change block if that subscription is on.
 
 ## 0.4.0 (30 November 2026)
 

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: People who build, test, change or release Change Radar from source
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Developer guide
 
 > **For:** people who build, test, change or release Change Radar from source. **Kind:** explanation and how-to.
-> **Status:** describes the repository at release 0.3.0. Adopters who only install Change Radar don't need this guide.
+> **Status:** describes the repository at release 0.4.1. Adopters who only install Change Radar don't need this guide.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=developer-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=developer-guide)
 
@@ -70,12 +70,13 @@ Each module in `engine/` has cases in `tests/` and a runner. All run locally, on
 | `Invoke-AssessmentTests.ps1` | Ratings and overrides | `tests/assessment/` |
 | `Invoke-EventTests.ps1` | Which events are raised | `tests/events/` |
 | `Invoke-HandlerTests.ps1` | Handler plans and naming | `tests/handlers/` |
-| `Invoke-ConfigTests.ps1` | Caps, catch-up, demo data | `tests/config/` |
+| `Invoke-ConfigTests.ps1` | Caps, catch-up, demo data, setup key lists and the feed contact | `tests/config/` |
+| `Invoke-RegisterTests.ps1` | Regulatory register rows and snapshots: titles, labels, horizons (ADR 0028) | `tests/register/` |
 | `Invoke-CreditTests.ps1` | The credit forecast | `tests/credits/` |
 | `Invoke-FeedTests.ps1`, `Invoke-ModelTests.ps1` | Source profiles and model lifecycles | `tests/feeds/`, `tests/models/` |
 | `Invoke-WatchTests.ps1` | Watch topics | `tests/watch/` |
 | `Invoke-SolutionTests.ps1` | Grouping by solution | `tests/solutions/` |
-| `Invoke-RadarTests.ps1`, `Invoke-TextTests.ps1`, `Invoke-ThemeTests.ps1` | Radar page figures, readable text, themes | `tests/radar/`, `tests/text/`, `tests/themes/` |
+| `Invoke-RadarTests.ps1`, `Invoke-TextTests.ps1`, `Invoke-ThemeTests.ps1` | Radar page figures and the Regulatory change section, readable text, themes | `tests/radar/`, `tests/text/`, `tests/themes/` |
 
 Run one with `pwsh -File engine/Invoke-MatchingTests.ps1`. Every runner reports pass or fail per case and exits with 1 on any failure. The release script refuses to build unless every suite passes.
 

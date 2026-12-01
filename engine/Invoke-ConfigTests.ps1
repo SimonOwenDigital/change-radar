@@ -30,6 +30,14 @@ $rows += @(foreach ($c in $d.seedStep) {
     $got = Get-SeedStep -InSeed $c.inSeed -Exists $c.exists -Same $c.same -Active $c.active -Reset $c.reset
     [pscustomobject]@{ Case = $c.id; Result = $(if ($got -eq $c.expected) { 'PASS' } else { 'FAIL' }); Got = $got; Value = "inSeed=$($c.inSeed) exists=$($c.exists) same=$($c.same) active=$($c.active) reset=$($c.reset)" }
 })
+$rows += @(foreach ($c in @($d.PSObject.Properties['keyList'] ? $d.keyList : @())) {
+    $got = try { @(ConvertTo-KeyList -Value @($c.value)) -join ',' } catch { "error: $($_.Exception.Message)" }
+    [pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq (@($c.expected) -join ',')) { 'PASS' } else { 'FAIL' }); Got = $got; Value = (@($c.value) -join ' | ') }
+})
+$rows += @(foreach ($c in @($d.PSObject.Properties['userAgent'] ? $d.userAgent : @())) {
+    $got = try { "$(Test-FeedUserAgent -Value $c.value)" } catch { "error: $($_.Exception.Message)" }
+    [pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq $c.expected) { 'PASS' } else { 'FAIL' }); Got = $got; Value = "'$("$($c.value)".Substring(0, [math]::Min(50, "$($c.value)".Length)))'" }
+})
 $rows | Format-Table -AutoSize | Out-String -Width 200
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count
 "$(@($rows).Count - $failed) passed, $failed failed, $(@($rows).Count) cases"

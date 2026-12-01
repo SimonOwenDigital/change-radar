@@ -7,14 +7,14 @@ date: 24 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 ---
 
 # Quick reference cards
 
 > **For:** platform owners and admins, solution owners and makers, leadership, and Change Radar admins. **Kind:** reference, one printed page per role.
-> **Status:** describes release 0.3.0. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
+> **Status:** describes release 0.4.1. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards)
 
@@ -22,7 +22,7 @@ intro: keep
 
 | Step | Where | What to do |
 |---|---|---|
-| 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match. **Open in Change Radar** or **Open source** |
+| 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match, and a regulatory date if that card is switched on (for awareness only). **Open in Change Radar** or **Open source** |
 | 2. Headline | Radar page | Changes needing action, high impact, next deadline |
 | 3. Matrix | Radar page, priority matrix | Start top left: high impact, next 30 days |
 | 4. Exposures | Radar page or **Exposures** view | Set **Status**: Confirmed if real, Dismissed if not |
@@ -52,7 +52,8 @@ intro: keep
 
 | Read | It tells you |
 |---|---|
-| The Monday digest (Teams, 08:00 UTC) | The week's new and changed changes, newly affected assets, ratings, model changes and watched items |
+| The Monday digest (Teams, 08:00 UTC) | The week's new and changed changes, newly affected assets, ratings, model changes and watched items. If your admin has switched it on, a **Regulatory change, for awareness** block lists new regulatory items |
+| The Radar page's **Regulatory change** section | What's changing in law and official guidance (EU, UK, US federal), newest first, with a link to the official text. Filter by **Jurisdiction** and **Time frame**. Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you |
 | The Radar page headline | How many changes need action, how many are high impact, the next deadline |
 | The priority matrix | What matters most (rows: High, Medium, Low) and when it lands (columns: 30 days, 1 to 3 months, 3 to 6 months, later) |
 | What lands when | The next 90 days by week, or 12 months by month. A red ring means action is required |
@@ -75,6 +76,9 @@ intro: keep
 | Credit forecast | `./setup/Get-CreditEstimate.ps1` (read-only) |
 | Full health check | `./setup/Test-Install.ps1` (read-only) |
 | Sources | Operations, **Feeds**: the **Active** column |
+| Regulatory sources | Set `feed_user_agent` first: `./setup/Import-Config.ps1 ... -FeedUserAgent '<your organisation (contact)>' -Apply`. Then `./setup/Import-Feeds.ps1 ... -Activate EU-AIA,UK-DUAA -Apply`. All nine ship switched off |
+| Regulatory register | After each upgrade: `./setup/Import-Register.ps1 ... -Apply` loads the release's snapshot |
+| Regulatory cards and digest | Four subscriptions ship off: Regulatory change in the digest, Regulatory change in the email digest, Regulatory dates to Teams, Regulatory dates by email. Switch them on in Operations, **Subscriptions**, with their handler on. Each carries the claim-limits line and lists none of your assets |
 | Watch topics | Radar, **Watch list**: words to find, also one of, words to ignore, Active |
 | Demo data | The **Demo data** switch in the Radar page header. Never in production |
 | Settings Change Radar can't read | Operations, **Tenant settings** |

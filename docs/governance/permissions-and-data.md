@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Security reviewers, the Centre of Excellence, data protection and IT risk
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Security and data handling
 
 > **For:** security reviewers, the Centre of Excellence, data protection and IT risk. **Kind:** reference.
-> **Status:** as built in release 0.3.0 and proved by two clean installs (24 November 2026). It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
+> **Status:** as built in release 0.4.1, and proved by install tests in a separate environment (a fresh install and two upgrades, 24 and 30 November 2026). It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data)
 
@@ -93,7 +93,8 @@ The [Data Protection](data-protection.md) screening covers the personal data in 
 | **Licensing guide text recognition** | AI Builder | Microsoft's public licensing guide PDF | Anything from the tenant |
 | **Ask Change Radar** (optional) | Copilot Studio, Microsoft-operated model | The question, and the rows the asker's role allows the agent to read | Data the asker's role doesn't allow |
 | **Alerts** (when switched on) | Teams chats and channels, email addresses in `alert_destinations` | Signal title, key date, up to five affected asset names, the recommended action | Anything to a destination you didn't set |
-| **Public page reads** | Microsoft's public sites (roadmap, Learn, blogs, Book of News, licensing guides) | A plain GET or HEAD request identifying itself as `ChangeRadar/1.0` | Anything from the tenant |
+| **Public page reads** | Microsoft's public sites (roadmap, Learn, blogs, Book of News, licensing guides) | A plain GET or HEAD request identifying itself with the `feed_user_agent` setting (without it, `change-radar-collector/0.4` and the project's address); the roadmap collector sends `change-radar-collector/0.1` | Anything from the tenant |
+| **Regulatory feed reads** (only if switched on; all ship off) | `publications.europa.eu`, `digital-strategy.ec.europa.eu`, `www.legislation.gov.uk`, `www.federalregister.gov` | A plain GET (or a SPARQL query for the EU feeds) with the same User-Agent | Anything from the tenant |
 
 **Where the AI runs.** Prompts run on Microsoft-operated models through AI Builder in the environment's region. Microsoft states that prompt inputs and outputs aren't used to train foundation models and aren't available to other customers or to the model's maker (Learn, 2026-11-24, [AI Builder architecture](https://learn.microsoft.com/ai-builder/ai-builder-architecture)). Where a model isn't deployed in the environment's region, Microsoft may process the prompt in another region only if an administrator has allowed data movement across regions for the environment (Learn, 2026-11-24, [Move data across regions](https://learn.microsoft.com/power-platform/admin/geographical-availability-copilot)). Check the model's availability for your region before you install. The [AI Use Statement](ai-use.md) covers the AI in detail.
 

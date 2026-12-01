@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Extend
 
 > **For:** platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings. **Kind:** how-to.
-> **Status:** describes release 0.3.0. Every extension here is data or a flow of your own: none needs a change to the core solution.
+> **Status:** describes release 0.4.1. Every extension here is data or a flow of your own: none needs a change to the core solution.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend)
 

@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, and leadership
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # User guide
 
 > **For:** platform owners and admins, solution owners and makers, and leadership. **Kind:** how-to, by role, then a reference to each screen.
-> **Status:** describes release 0.3.0. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
+> **Status:** describes release 0.4.1. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide)
 
@@ -84,7 +84,7 @@ The Radar page is the first entry in the app menu. From top to bottom:
 | **Imminent** | A table: when (with an Action badge), product, item and summary, impact, risk and opportunity (the AI's assessment, labelled), and a reference | **Ref** opens the signal |
 | **Your estate** | The changes that touch your assets, with the estate rating, rationale and recommended action | Open an exposure or assessment |
 | **By solution** | Your solutions and the changes that touch each one | Set the Solution filter from here |
-| **Regulatory change** | New laws, implementing acts, guidance and dates when obligations start to apply, from official sources (EU, UK and US federal), newest first. Each shows its jurisdiction, its source and a link to the official text. They aren't rated and aren't counted anywhere else on the page | Filter by **Jurisdiction**; **Show older items** widens it beyond 90 days. Click an item to open the signal |
+| **Regulatory change** | New laws, implementing acts, guidance and dates when obligations start to apply, from official sources (EU, UK and US federal), newest first. Each shows its jurisdiction, its source and a link to the official text. They aren't rated and aren't counted anywhere else on the page | Filter by **Jurisdiction** and **Time frame** (Any date, Next 30 days, Next 90 days, Next 12 months, Past dates); a time frame goes by each item's own date and leaves undated items out. **Show older items** widens it beyond 90 days. Click an item to open the signal |
 
 Each section heading collapses or expands its section; **Expand all** and **Collapse all** sit above the matrix. By default only What lands when and Your estate are open, and your choice is remembered in your browser.
 

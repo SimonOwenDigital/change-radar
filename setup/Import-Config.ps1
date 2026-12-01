@@ -9,6 +9,10 @@
       -AlertRecipient     alert_recipient: the user principal name that receives Teams cards
       -AlertDestinations  alert_destinations: chat:/channel:/email: entries separated by ';' (ADR 0011 addendum)
       -DetailEnvironments detail_environments: environment URLs separated by ';' whose solution detail the reader reads
+      -FeedUserAgent      feed_user_agent: the User-Agent every feed collector sends (ADR 0028). It must name your
+                          organisation and give a contact (a web address or an email address), on one line of at most
+                          200 characters; legislation.gov.uk's fair use policy requires it before the UK feed is switched
+                          on. It isn't in the seed: without it the collectors name the Change Radar project.
     app_url is set to this environment's Change Radar app.
     catchup_until (install test finding 14): when this script first creates it on a fresh install (no signal fingerprinted yet),
     it is set to today + -CatchupDays (default 14), so the first weeks run at catchup_max_per_run. On an existing install it is
@@ -18,6 +22,7 @@
 .EXAMPLE
     ./setup/Import-Config.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -AlertRecipient admin@contoso.com
     ./setup/Import-Config.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -AlertRecipient admin@contoso.com -Apply
+    ./setup/Import-Config.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -FeedUserAgent 'Contoso Change Radar (https://contoso.example/it)' -Apply
 #>
 [CmdletBinding()]
 param(
@@ -26,6 +31,7 @@ param(
     [string]$AlertRecipient,
     [string]$AlertDestinations,
     [string]$DetailEnvironments,
+    [string]$FeedUserAgent,
     [ValidateRange(0, 119)][int]$CatchupDays = 14,
     [string]$ConfigPath = (Join-Path $PSScriptRoot '..' 'seed' 'config.csv'),
     [switch]$Apply
@@ -34,6 +40,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $EnvironmentUrl = $EnvironmentUrl.TrimEnd('/'); $dv = "$EnvironmentUrl/api/data/v9.2"
 Import-Module Az.Accounts -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Config.psm1') -Force   # Test-FeedUserAgent
+if ($PSBoundParameters.ContainsKey('FeedUserAgent')) {
+    $why = Test-FeedUserAgent -Value $FeedUserAgent
+    if ($why) { throw "-FeedUserAgent refused ($why): name your organisation and give a web address or an email address, on one line of at most 200 characters. Nothing changed." }
+}
 function Get-Header { @{ Authorization = "Bearer $(ConvertFrom-SecureString (Get-AzAccessToken -ResourceUrl $EnvironmentUrl -AsSecureString).Token -AsPlainText)"; Accept = 'application/json'; 'OData-Version' = '4.0' } }
 $org = Invoke-RestMethod -Headers (Get-Header) -Uri "$dv/RetrieveCurrentOrganization(AccessType=Microsoft.Dynamics.CRM.EndpointAccessType'Default')"
 if ($org.Detail.FriendlyName -ne $ExpectedEnvironmentName) { throw "Environment is '$($org.Detail.FriendlyName)', expected '$ExpectedEnvironmentName'. Nothing changed." }
@@ -49,6 +60,11 @@ if ($app) { $install['app_url'] = "$EnvironmentUrl/main.aspx?appid=$($app[0].app
 $fresh = -not @((Invoke-RestMethod -Headers (Get-Header) -Uri "$dv/crdr_signals?`$select=crdr_signalid&`$filter=crdr_fingerprintedon ne null&`$top=1").value).Count
 $catchup = if ($CatchupDays -gt 0 -and ($fresh -or $PSBoundParameters.ContainsKey('CatchupDays'))) { [datetime]::UtcNow.Date.AddDays($CatchupDays).ToString('yyyy-MM-dd') } else { '' }
 $rows = @(Import-Csv $ConfigPath)
+# feed_user_agent isn't in the seed (an empty value would be sent as it is), so it's added only when given.
+if ($FeedUserAgent -and -not @($rows | Where-Object key -eq 'feed_user_agent').Count) {
+    $install['feed_user_agent'] = $FeedUserAgent
+    $rows += [pscustomobject]@{ key = 'feed_user_agent'; value = $FeedUserAgent; description = 'The User-Agent every feed collector sends: your organisation and a contact (ADR 0028; legislation.gov.uk fair use)' }
+}
 $plan = foreach ($row in $rows) {
     $cur = @((Invoke-RestMethod -Headers (Get-Header) -Uri "$dv/crdr_configs?`$select=crdr_configid,crdr_value,crdr_description&`$filter=crdr_key eq '$($row.key)'").value) | Select-Object -First 1
     $value = if ($install.ContainsKey($row.key)) { $install[$row.key] } elseif ($row.key -eq 'catchup_until') { $catchup } else { $row.value }

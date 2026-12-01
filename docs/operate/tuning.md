@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Change Radar admins who adjust what it collects, matches, rates and sends
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Admin tuning guide
 
 > **For:** Change Radar admins who adjust what it collects, matches, rates and sends. **Kind:** how-to.
-> **Status:** describes release 0.3.0. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
+> **Status:** describes release 0.4.1. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning)
 

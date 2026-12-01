@@ -5,6 +5,22 @@
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log)
 
+## Run 4: 1 December 2026 (0.4.1)
+
+**Upgrade** of the install test environment from 0.4.0 (Core and Handlers, managed) to the 0.4.1 build (`out/release/0.4.1`, commit `8217917`), following `install.md`. What's being proved: the Radar page's Time frame filter, register snapshot `snapshot-2026-12-01` (then `.2`, row 7a) with the reader's label fix, and the two script fixes from Run 3.
+
+| # | Step | What happened | Finding | Fix |
+|---|---|---|---|---|
+| 1 | Import Core with `--stage-and-upgrade`, then Handlers, both `--async` | Core 2.5 minutes, Handlers 21 seconds; both 0.4.1.0. Same settings files as Run 3 | — | ✓ |
+| 2 | Flows after the upgrade | 25 flows, 22 on, before and after; no flow changed state. No flow is new in 0.4.1 | — | ✓ |
+| 3 | `Import-Register.ps1 -Apply` | 19 created, 14 updated: 33 `REG-` signals. Labels: Applies from 14, Applies since 12, Amended text applies since 2, Published 5. The sandbox regulation and both Executive Orders read "Applies since"; the Executive Orders carry jurisdiction US-FED | — | ✓ |
+| 4 | Events | 19 `regulatory.new` events, one for each new register row; no handler runs (the regulatory subscriptions are off) | — | ✓ |
+| 5 | `Import-Feeds.ps1` through `pwsh -File`, `-Activate EU-GDPR,EU-NIS2` (plan) | Two updates planned, one for each key | Run 3's note is fixed | ✓ |
+| 6 | `Import-Config.ps1 -FeedUserAgent 'Install test'` (plan) | Refused: "no contact", before anything was read or written | Run 3's finding 3 is fixed | ✓ |
+| 7 | `Test-Install.ps1` | 58 pass, 0 warn, 0 fail | — | ✓ |
+| 7a | Snapshot `snapshot-2026-12-01.2`, added to 0.4.1 after the build (Simon): `Import-Register.ps1 -Apply` | 8 created (AI Act Article 5(1)(a) to (h), "Applies since"), 33 updated; 41 `REG-` signals; 8 `regulatory.new` events. The seed isn't in the solution zips, so no rebuild | — | ✓ |
+| 8 | Radar page, Regulatory change section, Time frame | Expected from the data, after 7a: 57 regulatory items. With Show older off: Any date 31, Next 30 days 6, Next 90 days 7, Next 12 months 9, Past dates 16. With it on: 57, 6, 7, 9, 42 (the eight Article 5 rows are dated 2 February 2025, so they show only with Show older) | — | ☐ Simon, in the app |
+
 ## Run 3: 30 November 2026 (0.4.0, ADR 0028)
 
 **Upgrade** of the install test environment from release 0.3.0 (Core and Handlers, managed) to the 0.4.0 build (`out/release/0.4.0`, commit `2d909f6`), following `install.md`. The checklist was written before ADR 0028 steps 8 and 9 and register snapshot `.5`; its expectations are updated below (six register rows became 14, and regulatory signals now raise `regulatory.new`).
@@ -13,10 +29,10 @@
 |---|---|---|---|---|
 | 1 | Import Core with `--stage-and-upgrade`, then Handlers | Core 4 minutes, Handlers under 1; both 0.4.0.0, flows replaced in place. Settings files built from the environment's own values | — | ✓ |
 | 2 | Flows after the upgrade | Every existing flow kept its state, but the **new** flow, Collect JSON feeds, arrived **off** | A flow that's new in an upgrade isn't switched on, so the EU and US feeds would never collect. `Test-Install.ps1` checks that every core flow is on, so it would have caught it | ✓ `install.md` Upgrade: switch on any flow the release adds |
-| 3 | `feed_user_agent` before any regulatory feed | `Import-Config.ps1` planned nothing: the setting isn't in the seed, and no script sets it. Added as a settings row (organisation name and project web address) | `install.md` said "set" without saying where | ✓ `install.md`: add it in the app (Operations, Config). ☐ Later: an `Import-Config.ps1 -FeedUserAgent` option |
+| 3 | `feed_user_agent` before any regulatory feed | `Import-Config.ps1` planned nothing: the setting isn't in the seed, and no script sets it. Added as a settings row (organisation name and project web address) | `install.md` said "set" without saying where | ✓ `install.md`: add it in the app (Operations, Config). ✓ 0.4.1: `Import-Config.ps1 -FeedUserAgent` (Run 4, row 6) |
 | 4 | `Import-MatchingData.ps1` | 4 new subscriptions (the regulatory digest, email digest, Teams card and email card), all disabled | — | ✓ |
 | 5 | `Import-Register.ps1` | Plan: 14 creates (snapshot `.5`); `-Apply`: 14 `REG-` signals; second run: 14 updates, nothing new | — | ✓ |
-| 6 | `Import-Feeds.ps1` | Nine regulatory feeds added, all off; `-Activate EU-AIA,UK-DUAA,US-FR -Apply` switched on three | Run with `pwsh -File`, the comma list arrives as one string and nothing changes; run from a PowerShell prompt (as `install.md` shows) it works | ✓ (note only) |
+| 6 | `Import-Feeds.ps1` | Nine regulatory feeds added, all off; `-Activate EU-AIA,UK-DUAA,US-FR -Apply` switched on three | Run with `pwsh -File`, the comma list arrives as one string and nothing changes; run from a PowerShell prompt (as `install.md` shows) it works | ✓ (note only). ✓ 0.4.1: the script splits the list (Run 4, row 5) |
 | 7 | JSON and RSS collectors | Both succeeded. EU-AIA 3 signals (EU), UK-DUAA 11 (UK), US-FR 2 (US-FED), all with the Regulatory nature; plus the 14 register rows (EU) | — | ✓ |
 | 8 | `Test-FeedParity.ps1 -Feed EU-AIA,UK-DUAA,US-FR` | Every signal matches the engine, on all three | — | ✓ |
 | 9 | Fingerprint and assess flows, run by hand | 11 other signals fingerprinted; **none of the 30 regulatory signals** fingerprinted, assessed or exposed | — | ✓ |

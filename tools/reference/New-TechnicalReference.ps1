@@ -56,7 +56,10 @@ Add 'date: 24 November 2026'
 Add 'status: For review'
 Add 'audience: Platform admins, developers and architects'
 Add 'owner: Simon Owen'
-Add 'release: Change Radar 0.3.0'
+# The release line is the docs pack's (New-DocsPack bumps it), so keep the one already in the file; a new file takes the
+# solution's major.minor.patch.
+$releaseLine = if (Test-Path -LiteralPath $OutFile) { Get-Content -LiteralPath $OutFile -Encoding utf8 | Where-Object { $_ -match '^release: ' } | Select-Object -First 1 }
+Add $(if ($releaseLine) { "$releaseLine" } else { 'release: Change Radar ' + (($release -split '\.')[0..2] -join '.') })
 Add 'intro: keep'
 Add 'breaks: none'
 Add '---'

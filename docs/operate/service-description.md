@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Service owners writing Change Radar's entry in an internal service catalogue
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Service description template
 
 > **For:** service owners writing Change Radar's entry in an internal service catalogue. **Kind:** template.
-> **Status:** a starting point for release 0.3.0. Replace every `<placeholder>` and delete what doesn't apply.
+> **Status:** a starting point for release 0.4.1. Replace every `<placeholder>` and delete what doesn't apply.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description)
 

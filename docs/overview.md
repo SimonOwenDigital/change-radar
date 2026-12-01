@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Solution brief
 
 > **For:** sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look. **Kind:** explanation.
-> **Status:** describes release 0.3.0. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
+> **Status:** describes release 0.4.1. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview)
 
@@ -36,6 +36,8 @@ It answers three questions, every day, for your estate:
 1. **What is changing?** Incidents now, planned changes soon, roadmap items further out.
 2. **Does it touch anything we run?** Each change is matched against your environments, solutions, apps, flows, agents, prompts, connectors, models and settings.
 3. **So what?** The impact is rated for your estate, the affected assets are named with the evidence, and the right people are told.
+
+It can also show **what's changing in law** for AI and data (EU, UK and US federal), from official sources and the EYW regulatory register, with the dates when provisions start to apply. This is switched off until you choose. Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.
 
 ![Figure 1. Change Radar in context: what Microsoft is changing, your estate, and the people who act](diagrams/01-context.svg)
 

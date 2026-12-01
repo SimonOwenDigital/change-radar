@@ -1,66 +1,5 @@
 // --- BEGIN GENERATED RUNTIME TYPES ---
 
-var crdr_signal_statecode;
-(function (crdr_signal_statecode) {
-    crdr_signal_statecode[crdr_signal_statecode["Active"] = 0] = "Active";
-    crdr_signal_statecode[crdr_signal_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_signal_statecode || (crdr_signal_statecode = {}));
-var crdr_signal_statuscode;
-(function (crdr_signal_statuscode) {
-    crdr_signal_statuscode[crdr_signal_statuscode["Active"] = 1] = "Active";
-    crdr_signal_statuscode[crdr_signal_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_signal_statuscode || (crdr_signal_statuscode = {}));
-var crdr_signal_crdr_actionrequired;
-(function (crdr_signal_crdr_actionrequired) {
-    crdr_signal_crdr_actionrequired[crdr_signal_crdr_actionrequired["No"] = 0] = "No";
-    crdr_signal_crdr_actionrequired[crdr_signal_crdr_actionrequired["Yes"] = 1] = "Yes";
-})(crdr_signal_crdr_actionrequired || (crdr_signal_crdr_actionrequired = {}));
-var crdr_signal_crdr_genericimpact;
-(function (crdr_signal_crdr_genericimpact) {
-    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["None"] = 169890000] = "None";
-    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Low"] = 169890001] = "Low";
-    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Medium"] = 169890002] = "Medium";
-    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["High"] = 169890003] = "High";
-    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Critical"] = 169890004] = "Critical";
-})(crdr_signal_crdr_genericimpact || (crdr_signal_crdr_genericimpact = {}));
-var crdr_signal_crdr_horizon;
-(function (crdr_signal_crdr_horizon) {
-    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Now"] = 169890000] = "Now";
-    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Imminent"] = 169890001] = "Imminent";
-    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Future"] = 169890002] = "Future";
-})(crdr_signal_crdr_horizon || (crdr_signal_crdr_horizon = {}));
-var crdr_signal_crdr_impacttype;
-(function (crdr_signal_crdr_impacttype) {
-    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Risk"] = 169890000] = "Risk";
-    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Opportunity"] = 169890001] = "Opportunity";
-    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Risk and opportunity"] = 169890002] = "Risk and opportunity";
-})(crdr_signal_crdr_impacttype || (crdr_signal_crdr_impacttype = {}));
-var crdr_signal_crdr_nature;
-(function (crdr_signal_crdr_nature) {
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Breaking"] = 169890000] = "Breaking";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Deprecation"] = 169890001] = "Deprecation";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Behaviour change"] = 169890002] = "Behaviour change";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["New capability"] = 169890003] = "New capability";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Licensing"] = 169890004] = "Licensing";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Incident"] = 169890005] = "Incident";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Informational"] = 169890006] = "Informational";
-    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
-})(crdr_signal_crdr_nature || (crdr_signal_crdr_nature = {}));
-var crdr_signal_crdr_source;
-(function (crdr_signal_crdr_source) {
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Message Center (Graph)"] = 169890000] = "Message Center (Graph)";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Service health (Graph)"] = 169890001] = "Service health (Graph)";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Roadmap"] = 169890002] = "Roadmap";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Blog"] = 169890003] = "Blog";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Community archive"] = 169890004] = "Community archive";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Manual"] = 169890005] = "Manual";
-    crdr_signal_crdr_source[crdr_signal_crdr_source["Feed"] = 169890006] = "Feed";
-})(crdr_signal_crdr_source || (crdr_signal_crdr_source = {}));
-var crdr_signal_crdr_watched;
-(function (crdr_signal_crdr_watched) {
-    crdr_signal_crdr_watched[crdr_signal_crdr_watched["No"] = 0] = "No";
-    crdr_signal_crdr_watched[crdr_signal_crdr_watched["Yes"] = 1] = "Yes";
-})(crdr_signal_crdr_watched || (crdr_signal_crdr_watched = {}));
 var crdr_assessment_statecode;
 (function (crdr_assessment_statecode) {
     crdr_assessment_statecode[crdr_assessment_statecode["Active"] = 0] = "Active";
@@ -122,30 +61,6 @@ var crdr_assessment_crdr_source;
     crdr_assessment_crdr_source[crdr_assessment_crdr_source["Fixture"] = 169890001] = "Fixture";
     crdr_assessment_crdr_source[crdr_assessment_crdr_source["Synthetic"] = 169890002] = "Synthetic";
 })(crdr_assessment_crdr_source || (crdr_assessment_crdr_source = {}));
-var crdr_exposure_statecode;
-(function (crdr_exposure_statecode) {
-    crdr_exposure_statecode[crdr_exposure_statecode["Active"] = 0] = "Active";
-    crdr_exposure_statecode[crdr_exposure_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_exposure_statecode || (crdr_exposure_statecode = {}));
-var crdr_exposure_statuscode;
-(function (crdr_exposure_statuscode) {
-    crdr_exposure_statuscode[crdr_exposure_statuscode["Active"] = 1] = "Active";
-    crdr_exposure_statuscode[crdr_exposure_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_exposure_statuscode || (crdr_exposure_statuscode = {}));
-var crdr_exposure_crdr_source;
-(function (crdr_exposure_crdr_source) {
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Live"] = 169890000] = "Live";
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Fixture"] = 169890001] = "Fixture";
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Synthetic"] = 169890002] = "Synthetic";
-})(crdr_exposure_crdr_source || (crdr_exposure_crdr_source = {}));
-var crdr_exposure_crdr_status;
-(function (crdr_exposure_crdr_status) {
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["New"] = 169890000] = "New";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Confirmed"] = 169890001] = "Confirmed";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Dismissed"] = 169890002] = "Dismissed";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["No longer matches"] = 169890003] = "No longer matches";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Microsoft system component (not rated)"] = 169890004] = "Microsoft system component (not rated)";
-})(crdr_exposure_crdr_status || (crdr_exposure_crdr_status = {}));
 var crdr_asset_statecode;
 (function (crdr_asset_statecode) {
     crdr_asset_statecode[crdr_asset_statecode["Active"] = 0] = "Active";
@@ -188,6 +103,28 @@ var crdr_asset_crdr_source;
     crdr_asset_crdr_source[crdr_asset_crdr_source["Fixture"] = 169890001] = "Fixture";
     crdr_asset_crdr_source[crdr_asset_crdr_source["Synthetic"] = 169890002] = "Synthetic";
 })(crdr_asset_crdr_source || (crdr_asset_crdr_source = {}));
+var crdr_assetfingerprint_statecode;
+(function (crdr_assetfingerprint_statecode) {
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_assetfingerprint_statecode || (crdr_assetfingerprint_statecode = {}));
+var crdr_assetfingerprint_statuscode;
+(function (crdr_assetfingerprint_statuscode) {
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_assetfingerprint_statuscode || (crdr_assetfingerprint_statuscode = {}));
+var crdr_assetfingerprint_crdr_facet;
+(function (crdr_assetfingerprint_crdr_facet) {
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_assetfingerprint_crdr_facet || (crdr_assetfingerprint_crdr_facet = {}));
 var crdr_collectionrun_statecode;
 (function (crdr_collectionrun_statecode) {
     crdr_collectionrun_statecode[crdr_collectionrun_statecode["Active"] = 0] = "Active";
@@ -205,6 +142,170 @@ var crdr_collectionrun_crdr_accesstier;
     crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Maker"] = 169890002] = "Maker";
     crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Public"] = 169890003] = "Public";
 })(crdr_collectionrun_crdr_accesstier || (crdr_collectionrun_crdr_accesstier = {}));
+var crdr_config_statecode;
+(function (crdr_config_statecode) {
+    crdr_config_statecode[crdr_config_statecode["Active"] = 0] = "Active";
+    crdr_config_statecode[crdr_config_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_config_statecode || (crdr_config_statecode = {}));
+var crdr_config_statuscode;
+(function (crdr_config_statuscode) {
+    crdr_config_statuscode[crdr_config_statuscode["Active"] = 1] = "Active";
+    crdr_config_statuscode[crdr_config_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_config_statuscode || (crdr_config_statuscode = {}));
+var crdr_exposure_statecode;
+(function (crdr_exposure_statecode) {
+    crdr_exposure_statecode[crdr_exposure_statecode["Active"] = 0] = "Active";
+    crdr_exposure_statecode[crdr_exposure_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_exposure_statecode || (crdr_exposure_statecode = {}));
+var crdr_exposure_statuscode;
+(function (crdr_exposure_statuscode) {
+    crdr_exposure_statuscode[crdr_exposure_statuscode["Active"] = 1] = "Active";
+    crdr_exposure_statuscode[crdr_exposure_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_exposure_statuscode || (crdr_exposure_statuscode = {}));
+var crdr_exposure_crdr_source;
+(function (crdr_exposure_crdr_source) {
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Live"] = 169890000] = "Live";
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_exposure_crdr_source || (crdr_exposure_crdr_source = {}));
+var crdr_exposure_crdr_status;
+(function (crdr_exposure_crdr_status) {
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["New"] = 169890000] = "New";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Confirmed"] = 169890001] = "Confirmed";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Dismissed"] = 169890002] = "Dismissed";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["No longer matches"] = 169890003] = "No longer matches";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Microsoft system component (not rated)"] = 169890004] = "Microsoft system component (not rated)";
+})(crdr_exposure_crdr_status || (crdr_exposure_crdr_status = {}));
+var crdr_feed_statecode;
+(function (crdr_feed_statecode) {
+    crdr_feed_statecode[crdr_feed_statecode["Active"] = 0] = "Active";
+    crdr_feed_statecode[crdr_feed_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_feed_statecode || (crdr_feed_statecode = {}));
+var crdr_feed_statuscode;
+(function (crdr_feed_statuscode) {
+    crdr_feed_statuscode[crdr_feed_statuscode["Active"] = 1] = "Active";
+    crdr_feed_statuscode[crdr_feed_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_feed_statuscode || (crdr_feed_statuscode = {}));
+var crdr_feed_crdr_active;
+(function (crdr_feed_crdr_active) {
+    crdr_feed_crdr_active[crdr_feed_crdr_active["No"] = 0] = "No";
+    crdr_feed_crdr_active[crdr_feed_crdr_active["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_active || (crdr_feed_crdr_active = {}));
+var crdr_feed_crdr_horizonrule;
+(function (crdr_feed_crdr_horizonrule) {
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Lifecycle"] = 169890000] = "Lifecycle";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Released"] = 169890001] = "Released";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Published"] = 169890002] = "Published";
+})(crdr_feed_crdr_horizonrule || (crdr_feed_crdr_horizonrule = {}));
+var crdr_feed_crdr_kind;
+(function (crdr_feed_crdr_kind) {
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page tables"] = 169890000] = "Learn page tables";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page sections"] = 169890001] = "Learn page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["RSS"] = 169890002] = "RSS";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Web page sections"] = 169890003] = "Web page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["PDF change log"] = 169890004] = "PDF change log";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["JSON (API or SPARQL)"] = 169890005] = "JSON (API or SPARQL)";
+})(crdr_feed_crdr_kind || (crdr_feed_crdr_kind = {}));
+var crdr_feed_crdr_unrated;
+(function (crdr_feed_crdr_unrated) {
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["No"] = 0] = "No";
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_unrated || (crdr_feed_crdr_unrated = {}));
+var crdr_signal_statecode;
+(function (crdr_signal_statecode) {
+    crdr_signal_statecode[crdr_signal_statecode["Active"] = 0] = "Active";
+    crdr_signal_statecode[crdr_signal_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_signal_statecode || (crdr_signal_statecode = {}));
+var crdr_signal_statuscode;
+(function (crdr_signal_statuscode) {
+    crdr_signal_statuscode[crdr_signal_statuscode["Active"] = 1] = "Active";
+    crdr_signal_statuscode[crdr_signal_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_signal_statuscode || (crdr_signal_statuscode = {}));
+var crdr_signal_crdr_actionrequired;
+(function (crdr_signal_crdr_actionrequired) {
+    crdr_signal_crdr_actionrequired[crdr_signal_crdr_actionrequired["No"] = 0] = "No";
+    crdr_signal_crdr_actionrequired[crdr_signal_crdr_actionrequired["Yes"] = 1] = "Yes";
+})(crdr_signal_crdr_actionrequired || (crdr_signal_crdr_actionrequired = {}));
+var crdr_signal_crdr_genericimpact;
+(function (crdr_signal_crdr_genericimpact) {
+    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["None"] = 169890000] = "None";
+    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Low"] = 169890001] = "Low";
+    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Medium"] = 169890002] = "Medium";
+    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["High"] = 169890003] = "High";
+    crdr_signal_crdr_genericimpact[crdr_signal_crdr_genericimpact["Critical"] = 169890004] = "Critical";
+})(crdr_signal_crdr_genericimpact || (crdr_signal_crdr_genericimpact = {}));
+var crdr_signal_crdr_horizon;
+(function (crdr_signal_crdr_horizon) {
+    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Now"] = 169890000] = "Now";
+    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Imminent"] = 169890001] = "Imminent";
+    crdr_signal_crdr_horizon[crdr_signal_crdr_horizon["Future"] = 169890002] = "Future";
+})(crdr_signal_crdr_horizon || (crdr_signal_crdr_horizon = {}));
+var crdr_signal_crdr_impacttype;
+(function (crdr_signal_crdr_impacttype) {
+    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Risk"] = 169890000] = "Risk";
+    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Opportunity"] = 169890001] = "Opportunity";
+    crdr_signal_crdr_impacttype[crdr_signal_crdr_impacttype["Risk and opportunity"] = 169890002] = "Risk and opportunity";
+})(crdr_signal_crdr_impacttype || (crdr_signal_crdr_impacttype = {}));
+var crdr_signal_crdr_nature;
+(function (crdr_signal_crdr_nature) {
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Breaking"] = 169890000] = "Breaking";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Deprecation"] = 169890001] = "Deprecation";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Behaviour change"] = 169890002] = "Behaviour change";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["New capability"] = 169890003] = "New capability";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Licensing"] = 169890004] = "Licensing";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Incident"] = 169890005] = "Incident";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Informational"] = 169890006] = "Informational";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
+})(crdr_signal_crdr_nature || (crdr_signal_crdr_nature = {}));
+var crdr_signal_crdr_source;
+(function (crdr_signal_crdr_source) {
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Message Center (Graph)"] = 169890000] = "Message Center (Graph)";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Service health (Graph)"] = 169890001] = "Service health (Graph)";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Roadmap"] = 169890002] = "Roadmap";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Blog"] = 169890003] = "Blog";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Community archive"] = 169890004] = "Community archive";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Manual"] = 169890005] = "Manual";
+    crdr_signal_crdr_source[crdr_signal_crdr_source["Feed"] = 169890006] = "Feed";
+})(crdr_signal_crdr_source || (crdr_signal_crdr_source = {}));
+var crdr_signal_crdr_watched;
+(function (crdr_signal_crdr_watched) {
+    crdr_signal_crdr_watched[crdr_signal_crdr_watched["No"] = 0] = "No";
+    crdr_signal_crdr_watched[crdr_signal_crdr_watched["Yes"] = 1] = "Yes";
+})(crdr_signal_crdr_watched || (crdr_signal_crdr_watched = {}));
+var crdr_signalfingerprint_statecode;
+(function (crdr_signalfingerprint_statecode) {
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_signalfingerprint_statecode || (crdr_signalfingerprint_statecode = {}));
+var crdr_signalfingerprint_statuscode;
+(function (crdr_signalfingerprint_statuscode) {
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_signalfingerprint_statuscode || (crdr_signalfingerprint_statuscode = {}));
+var crdr_signalfingerprint_crdr_extractedby;
+(function (crdr_signalfingerprint_crdr_extractedby) {
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Rule"] = 169890000] = "Rule";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["LLM"] = 169890001] = "LLM";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Manual"] = 169890002] = "Manual";
+})(crdr_signalfingerprint_crdr_extractedby || (crdr_signalfingerprint_crdr_extractedby = {}));
+var crdr_signalfingerprint_crdr_facet;
+(function (crdr_signalfingerprint_crdr_facet) {
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_signalfingerprint_crdr_facet || (crdr_signalfingerprint_crdr_facet = {}));
+var crdr_signalfingerprint_crdr_status;
+(function (crdr_signalfingerprint_crdr_status) {
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Accepted"] = 169890000] = "Accepted";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Review"] = 169890001] = "Review";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Rejected"] = 169890002] = "Rejected";
+})(crdr_signalfingerprint_crdr_status || (crdr_signalfingerprint_crdr_status = {}));
 var crdr_solution_statecode;
 (function (crdr_solution_statecode) {
     crdr_solution_statecode[crdr_solution_statecode["Active"] = 0] = "Active";
@@ -247,107 +348,6 @@ var crdr_solutionmember_crdr_source;
     crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Fixture"] = 169890001] = "Fixture";
     crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Synthetic"] = 169890002] = "Synthetic";
 })(crdr_solutionmember_crdr_source || (crdr_solutionmember_crdr_source = {}));
-var crdr_signalfingerprint_statecode;
-(function (crdr_signalfingerprint_statecode) {
-    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Active"] = 0] = "Active";
-    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_signalfingerprint_statecode || (crdr_signalfingerprint_statecode = {}));
-var crdr_signalfingerprint_statuscode;
-(function (crdr_signalfingerprint_statuscode) {
-    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Active"] = 1] = "Active";
-    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_signalfingerprint_statuscode || (crdr_signalfingerprint_statuscode = {}));
-var crdr_signalfingerprint_crdr_extractedby;
-(function (crdr_signalfingerprint_crdr_extractedby) {
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Rule"] = 169890000] = "Rule";
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["LLM"] = 169890001] = "LLM";
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Manual"] = 169890002] = "Manual";
-})(crdr_signalfingerprint_crdr_extractedby || (crdr_signalfingerprint_crdr_extractedby = {}));
-var crdr_signalfingerprint_crdr_facet;
-(function (crdr_signalfingerprint_crdr_facet) {
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Product"] = 169890000] = "Product";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Model"] = 169890008] = "Model";
-})(crdr_signalfingerprint_crdr_facet || (crdr_signalfingerprint_crdr_facet = {}));
-var crdr_signalfingerprint_crdr_status;
-(function (crdr_signalfingerprint_crdr_status) {
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Accepted"] = 169890000] = "Accepted";
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Review"] = 169890001] = "Review";
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Rejected"] = 169890002] = "Rejected";
-})(crdr_signalfingerprint_crdr_status || (crdr_signalfingerprint_crdr_status = {}));
-var crdr_assetfingerprint_statecode;
-(function (crdr_assetfingerprint_statecode) {
-    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Active"] = 0] = "Active";
-    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_assetfingerprint_statecode || (crdr_assetfingerprint_statecode = {}));
-var crdr_assetfingerprint_statuscode;
-(function (crdr_assetfingerprint_statuscode) {
-    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Active"] = 1] = "Active";
-    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_assetfingerprint_statuscode || (crdr_assetfingerprint_statuscode = {}));
-var crdr_assetfingerprint_crdr_facet;
-(function (crdr_assetfingerprint_crdr_facet) {
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Product"] = 169890000] = "Product";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Model"] = 169890008] = "Model";
-})(crdr_assetfingerprint_crdr_facet || (crdr_assetfingerprint_crdr_facet = {}));
-var crdr_config_statecode;
-(function (crdr_config_statecode) {
-    crdr_config_statecode[crdr_config_statecode["Active"] = 0] = "Active";
-    crdr_config_statecode[crdr_config_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_config_statecode || (crdr_config_statecode = {}));
-var crdr_config_statuscode;
-(function (crdr_config_statuscode) {
-    crdr_config_statuscode[crdr_config_statuscode["Active"] = 1] = "Active";
-    crdr_config_statuscode[crdr_config_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_config_statuscode || (crdr_config_statuscode = {}));
-var crdr_feed_statecode;
-(function (crdr_feed_statecode) {
-    crdr_feed_statecode[crdr_feed_statecode["Active"] = 0] = "Active";
-    crdr_feed_statecode[crdr_feed_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_feed_statecode || (crdr_feed_statecode = {}));
-var crdr_feed_statuscode;
-(function (crdr_feed_statuscode) {
-    crdr_feed_statuscode[crdr_feed_statuscode["Active"] = 1] = "Active";
-    crdr_feed_statuscode[crdr_feed_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_feed_statuscode || (crdr_feed_statuscode = {}));
-var crdr_feed_crdr_active;
-(function (crdr_feed_crdr_active) {
-    crdr_feed_crdr_active[crdr_feed_crdr_active["No"] = 0] = "No";
-    crdr_feed_crdr_active[crdr_feed_crdr_active["Yes"] = 1] = "Yes";
-})(crdr_feed_crdr_active || (crdr_feed_crdr_active = {}));
-var crdr_feed_crdr_horizonrule;
-(function (crdr_feed_crdr_horizonrule) {
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Lifecycle"] = 169890000] = "Lifecycle";
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Released"] = 169890001] = "Released";
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Published"] = 169890002] = "Published";
-})(crdr_feed_crdr_horizonrule || (crdr_feed_crdr_horizonrule = {}));
-var crdr_feed_crdr_kind;
-(function (crdr_feed_crdr_kind) {
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page tables"] = 169890000] = "Learn page tables";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page sections"] = 169890001] = "Learn page sections";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["RSS"] = 169890002] = "RSS";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Web page sections"] = 169890003] = "Web page sections";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["PDF change log"] = 169890004] = "PDF change log";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["JSON (API or SPARQL)"] = 169890005] = "JSON (API or SPARQL)";
-})(crdr_feed_crdr_kind || (crdr_feed_crdr_kind = {}));
-var crdr_feed_crdr_unrated;
-(function (crdr_feed_crdr_unrated) {
-    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["No"] = 0] = "No";
-    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["Yes"] = 1] = "Yes";
-})(crdr_feed_crdr_unrated || (crdr_feed_crdr_unrated = {}));
 
 // --- END GENERATED RUNTIME TYPES ---
 
@@ -570,11 +570,28 @@ function inPatternWindow(keyDate, todayMs, showOlder) {
     var kd = toUtcDayMs(keyDate);
     return kd === null || kd >= todayMs - PATTERN_WINDOW_DAYS * DAY_MS;
 }
+// Time frame on the Regulatory change section (Simon, 2026-12-01): next30, next90, next365 keep items dated today to
+// today plus N UTC days; past keeps items dated before today. Any of them leaves undated items out; '' or unknown filters
+// nothing. The date is the item's own (applies from, published or the feed's date), so the labels never say "applies".
+var REG_TIME_FRAME_DAYS = { next30: 30, next90: 90, next365: 365 };
+function inRegulatoryTimeFrame(keyDate, todayMs, timeFrame) {
+    if (!timeFrame || !(Object.prototype.hasOwnProperty.call(REG_TIME_FRAME_DAYS, timeFrame) || timeFrame === 'past'))
+        return true;
+    var kd = toUtcDayMs(keyDate);
+    if (kd === null)
+        return false;
+    var d = Math.round((kd - todayMs) / DAY_MS);
+    if (timeFrame === 'past')
+        return d < 0;
+    return d >= 0 && d <= REG_TIME_FRAME_DAYS[timeFrame];
+}
 // The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
-// jurisdiction when given ('' = all); newest key date first, then title, no date last.
-function getRegulatoryItems(signals, todayMs, showOlder, jurisdiction) {
+// jurisdiction when given ('' = all), and the time frame when given ('' = any date); newest key date first, then
+// title, no date last.
+function getRegulatoryItems(signals, todayMs, showOlder, jurisdiction, timeFrame) {
+    if (timeFrame === void 0) { timeFrame = ''; }
     return signals
-        .filter(function (s) { return isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction); })
+        .filter(function (s) { return isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame); })
         .sort(function (a, b) {
         var da = toUtcDayMs(a.keyDate);
         var db = toUtcDayMs(b.keyDate);
@@ -813,6 +830,18 @@ var NATURE_CODES = {
 };
 // ADR 0028 claim limit 1: shown with every regulatory signal.
 var CLAIM_LIMITS = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.';
+// Time frame choices on the Regulatory change section. The date is the item's own, so no label says "applies".
+var REG_TIME_FRAME_OPTIONS = [
+    { value: '', label: 'Any date', text: '' },
+    { value: 'next30', label: 'Next 30 days', text: 'in the next 30 days' },
+    { value: 'next90', label: 'Next 90 days', text: 'in the next 90 days' },
+    { value: 'next365', label: 'Next 12 months', text: 'in the next 12 months' },
+    { value: 'past', label: 'Past dates', text: 'before today' },
+];
+function regTimeFrameText(v) {
+    var o = REG_TIME_FRAME_OPTIONS.filter(function (x) { return x.value === v; })[0];
+    return o ? o.text : '';
+}
 var ASSET_SOURCE_LIVE = 169890000;
 var ASSET_SOURCE_SYNTHETIC = 169890002;
 var ASSET_SOURCE_LABELS = { 169890000: 'Live', 169890001: 'Fixture', 169890002: 'Synthetic' };
@@ -1514,7 +1543,8 @@ function PageBody(props) {
     var _k = React.useState(false), patternsShowOlder = _k[0], setPatternsShowOlder = _k[1];
     var _l = React.useState(false), regulatoryShowOlder = _l[0], setRegulatoryShowOlder = _l[1];
     var _m = React.useState(''), regulatoryJurisdiction = _m[0], setRegulatoryJurisdiction = _m[1];
-    var _o = React.useState(function () { return readCollapsed(); }), collapsed = _o[0], setCollapsed = _o[1];
+    var _o = React.useState(''), regulatoryTimeFrame = _o[0], setRegulatoryTimeFrame = _o[1];
+    var _p = React.useState(function () { return readCollapsed(); }), collapsed = _p[0], setCollapsed = _p[1];
     var toggleSection = function (id) { return setCollapsed(function (prev) {
         var _a;
         var next = __assign(__assign({}, prev), (_a = {}, _a[id] = !prev[id], _a));
@@ -1527,9 +1557,9 @@ function PageBody(props) {
         writeCollapsed(next);
         setCollapsed(next);
     };
-    var _p = React.useState('next90'), timelinePreset = _p[0], setTimelinePreset = _p[1];
-    var _q = React.useState(null), timelineCell = _q[0], setTimelineCell = _q[1];
-    var _r = React.useState(null), matrixCell = _r[0], setMatrixCell = _r[1];
+    var _q = React.useState('next90'), timelinePreset = _q[0], setTimelinePreset = _q[1];
+    var _r = React.useState(null), timelineCell = _r[0], setTimelineCell = _r[1];
+    var _s = React.useState(null), matrixCell = _s[0], setMatrixCell = _s[1];
     var todayMs = React.useMemo(function () { return utcTodayMs(); }, [reloadKey]);
     function reload() {
         delete winAny[CACHE_KEY];
@@ -1540,9 +1570,9 @@ function PageBody(props) {
     // Demo data switch (Simon 2026-11-24): writes crdr_config demo_data after a confirmation. Dataverse decides who may:
     // the Change Radar Admin role (and System Administrator) can write settings, the User role can't (install test,
     // Test-UserRole), so a refused write is explained rather than guessed from roles in the page.
-    var _s = React.useState(null), demoAsk = _s[0], setDemoAsk = _s[1]; // the state the person asked for, awaiting confirmation
-    var _t = React.useState(false), demoSaving = _t[0], setDemoSaving = _t[1];
-    var _u = React.useState(null), demoNote = _u[0], setDemoNote = _u[1];
+    var _t = React.useState(null), demoAsk = _t[0], setDemoAsk = _t[1]; // the state the person asked for, awaiting confirmation
+    var _u = React.useState(false), demoSaving = _u[0], setDemoSaving = _u[1];
+    var _v = React.useState(null), demoNote = _v[0], setDemoNote = _v[1];
     function saveDemo(on) {
         return __awaiter(this, void 0, void 0, function () {
             var value, id, patch, row, created, next, reason_2, detail, refused;
@@ -1958,7 +1988,7 @@ function PageBody(props) {
     }, [timelineCell, timeline]);
     var imminent = React.useMemo(function () { return filtered.filter(function (i) { return i.horizon === 'now' || i.horizon === 'imminent'; }); }, [filtered]);
     // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
-    var regulatoryItems = React.useMemo(function () { return getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction); }, [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction]);
+    var regulatoryItems = React.useMemo(function () { return getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame); }, [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame]);
     var regulatoryInJurisdiction = React.useMemo(function () { return model.regulatory.filter(function (i) { return !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction; }).length; }, [model, regulatoryJurisdiction]);
     var estateLive = React.useMemo(function () { return model.estateLive.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
     var estateDemo = React.useMemo(function () { return model.estateDemo.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
@@ -2314,10 +2344,16 @@ function PageBody(props) {
                         React.createElement(Label, { htmlFor: "reg-jurisdiction" }, "Jurisdiction"),
                         React.createElement(Select, { id: "reg-jurisdiction", value: regulatoryJurisdiction, onChange: function (_, d) { return setRegulatoryJurisdiction(d.value); } },
                             React.createElement("option", { value: "" }, "All"),
-                            model.jurisdictions.map(function (j) { return React.createElement("option", { key: j, value: j }, j); }))),
-                    React.createElement(Caption1, { className: styles.muted }, regulatoryShowOlder
-                        ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
-                        : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'),
+                            model.jurisdictions.map(function (j) { return React.createElement("option", { key: j, value: j }, j); })),
+                        React.createElement(Label, { htmlFor: "reg-time-frame" }, "Time frame"),
+                        React.createElement(Select, { id: "reg-time-frame", value: regulatoryTimeFrame, onChange: function (_, d) { return setRegulatoryTimeFrame(d.value); } }, REG_TIME_FRAME_OPTIONS.map(function (o) { return React.createElement("option", { key: o.value, value: o.value }, o.label); }))),
+                    React.createElement(Caption1, { className: styles.muted }, regulatoryTimeFrame
+                        ? regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items dated ' + regTimeFrameText(regulatoryTimeFrame) +
+                            (regulatoryTimeFrame === 'past' && !regulatoryShowOlder ? ' (from ' + PATTERN_WINDOW_DAYS + ' days ago)' : '') +
+                            ', newest first. Items without a date are left out. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
+                        : regulatoryShowOlder
+                            ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
+                            : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'),
                     regulatoryItems.length === 0 ? (React.createElement(Text, null, "No regulatory items in this window.")) : (React.createElement("div", { className: styles.scrollX },
                         React.createElement(Table, { className: styles.table, "aria-label": "Regulatory change", size: "small" },
                             React.createElement(TableHeader, null,

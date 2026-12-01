@@ -7,13 +7,13 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 ---
 
 # Change Radar: Architecture Definition
 
 > **For:** platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar. **Kind:** explanation and reference.
-> **As built:** release 0.3.0, 24 November 2026. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from two clean install tests, not from intention.
+> **As built:** release 0.4.1, 1 December 2026. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture)
 
@@ -50,7 +50,7 @@ The document follows the structure of TOGAF's Architecture Development Method (A
 
 ### 1.4 Status and evidence
 
-Release 0.3.0 has been built and proved in a development environment and by two clean install tests: a fresh install from the release files into a new environment, and an upgrade of an existing install. Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved.
+Releases are built and proved in a development environment and by install tests in a separate environment: a fresh install from the release files (run 1), an upgrade from 0.2.0 to 0.3.0 (run 2) and an upgrade from 0.3.0 to 0.4.0 (run 3). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved.
 
 ## 2. Architecture vision
 
@@ -247,7 +247,7 @@ Change Radar is three Power Platform solutions. Figure 6 shows their components 
 
 | Solution | Holds | Required? |
 |---|---|---|
-| `ChangeRadarCore` | 20 tables, 19 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 3 security roles, 3 environment variables, 2 connection references | Yes |
+| `ChangeRadarCore` | 20 tables, 20 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 3 security roles, 3 environment variables, 2 connection references | Yes |
 | `ChangeRadarHandlers` | Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, a Handler template, and the Teams and Outlook connection references. Every handler arrives switched off | For alerts |
 | `ChangeRadarAsk` | The Copilot Studio agent Ask Change Radar and its Dataverse connection reference | Optional |
 

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, service owners and change managers deciding how Change Radar fits their organisation
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operating model
 
 > **For:** platform owners, service owners and change managers deciding how Change Radar fits their organisation. **Kind:** explanation, with a RACI and a rhythm to adapt.
-> **Status:** a starting point for release 0.3.0. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
+> **Status:** a starting point for release 0.4.1. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model)
 
@@ -69,6 +69,7 @@ R: responsible · A: accountable · C: consulted · I: informed.
 | Each working day | Admins | Health check: collection runs, cards (Runbook 2.1) | 5 minutes |
 | Monday | Platform owner | Digest, What lands when, patterns, watch list | 20 minutes |
 | Monday | Leadership | The digest and the matrix | 5 minutes |
+| Monday, if regulatory feeds are on | Whoever your organisation names (often governance or compliance, with the platform owner) | The digest's Regulatory change block and the Radar page's Regulatory change section; questions about whether a law applies go to your legal or compliance advisers, not to Change Radar | 10 minutes |
 | Monthly | Service owner, admins | Capacity against forecast; health check; overrides and dismissals; new releases | 30 minutes |
 | Quarterly | Service owner | Access and alert-recipient review; sources and watch topics; connection owner and deputy | 1 hour |
 | Yearly | Admins | Certificate renewal; retention jobs; data protection record | 1 hour |

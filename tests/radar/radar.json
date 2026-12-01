@@ -59,23 +59,288 @@
     },
     "note": "actionRequired: non-incident signals with action required (overdue included). highImpact: effective impact high or critical (s3, s4, s6; s9 overridden to low). retiring: nature deprecation or breaking with a key date today or later, or action still required (s5 overdue breaking, s6). nextDeadline: earliest key date today or later among action-required signals. Regulatory signals (r1, r2; ADR 0028) are counted only in 'regulatory': r1 would otherwise add an action, a high impact and an earlier deadline."
   },
-  "regulatoryNote": "ADR 0028: the Regulatory change section lists nature 'regulatory' signals, newest key date first (then title; no date last), within the patterns window (90 days back onwards, or no date) unless Show older; optionally one jurisdiction.",
+  "regulatoryNote": "ADR 0028: the Regulatory change section lists nature 'regulatory' signals, newest key date first (then title; no date last), within the patterns window (90 days back onwards, or no date) unless Show older; optionally one jurisdiction. Time frame (Simon, 2026-12-01): next30, next90 or next365 keep items dated today to today plus N UTC days; past keeps items dated before today (the window and Show older still apply); any time frame leaves undated items out; empty or unknown filters nothing.",
   "regulatory": {
     "signals": [
-      { "id": "ra", "title": "B act", "nature": "regulatory", "jurisdiction": "EU", "keyDate": "2026-11-12" },
-      { "id": "rb", "title": "Regs made", "nature": "regulatory", "jurisdiction": "UK", "keyDate": "2026-11-05" },
-      { "id": "rc", "title": "A rule", "nature": "regulatory", "jurisdiction": "US-FED", "keyDate": "2026-11-05" },
-      { "id": "rd", "title": "Old regs", "nature": "regulatory", "jurisdiction": "UK", "keyDate": "2026-01-20" },
-      { "id": "re", "title": "Undated", "nature": "regulatory", "jurisdiction": "EU", "keyDate": null },
-      { "id": "rf", "title": "Not regulatory", "nature": "informational", "jurisdiction": null, "keyDate": "2026-11-15" },
-      { "id": "rg", "title": "Applies soon", "nature": "regulatory", "jurisdiction": "EU", "keyDate": "2026-12-02" }
+      {
+        "id": "ra",
+        "title": "B act",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2026-11-12"
+      },
+      {
+        "id": "rb",
+        "title": "Regs made",
+        "nature": "regulatory",
+        "jurisdiction": "UK",
+        "keyDate": "2026-11-05"
+      },
+      {
+        "id": "rc",
+        "title": "A rule",
+        "nature": "regulatory",
+        "jurisdiction": "US-FED",
+        "keyDate": "2026-11-05"
+      },
+      {
+        "id": "rd",
+        "title": "Old regs",
+        "nature": "regulatory",
+        "jurisdiction": "UK",
+        "keyDate": "2026-01-20"
+      },
+      {
+        "id": "re",
+        "title": "Undated",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": null
+      },
+      {
+        "id": "rf",
+        "title": "Not regulatory",
+        "nature": "informational",
+        "jurisdiction": null,
+        "keyDate": "2026-11-15"
+      },
+      {
+        "id": "rg",
+        "title": "Applies soon",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2026-12-02"
+      },
+      {
+        "id": "rm",
+        "title": "Today item",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2026-11-21"
+      },
+      {
+        "id": "rh",
+        "title": "Thirty",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2026-12-21"
+      },
+      {
+        "id": "ri",
+        "title": "Thirty one",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2026-12-22"
+      },
+      {
+        "id": "rj",
+        "title": "Ninety",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2027-02-19"
+      },
+      {
+        "id": "rk",
+        "title": "Year",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2027-11-21"
+      },
+      {
+        "id": "rl",
+        "title": "Year and a day",
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "keyDate": "2027-11-22"
+      }
     ],
     "cases": [
-      { "id": "reg-01", "showOlder": false, "jurisdiction": "", "expected": ["rg", "ra", "rc", "rb", "re"], "note": "newest first, title breaks the tie, undated last, older than 90 days hidden" },
-      { "id": "reg-02", "showOlder": true, "jurisdiction": "", "expected": ["rg", "ra", "rc", "rb", "rd", "re"] },
-      { "id": "reg-03", "showOlder": false, "jurisdiction": "UK", "expected": ["rb"] },
-      { "id": "reg-04", "showOlder": true, "jurisdiction": "UK", "expected": ["rb", "rd"] },
-      { "id": "reg-05", "showOlder": true, "jurisdiction": "FR", "expected": [] }
+      {
+        "id": "reg-01",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "",
+        "expected": [
+          "rl",
+          "rk",
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm",
+          "ra",
+          "rc",
+          "rb",
+          "re"
+        ],
+        "note": "newest first, title breaks the tie, undated last, older than 90 days hidden"
+      },
+      {
+        "id": "reg-02",
+        "showOlder": true,
+        "jurisdiction": "",
+        "timeFrame": "",
+        "expected": [
+          "rl",
+          "rk",
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm",
+          "ra",
+          "rc",
+          "rb",
+          "rd",
+          "re"
+        ]
+      },
+      {
+        "id": "reg-03",
+        "showOlder": false,
+        "jurisdiction": "UK",
+        "timeFrame": "",
+        "expected": [
+          "rb"
+        ]
+      },
+      {
+        "id": "reg-04",
+        "showOlder": true,
+        "jurisdiction": "UK",
+        "timeFrame": "",
+        "expected": [
+          "rb",
+          "rd"
+        ]
+      },
+      {
+        "id": "reg-05",
+        "showOlder": true,
+        "jurisdiction": "FR",
+        "timeFrame": "",
+        "expected": []
+      },
+      {
+        "id": "reg-06",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "next30",
+        "expected": [
+          "rh",
+          "rg",
+          "rm"
+        ],
+        "note": "Next 30 days: today to today plus 30, inclusive; undated left out"
+      },
+      {
+        "id": "reg-07",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "next90",
+        "expected": [
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm"
+        ],
+        "note": "Next 90 days: +90 in, +365 out"
+      },
+      {
+        "id": "reg-08",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "next365",
+        "expected": [
+          "rk",
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm"
+        ],
+        "note": "Next 12 months: +365 in, +366 out"
+      },
+      {
+        "id": "reg-09",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "expected": [
+          "ra",
+          "rc",
+          "rb"
+        ],
+        "note": "Past dates: before today; still inside the 90-day window unless Show older; undated left out"
+      },
+      {
+        "id": "reg-10",
+        "showOlder": true,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "expected": [
+          "ra",
+          "rc",
+          "rb",
+          "rd"
+        ],
+        "note": "Past dates with Show older"
+      },
+      {
+        "id": "reg-11",
+        "showOlder": true,
+        "jurisdiction": "UK",
+        "timeFrame": "past",
+        "expected": [
+          "rb",
+          "rd"
+        ],
+        "note": "Time frame and jurisdiction together"
+      },
+      {
+        "id": "reg-12",
+        "showOlder": false,
+        "jurisdiction": "UK",
+        "timeFrame": "next30",
+        "expected": [],
+        "note": "No UK item in the next 30 days"
+      },
+      {
+        "id": "reg-13",
+        "showOlder": true,
+        "jurisdiction": "",
+        "timeFrame": "next365",
+        "expected": [
+          "rk",
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm"
+        ],
+        "note": "Show older adds nothing to a future time frame"
+      },
+      {
+        "id": "reg-14",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "someday",
+        "expected": [
+          "rl",
+          "rk",
+          "rj",
+          "ri",
+          "rh",
+          "rg",
+          "rm",
+          "ra",
+          "rc",
+          "rb",
+          "re"
+        ],
+        "note": "An unknown time frame filters nothing (same as reg-01)"
+      }
     ]
   },
   "headlines": [

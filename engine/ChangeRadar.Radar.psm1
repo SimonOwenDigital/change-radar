@@ -79,16 +79,30 @@ function Test-InPatternWindow {
 
 function Test-RegulatorySignal($Signal) { "$(Get-Prop $Signal 'nature')" -eq 'regulatory' }
 
+function Test-InRegulatoryTimeFrame {
+    <# Time frame on the Regulatory change section (Simon, 2026-12-01): next30, next90, next365 keep items dated today to
+       today plus N UTC days; past keeps items dated before today. Any of them leaves undated items out. Empty or unknown
+       filters nothing. The date is the item's own (applies from, published or the feed's date), so the labels never say
+       "applies" (claim limits). #>
+    param($KeyDate, [datetime]$Today = [datetime]::UtcNow.Date, [string]$TimeFrame = '')
+    $days = @{ next30 = 30; next90 = 90; next365 = 365 }
+    if (-not $TimeFrame -or -not ($days.ContainsKey($TimeFrame) -or $TimeFrame -ceq 'past')) { return $true }
+    $d = Get-DaysToLand $KeyDate $Today
+    if ($null -eq $d) { return $false }
+    if ($TimeFrame -ceq 'past') { return $d -lt 0 }
+    $d -ge 0 -and $d -le $days[$TimeFrame]
+}
+
 function Get-RegulatoryItems {
     <# The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with -ShowOlder), one
-       jurisdiction when given; newest key date first, then title, no date last. #>
-    param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date, [switch]$ShowOlder, [string]$Jurisdiction = '')
+       jurisdiction when given, and the time frame when given; newest key date first, then title, no date last. #>
+    param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date, [switch]$ShowOlder, [string]$Jurisdiction = '', [string]$TimeFrame = '')
     $list = @($Signals | Where-Object {
             (Test-RegulatorySignal $_) -and (Test-InPatternWindow (Get-Prop $_ 'keyDate') $Today -ShowOlder:$ShowOlder) -and
-            (-not $Jurisdiction -or "$(Get-Prop $_ 'jurisdiction')" -ceq $Jurisdiction) })
+            (-not $Jurisdiction -or "$(Get-Prop $_ 'jurisdiction')" -ceq $Jurisdiction) -and (Test-InRegulatoryTimeFrame (Get-Prop $_ 'keyDate') $Today $TimeFrame) })
     $dated = @($list | Where-Object { Get-Prop $_ 'keyDate' } | Sort-Object @{ Expression = { ConvertTo-UtcDay (Get-Prop $_ 'keyDate') }; Descending = $true }, @{ Expression = { "$(Get-Prop $_ 'title')" } })
     $undated = @($list | Where-Object { -not (Get-Prop $_ 'keyDate') } | Sort-Object { "$(Get-Prop $_ 'title')" })
     @($dated + $undated | ForEach-Object { Get-Prop $_ 'id' })
 }
 
-Export-ModuleMember -Function Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Get-RegulatoryItems
+Export-ModuleMember -Function Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Test-InRegulatoryTimeFrame, Get-RegulatoryItems

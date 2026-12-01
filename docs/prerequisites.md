@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Whoever plans an install, and the people who must approve it or take part
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -61,7 +61,7 @@ Capacity is allocated per environment in the Power Platform admin centre (Licens
 | **Cloud** | Microsoft commercial cloud. GCC, GCC High and DoD are untested, and offer a smaller set of prompt models |
 | **Data policy** | Dataverse, HTTP with Microsoft Entra ID, HTTP, Power Platform for Admins V2 and AI Builder in the same data group in the environment's data loss prevention policy. For alerts, add Microsoft Teams, and Office 365 Outlook for email |
 | **An Azure subscription** | For the Key Vault that holds the reader's certificate |
-| **Outbound access** | If a proxy or firewall reviews outbound traffic, allow the Microsoft hosts listed in Requirements section 2 (Graph, sign-in, the Microsoft roadmap and Learn pages) |
+| **Outbound access** | If a proxy or firewall reviews outbound traffic, allow the Microsoft hosts listed in Requirements section 2 (Graph, sign-in, the Microsoft roadmap and Learn pages). If you'll switch on regulatory feeds (all ship off), also allow `publications.europa.eu`, `digital-strategy.ec.europa.eu`, `www.legislation.gov.uk` and `www.federalregister.gov` |
 
 ## 5. The installing machine
 

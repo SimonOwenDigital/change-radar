@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Accessibility leads, procurement and the service owner
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Accessibility statement
 
 > **For:** accessibility leads, procurement and the service owner. **Kind:** reference.
-> **Status:** describes release 0.3.0. Change Radar has not had a formal accessibility audit. This statement says what was designed for, what was checked, and the known gaps.
+> **Status:** describes release 0.4.1. Change Radar has not had a formal accessibility audit. This statement says what was designed for, what was checked, and the known gaps.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility)
 

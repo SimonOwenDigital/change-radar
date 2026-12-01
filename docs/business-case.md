@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Sponsors, platform owners and whoever writes the case for adopting Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -68,7 +68,7 @@ For each benefit, write the formula, then the figures.
 | **Disruption avoided** | breaking changes a year that would have been missed × hours of disruption each × the cost of an hour of disruption |
 | **Deadlines met** | deadlines a year that would have been missed × the cost of missing one (an emergency fix, a lapsed feature, a licence surprise) |
 | **Faster incident awareness** | incidents a year affecting your solutions × hours sooner the owners know × the cost of an hour of an unexplained outage |
-| **Not countable, still real** | owners told about their own assets; a weekly picture for leadership; evidence for audit of how platform change is managed |
+| **Not countable, still real** | owners told about their own assets; a weekly picture for leadership; evidence for audit of how platform change is managed; if regulatory feeds are on, changes in AI and data law in the same weekly read (for awareness, not legal advice) |
 
 ### 1.5 Risks
 

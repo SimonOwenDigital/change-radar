@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: IT risk, the Centre of Excellence, and whoever owns the Change Radar service
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -41,6 +41,8 @@ breaks: none
 | R14 | **The project goes quiet** and stops tracking Microsoft's changes | Medium | Medium | Apache 2.0 lets you fork and maintain it; everything needed to build it is in the repository | Keep the ability to build from source; review the project's activity yearly |
 | R15 | **Personal data is held longer than needed** | Medium | Low | No personal data sent to the AI; retention guidance | Set retention as Dataverse bulk delete jobs (Data Protection Screening) |
 | R16 | **A handler written in-house writes outside Change Radar** without review | Low | High | Handlers ship off; `Set-Handlers.ps1` names any handler that writes outside Change Radar; the Extend guide requires it to say what it writes, where and as whom | Review in-house handlers like any other automation |
+| R17 | **A regulatory item is read as legal advice**, or as saying whether a law applies to the organisation | Medium | High | Regulatory feeds ship off; items are never rated or matched to the estate; the Radar page section, every card and the digest block carry "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you."; guidance labels never say "applies"; Ask Change Radar says it can't tell you and points to your legal or compliance advisers | Decide who reads regulatory change and where questions go; switch on only the jurisdictions you need |
+| R18 | **A public regulatory source blocks Change Radar's requests** for not naming itself | Low | Low | `feed_user_agent`, checked by `Import-Config.ps1 -FeedUserAgent`; collection runs record each feed's failures | Set `feed_user_agent` before switching on the UK feed |
 
 ## 2. Risks Change Radar reduces
 
@@ -52,4 +54,5 @@ For the business case, the risks it is designed to reduce:
 | A model change silently alters a prompt's or agent's answers | Model retirement tables collected; prompts and their callers matched to the model they use |
 | A licensing change raises cost unexpectedly | Licensing guides and pages collected as information |
 | Service incidents go unnoticed by the people who own affected solutions | Service health every 15 minutes, with a card for each new incident |
+| Changes in AI and data law go unnoticed by the platform team | Official sources (EU, UK, US federal) and the dates when provisions start to apply, in one section and the digest, for awareness |
 | Admins can't keep up with Message Center volume | One prioritised view of what touches your estate, and a weekly digest |

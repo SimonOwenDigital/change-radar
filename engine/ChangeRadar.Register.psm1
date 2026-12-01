@@ -10,8 +10,12 @@ function Get-Prop($o, [string]$name, $default = $null) { if ($null -eq $o) { ret
 
 # On an amended row, applies_from is when the amended text took effect (register schema.md; reg-row-13).
 $script:Labels = @{ pending = 'Applies from'; in_force = 'Applies since'; amended = 'Amended text applies since'; repealed = 'Repealed' }
-# Guidance rows (register schema.md, Guidance rows: location DOC, applies_from is the publication date). Guidance is not
+# Non-binding documents (register schema.md, 2026-12-01): a DOC row whose title starts with a non-binding prefix, such as
+# "Guidance (non-binding):", "Harmonised standard (voluntary):" or "Code of practice (voluntary):". Its applies_from is the
+# publication date. A DOC row without such a prefix is a binding instrument recorded as a whole, dated when it took effect,
+# and takes the law labels (reg-row-17, 18, 20, 21). Guidance is not
 # law, so its labels never say "applies" (claim limit 2).
+$script:NonBindingPrefix = '^[A-Z][a-z]+(?: [a-z]+){0,3} \((?:non-binding|voluntary)\):'
 $script:GuidanceLabels = @{ pending = 'Publication expected'; in_force = 'Published'; amended = 'Revised'; repealed = 'Withdrawn' }
 
 function Read-RegisterSnapshot {
@@ -49,12 +53,12 @@ function ConvertFrom-RegisterRow {
         $days = ($date - $Today.Date).TotalDays
         if ($days -le [int](Get-Prop $Config 'horizon_now_days' 14)) { $horizon = 'now' } elseif ($days -le [int](Get-Prop $Config 'horizon_imminent_days' 90)) { $horizon = 'imminent' }
     }
-    $guidance = $id.EndsWith('-DOC')
+    $guidance = $id.EndsWith('-DOC') -and ("$(Get-Prop $Row 'title')".Trim() -cmatch $script:NonBindingPrefix)
     $label = if ($guidance) { $script:GuidanceLabels[$status] } elseif ($status -eq 'pending' -and -not $date) { 'Applies from a date not yet fixed' } else { $script:Labels[$status] }
     $note = "$(Get-Prop $Row 'change_note')".Trim()
     # A guidance row's title already names the document and starts "Guidance (non-binding):" (reg-row-11, 12).
     # crdr_signal.crdr_title holds 400 characters; the full title stays in the register (reg-row-10).
-    $title = if ($guidance) { "$(Get-Prop $Row 'title')".Trim() } else { "$(Get-Prop $Row 'article'), $(Get-Prop $Row 'instrument'): $(Get-Prop $Row 'title')" }
+    $title = if ($guidance) { "$(Get-Prop $Row 'title')".Trim() } elseif ($id.EndsWith('-DOC')) { "$(Get-Prop $Row 'instrument'): $(Get-Prop $Row 'title')" } else { "$(Get-Prop $Row 'article'), $(Get-Prop $Row 'instrument'): $(Get-Prop $Row 'title')" }
     if ($title.Length -gt 400) { $title = $title.Substring(0, 399).TrimEnd() + '…' }
     [pscustomobject]@{
         externalid     = "REG-$id"

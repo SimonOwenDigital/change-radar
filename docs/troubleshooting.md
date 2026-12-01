@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Installers and the platform team who run Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.0
+release: Change Radar 0.4.1
 intro: keep
 breaks: none
 ---
@@ -55,6 +55,10 @@ breaks: none
 | Service health or Message Center: 401 or 403 | The reader's certificate expired, or consent was removed | Renew the certificate (Operations Runbook, 5.6); check the consent |
 | Nothing collected for a service | Its name in `graph_services` doesn't exactly match Microsoft's | Copy the exact name from the admin centre's service health list |
 | A public source returns no rows or a parse error | Microsoft changed the page's layout | Check the page and adjust the feed's profile (Adding a Signal Source) |
+| A regulatory feed (`EU-`, `UK-`, `US-`) is on but nothing arrives | **Change Radar: collect JSON feeds** is off: a flow that's new in an upgrade arrives switched off (install test, run 3). The EU feeds other than `EU-DSE`, and `US-FR`, are JSON feeds | Switch the flow on in the solution. `Test-Install.ps1` names any core flow that's off |
+| legislation.gov.uk refuses requests, or the UK feed fails | `feed_user_agent` isn't set, so the collector doesn't name your organisation as the site's fair use policy asks | `./setup/Import-Config.ps1 ... -FeedUserAgent '<organisation (contact)>' -Apply` |
+| `Import-Feeds.ps1 -Activate EU-AIA,UK-DUAA` switches nothing on (0.4.0) | Through `pwsh -File` the list arrives as one string | From 0.4.1 the script splits it. On 0.4.0, run it with `&` in a PowerShell session, or pass one key at a time |
+| A regulatory item reads "Published" though it's a binding act (0.4.0) | The 0.4.0 register reader labelled every whole-document row as guidance | Fixed in 0.4.1: run `Import-Register.ps1 -Apply` with the 0.4.1 files |
 | The Book of News collector gets HTTP 403 | The site blocks requests without normal headers | The collector sends `Accept` headers and an honest user agent; if it still fails, leave the feed off. Change Radar never imitates a browser |
 | Dataverse detail: 403 in one environment | The reader's application user doesn't exist there | Run `New-ReaderIdentity.ps1` for that environment, and add its URL to `detail_environments` |
 | The Radar header shows an old date or a lower access tier | A collector hasn't run, or ran with reduced access | Read the collection runs' gaps column |

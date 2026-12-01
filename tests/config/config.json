@@ -70,5 +70,121 @@
     { "id": "seed-10", "inSeed": true, "exists": true, "same": true, "active": true, "reset": true, "expected": "exists", "note": "matches: a reset changes nothing" },
     { "id": "seed-11", "inSeed": true, "exists": true, "same": false, "active": false, "reset": false, "expected": "keep", "note": "switched off here but active in the seed: stays off" },
     { "id": "seed-12", "inSeed": true, "exists": true, "same": false, "active": false, "reset": true, "expected": "update", "note": "switched off here, reset asked for: back on" }
+  ],
+  "keyListDescription": "How Import-Feeds reads -Activate and -Deactivate (install test Run 3, 2026-12-01): through pwsh -File a list arrives as one string, so values are split on commas, trimmed, and repeated keys counted once.",
+  "keyList": [
+    {
+      "id": "keys-01",
+      "value": [
+        "EU-AIA,UK-DUAA"
+      ],
+      "expected": [
+        "EU-AIA",
+        "UK-DUAA"
+      ],
+      "note": "one string with a comma, as pwsh -File passes it (install test Run 3)"
+    },
+    {
+      "id": "keys-02",
+      "value": [
+        "EU-AIA",
+        "UK-DUAA"
+      ],
+      "expected": [
+        "EU-AIA",
+        "UK-DUAA"
+      ],
+      "note": "already a list, as & passes it"
+    },
+    {
+      "id": "keys-03",
+      "value": [
+        " EU-AIA , UK-DUAA ,",
+        "US-FR"
+      ],
+      "expected": [
+        "EU-AIA",
+        "UK-DUAA",
+        "US-FR"
+      ],
+      "note": "spaces trimmed, empty parts dropped, list and commas mixed"
+    },
+    {
+      "id": "keys-04",
+      "value": [
+        "EU-AIA,EU-AIA"
+      ],
+      "expected": [
+        "EU-AIA"
+      ],
+      "note": "a repeated key counts once"
+    },
+    {
+      "id": "keys-05",
+      "value": [],
+      "expected": [],
+      "note": "nothing passed"
+    },
+    {
+      "id": "keys-06",
+      "value": [
+        "ML-CSM"
+      ],
+      "expected": [
+        "ML-CSM"
+      ],
+      "note": "one key, unchanged"
+    }
+  ],
+  "userAgentDescription": "Import-Config -FeedUserAgent (install test Run 3, 2026-12-01): the User-Agent every feed collector sends. It must name you and give a contact (a web address or an email address), as legislation.gov.uk fair use requires; one line, at most 200 characters. The value is the reason it is refused, or empty when it is fine.",
+  "userAgent": [
+    {
+      "id": "ua-01",
+      "value": "Contoso Change Radar (https://contoso.example/change-radar)",
+      "expected": "",
+      "note": "names you and gives a web address"
+    },
+    {
+      "id": "ua-02",
+      "value": "Contoso Change Radar; contact it-admin@contoso.example",
+      "expected": "",
+      "note": "an email address is a contact too"
+    },
+    {
+      "id": "ua-03",
+      "value": "",
+      "expected": "empty",
+      "note": "blank: refused"
+    },
+    {
+      "id": "ua-04",
+      "value": "   ",
+      "expected": "empty",
+      "note": "spaces only: refused"
+    },
+    {
+      "id": "ua-05",
+      "value": "Contoso Change Radar",
+      "expected": "no contact",
+      "note": "legislation.gov.uk fair use asks for contact details: refused"
+    },
+    {
+      "id": "ua-06",
+      "value": "Contoso (https://contoso.example)\nX-Injected: 1",
+      "expected": "more than one line",
+      "note": "a line break would add a header: refused"
+    },
+    {
+      "id": "ua-07",
+      "value": "Contoso (https://contoso.example) xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "too long",
+      "note": "over 200 characters: refused"
+    },
+    {
+      "id": "ua-08",
+      "value": "Change Radar (+https://contoso.example/bot)",
+      "expected": "",
+      "note": "the bot convention with a plus sign"
+    }
   ]
 }
