@@ -3,7 +3,8 @@
     Change Radar reference engine: generic feed adapters (ADR 0014; lifecycle pages per ADR 0013 and spike T9).
     Turns a fetched page or feed plus its profile into shaped signals, the same fields the collectors' Shape produces:
     externalid, title, summary, products, horizon, keydate, datelabel, actionrequired, url, lastchanged.
-    Kinds: learnpage_tables (model lifecycle tables), learnpage_sections (dated release-note sections), rss.
+    Kinds: learnpage_tables (model lifecycle tables), learnpage_sections (dated release-note sections), rss (RSS 2.0 and
+    Atom), webpage_sections, pdf_changelog, json (ADR 0028: SPARQL results, Federal Register API).
     The flows mirror this module; tests/feeds/cases.json holds the expected results.
 #>
 Set-StrictMode -Version Latest
@@ -173,21 +174,114 @@ function Get-ReleaseNoteSignals {
     [pscustomobject]$out
 }
 
+function Test-FeedFilter([string]$Title, [string]$Summary, [string]$Link, $FeedProfile) {
+    <# Profile keywords (ADR 0028), plain lower-case substrings so the flow can mirror them with contains():
+       include  - keep only items whose title (titleOnly) or title and summary contain one of them;
+       exclude  - drop items whose title or link contains one of them. No keywords: keep everything. #>
+    $include = @(Get-Prop $FeedProfile 'include' @()); $exclude = @(Get-Prop $FeedProfile 'exclude' @())
+    $text = if (Get-Prop $FeedProfile 'titleOnly' $false) { $Title } else { "$Title $Summary" }
+    $text = $text.ToLowerInvariant(); $tl = "$Title $Link".ToLowerInvariant()
+    if ($include.Count -and -not @($include | Where-Object { $text.Contains("$_".ToLowerInvariant()) }).Count) { return $false }
+    if (@($exclude | Where-Object { $tl.Contains("$_".ToLowerInvariant()) }).Count) { return $false }
+    $true
+}
+function Get-SlugSource([string]$text, [int]$segments) {
+    # The last $segments path segments of an id or link, joined by '-' (1 = the last segment, the RSS default).
+    $parts = @(($text.TrimEnd('/') -split '/') | Where-Object { $_ })
+    $parts[[math]::Max(0, $parts.Count - $segments)..($parts.Count - 1)] -join '-'
+}
+function Format-FeedDate([string]$value) {
+    # A date-only value stays yyyy-MM-dd (as lifecycle dates do); anything with a time becomes UTC yyyy-MM-ddTHH:mm:ssZ.
+    $v = $value.Trim()
+    if ($v -match '^\d{4}-\d{2}-\d{2}$') { return $v }
+    [datetimeoffset]::Parse($v, $script:Culture).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
+}
+
 function Get-RssSignals {
-    <# RSS 2.0 items: informational signals dated by publication. #>
+    <# RSS 2.0 items or Atom entries: informational signals dated by publication.
+       Atom (ADR 0028, legislation.gov.uk): link = the link without rel, else rel=alternate text/html, else the first;
+       slug from the entry id (else the link), last slugSegments segments; date = published, else updated. #>
     param([string]$Xml, $Feed, $FeedProfile)
     $out = [ordered]@{ status = 'read'; marker = $null; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new() }
     try { $doc = [xml]$Xml } catch { $out.gaps.Add('feed is not valid XML'); return [pscustomobject]$out }
     $label = Get-Prop $FeedProfile 'label' 'Feed'
-    foreach ($item in @($doc.rss.channel.item)) {
-        $link = "$($item.link)".Trim()
-        $slug = ConvertTo-FeedSlug (($link.TrimEnd('/') -split '/')[-1])
-        $pub = [datetimeoffset]::Parse("$($item.pubDate)", $script:Culture).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
-        $desc = $item.description; $descText = if ($desc -is [Xml.XmlElement]) { $desc.InnerText } else { "$desc" }
-        $summary = Get-Text $descText
+    $segments = [int](Get-Prop $FeedProfile 'slugSegments' 1)
+    $jurisdiction = Get-Prop $FeedProfile 'jurisdiction'
+    $items = [Collections.Generic.List[object]]::new()
+    if ($doc.DocumentElement.LocalName -eq 'feed') {
+        foreach ($e in $doc.DocumentElement.SelectNodes("*[local-name()='entry']")) {
+            $one = { param($n) $x = $e.SelectSingleNode("*[local-name()='$n']"); if ($x) { $x.InnerText } else { '' } }
+            $l = $e.SelectSingleNode("*[local-name()='link' and not(@rel)]")
+            if (-not $l) { $l = $e.SelectSingleNode("*[local-name()='link' and @rel='alternate' and @type='text/html']") }
+            if (-not $l) { $l = $e.SelectSingleNode("*[local-name()='link']") }
+            $link = if ($l) { $l.GetAttribute('href').Trim() } else { '' }
+            $id = (& $one 'id').Trim()
+            $date = (& $one 'published').Trim(); if (-not $date) { $date = (& $one 'updated').Trim() }
+            $sum = & $one 'summary'; if (-not $sum) { $sum = & $one 'content' }
+            $items.Add(@{ title = (& $one 'title'); link = $link; slugFrom = $(if ($id) { $id } else { $link }); date = $date; text = $sum })
+        }
+    }
+    else {
+        foreach ($item in @($doc.rss.channel.item)) {
+            $desc = $item.description; $descText = if ($desc -is [Xml.XmlElement]) { $desc.InnerText } else { "$desc" }
+            $link = "$($item.link)".Trim()
+            $items.Add(@{ title = "$($item.title)"; link = $link; slugFrom = $link; date = "$($item.pubDate)"; text = $descText })
+        }
+    }
+    foreach ($i in $items) {
+        $title = "$($i.title)".Trim()
+        $summary = Get-Text $i.text
+        if (-not (Test-FeedFilter $title $summary $i.link $FeedProfile)) { continue }
+        $slug = ConvertTo-FeedSlug (Get-SlugSource $i.slugFrom $segments)
+        $pub = [datetimeoffset]::Parse($i.date, $script:Culture).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
         $out.signals.Add([pscustomobject][ordered]@{
-                externalid = New-ExternalId $Feed.key $slug; title = "$($item.title)".Trim(); summary = $summary.Substring(0, [math]::Min(20000, $summary.Length))
-                products = $Feed.products; horizon = 'future'; keydate = $pub; datelabel = "$label · published"; actionrequired = $false; url = $link; lastchanged = $pub })
+                externalid = New-ExternalId $Feed.key $slug; title = $title; summary = $summary.Substring(0, [math]::Min(20000, $summary.Length))
+                products = $Feed.products; horizon = 'future'; keydate = $pub; datelabel = "$label · published"; actionrequired = $false; url = $i.link; lastchanged = $pub
+                jurisdiction = $jurisdiction })
+    }
+    if ($out.signals.Count) { $out.marker = ($out.signals | ForEach-Object lastchanged | Sort-Object -Descending | Select-Object -First 1) }
+    [pscustomobject]$out
+}
+
+function Get-JsonPath($o, [string]$path) {
+    foreach ($p in ($path -split '\.')) { if ($null -eq $o) { return $null }; $o = Get-Prop $o $p }
+    $o
+}
+function Get-FeedQuery([string]$Path) {
+    <# A feed query file (seed/feed-queries): lines starting with # dropped, the rest joined by line breaks. #>
+    (@(Get-Content $Path -Encoding utf8) | Where-Object { -not $_.StartsWith('#') }) -join "`n"
+}
+function Get-FeedRequestUrl {
+    <# The URL a collector fetches (ADR 0028): {since} = today less the profile's sinceDays (default 90), yyyy-MM-dd;
+       a profile query (inlined from its queryFile) has {since} and {celex} replaced and is appended URL-encoded. #>
+    param([Parameter(Mandatory)]$Feed, $FeedProfile, [datetime]$Today)
+    $since = $Today.AddDays(-[int](Get-Prop $FeedProfile 'sinceDays' 90)).ToString('yyyy-MM-dd')
+    $u = "$($Feed.url)".Replace('{since}', $since)
+    $q = Get-Prop $FeedProfile 'query'
+    if ($q) { $u += [uri]::EscapeDataString($q.Replace('{since}', $since).Replace('{celex}', "$(Get-Prop $FeedProfile 'celex' '')")) }
+    $u
+}
+function Get-JsonSignals {
+    <# JSON results (ADR 0028: Publications Office SPARQL, Federal Register API): one informational signal per item.
+       Profile: items (dotted path to the list), fields (dotted paths for id, title, date, link, summary), linkPrefix,
+       summaryPrefix, summarySuffix, include/exclude/titleOnly, label, jurisdiction. A collector never deletes, so an
+       empty answer (which the SPARQL endpoint sometimes gives) only delays signals. #>
+    param([string]$Json, $Feed, $FeedProfile)
+    $out = [ordered]@{ status = 'read'; marker = $null; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new() }
+    try { $doc = $Json | ConvertFrom-Json -Depth 50 } catch { $out.gaps.Add('response is not valid JSON'); return [pscustomobject]$out }
+    $label = Get-Prop $FeedProfile 'label' 'Feed'; $f = Get-Prop $FeedProfile 'fields'
+    $field = { param($item, $name) $v = Get-JsonPath $item (Get-Prop $f $name ''); if ($null -eq $v) { '' } else { "$v" } }
+    foreach ($item in @(Get-JsonPath $doc (Get-Prop $FeedProfile 'items' ''))) {
+        if ($null -eq $item) { continue }
+        $title = Get-Text (& $field $item 'title')
+        $link = "$(Get-Prop $FeedProfile 'linkPrefix' '')$(& $field $item 'link')"
+        $summary = "$(Get-Prop $FeedProfile 'summaryPrefix' '')$(Get-Text (& $field $item 'summary'))$(Get-Prop $FeedProfile 'summarySuffix' '')"
+        if (-not (Test-FeedFilter $title $summary $link $FeedProfile)) { continue }
+        $date = Format-FeedDate (& $field $item 'date')
+        $out.signals.Add([pscustomobject][ordered]@{
+                externalid = New-ExternalId $Feed.key (ConvertTo-FeedSlug (& $field $item 'id')); title = $title; summary = $summary.Substring(0, [math]::Min(20000, $summary.Length))
+                products = $Feed.products; horizon = 'future'; keydate = $date; datelabel = "$label · published"; actionrequired = $false; url = $link; lastchanged = $date
+                jurisdiction = Get-Prop $FeedProfile 'jurisdiction' })
     }
     if ($out.signals.Count) { $out.marker = ($out.signals | ForEach-Object lastchanged | Sort-Object -Descending | Select-Object -First 1) }
     [pscustomobject]$out
@@ -353,8 +447,9 @@ function Invoke-FeedAdapter {
         'rss' { Get-RssSignals -Xml $Content -Feed $Feed -FeedProfile $FeedProfile }
         'webpage_sections' { Get-WebSectionSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -LastMarker $LastMarker }
         'pdf_changelog' { Get-PdfChangeLogSignals -Json $Content -Feed $Feed -FeedProfile $FeedProfile }
+        'json' { Get-JsonSignals -Json $Content -Feed $Feed -FeedProfile $FeedProfile }
         default { throw "Unknown feed kind '$($Feed.kind)'." }
     }
 }
 
-Export-ModuleMember -Function Invoke-FeedAdapter, ConvertTo-FeedSlug
+Export-ModuleMember -Function Invoke-FeedAdapter, ConvertTo-FeedSlug, Get-FeedQuery, Get-FeedRequestUrl

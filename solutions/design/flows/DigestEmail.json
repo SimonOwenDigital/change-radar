@@ -560,14 +560,59 @@
             "select": "@replace(replace(replace(replace(string(item()), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')"
           }
         },
-        "Digest_text": {
-          "type": "Compose",
+        "Rows_regulatory_new": {
+          "type": "Query",
           "runAfter": {
             "Html_asset_modelchanged": [
               "Succeeded"
             ]
           },
-          "inputs": "@concat(if(empty(outputs('Unique_watch_matched')), '', concat('<p><strong>Added to your watch list (', string(length(outputs('Unique_watch_matched'))), ')</strong><br>', join(take(body('Html_watch_matched'), 10), '<br>'), if(greater(length(outputs('Unique_watch_matched')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_matched')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_watch_updated')), '', concat('<p><strong>Watched items updated (', string(length(outputs('Unique_watch_updated'))), ')</strong><br>', join(take(body('Html_watch_updated'), 10), '<br>'), if(greater(length(outputs('Unique_watch_updated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_updated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_new')), '', concat('<p><strong>New signals (', string(length(outputs('Unique_signal_new'))), ')</strong><br>', join(take(body('Html_signal_new'), 10), '<br>'), if(greater(length(outputs('Unique_signal_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_new')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_changed')), '', concat('<p><strong>Changed signals (', string(length(outputs('Unique_signal_changed'))), ')</strong><br>', join(take(body('Html_signal_changed'), 10), '<br>'), if(greater(length(outputs('Unique_signal_changed')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_changed')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_exposure_found')), '', concat('<p><strong>Newly exposed assets (', string(length(outputs('Unique_exposure_found'))), ')</strong><br>', join(take(body('Html_exposure_found'), 10), '<br>'), if(greater(length(outputs('Unique_exposure_found')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_exposure_found')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_assessment_rated')), '', concat('<p><strong>New or changed ratings (', string(length(outputs('Unique_assessment_rated'))), ')</strong><br>', join(take(body('Html_assessment_rated'), 10), '<br>'), if(greater(length(outputs('Unique_assessment_rated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_assessment_rated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_asset_modelchanged')), '', concat('<p><strong>Model changes (', string(length(outputs('Unique_asset_modelchanged'))), ')</strong><br>', join(take(body('Html_asset_modelchanged'), 10), '<br>'), if(greater(length(outputs('Unique_asset_modelchanged')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_asset_modelchanged')), 10)), ' more'), ''), '</p>')))"
+          "inputs": {
+            "from": "@body('Queued')?['value']",
+            "where": "@equals(item()?['crdr_event']?['crdr_eventtype'], 169890011)"
+          }
+        },
+        "Lines_regulatory_new": {
+          "type": "Select",
+          "runAfter": {
+            "Rows_regulatory_new": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('Rows_regulatory_new')",
+            "select": "@concat('- ', join(skip(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | '), 1), ' · '))"
+          }
+        },
+        "Unique_regulatory_new": {
+          "type": "Compose",
+          "runAfter": {
+            "Lines_regulatory_new": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@union(body('Lines_regulatory_new'), body('Lines_regulatory_new'))"
+        },
+        "Html_regulatory_new": {
+          "type": "Select",
+          "runAfter": {
+            "Unique_regulatory_new": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Unique_regulatory_new')",
+            "select": "@replace(replace(replace(replace(string(item()), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')"
+          }
+        },
+        "Digest_text": {
+          "type": "Compose",
+          "runAfter": {
+            "Html_regulatory_new": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@concat(if(empty(outputs('Unique_watch_matched')), '', concat('<p><strong>Added to your watch list (', string(length(outputs('Unique_watch_matched'))), ')</strong><br>', join(take(body('Html_watch_matched'), 10), '<br>'), if(greater(length(outputs('Unique_watch_matched')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_matched')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_watch_updated')), '', concat('<p><strong>Watched items updated (', string(length(outputs('Unique_watch_updated'))), ')</strong><br>', join(take(body('Html_watch_updated'), 10), '<br>'), if(greater(length(outputs('Unique_watch_updated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_updated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_new')), '', concat('<p><strong>New signals (', string(length(outputs('Unique_signal_new'))), ')</strong><br>', join(take(body('Html_signal_new'), 10), '<br>'), if(greater(length(outputs('Unique_signal_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_new')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_changed')), '', concat('<p><strong>Changed signals (', string(length(outputs('Unique_signal_changed'))), ')</strong><br>', join(take(body('Html_signal_changed'), 10), '<br>'), if(greater(length(outputs('Unique_signal_changed')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_changed')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_exposure_found')), '', concat('<p><strong>Newly exposed assets (', string(length(outputs('Unique_exposure_found'))), ')</strong><br>', join(take(body('Html_exposure_found'), 10), '<br>'), if(greater(length(outputs('Unique_exposure_found')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_exposure_found')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_assessment_rated')), '', concat('<p><strong>New or changed ratings (', string(length(outputs('Unique_assessment_rated'))), ')</strong><br>', join(take(body('Html_assessment_rated'), 10), '<br>'), if(greater(length(outputs('Unique_assessment_rated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_assessment_rated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_asset_modelchanged')), '', concat('<p><strong>Model changes (', string(length(outputs('Unique_asset_modelchanged'))), ')</strong><br>', join(take(body('Html_asset_modelchanged'), 10), '<br>'), if(greater(length(outputs('Unique_asset_modelchanged')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_asset_modelchanged')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_regulatory_new')), '', concat('<p><strong>Regulatory change, for awareness (', string(length(outputs('Unique_regulatory_new'))), ')</strong><br>', join(take(body('Html_regulatory_new'), 10), '<br>'), if(greater(length(outputs('Unique_regulatory_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_regulatory_new')), 10)), ' more'), ''), '<br><em>Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</em>', '</p>')))"
         },
         "Digest_html": {
           "type": "Compose",

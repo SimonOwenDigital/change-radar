@@ -24,11 +24,15 @@
                           collector writes: group A (model, resource type prompt) and group B (model, capability
                           ai_prompt). Then run the match flow (expect exposures for the prompts on that model and the
                           flows that call them; signal.new and exposure.found go to the digest only, nothing is posted).
+      -Scenario regulatory  ADR 0028 step 8: TEST-REG-0001, a made-up provision written as the register reader writes a
+                          pending row ('Applies from · EYW register', nature regulatory), applying in 3 days. Expect
+                          regulatory.new (digest only). Then run the deadline flow: expect regulatory.date -> a card with the
+                          claim-limits line, if the 'Regulatory dates to Teams' subscription is on.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$EnvironmentUrl,
-    [Parameter(Mandatory)][ValidateSet('incident', 'resolve', 'resolvedincident', 'mc', 'watch', 'watchupdate', 'promptmodel')][string]$Scenario,
+    [Parameter(Mandatory)][ValidateSet('incident', 'resolve', 'resolvedincident', 'mc', 'watch', 'watchupdate', 'promptmodel', 'regulatory')][string]$Scenario,
     [string]$PromptModel = 'gpt-6-sol',
     [string]$ExpectedEnvironmentName = 'pp-lab',
     [string]$SchemaPath = (Join-Path $PSScriptRoot '..' '..' 'solutions' 'design' 'schema.json'),
@@ -88,6 +92,10 @@ $plan = switch ($Scenario) {
         if (-not (Get-Signal 'TEST-WATCH-0001')) { throw 'TEST-WATCH-0001 does not exist. Run -Scenario watch first.' }
         "Move TEST-WATCH-0001's key date and write its change version row."
     }
+    'regulatory' {
+        if (Get-Signal 'TEST-REG-0001') { throw 'TEST-REG-0001 already exists. Run Remove-TestSignals.ps1 first.' }
+        "Create signal TEST-REG-0001 (regulatory, made-up provision applying $($now.Date.AddDays(3).ToString('yyyy-MM-dd'))) and its 'created' version row."
+    }
     'promptmodel' {
         if (Get-Signal 'TEST-PRM-0001') { throw 'TEST-PRM-0001 already exists. Run Remove-TestSignals.ps1 first.' }
         "Create signal TEST-PRM-0001 (prompt model $PromptModel retiring in 30 days), its 'created' version row and 4 rule fingerprints (A: model, resource_type prompt; B: model, capability ai_prompt)."
@@ -143,6 +151,15 @@ switch ($Scenario) {
         $b = New-TestMc 'TEST-WATCH-0002' '[TEST] Windows Zephyrpilot device preparation in the UK' 'Windows Zephyrpilot device preparation is now available for devices in the UK.'
         New-Version $b.crdr_signalid 'TEST-WATCH-0002' 'created'
         "Created '$testWatch', TEST-WATCH-0001 ($($a.crdr_signalid)) and TEST-WATCH-0002 ($($b.crdr_signalid)). Expect one watch.matched card, for TEST-WATCH-0001 only."
+    }
+    'regulatory' {
+        $s = Invoke-Dv 'crdr_signals' 'POST' @{ crdr_title = '[TEST] Art. 99, Zephyr Regulation (test only): a made-up provision for the regulatory card test'
+            crdr_source = (Get-Opt 'signalsource' 'feed'); crdr_externalid = 'TEST-REG-0001'; crdr_nature = (Get-Opt 'nature' 'regulatory'); crdr_jurisdiction = 'EU'
+            crdr_summary = 'Test regulatory provision injected by setup/dev/New-TestSignals.ps1 (ADR 0028). Not a real law.'; crdr_products = ''
+            crdr_horizon = (Get-Opt 'horizon' 'now'); crdr_keydate = $now.Date.AddDays(3).ToString('yyyy-MM-dd'); crdr_datelabel = 'Applies from · EYW register'
+            crdr_actionrequired = $false; crdr_url = 'https://example.invalid/zephyr-regulation'; crdr_firstseen = $now.ToString('o'); crdr_lastchanged = $now.ToString('o') }
+        New-Version $s.crdr_signalid 'TEST-REG-0001' 'created'
+        "Created TEST-REG-0001 ($($s.crdr_signalid)). Expect regulatory.new now, and regulatory.date (3 days) when the deadline flow runs."
     }
     'promptmodel' {
         $s = Invoke-Dv 'crdr_signals' 'POST' @{ crdr_title = "[TEST] $PromptModel retires from prompts in Copilot Studio, Power Automate and Power Apps"; crdr_source = (Get-Opt 'signalsource' 'graph_mc'); crdr_externalid = 'TEST-PRM-0001'

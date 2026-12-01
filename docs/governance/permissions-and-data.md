@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Security reviewers, the Centre of Excellence, data protection and IT risk
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -30,7 +30,7 @@ breaks: none
 | What does it store? | Signals, the estate's metadata (names, types, environments, connectors, models, owners' Entra object ids), what each change touches, ratings and their reasons, events, run logs and an alert log. No business data from inside apps or flows |
 | What does it send, and where? | AI prompts run by Microsoft in the environment's AI Builder service receive Microsoft's announcement text and facet counts, never asset, owner or environment names. Alerts, if you switch them on, go only to the Teams chats, channels and email addresses you set |
 | As whom? | A reader app (read-only Graph and Dataverse permissions, certificate in Key Vault), and a connection owner whose connections the flows use |
-| Anything outside Microsoft's cloud? | No. Public pages are read with a plain request that identifies itself. There is no telemetry |
+| Anything outside Microsoft's cloud? | Nothing is sent. Public pages are read with a plain request that identifies itself (the `feed_user_agent` setting). If you switch on the regulatory feeds (ADR 0028; all ship off), it also reads official EU, UK and US government sites; the request carries only the search terms and dates in the feed's address, and the User-Agent you set (with the contact details legislation.gov.uk asks for). There is no telemetry |
 
 ## 2. Identities and permissions
 

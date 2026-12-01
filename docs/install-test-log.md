@@ -5,6 +5,25 @@
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log)
 
+## Run 3: 30 November 2026 (0.4.0, ADR 0028)
+
+**Upgrade** of the install test environment from release 0.3.0 (Core and Handlers, managed) to the 0.4.0 build (`out/release/0.4.0`, commit `2d909f6`), following `install.md`. The checklist was written before ADR 0028 steps 8 and 9 and register snapshot `.5`; its expectations are updated below (six register rows became 14, and regulatory signals now raise `regulatory.new`).
+
+| # | Step | What happened | Finding | Fix |
+|---|---|---|---|---|
+| 1 | Import Core with `--stage-and-upgrade`, then Handlers | Core 4 minutes, Handlers under 1; both 0.4.0.0, flows replaced in place. Settings files built from the environment's own values | — | ✓ |
+| 2 | Flows after the upgrade | Every existing flow kept its state, but the **new** flow, Collect JSON feeds, arrived **off** | A flow that's new in an upgrade isn't switched on, so the EU and US feeds would never collect. `Test-Install.ps1` checks that every core flow is on, so it would have caught it | ✓ `install.md` Upgrade: switch on any flow the release adds |
+| 3 | `feed_user_agent` before any regulatory feed | `Import-Config.ps1` planned nothing: the setting isn't in the seed, and no script sets it. Added as a settings row (organisation name and project web address) | `install.md` said "set" without saying where | ✓ `install.md`: add it in the app (Operations, Config). ☐ Later: an `Import-Config.ps1 -FeedUserAgent` option |
+| 4 | `Import-MatchingData.ps1` | 4 new subscriptions (the regulatory digest, email digest, Teams card and email card), all disabled | — | ✓ |
+| 5 | `Import-Register.ps1` | Plan: 14 creates (snapshot `.5`); `-Apply`: 14 `REG-` signals; second run: 14 updates, nothing new | — | ✓ |
+| 6 | `Import-Feeds.ps1` | Nine regulatory feeds added, all off; `-Activate EU-AIA,UK-DUAA,US-FR -Apply` switched on three | Run with `pwsh -File`, the comma list arrives as one string and nothing changes; run from a PowerShell prompt (as `install.md` shows) it works | ✓ (note only) |
+| 7 | JSON and RSS collectors | Both succeeded. EU-AIA 3 signals (EU), UK-DUAA 11 (UK), US-FR 2 (US-FED), all with the Regulatory nature; plus the 14 register rows (EU) | — | ✓ |
+| 8 | `Test-FeedParity.ps1 -Feed EU-AIA,UK-DUAA,US-FR` | Every signal matches the engine, on all three | — | ✓ |
+| 9 | Fingerprint and assess flows, run by hand | 11 other signals fingerprinted; **none of the 30 regulatory signals** fingerprinted, assessed or exposed | — | ✓ |
+| 10 | Events | 30 `regulatory.new` events (one per regulatory signal, feeds and register), no other event type, and **no handler runs**: the four regulatory subscriptions are off | Matches ADR 0028 step 8 (the checklist's "no events" predates it) | ✓ |
+| 11 | `Test-Install.ps1` | 58 pass, 0 warn, 0 fail: Core 0.4.0.0 managed, 20 of 20 core flows on, 32 subscriptions, 22 of 31 feeds on, the three regulatory feeds collected, Reader role as shipped | — | ✓ |
+| 12 | Radar page, Regulatory change section | Checked by Simon in the app, 1 December 2026: the regulatory items show with the claim-limits line; headline and tiles unchanged | — | ✓ |
+
 ## Run 1: 24 November 2026
 
 Starting point: an empty Developer environment, created with `pac admin create --type Developer --macro-region europe-uk`. Same tenant as pp-lab, so the reader app registration, its Graph consent and the Key Vault already existed and were reused: only the environment-level steps were new.

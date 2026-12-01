@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{f42e800a-c4e5-f111-84ea-002248db5401}" Name="Change Radar: raise deadline events" Description="Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{f42e800a-c4e5-f111-84ea-002248db5401}" Name="Change Radar: raise deadline events" Description="Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011), and regulatory.date for pending register provisions whose applies-from date is deadline_days away (ADR 0028)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarraisedeadlineevents-F42E800A-C4E5-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: raise deadline events" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011)." />
+    <Description languagecode="1033" description="Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011), and regulatory.date for pending register provisions whose applies-from date is deadline_days away (ADR 0028)." />
   </Descriptions>
 </Workflow>

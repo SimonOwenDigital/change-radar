@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -78,7 +78,7 @@ A handler is a flow that does something when Change Radar raises an event: post 
 
 ## 5. Add a signal source
 
-Most new public sources (a Learn page, a release notes page, an RSS feed) need no code: a feed row, a profile, a saved sample and expected cases. Follow **Adding a Signal Source** (`docs/add-a-signal-source.md`). A source that fits none of the three kinds needs its own adapter; the end of that guide says what that involves. An authenticated source also needs its permissions recorded in Security and Data Handling and agreed before anything is built.
+Most new public sources (a Learn page, a release notes page, an RSS or Atom feed, a JSON API) need no code: a feed row, a profile, a saved sample and expected cases. Follow **Adding a Signal Source** (`docs/add-a-signal-source.md`). A source that fits none of the six kinds needs its own adapter; the end of that guide says what that involves. An authenticated source also needs its permissions recorded in Security and Data Handling and agreed before anything is built.
 
 ## 6. Add a tenant setting
 

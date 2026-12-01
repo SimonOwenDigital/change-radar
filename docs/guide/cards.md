@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 ---
 

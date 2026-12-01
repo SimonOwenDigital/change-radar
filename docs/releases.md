@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Release Notes
 document: CR-REL-01
-version: "0.3.1"
-date: 27 November 2026
+version: "0.4.0 draft"
+date: 30 November 2026
 status: For review
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -17,6 +17,53 @@ breaks: none
 > Each release is a set of managed solutions (Core, Handlers and the optional Ask agent since 0.3.0) built by `setup/dev/New-Release.ps1` from the commit named. Check a download against its SHA-256 before importing. Newest first.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
+
+## 0.4.0 (30 November 2026)
+
+Built from commit `2d909f6`. ChangeRadarCore: 20 tables, 20 flows, 3 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.4.0_managed.zip` | 341 KB | `68c9c67aebda0061026e5d59f261615885e7566f7631264833d596ba68dbdae6` | 2 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.4.0_managed.zip` | 28 KB | `d3c86d04fc3912a2740af29f37a661ad3c995dbacae01be880890c7b477932bb` | 35 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.4.0_managed.zip` | 36 KB | `88cb4e81cc8989e687bb854e63b362a6fea9e9609ae81da820d1acee4f64b8f7` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+**What's new**:
+
+- **Regulatory change** (ADR 0028). Change Radar can now follow changes in law alongside Microsoft's changes. Nine sources ship, **all switched off**:
+  - **EU AI Act and five adjacent EU laws** (GDPR, NIS2, DORA, the Data Act and the Cyber Resilience Act): acts that amend, implement or cite each one, from the EU Publications Office;
+  - **European Commission digital strategy news**, matched on regulatory words;
+  - **UK Data (Use and Access) Act 2025:** new instruments, from legislation.gov.uk;
+  - **US Federal Register:** rules and presidential documents on AI.
+- **A Regulatory change section on the Radar page:** newest first, with each item's jurisdiction, its source's attribution, a link to the official text, and the line "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you." A jurisdiction filter and Show older items come with it.
+- **Regulatory items are never rated or fingerprinted,** and aren't counted in the headline, tiles, matrix, timeline or estate. Change Radar shows what has changed in law; it never says whether a law applies to you.
+- **Regulatory cards and a digest block** (ADR 0028 step 8). Two new event types:
+  - `regulatory.new`: a new regulatory item, shown in the weekly digest's "Regulatory change, for awareness" block;
+  - `regulatory.date`: a card 14 and 3 days before a register provision starts to apply.
+
+  Both carry the claim-limits line and never list assets. Existing subscriptions never receive them. Four new subscriptions ship **disabled**: digest, email digest, Teams card and email card.
+- **A new feed kind, `json`,** for JSON APIs and SPARQL endpoints, with a new collector flow, **Collect JSON feeds** (daily, 05:45 UTC).
+- **The RSS collector now reads Atom feeds** and supports keyword filters (`include`, `exclude`, `titleOnly`) for both kinds. See [`add-a-signal-source.md`](add-a-signal-source.md).
+- **A new setting, `feed_user_agent`:** the User-Agent every feed collector sends. legislation.gov.uk's fair use policy requires one that names you and gives contact details, so set it before switching the UK feed on. See [`configure.md`](configure.md).
+- **The EYW regulatory register ships with the release** as `seed/regulatory-register.json`, a reviewed, tagged snapshot (`snapshot-2026-11-30.5`, 14 rows). It holds the dates when provisions start to apply, which the feeds can't carry:
+  - **EU AI Act, applying from 2 December 2026:** Article 5(1)(ba), (bb), (1a) and (1b), and the Article 111(4) deadline for marking AI-generated content;
+  - **the high-risk application dates:** 2 December 2027 for Annex III systems and 2 August 2028 for Annex I, with the Article 6(1a) to (1c) classification rules that apply from the same dates;
+  - **the 2 August 2027 deadline** for general-purpose AI models already on the market (Article 111(3));
+  - **the AI literacy duty** (Article 4), as amended from 27 July 2026;
+  - **voluntary or non-binding documents:** the Commission's Article 50 guidelines and the cited harmonised standard EN 18286.
+
+  Load it with `setup/Import-Register.ps1`. It shows in the Regulatory change section, unrated, and a provision that's new in a snapshot appears in the next digest's Regulatory change block.
+- **Ask Change Radar answers questions about regulatory change** (ADR 0028 step 9). It lists the items and dates. Asked whether a law applies to your organisation, it says it can't tell you, points you to your legal or compliance advisers, and gives the claim-limits line.
+
+**Schema:** four new choice values (feed kind `json`, nature `regulatory`, event types `regulatory.new` and `regulatory.date`) and one new column (`crdr_signal.crdr_jurisdiction`). No existing data changes.
+
+**Upgrading:** after importing the solutions, run `setup/Import-Register.ps1 -Apply` to load the register snapshot, and `setup/Import-Feeds.ps1` to add the nine feeds (switched off). To use one:
+1. Set `feed_user_agent` (for the UK feed).
+2. Switch the feed on with `Import-Feeds.ps1 -Activate <key> -Apply`, for example `-Activate EU-AIA,UK-DUAA`.
+
+**Terms of reuse** for each source are recorded in ADR 0028, and the Radar page shows each source's attribution. The EU Publications Office's metadata is public domain (CC0), the Commission's site is CC BY 4.0, and legislation.gov.uk is under the Open Government Licence. US Federal Register documents are US Government works, in the public domain; its API is public and needs no key. Change Radar labels FederalRegister.gov as the unofficial web edition, with the official PDF on GovInfo.
 
 ## 0.3.1 (27 November 2026)
 

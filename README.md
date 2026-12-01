@@ -10,6 +10,7 @@ Microsoft changes Power Platform, Copilot Studio and Microsoft 365 Copilot every
 - **Imminent:** Message Center changes, retirements and deadlines
 - **Future:** the roadmap, release notes and licensing changes
 - **So what:** which of your apps, flows, agents and prompts each change touches, with the evidence, an impact rating and a recommended action
+- **Regulatory change (optional, from 0.4.0):** new acts, guidance and applies-from dates from official EU, UK and US federal sources, such as the EU AI Act. For awareness only: it isn't legal advice, and it never says whether a law applies to you.
 
 It reads; it never changes your tenant. Alerts are optional handlers that ship switched off.
 

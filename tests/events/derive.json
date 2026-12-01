@@ -57,6 +57,19 @@
     { "id": "derive-14", "note": "Estate impact changes under an override: still an event (the record changed)", "table": "assessment",
       "before": { "estateImpact": "medium", "overrideImpact": "low", "source": "live" }, "after": { "estateImpact": "high", "overrideImpact": "low", "source": "live" },
       "expected": ["assessment.rated"] },
+    { "id": "derive-reg-01", "note": "ADR 0028 step 8: a new regulatory feed item raises regulatory.new only (the digest's Regulatory change block), never signal.new, so existing subscriptions never receive it", "table": "signal",
+      "before": null, "after": { "source": "feed", "nature": "regulatory", "externalId": "EU-AIA-52026xc06005", "title": "Act", "keyDate": "2026-11-12", "horizon": "future", "dateLabel": "EUR-Lex · published" },
+      "expected": ["regulatory.new"] },
+    { "id": "derive-reg-02", "note": "ADR 0028 step 8: a change to a regulatory signal's key fields raises nothing (dates are cards from the daily regulatory.date check)", "table": "signal",
+      "before": { "source": "feed", "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "title": "Art. 5 applies", "keyDate": "2026-12-02", "horizon": "now", "dateLabel": "Applies from · EYW register" },
+      "after": { "source": "feed", "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "title": "Art. 5 applies", "keyDate": "2026-12-09", "horizon": "now", "dateLabel": "Applies from · EYW register" },
+      "expected": [] },
+    { "id": "derive-reg-03", "note": "ADR 0028 step 8: a new register row is new regulatory change too", "table": "signal",
+      "before": null, "after": { "source": "feed", "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "title": "Art. 5(1a)", "keyDate": "2026-12-02", "horizon": "now", "dateLabel": "Applies from · EYW register" },
+      "expected": ["regulatory.new"] },
+    { "id": "derive-reg-04", "note": "ADR 0028 step 8: a new regulatory signal is never an incident, whatever its source", "table": "signal",
+      "before": null, "after": { "source": "graph_health", "nature": "regulatory", "externalId": "X1", "title": "Odd", "keyDate": "2026-11-21", "horizon": "now", "dateLabel": "Incident · serviceDegradation" },
+      "expected": ["regulatory.new"] },
     {"id": "derive-mc-01", "note": "ADR 0013: an asset's model changed between runs", "table": "asset", "before": {"model": "gpt-5-chat"}, "after": {"model": "gpt-6-luna"}, "expected": ["asset.modelchanged"]},
     {"id": "derive-mc-02", "note": "Same model: nothing", "table": "asset", "before": {"model": "gpt-6-luna"}, "after": {"model": "gpt-6-luna"}, "expected": []},
     {"id": "derive-mc-03", "note": "New asset: its first model is not a change", "table": "asset", "before": null, "after": {"model": "gpt-6-luna"}, "expected": []},
@@ -71,7 +84,24 @@
       { "id": "deadline-03", "signal": { "actionRequired": true, "keyDate": "2026-12-04" }, "openLiveExposures": 1, "expected": false, "note": "13 days" },
       { "id": "deadline-04", "signal": { "actionRequired": false, "keyDate": "2026-12-05" }, "openLiveExposures": 1, "expected": false, "note": "no action required" },
       { "id": "deadline-05", "signal": { "actionRequired": true, "keyDate": "2026-12-05" }, "openLiveExposures": 0, "expected": false, "note": "only synthetic exposures" },
-      { "id": "deadline-06", "signal": { "actionRequired": true, "keyDate": null }, "openLiveExposures": 1, "expected": false, "note": "no key date" }
+      { "id": "deadline-06", "signal": { "actionRequired": true, "keyDate": null }, "openLiveExposures": 1, "expected": false, "note": "no key date" },
+      { "id": "deadline-07", "signal": { "actionRequired": true, "nature": "regulatory", "keyDate": "2026-12-05" }, "openLiveExposures": 1, "expected": false, "note": "ADR 0028: a regulatory signal is never a deadline (it has regulatory.date instead)" }
+    ]
+  },
+  "regulatoryDate": {
+    "description": "regulatory.date (ADR 0028 step 8): pending register provisions only, known by the label only the register reader writes ('Applies from · EYW register', nature regulatory), applies-from date exactly 14 or 3 UTC days after today. No exposures needed: it is for awareness. Feed items are publications and never qualify; nor do guidance rows, in-force rows or a date not yet fixed.",
+    "cases": [
+      { "id": "regdate-01", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "dateLabel": "Applies from · EYW register", "keyDate": "2026-12-05" }, "expected": true, "note": "14 days" },
+      { "id": "regdate-02", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "dateLabel": "Applies from · EYW register", "keyDate": "2026-11-24" }, "expected": true, "note": "3 days" },
+      { "id": "regdate-03", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "dateLabel": "Applies from · EYW register", "keyDate": "2026-11-24T23:30:00Z" }, "expected": true, "note": "3 UTC days, with a time" },
+      { "id": "regdate-04", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "dateLabel": "Applies from · EYW register", "keyDate": "2026-12-04" }, "expected": false, "note": "13 days" },
+      { "id": "regdate-05", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART5-1A", "dateLabel": "Applies from · EYW register", "keyDate": "2026-11-23" }, "expected": false, "note": "2 days" },
+      { "id": "regdate-06", "signal": { "nature": "regulatory", "externalId": "EU-AIA-52026xc06005", "dateLabel": "EUR-Lex · published", "keyDate": "2026-12-05" }, "expected": false, "note": "a feed item, not a register row" },
+      { "id": "regdate-07", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIAGL50-DOC", "dateLabel": "Publication expected · EYW register", "keyDate": "2026-12-05" }, "expected": false, "note": "guidance row: a publication date, not an applies-from date" },
+      { "id": "regdate-08", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART4", "dateLabel": "Amended text applies since · EYW register", "keyDate": "2026-11-24" }, "expected": false, "note": "not pending" },
+      { "id": "regdate-09", "signal": { "nature": "regulatory", "externalId": "REG-EU-AIA-ART6", "dateLabel": "Applies from a date not yet fixed · EYW register", "keyDate": null }, "expected": false, "note": "no date" },
+      { "id": "regdate-10", "signal": { "nature": "informational", "externalId": "REG-LOOKALIKE", "dateLabel": "Applies from · EYW register", "keyDate": "2026-12-05" }, "expected": false, "note": "not regulatory" },
+      { "id": "regdate-11", "signal": { "nature": "regulatory", "externalId": "TEST-REG-0001", "dateLabel": "Applies from · EYW register", "keyDate": "2026-11-24" }, "expected": true, "note": "a labelled dev test signal written as the register reader would (New-TestSignals -Scenario regulatory)" }
     ]
   }
 }

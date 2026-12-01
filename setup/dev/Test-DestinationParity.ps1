@@ -49,7 +49,7 @@ $parseLoop['Note_case'] = [ordered]@{ type = 'AppendToArrayVariable'; runAfter =
 $mailLoop = [ordered]@{}
 $mailLoop['Fields'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@items('Each_mail')?['card']" }
 $mailLoop['Type'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Fields'); inputs = "@items('Each_mail')?['type']" }
-$mailLoop['Email_html'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Type'); inputs = "@$(EmailHtml "outputs('Fields')" (AlertFooter "outputs('Type')"))" }
+$mailLoop['Email_html'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Type'); inputs = "@$(EmailHtml "outputs('Fields')" (AlertFooter "outputs('Type')") (AlertActionTitle "outputs('Type')"))" }
 $mailLoop['Note_mail'] = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = (After 'Email_html'); inputs = @{ name = 'mails'; value = [ordered]@{ id = "@items('Each_mail')?['id']"; subject = "@string(outputs('Fields')?['heading'])"; html = "@outputs('Email_html')" } } }
 $actions = [ordered]@{
     Init_parsed = [ordered]@{ type = 'InitializeVariable'; runAfter = @{}; inputs = @{ variables = @(@{ name = 'parsed'; type = 'array'; value = @() }) } }

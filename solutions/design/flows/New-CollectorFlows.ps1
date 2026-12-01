@@ -61,6 +61,13 @@ function Dv([string]$op, [hashtable]$params, [hashtable]$runAfter = @{}, [hashta
 }
 function After([string]$name, [string[]]$states = @('Succeeded')) { @{ $name = $states } }
 function Trunc([string]$expr, [int]$n) { "if(greater(length(coalesce($expr, '')), $n), substring($expr, 0, $n), coalesce($expr, ''))" }
+# Engine Format-RegulatoryDate (ADR 0028): 'Applies from · EYW register' + 2026-12-02 -> 'Applies from 2 December 2026 · EYW
+# register'; any other label gets the date appended. Both if() branches are evaluated, so every part stays safe on any input.
+function RegulatoryDated([string]$label, [string]$keyDate) {
+    $l = "coalesce($label, '')"; $sfx = ' · EYW register'
+    $d = "formatDateTime(coalesce($keyDate, '2000-01-01'), 'd MMMM yyyy')"
+    "if(empty($keyDate), $l, if(endsWith($l, '$sfx'), concat(replace(substring($l, 0, max(0, sub(length($l), $($sfx.Length)))), ' ·', ''), ' ', $d, '$sfx'), concat($l, ' ', $d)))"
+}
 function DateKey([string]$expr) { "if(empty($expr), '', formatDateTime($expr, 'yyyy-MM-ddTHH:mm:ss'))" }
 function Add-ConfigQuery([Collections.Specialized.OrderedDictionary]$actions, [string]$name, [string]$key) {
     $actions[$name] = [ordered]@{ type = 'Query'; runAfter = (After 'List_config'); inputs = @{ from = "@body('List_config')?['value']"; where = "@equals(item()?['crdr_key'], '$key')" } }
@@ -279,7 +286,8 @@ function ModelLookup([string]$textExpr) { "xpath(outputs('Model_xml'), concat('s
 
 # ---------- Generic feeds (ADR 0014): shared parts ----------
 $src.feed = Get-Opt 'signalsource' 'feed'
-$feedKind = @{ tables = Get-Opt 'feedkind' 'learnpage_tables'; sections = Get-Opt 'feedkind' 'learnpage_sections'; rss = Get-Opt 'feedkind' 'rss' }
+$feedKind = @{ tables = Get-Opt 'feedkind' 'learnpage_tables'; sections = Get-Opt 'feedkind' 'learnpage_sections'; rss = Get-Opt 'feedkind' 'rss'; json = Get-Opt 'feedkind' 'json' }
+$natOptFeed = [ordered]@{}; foreach ($v in $schema.choices.nature) { $natOptFeed[$v] = Get-Opt 'nature' $v }   # a profile's nature (ADR 0019, ADR 0028)
 # Engine ConvertTo-FeedSlug lower-cases and turns every run of characters outside a-z and 0-9 into one '-'. WDL has no
 # regex, so the common punctuation is replaced and runs collapsed; parity (Test-FeedParity.ps1) catches anything else.
 function SlugRaw([string]$x) {
@@ -302,7 +310,7 @@ function Add-FeedLoop([Collections.Specialized.OrderedDictionary]$actions, [int]
     $actions['Init_gaps'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_records'); inputs = @{ variables = @(@{ name = 'gaps'; type = 'array'; value = @() }) } }
     $actions['Init_failed'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_gaps'); inputs = @{ variables = @(@{ name = 'failed'; type = 'array'; value = @() }) } }
     $actions['List_feeds'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_feeds'; '$select' = 'crdr_feedid,crdr_key,crdr_name,crdr_url,crdr_products,crdr_profile,crdr_lastmarker'
-            '$filter' = "crdr_active eq true and crdr_kind eq $kind" }) ([ordered]@{ Init_failed = @('Succeeded'); Config_now_days = @('Succeeded'); Config_imminent_days = @('Succeeded') })
+            '$filter' = "crdr_active eq true and crdr_kind eq $kind" }) ([ordered]@{ Init_failed = @('Succeeded'); Config_now_days = @('Succeeded'); Config_imminent_days = @('Succeeded'); Config_user_agent = @('Succeeded') })
     $f = "items('Each_feed')"
     $loop = [ordered]@{}
     $loop['Reset_records'] = [ordered]@{ type = 'SetVariable'; runAfter = @{}; inputs = @{ name = 'records'; value = '' } }
@@ -327,10 +335,14 @@ function Add-FeedConfig([Collections.Specialized.OrderedDictionary]$actions) {
     $actions['List_config'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value' })
     Add-ConfigQuery $actions 'Config_now_days' 'horizon_now_days'
     Add-ConfigQuery $actions 'Config_imminent_days' 'horizon_imminent_days'
+    # ADR 0028: legislation.gov.uk's fair use policy requires a named User-Agent with contact details. Installers put
+    # theirs in config row feed_user_agent; without it the collector names the project.
+    Add-ConfigQuery $actions 'Config_user_agent' 'feed_user_agent'
 }
+$userAgent = "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
 $feedFilter = "@concat('crdr_source eq $($src.feed) and _crdr_feed_value eq ', items('Each_feed')?['crdr_feedid'])"
 $feedCreate = @{ 'item/crdr_feed@odata.bind' = "@concat('/crdr_feeds(', items('Each_feed')?['crdr_feedid'], ')')" }
-$fetchPage = [ordered]@{ type = 'Http'; runAfter = @{}; inputs = [ordered]@{ method = 'GET'; uri = "@items('Each_feed')?['crdr_url']"; headers = @{ 'User-Agent' = 'change-radar-collector/0.1' } } }
+$fetchPage = [ordered]@{ type = 'Http'; runAfter = @{}; inputs = [ordered]@{ method = 'GET'; uri = "@items('Each_feed')?['crdr_url']"; headers = @{ 'User-Agent' = $userAgent } } }
 function MetaExpr([string]$name) { "first(split(last(split(outputs('Page'), 'name=""$name"" content=""')), '""'))" }
 
 # ---------- Learn page tables (ADR 0013 model lifecycle; spike T9) ----------
@@ -499,18 +511,44 @@ $rsc = [ordered]@{}
 $rsc['Get_page'] = $fetchPage
 $rsc['X'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@xml(string(body('Get_page')))" }
 $rsc['Profile'] = [ordered]@{ type = 'Compose'; runAfter = (After 'X'); inputs = "@json(coalesce(items('Each_feed')?['crdr_profile'], '{}'))" }
-$rx = { param($field) "xpath(outputs('X'), concat('string(/rss/channel/item[', string(item()), ']/$field)'))" }
-$rsc['Items'] = [ordered]@{ type = 'Select'; runAfter = (After 'Profile'); inputs = @{ from = "@range(1, int(xpath(outputs('X'), 'count(/rss/channel/item)')))"; select = [ordered]@{
-            title = "@trim($(& $rx 'title'))"; link = "@trim($(& $rx 'link'))"; pub = "@formatDateTime($(& $rx 'pubDate'), 'yyyy-MM-ddTHH:mm:ssZ')"; description = "@$(& $rx 'description')" } } }
+# RSS 2.0 items or Atom entries (ADR 0028, legislation.gov.uk), as engine Get-RssSignals. Only one of the two exists in a
+# document, so each field is the RSS path, else the Atom path. Atom link: no rel, else rel=alternate text/html, else the
+# first; slug source: the entry id, else the link; date: published, else updated; text: summary, else content.
+$rItem = "concat('/rss/channel/item[', string(item()), ']/')"
+$aItem = "concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/')"
+$rx = { param($field) "xpath(outputs('X'), concat('string(', $rItem, '$field)'))" }
+$ax = { param($tail) "xpath(outputs('X'), concat('string(', $aItem, '$tail)'))" }
+function Either([string]$a, [string]$b) { "if(empty($a), $b, $a)" }
+$rsc['Items'] = [ordered]@{ type = 'Select'; runAfter = (After 'Profile'); inputs = @{ from = "@range(1, int(xpath(outputs('X'), 'count(/rss/channel/item | /*[local-name()=''feed'']/*[local-name()=''entry''])')))"; select = [ordered]@{
+            title = "@trim($(Either (& $rx 'title') (& $ax "*[local-name()=''title'']")))"
+            link = "@trim($(Either (& $rx 'link') (Either (& $ax "*[local-name()=''link'' and not(@rel)]/@href") (Either (& $ax "*[local-name()=''link'' and @rel=''alternate'' and @type=''text/html'']/@href") (& $ax "*[local-name()=''link''][1]/@href")))))"
+            atomid = "@trim($(& $ax "*[local-name()=''id'']"))"
+            pub = "@formatDateTime($(Either (& $rx 'pubDate') (Either (& $ax "*[local-name()=''published'']") (& $ax "*[local-name()=''updated'']"))), 'yyyy-MM-ddTHH:mm:ssZ')"
+            description = "@$(Either (& $rx 'description') (Either (& $ax "*[local-name()=''summary'']") (& $ax "*[local-name()=''content'']")))" } } }
 $rsc['Marker'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Items'); inputs = "@coalesce(first(body('Items'))?['pub'], '')" }
 # Changed only when the newest item is later than the stored marker: the feed's CDN serves stale copies at random
 # (observed 2026-11-22: a copy built 24 Sep and one built 27 Oct), and a stale copy must neither re-run nor move the marker back.
 $rsc['Changed_page'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Marker'); inputs = "@and(not(equals(outputs('Marker'), '')), greater(ticks(outputs('Marker')), ticks(if(equals(coalesce(items('Each_feed')?['crdr_lastmarker'], ''), ''), '1900-01-01T00:00:00Z', items('Each_feed')?['crdr_lastmarker']))))" }
 $link = "item()?['link']"
-$lastSeg = "last(split(if(endsWith($link, '/'), substring($link, 0, sub(length($link), 1)), $link), '/'))"
+# Profile keywords (ADR 0028), as engine Test-FeedFilter: include on the title (titleOnly) or title and text, exclude on
+# title and link; lower-case contains() through an XPath over the keyword list, as the release-note collector does.
+function Add-KeywordFilter([Collections.Specialized.OrderedDictionary]$actions, [string]$after, [string]$from, [string]$titleExpr, [string]$textExpr, [string]$linkExpr) {
+    $actions['Include_words'] = [ordered]@{ type = 'Compose'; runAfter = (After $after); inputs = "@xml(concat('<k><w>', toLower(join(coalesce(outputs('Profile')?['include'], json('[]')), '</w><w>')), '</w></k>'))" }
+    $actions['Exclude_words'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Include_words'); inputs = "@xml(concat('<k><w>', toLower(join(coalesce(outputs('Profile')?['exclude'], json('[]')), '</w><w>')), '</w></k>'))" }
+    $hay = "if(equals(outputs('Profile')?['titleOnly'], true), $titleExpr, concat($titleExpr, ' ', $textExpr))"
+    $hit = { param($words, $text) "int(xpath(outputs('$words'), concat('count(/k/w[string-length(.) > 0 and contains(''', replace(toLower($text), '''', ' '), ''', .)])')))" }
+    $inc = "or(empty(coalesce(outputs('Profile')?['include'], json('[]'))), greater($(& $hit 'Include_words' $hay), 0))"
+    $exc = "equals($(& $hit 'Exclude_words' "concat($titleExpr, ' ', $linkExpr)"), 0)"
+    $actions['Kept'] = [ordered]@{ type = 'Query'; runAfter = (After 'Exclude_words'); inputs = @{ from = $from; where = "@and($inc, $exc)" } }
+}
+Add-KeywordFilter $rsc 'Changed_page' "@if(outputs('Changed_page'), body('Items'), json('[]'))" "item()?['title']" "coalesce(item()?['description'], '')" "item()?['link']"
+# Slug from the last slugSegments segments (default 1) of the Atom entry id, else of the link (engine Get-SlugSource).
+$slugFrom = "if(empty(item()?['atomid']), $link, item()?['atomid'])"
+$parts = "split(if(endsWith($slugFrom, '/'), substring($slugFrom, 0, sub(length($slugFrom), 1)), $slugFrom), '/')"
+$lastSegs = "join(skip($parts, max(0, sub(length($parts), int(coalesce(outputs('Profile')?['slugSegments'], 1))))), '-')"
 # Staged so no single expression passes the 8,192-character limit: the slug is worked out once per item here.
-$rsc['Slugged'] = [ordered]@{ type = 'Select'; runAfter = (After 'Changed_page'); inputs = @{ from = "@if(outputs('Changed_page'), body('Items'), json('[]'))"; select = [ordered]@{
-            title = "@item()?['title']"; link = "@$link"; pub = "@item()?['pub']"; description = "@item()?['description']"; slug = "@$(Slug $lastSeg)" } } }
+$rsc['Slugged'] = [ordered]@{ type = 'Select'; runAfter = (After 'Kept'); inputs = @{ from = "@body('Kept')"; select = [ordered]@{
+            title = "@item()?['title']"; link = "@$link"; pub = "@item()?['pub']"; description = "@item()?['description']"; slug = "@$(Slug $lastSegs)" } } }
 $rExt = "concat(items('Each_feed')?['crdr_key'], '-', item()?['slug'])"
 $rCut = "substring($rExt, 0, min(100, length($rExt)))"
 $rExtT = "if(endsWith($rCut, '-'), substring($rCut, 0, sub(length($rCut), 1)), $rCut)"   # engine New-ExternalId trims a '-' left by the cut
@@ -520,9 +558,61 @@ $rsc['Shaped'] = [ordered]@{ type = 'Select'; runAfter = (After 'Slugged'); inpu
             horizon = $hz.future; keydate = "@item()?['pub']"; datelabel = "@$(Trunc "concat(coalesce(outputs('Profile')?['label'], 'Feed'), ' · published')" 100)"; actionrequired = $false
             url = "@$link"; lastchanged = "@item()?['pub']"; snapshot = "@$(Trunc 'string(item())' 100000)" } } }
 $rsc['Shape'] = [ordered]@{ type = 'Query'; runAfter = (After 'Shaped'); inputs = @{ from = "@body('Shaped')"; where = '@true' } }
-Add-UpsertAndLog $rsc 'Shape' $src.feed 'Shape' $feedFilter $feedCreate
+# ADR 0028: regulatory feeds set nature and jurisdiction from the profile when a signal is created (blogs leave both empty).
+$profileCreate = [ordered]@{ 'item/crdr_feed@odata.bind' = "@concat('/crdr_feeds(', items('Each_feed')?['crdr_feedid'], ')')"
+    'item/crdr_nature' = "@if(empty(coalesce(outputs('Profile')?['nature'], '')), null, $(JsonLit $natOptFeed)?[outputs('Profile')?['nature']])"
+    'item/crdr_jurisdiction' = "@coalesce(outputs('Profile')?['jurisdiction'], '')" }
+Add-UpsertAndLog $rsc 'Shape' $src.feed 'Shape' $feedFilter $profileCreate
 Add-FeedLoop $rs $feedKind.rss $rsc "if(outputs('Changed_page'), outputs('Marker'), coalesce(items('Each_feed')?['crdr_lastmarker'], ''))" 'feed'
-$flows['CollectRssFeeds'] = New-Flow 'Change Radar: collect the active RSS feeds (crdr_feed kind rss), such as the Copilot Studio blog: one informational signal per item, dated by publication (ADR 0014).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('25') }) $rs
+$flows['CollectRssFeeds'] = New-Flow 'Change Radar: collect the active RSS and Atom feeds (crdr_feed kind rss), such as the Copilot Studio blog or legislation.gov.uk: one informational signal per item, dated by publication, kept by the profile keywords (ADR 0014, ADR 0028).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('25') }) $rs
+
+# ---------- JSON feeds (ADR 0028: Publications Office SPARQL, Federal Register API; spike T14) ----------
+# Mirrors engine Get-FeedRequestUrl and Get-JsonSignals. The response is wrapped as {"r": ...} and turned into XML, so the
+# profile's dotted paths (items, fields) become XPath steps: WDL can't follow a path held in data any other way.
+# No marker gating: an act can be added to the source later with an older date, so every run reads the sinceDays window
+# and the upsert writes only what is new or changed. A collector never deletes, so an empty answer only delays signals.
+$js = [ordered]@{}
+Add-FeedConfig $js
+$jsc = [ordered]@{}
+$jsc['Profile'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@json(coalesce(items('Each_feed')?['crdr_profile'], '{}'))" }
+$jsc['Since'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Profile'); inputs = "@formatDateTime(addDays(utcNow(), mul(-1, int(coalesce(outputs('Profile')?['sinceDays'], 90)))), 'yyyy-MM-dd')" }
+$jq = "replace(replace(coalesce(outputs('Profile')?['query'], ''), '{since}', outputs('Since')), '{celex}', coalesce(outputs('Profile')?['celex'], ''))"
+$jsc['Request_url'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Since'); inputs = "@concat(replace(items('Each_feed')?['crdr_url'], '{since}', outputs('Since')), if(empty(outputs('Profile')?['query']), '', encodeUriComponent($jq)))" }
+$jsc['Get_page'] = [ordered]@{ type = 'Http'; runAfter = (After 'Request_url'); inputs = [ordered]@{ method = 'GET'; uri = "@outputs('Request_url')"; headers = [ordered]@{ 'User-Agent' = $userAgent; Accept = 'application/json, application/sparql-results+json' } } }
+# The body is parsed JSON, plain text, or {"$content-type", "$content"} (base64) for a media type the HTTP action doesn't
+# treat as JSON, such as application/sparql-results+json: each is turned back into JSON text.
+$jsc['Raw'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@if(startsWith(string(body('Get_page')), '{""`$content-type""'), base64ToString(json(string(body('Get_page')))?['`$content']), string(body('Get_page')))" }
+# SPARQL literals carry an "xml:lang" key, which isn't a safe XML element name: it is renamed before the conversion.
+$jsc['X'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Raw'); inputs = "@xml(json(concat('{""r"":', replace(outputs('Raw'), '""xml:lang""', '""lang""'), '}')))" }
+$jBase = "concat('/r/', replace(coalesce(outputs('Profile')?['items'], ''), '.', '/'), '[', string(item()), ']/')"
+$jf = { param($name) "xpath(outputs('X'), concat('string(', $jBase, replace(coalesce(outputs('Profile')?['fields']?['$name'], ''), '.', '/'), ')'))" }
+$nbsp = "decodeUriComponent('%C2%A0')"
+$jsc['Items'] = [ordered]@{ type = 'Select'; runAfter = (After 'X'); inputs = @{ from = "@range(1, int(xpath(outputs('X'), concat('count(/r/', replace(coalesce(outputs('Profile')?['items'], ''), '.', '/'), ')'))))"; select = [ordered]@{
+            id = "@trim($(& $jf 'id'))"; title = "@trim(replace($(& $jf 'title'), $nbsp, ' '))"; date = "@trim($(& $jf 'date'))"
+            link = "@concat(coalesce(outputs('Profile')?['linkPrefix'], ''), trim($(& $jf 'link')))"
+            summary = "@concat(coalesce(outputs('Profile')?['summaryPrefix'], ''), trim(replace($(& $jf 'summary'), $nbsp, ' ')), coalesce(outputs('Profile')?['summarySuffix'], ''))" } } }
+$jsc['Changed_page'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Items'); inputs = '@true' }
+Add-KeywordFilter $jsc 'Changed_page' "@body('Items')" "item()?['title']" "item()?['summary']" "item()?['link']"
+# Engine Format-FeedDate: a date-only value stays yyyy-MM-dd; anything with a time becomes UTC yyyy-MM-ddTHH:mm:ssZ.
+$jDate = "if(equals(length(item()?['date']), 10), item()?['date'], formatDateTime(item()?['date'], 'yyyy-MM-ddTHH:mm:ssZ'))"
+# Staged so no single expression passes the 8,192-character limit (observed in pp-lab 2026-11-30): the slug is worked out
+# once per item here, as in the RSS collector.
+$jsc['Slugged'] = [ordered]@{ type = 'Select'; runAfter = (After 'Kept'); inputs = @{ from = "@body('Kept')"; select = [ordered]@{
+            title = "@item()?['title']"; date = "@item()?['date']"; link = "@item()?['link']"; summary = "@item()?['summary']"; id = "@item()?['id']"; slug = "@$(Slug "item()?['id']")" } } }
+$jExt = "concat(items('Each_feed')?['crdr_key'], '-', item()?['slug'])"
+$jCut0 = "substring($jExt, 0, min(100, length($jExt)))"
+$jCut = "if(endsWith($jCut0, '-'), substring($jCut0, 0, sub(length($jCut0), 1)), $jCut0)"   # engine New-ExternalId trims a '-' left by the cut
+$jsc['Shaped'] = [ordered]@{ type = 'Select'; runAfter = (After 'Slugged'); inputs = @{ from = "@body('Slugged')"; select = [ordered]@{
+            externalid = "@$jCut"; key = "@concat($jCut, '|', $(DateKey $jDate))"
+            title = "@$(Trunc "item()?['title']" 400)"; summary = "@$(Trunc "item()?['summary']" 20000)"; products = "@$(Trunc "items('Each_feed')?['crdr_products']" 400)"
+            horizon = $hz.future; keydate = "@$jDate"; datelabel = "@$(Trunc "concat(coalesce(outputs('Profile')?['label'], 'Feed'), ' · published')" 100)"; actionrequired = $false
+            url = "@$(Trunc "item()?['link']" 500)"; lastchanged = "@$jDate"; snapshot = "@$(Trunc 'string(item())' 100000)" } } }
+$jsc['Dates'] = [ordered]@{ type = 'Select'; runAfter = (After 'Shaped'); inputs = @{ from = "@body('Shaped')"; select = "@item()?['keydate']" } }
+$jsc['Marker'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Dates'); inputs = "@if(empty(body('Dates')), '', last(sort(body('Dates'))))" }
+$jsc['Shape'] = [ordered]@{ type = 'Query'; runAfter = (After 'Marker'); inputs = @{ from = "@body('Shaped')"; where = '@true' } }
+Add-UpsertAndLog $jsc 'Shape' $src.feed 'Shape' $feedFilter $profileCreate
+Add-FeedLoop $js $feedKind.json $jsc "if(empty(outputs('Marker')), coalesce(items('Each_feed')?['crdr_lastmarker'], ''), outputs('Marker'))" 'feed'
+$flows['CollectJsonFeeds'] = New-Flow 'Change Radar: collect the active JSON feeds (crdr_feed kind json), such as EU acts linked to the AI Act (Publications Office SPARQL) or US Federal Register AI rules: one informational regulatory signal per item, kept by the profile keywords (ADR 0028).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('45') }) $js
 
 # ---------- Web page sections (ADR 0018 Book of News, ADR 0019 Learn licensing pages; spike T11) ----------
 # Mirrors engine Get-WebSectionSignals with split/join only (WDL has no regex, and substring() fails at the end of a text):
@@ -538,7 +628,7 @@ Add-FeedConfig $ws
 $wsc = [ordered]@{}
 $wsc['Get_page'] = [ordered]@{ type = 'Http'; runAfter = @{}; inputs = [ordered]@{ method = 'GET'; uri = "@items('Each_feed')?['crdr_url']"
         # Spike T11: news.microsoft.com's firewall blocks bare requests; an honest client name with Accept headers is let through.
-        headers = [ordered]@{ 'User-Agent' = 'ChangeRadar/1.0 (signal collector)'; Accept = 'text/html,application/xhtml+xml'; 'Accept-Language' = 'en-GB,en;q=0.9' } } }
+        headers = [ordered]@{ 'User-Agent' = $userAgent; Accept = 'text/html,application/xhtml+xml'; 'Accept-Language' = 'en-GB,en;q=0.9' } } }
 $wsc['Page'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@string(body('Get_page'))" }
 $wsc['Profile'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Page'); inputs = "@json(coalesce(items('Each_feed')?['crdr_profile'], '{}'))" }
 $wsc['Marker'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Profile')
@@ -637,7 +727,7 @@ $flows['CollectWebSections'] = New-Flow 'Change Radar: collect the active web pa
 # credits a guide). Rows are rebuilt from the change log lines by position. First run of a feed: silent, as for web sections.
 $pcKind = Get-Opt 'feedkind' 'pdf_changelog'
 $monthsJson = '{"january":"01","february":"02","march":"03","april":"04","may":"05","june":"06","july":"07","august":"08","september":"09","october":"10","november":"11","december":"12"}'
-$pcUa = [ordered]@{ 'User-Agent' = 'ChangeRadar/1.0 (signal collector)'; Accept = 'application/pdf' }
+$pcUa = [ordered]@{ 'User-Agent' = $userAgent; Accept = 'application/pdf' }   # feed_user_agent (ADR 0028), as every feed collector
 $pc = [ordered]@{}
 Add-FeedConfig $pc
 $pcc = [ordered]@{}
@@ -1306,9 +1396,11 @@ $fp['Vocab'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_facetvalues'; '$
 $fp['Vocab_names'] = [ordered]@{ type = 'Select'; runAfter = (After 'Vocab'); inputs = @{ from = "@body('Vocab')?['value']"; select = "@item()?['crdr_name']" } }
 # Service health incidents are never fingerprinted (ADR 0012 addendum, 2026-11-22: no estate to match, credits saved).
 # Signals from unrated feeds are never fingerprinted (ADR 0018, ADR 0019: Book of News, licensing pages and guides).
+# ADR 0028: regulatory signals are never fingerprinted or rated, whatever their source (a hand-entered register milestone has no feed).
+$notRegulatory = "(crdr_nature eq null or crdr_nature ne $(Get-Opt 'nature' 'regulatory'))"
 $fp['Unrated_feeds'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_feeds'; '$select' = 'crdr_feedid'; '$filter' = 'crdr_unrated eq true' }) (After 'Vocab_names')
 $fp['Unrated_ids'] = [ordered]@{ type = 'Select'; runAfter = (After 'Unrated_feeds'); inputs = @{ from = "@body('Unrated_feeds')?['value']"; select = "@item()?['crdr_feedid']" } }
-$fp['Signals'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$select' = 'crdr_signalid,crdr_externalid,crdr_title,crdr_products,crdr_summary,crdr_lastchanged,crdr_fingerprintedon,_crdr_feed_value'; '$filter' = "statecode eq 0 and crdr_source ne $(Get-Opt 'signalsource' 'graph_health')" }) (After 'Unrated_ids') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$fp['Signals'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$select' = 'crdr_signalid,crdr_externalid,crdr_title,crdr_products,crdr_summary,crdr_lastchanged,crdr_fingerprintedon,_crdr_feed_value'; '$filter' = "statecode eq 0 and crdr_source ne $(Get-Opt 'signalsource' 'graph_health') and $notRegulatory" }) (After 'Unrated_ids') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
 $fp['To_do'] = [ordered]@{ type = 'Query'; runAfter = (After 'Signals'); inputs = @{ from = "@body('Signals')?['value']"
         where = "@and(not(contains(body('Unrated_ids'), coalesce(item()?['_crdr_feed_value'], ''))), or(empty(body('Id_list')), contains(body('Id_list'), item()?['crdr_externalid'])), or(empty(item()?['crdr_fingerprintedon']), greater(ticks(coalesce(item()?['crdr_lastchanged'], '1900-01-01T00:00:00Z')), ticks(item()?['crdr_fingerprintedon']))))" } }
 $es2 = [ordered]@{}
@@ -1719,7 +1811,7 @@ $themeList = JsonLit @(Import-Csv (Join-Path $PSScriptRoot '..' '..' '..' 'seed'
 $as['Unrated_feeds'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_feeds'; '$select' = 'crdr_feedid'; '$filter' = 'crdr_unrated eq true' }) (After 'Rows')
 $as['Unrated_ids'] = [ordered]@{ type = 'Select'; runAfter = (After 'Unrated_feeds'); inputs = @{ from = "@body('Unrated_feeds')?['value']"; select = "@item()?['crdr_feedid']" } }
 $as['Rate_list'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$select' = 'crdr_signalid,crdr_title,crdr_products,crdr_summary,crdr_horizon,crdr_keydate,crdr_lastchanged,crdr_ratedon,_crdr_feed_value'
-        '$filter' = "statecode eq 0 and crdr_source ne $(Get-Opt 'signalsource' 'graph_health')" }) (After 'Unrated_ids') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+        '$filter' = "statecode eq 0 and crdr_source ne $(Get-Opt 'signalsource' 'graph_health') and $notRegulatory" }) (After 'Unrated_ids') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
 $rk = "item()?['crdr_keydate']"
 $inScope = "or(contains(outputs('Signal_ids'), item()?['crdr_signalid']), equals(item()?['crdr_horizon'], $($hz.now)), equals(item()?['crdr_horizon'], $($hz.imminent)), and(not(empty($rk)), greaterOrEquals(ticks(startOfDay($rk)), ticks(startOfDay(utcNow()))), lessOrEquals(ticks(startOfDay($rk)), ticks(addDays(startOfDay(utcNow()), 183)))))"
 $stale = "or(empty(item()?['crdr_ratedon']), greater(ticks(coalesce(item()?['crdr_lastchanged'], '1900-01-01T00:00:00Z')), ticks(item()?['crdr_ratedon'])))"
@@ -1877,8 +1969,11 @@ function WatchNorm([string]$expr) {
 # 1. Signal events, from new version rows (message 1 = added).
 $ver = [ordered]@{}
 $sv = & $tb '_crdr_signal_value'
-$ver['Signal'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@$sv"; '$select' = 'crdr_externalid,crdr_title,crdr_source,crdr_horizon,crdr_summary,crdr_products,crdr_watched,_crdr_watch_value' })
-$ver['Changed'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Signal'); inputs = "@toLower(coalesce($(& $tb 'crdr_changedfields'), ''))" }
+$ver['Signal'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@$sv"; '$select' = 'crdr_externalid,crdr_title,crdr_source,crdr_horizon,crdr_summary,crdr_products,crdr_watched,_crdr_watch_value,crdr_nature,crdr_jurisdiction,crdr_datelabel,crdr_keydate' })
+# ADR 0028 (engine Get-RecordEvents derive-reg-01 to 04, Get-WatchEvents we-09): a regulatory signal raises no signal or
+# watch events, so its change list is empty and so is its watch text. A new one raises regulatory.new instead (below).
+$isRegulatory = "equals(body('Signal')?['crdr_nature'], $(Get-Opt 'nature' 'regulatory'))"
+$ver['Changed'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Signal'); inputs = "@if($isRegulatory, '', toLower(coalesce($(& $tb 'crdr_changedfields'), '')))" }
 $isHealth = "equals(body('Signal')?['crdr_source'], $(Get-Opt 'signalsource' 'graph_health'))"
 $sigPayload = { [ordered]@{ externalId = "@body('Signal')?['crdr_externalid']"; title = "@body('Signal')?['crdr_title']"; source = "@$(JsonLit $sigSrcName)?[string(body('Signal')?['crdr_source'])]"; estate = $null; changedFields = "@outputs('Changed')" } }
 $sigName = { param($t) "concat('$t | ', body('Signal')?['crdr_externalid'], ' | ', body('Signal')?['crdr_title'])" }
@@ -1895,6 +1990,12 @@ $updated['If_key_change'] = [ordered]@{ type = 'If'; runAfter = @{}; expression 
 $res = [ordered]@{}; Add-Actions $res (New-EventActions 'Raise_resolved' @{} 'incident.resolved' $sv $null $null (& $sigPayload) (& $sigCorr 'incident.resolved') (& $sigName 'incident.resolved'))
 $updated['If_resolved'] = [ordered]@{ type = 'If'; runAfter = (After 'If_key_change'); expression = @{ equals = @("@and($isHealth, contains(outputs('Changed'), 'horizon;'), equals(body('Signal')?['crdr_horizon'], $($hz.future)))", $true) }; actions = $res; else = @{ actions = @{} } }
 $ver['Created_or_updated'] = [ordered]@{ type = 'If'; runAfter = (After 'Changed'); expression = @{ equals = @("@outputs('Changed')", 'created') }; actions = $created; else = @{ actions = $updated } }
+# ADR 0028 step 8 (engine Get-RecordEvents derive-reg-01, 03, 04): a new regulatory signal raises regulatory.new only.
+# Its name's last part is the date label with the date written out (engine Format-RegulatoryDate), for the digest line.
+$regNew = [ordered]@{}
+$regPayload = [ordered]@{ externalId = "@body('Signal')?['crdr_externalid']"; title = "@body('Signal')?['crdr_title']"; source = "@$(JsonLit $sigSrcName)?[string(body('Signal')?['crdr_source'])]"; estate = $null; jurisdiction = "@body('Signal')?['crdr_jurisdiction']" }
+Add-Actions $regNew (New-EventActions 'Raise_regulatory_new' @{} 'regulatory.new' $sv $null $null $regPayload (& $sigCorr 'regulatory.new') "concat('regulatory.new | ', body('Signal')?['crdr_externalid'], ' | ', body('Signal')?['crdr_title'], ' | ', coalesce(body('Signal')?['crdr_jurisdiction'], ''), ' | ', $(RegulatoryDated "body('Signal')?['crdr_datelabel']" "body('Signal')?['crdr_keydate']"))")
+$ver['If_regulatory_new'] = [ordered]@{ type = 'If'; runAfter = (After 'Created_or_updated'); expression = @{ equals = @("@and($isRegulatory, equals(toLower(coalesce($(& $tb 'crdr_changedfields'), '')), 'created'))", $true) }; actions = $regNew; else = @{ actions = @{} } }
 # ---------- Watch list (ADR 0015; engine ChangeRadar.Watch Get-WatchEvents) ----------
 # After the signal events. Watched: a change (not the create) raises watch.updated. Not watched and never matched: the
 # first active watch by name that matches puts it on the watch list (watched, watch link, watched on) and raises
@@ -1902,8 +2003,8 @@ $ver['Created_or_updated'] = [ordered]@{ type = 'If'; runAfter = (After 'Changed
 # Text: the title plus the readable summary, normalised as the engine does (WatchNorm); ignore phrases removed first.
 $watchSet = 'crdr_watchs'   # entity set name as Dataverse makes it (no 'es'; checked in pp-lab metadata 2026-11-23)
 $wSig = "body('Signal')"
-Add-Actions $ver (New-ReadableActions "coalesce(${wSig}?['crdr_summary'], '')" @{ breaks = 'Watch_breaks'; parts = 'Watch_parts'; decoded = 'Watch_decoded'; readable = 'Watch_readable' } (After 'Created_or_updated'))
-$ver['Watch_text'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Watch_readable'); inputs = "@$(WatchNorm "concat(coalesce(${wSig}?['crdr_title'], ''), ' ', outputs('Watch_readable'))")" }
+Add-Actions $ver (New-ReadableActions "coalesce(${wSig}?['crdr_summary'], '')" @{ breaks = 'Watch_breaks'; parts = 'Watch_parts'; decoded = 'Watch_decoded'; readable = 'Watch_readable' } (After 'If_regulatory_new'))
+$ver['Watch_text'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Watch_readable'); inputs = "@if($isRegulatory, ' ', $(WatchNorm "concat(coalesce(${wSig}?['crdr_title'], ''), ' ', outputs('Watch_readable'))"))" }
 $ver['Init_watch_text'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Watch_text'); inputs = @{ variables = @(@{ name = 'WatchText'; type = 'string'; value = "@outputs('Watch_text')" }) } }
 $ver['Init_matched_id'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_watch_text'); inputs = @{ variables = @(@{ name = 'MatchedWatchId'; type = 'string'; value = '' }) } }
 $ver['Init_matched_name'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_matched_id'); inputs = @{ variables = @(@{ name = 'MatchedWatchName'; type = 'string'; value = '' }) } }
@@ -2022,7 +2123,23 @@ Add-Actions $raise (New-EventActions 'Raise_deadline' @{} 'deadline.approaching'
 $due['If_not_raised'] = [ordered]@{ type = 'If'; runAfter = (After 'Already_raised'); expression = @{ equals = @("@empty(body('Already_raised')?['value'])", $true) }; actions = $raise; else = @{ actions = @{} } }
 $dl['If_due'] = [ordered]@{ type = 'If'; runAfter = (After 'Deadline_corr'); expression = @{ equals = @("@and(equals(body('Deadline_signal')?['crdr_actionrequired'], true), contains(body('Days_list'), string(outputs('Days_left'))))", $true) }; actions = $due; else = @{ actions = @{} } }
 $dlActions['Each_deadline_signal'] = [ordered]@{ type = 'Foreach'; foreach = "@union(body('Open_signal_ids'), body('Open_signal_ids'))"; runAfter = (After 'Open_signal_ids'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $dl }
-$flows['RaiseDeadlineEvents'] = New-Flow 'Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011).' (Recurrence 'Day' 1 @{ hours = @('7') }) $dlActions
+# ADR 0028 step 8 (engine Test-RegulatoryDate): regulatory.date for a pending register provision, known by the label only the
+# register reader writes ('Applies from · EYW register'), whose applies-from date is deadline_days away. No exposures: it is for
+# awareness. Once per signal, day count and day. Only regulatory signals dated today or later are read.
+$dlActions['Register_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$select' = 'crdr_signalid,crdr_externalid,crdr_datelabel,crdr_keydate'
+        '$filter' = "@concat('crdr_nature eq $(Get-Opt 'nature' 'regulatory') and crdr_keydate ge ', formatDateTime(utcNow(), 'yyyy-MM-dd'))" }) (After 'Each_deadline_signal' $allStates)
+$rs = "items('Each_register_row')"
+$rd = [ordered]@{}
+$rd['Reg_days_left'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@div(sub(ticks(startOfDay(${rs}?['crdr_keydate'])), ticks(startOfDay(utcNow()))), 864000000000)" }
+$rd['Reg_corr'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Reg_days_left'); inputs = "@concat('regulatory.date|', ${rs}?['crdr_signalid'], '|', string(outputs('Reg_days_left')), '|', formatDateTime(utcNow(), 'yyyy-MM-dd'))" }
+$regDue = [ordered]@{}
+$regDue['Reg_already_raised'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_events'; '$select' = 'crdr_eventid'; '$top' = 1; '$filter' = "@concat('crdr_correlationid eq ''', outputs('Reg_corr'), '''')" })
+$regRaise = [ordered]@{}
+Add-Actions $regRaise (New-EventActions 'Raise_regulatory_date' @{} 'regulatory.date' "${rs}?['crdr_signalid']" $null $null ([ordered]@{ externalId = "@${rs}?['crdr_externalid']"; estate = 'live'; daysLeft = "@outputs('Reg_days_left')" }) "outputs('Reg_corr')" "concat('regulatory.date | ', ${rs}?['crdr_externalid'], ' | ', string(outputs('Reg_days_left')), ' days')")
+$regDue['If_reg_not_raised'] = [ordered]@{ type = 'If'; runAfter = (After 'Reg_already_raised'); expression = @{ equals = @("@empty(body('Reg_already_raised')?['value'])", $true) }; actions = $regRaise; else = @{ actions = @{} } }
+$rd['If_reg_due'] = [ordered]@{ type = 'If'; runAfter = (After 'Reg_corr'); expression = @{ equals = @("@and(equals(string(${rs}?['crdr_datelabel']), 'Applies from · EYW register'), contains(body('Days_list'), string(outputs('Reg_days_left'))))", $true) }; actions = $regDue; else = @{ actions = @{} } }
+$dlActions['Each_register_row'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Register_rows')?['value']"; runAfter = (After 'Register_rows'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $rd }
+$flows['RaiseDeadlineEvents'] = New-Flow 'Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011), and regulatory.date for pending register provisions whose applies-from date is deadline_days away (ADR 0028).' (Recurrence 'Day' 1 @{ hours = @('7') }) $dlActions
 
 # 5. Dispatcher: new event -> one queued crdr_handlerrun per matching enabled subscription (live events only).
 $dpB = { param($c) "triggerOutputs()?['body/$c']" }
@@ -2122,7 +2239,7 @@ $nt['Event'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_events'; recordId = 
 $nt['Type'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Event'); inputs = "@${evNameJ}?[string(body('Event')?['crdr_eventtype'])]" }
 $nt['Payload'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Type'); inputs = "@json(coalesce(body('Event')?['crdr_payloadjson'], '{}'))" }
 $nsid = "coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000')"  # no signal: asset.modelchanged
-$nt['Signal'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$top' = 1; '$select' = 'crdr_externalid,crdr_title,crdr_products,crdr_keydate,crdr_url'; '$expand' = 'crdr_feed($select=crdr_profile)'; '$filter' = "@concat('crdr_signalid eq ', $nsid)" }) (After 'Payload')
+$nt['Signal'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$top' = 1; '$select' = 'crdr_externalid,crdr_title,crdr_products,crdr_keydate,crdr_url,crdr_jurisdiction,crdr_datelabel'; '$expand' = 'crdr_feed($select=crdr_profile)'; '$filter' = "@concat('crdr_signalid eq ', $nsid)" }) (After 'Payload')
 $nt['Assessment_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assessments'; '$top' = 1; '$select' = 'crdr_assessmentid,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount,crdr_recommendedaction'
         '$filter' = "@if(empty(body('Event')?['_crdr_assessment_value']), concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource'), concat('crdr_assessmentid eq ', body('Event')?['_crdr_assessment_value']))" }) (After 'Signal')
 $nt['Asset_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_exposures'; '$select' = '_crdr_asset_value'; '$expand' = 'crdr_asset($select=crdr_name)'
@@ -2175,6 +2292,22 @@ $watchFields = [ordered]@{
 }
 foreach ($k in $watchFields.Keys) { $nt['Fields'].inputs[$k] = "@if($wm, $($watchFields[$k][0]), if($wu, $($watchFields[$k][1]), $($nt['Fields'].inputs[$k].Substring(1))))" }
 $nt['Fields'].inputs['links']['app'] = "@if($mc, concat($appBase, '&pagetype=entityrecord&etn=crdr_asset&id=', string(${P}?['assetId'])), $($nt['Fields'].inputs['links']['app'].Substring(1)))"
+# ADR 0028 step 8 (engine Get-AlertCard): regulatory change, for awareness. Leads with the date label, names the instrument (in
+# the title) and jurisdiction, links the primary source, lists no assets; the footer carries the claim-limits line.
+$isReg = "startsWith($t, 'regulatory.')"; $regDate = "equals($t, 'regulatory.date')"
+$rs1 = "first(body('Signal')?['value'])"
+$regDated = RegulatoryDated "${rs1}?['crdr_datelabel']" "${rs1}?['crdr_keydate']"
+$regJur = "if(empty(${rs1}?['crdr_jurisdiction']), '', concat(' Jurisdiction: ', ${rs1}?['crdr_jurisdiction'], '.'))"
+$regTitle = "coalesce($title, '')"
+$regTitleNoStop = "if(endsWith($regTitle, '.'), substring($regTitle, 0, max(0, sub(length($regTitle), 1))), $regTitle)"
+$regFields = [ordered]@{
+    heading = "if($regDate, concat($regDated, ' · in ', string(${P}?['daysLeft']), ' days'), concat('Regulatory change: ', $regTitle))"
+    why     = "if($regDate, concat($regTitleNoStop, '.', $regJur), concat($regDated, '.', $regJur))"
+    assets  = "json('[]')"
+    more    = '0'
+    action  = "'Read it at its primary source.'"
+}
+foreach ($k in $regFields.Keys) { $nt['Fields'].inputs[$k] = "@if($isReg, $($regFields[$k]), $($nt['Fields'].inputs[$k].Substring(1)))" }
 $f = "outputs('Fields')"
 function Fact([string]$title, [string]$valueExpr) { "addProperty(addProperty(json('{}'), 'title', '$title'), 'value', $valueExpr)" }
 function OpenUrl([string]$title, [string]$urlExpr) { "addProperty(addProperty(addProperty(json('{}'), 'type', 'Action.OpenUrl'), 'title', '$title'), 'url', $urlExpr)" }
@@ -2188,7 +2321,7 @@ $nt['Card'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Fields'); inputs 
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['heading']"; weight = 'Bolder'; size = 'Medium'; wrap = $true }
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['why']"; wrap = $true }
             [ordered]@{ type = 'FactSet'; facts = "@union(createArray($(Fact 'Key date' "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])")), $affectedFact)" }
-            [ordered]@{ type = 'TextBlock'; text = 'Recommended action'; weight = 'Bolder'; spacing = 'Medium' }
+            [ordered]@{ type = 'TextBlock'; text = "@$(AlertActionTitle $t)"; weight = 'Bolder'; spacing = 'Medium' }
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['action']"; wrap = $true }
             [ordered]@{ type = 'TextBlock'; text = "@$footer"; isSubtle = $true; size = 'Small'; wrap = $true })
         actions = "@if(equals(${f}?['links']?['source'], ''), createArray($(OpenUrl 'Open in Change Radar' "${f}?['links']?['app']")), createArray($(OpenUrl 'Open in Change Radar' "${f}?['links']?['app']"), $(OpenUrl 'Open source' "${f}?['links']?['source']")))" } }
@@ -2209,7 +2342,7 @@ $flows['NotifyTeams'] = New-Flow 'Change Radar handler Notify-Teams: post the sp
 
 # Notify-Email (engine Get-AlertEmail): the same fields as an HTML email to each email: entry. Ships off.
 $ne = [ordered]@{}; foreach ($k in $alertCore.Keys) { $ne[$k] = $alertCore[$k] }
-$ne['Email_html'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Fields'); inputs = "@$(EmailHtml $f $footer)" }
+$ne['Email_html'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Fields'); inputs = "@$(EmailHtml $f $footer (AlertActionTitle $t))" }
 Add-Delivery $ne (After 'Email_html') @('email') 'email' (EmailSend "string(${f}?['heading'])" "outputs('Email_html')") $emailErr (LogAlertOnSent (Get-Opt 'alertchannel' 'email'))
 $ne['Mark_run'] = MarkRun 'Delivery'
 # Handler template (ADR 0023): the contract every handler keeps, as a starting point for your own (docs/extend.md).
@@ -2242,7 +2375,7 @@ function New-DigestActions([string]$handler, [bool]$email) {
     Add-DestinationActions $dg "first(body('Config_destinations'))?['crdr_value']" "first(body('Config_recipient'))?['crdr_value']" $destRunAfter
     $dg['Queued'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_handlerruns'; '$select' = 'crdr_handlerrunid,crdr_name'; '$expand' = 'crdr_event($select=crdr_eventtype,crdr_name)'
             '$filter' = "crdr_outcome eq $(Get-Opt 'handleroutcome' 'queued') and startswith(crdr_name,'$handler |')" }) (After 'Destinations') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
-    $sections = @(@('watch.matched', 'Added to your watch list'), @('watch.updated', 'Watched items updated'), @('signal.new', 'New signals'), @('signal.changed', 'Changed signals'), @('exposure.found', 'Newly exposed assets'), @('assessment.rated', 'New or changed ratings'), @('asset.modelchanged', 'Model changes'))
+    $sections = @(@('watch.matched', 'Added to your watch list'), @('watch.updated', 'Watched items updated'), @('signal.new', 'New signals'), @('signal.changed', 'Changed signals'), @('exposure.found', 'Newly exposed assets'), @('assessment.rated', 'New or changed ratings'), @('asset.modelchanged', 'Model changes'), @('regulatory.new', 'Regulatory change, for awareness'))
     $prevD = 'Queued'; $sectionExprs = @()
     foreach ($sec in $sections) {
         $key = $sec[0].Replace('.', '_')
@@ -2261,12 +2394,14 @@ function New-DigestActions([string]$handler, [bool]$email) {
         $dg["Unique_$key"] = [ordered]@{ type = 'Compose'; runAfter = (After "Lines_$key"); inputs = "@union(body('Lines_$key'), body('Lines_$key'))" }
         $prevD = "Unique_$key"
         $u = "outputs('Unique_$key')"
+        # Engine Get-DigestSectionNote: the Regulatory change block ends with the claim-limits line (ADR 0028).
+        $secNote = if ($sec[0] -like 'regulatory.*') { $RegulatoryClaim } else { '' }
         if ($email) {
             $dg["Html_$key"] = [ordered]@{ type = 'Select'; runAfter = (After $prevD); inputs = @{ from = "@$u"; select = "@$(HtmlEsc 'item()')" } }
             $prevD = "Html_$key"
-            $sectionExprs += "if(empty($u), '', concat('<p><strong>$($sec[1]) (', string(length($u)), ')</strong><br>', join(take(body('Html_$key'), 10), '<br>'), if(greater(length($u), 10), concat('<br>- and ', string(sub(length($u), 10)), ' more'), ''), '</p>'))"
+            $sectionExprs += "if(empty($u), '', concat('<p><strong>$($sec[1]) (', string(length($u)), ')</strong><br>', join(take(body('Html_$key'), 10), '<br>'), if(greater(length($u), 10), concat('<br>- and ', string(sub(length($u), 10)), ' more'), ''), $(if ($secNote) { "'<br><em>$secNote</em>', " })'</p>'))"
         } else {
-            $sectionExprs += "if(empty($u), '', concat('**$($sec[1]) (', string(length($u)), ')**', $nl, join(take($u, 10), $nl), if(greater(length($u), 10), concat($nl, '- and ', string(sub(length($u), 10)), ' more'), ''), $nl, $nl))"
+            $sectionExprs += "if(empty($u), '', concat('**$($sec[1]) (', string(length($u)), ')**', $nl, join(take($u, 10), $nl), if(greater(length($u), 10), concat($nl, '- and ', string(sub(length($u), 10)), ' more'), ''), $(if ($secNote) { "$nl, '_${secNote}_', " })$nl, $nl))"
         }
     }
     $appCfg = "coalesce(first(body('Config_app'))?['crdr_value'], '')"

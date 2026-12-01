@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{3063c2ed-87e6-f111-84ea-002248db5401}" Name="Change Radar: collect RSS feeds" Description="Change Radar: collect the active RSS feeds (crdr_feed kind rss), such as the Copilot Studio blog: one informational signal per item, dated by publication (ADR 0014)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{3063c2ed-87e6-f111-84ea-002248db5401}" Name="Change Radar: collect RSS feeds" Description="Change Radar: collect the active RSS and Atom feeds (crdr_feed kind rss), such as the Copilot Studio blog or legislation.gov.uk: one informational signal per item, dated by publication, kept by the profile keywords (ADR 0014, ADR 0028)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarcollectRSSfeeds-3063C2ED-87E6-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: collect RSS feeds" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: collect the active RSS feeds (crdr_feed kind rss), such as the Copilot Studio blog: one informational signal per item, dated by publication (ADR 0014)." />
+    <Description languagecode="1033" description="Change Radar: collect the active RSS and Atom feeds (crdr_feed kind rss), such as the Copilot Studio blog or legislation.gov.uk: one informational signal per item, dated by publication, kept by the profile keywords (ADR 0014, ADR 0028)." />
   </Descriptions>
 </Workflow>

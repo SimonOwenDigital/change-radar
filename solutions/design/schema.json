@@ -14,7 +14,7 @@
   },
   "choices": {
     "signalsource":      ["graph_mc", "graph_health", "roadmap", "blog", "community_archive", "manual", "feed"],
-    "feedkind":          ["learnpage_tables", "learnpage_sections", "rss", "webpage_sections", "pdf_changelog"],
+    "feedkind":          ["learnpage_tables", "learnpage_sections", "rss", "webpage_sections", "pdf_changelog", "json"],
     "horizonrule":       ["lifecycle", "released", "published"],
     "horizon":           ["now", "imminent", "future"],
     "facet":             ["product", "resource_type", "connector", "capability", "auth_mode", "harness", "setting", "environment_type", "model"],
@@ -25,10 +25,10 @@
     "exposurestatus":    ["new", "confirmed", "dismissed", "unmatched", "system"],
     "impacttype":        ["risk", "opportunity", "risk_and_opportunity"],
     "impact":            ["none", "low", "medium", "high", "critical"],
-    "nature":            ["breaking", "deprecation", "behaviour_change", "new_capability", "licensing", "incident", "informational"],
+    "nature":            ["breaking", "deprecation", "behaviour_change", "new_capability", "licensing", "incident", "informational", "regulatory"],
     "rulerole":          ["scope", "trigger", "setting"],
     "rulecondition":     ["any", "setting_absent"],
-    "eventtype":         ["signal.new", "signal.changed", "incident.opened", "incident.resolved", "exposure.found", "assessment.rated", "deadline.approaching", "idea.enabled", "asset.modelchanged", "watch.matched", "watch.updated"],
+    "eventtype":         ["signal.new", "signal.changed", "incident.opened", "incident.resolved", "exposure.found", "assessment.rated", "deadline.approaching", "idea.enabled", "asset.modelchanged", "watch.matched", "watch.updated", "regulatory.new", "regulatory.date"],
     "alertchannel":      ["teams_channel", "teams_chat", "email_digest", "email"],
     "accesstier":        ["full", "reader", "maker", "public"],
     "handleroutcome":    ["succeeded", "skipped_duplicate", "failed", "queued"],
@@ -66,7 +66,8 @@
         { "name": "feed", "type": "lookup", "target": "feed", "cascade": "referential", "description": "The feed that collected this signal when source is feed (ADR 0014)" },
         { "name": "watched", "type": "bool", "description": "On the watch list: changes to it raise watch.updated. Set by a matching watch, or by hand (ADR 0015)" },
         { "name": "watch", "type": "lookup", "target": "watch", "cascade": "referential", "description": "The watch topic that put it on the watch list; empty when watched by hand (ADR 0015)" },
-        { "name": "watchedon", "type": "datetime", "description": "When a watch topic put it on the watch list (ADR 0015)" }
+        { "name": "watchedon", "type": "datetime", "description": "When a watch topic put it on the watch list (ADR 0015)" },
+        { "name": "jurisdiction", "type": "string", "maxLength": 20, "description": "EU, UK or US for regulatory signals, from the feed profile (ADR 0028); empty for other signals" }
       ],
       "alternateKeys": [ { "name": "source_externalid", "columns": ["source", "externalid"] } ]
     },

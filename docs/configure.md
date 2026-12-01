@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform admin
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -31,6 +31,7 @@ breaks: none
 | `poll_hours_roadmap` | `24` | Roadmap poll interval (the roadmap flow runs daily at 05:00 UTC) |
 | `horizon_now_days` | `14` | Message Center posts with an action-required date within this many days (or past) are Now (ADR 0007) |
 | `horizon_imminent_days` | `90` | Message Center posts with an action-required date within this many days are Imminent (ADR 0007) |
+| `feed_user_agent` | *(not set)* | The User-Agent the feed collectors send. legislation.gov.uk's fair use policy requires one that names you and gives contact details, for example `ExampleOrg-ChangeRadar (it-team@example.org)`. Without this row the collectors send `change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)`. Set it before switching on the UK feed (ADR 0028) |
 | `graph_services` | `Power Apps;Power Apps in Microsoft 365;Microsoft Power Automate;Microsoft Power Automate in Microsoft 365;Microsoft Copilot (Power Platform);Microsoft Dataverse;Power Platform;Power Pages;Microsoft Copilot (Microsoft 365);Dynamics 365 Apps` | Graph service names (exact, semicolon-separated) whose service health issues and Message Center posts are collected. Copilot Studio appears as Microsoft Copilot (Power Platform) |
 | `horizon_recent_days` | `30` | Message Center "plan for change" posts published within this many days are Imminent (ADR 0007, amended) |
 | `horizon_roadmap_days` | `45` | Roadmap items still in development whose GA month starts within this many days are Imminent (ADR 0007, amended) |
@@ -77,6 +78,7 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | What | Where | Seeded from | Guide |
 |---|---|---|---|
 | Sources (feeds) | Operations, Feeds | `seed/feeds.csv`, `seed/feed-profiles/` | [`add-a-signal-source.md`](add-a-signal-source.md) |
+| Regulatory register | Signals (external ids starting `REG-`); not edited in the app | `seed/regulatory-register.json`, a snapshot of the EYW regulatory register, loaded by `setup/Import-Register.ps1` | ADR 0028 |
 | Vocabulary | Operations, Vocabulary | `seed/vocabulary.csv` | [`extend.md`](extend.md) |
 | Matching rules | Operations, Rules | `seed/rules.csv` | ADR 0009 |
 | Tenant settings Change Radar checks | Operations, Tenant settings | manual row | ADR 0009 |

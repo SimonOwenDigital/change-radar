@@ -12,7 +12,7 @@ const m = /\/\/ ENGINE:BEGIN\r?\n([\s\S]*?)\/\/ ENGINE:END/.exec(page);
 if (!m) { console.error('ENGINE markers not found in radar-home.tsx'); process.exit(2); }
 const dir = mkdtempSync(join(tmpdir(), 'radar-parity-'));
 const mod = join(dir, 'engine.mts');
-writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn };\n');
+writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems };\n');
 const e = await import(pathToFileURL(mod).href);
 
 const spec = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'radar', 'radar.json'), 'utf8'));
@@ -30,6 +30,7 @@ for (const c of spec.impact) check(c.id, e.getItemImpact(c.signal, c.live), c.ex
 for (const c of spec.timeline) check(c.id, e.getTimelineRow(c.signal, today), c.expected);
 const s = e.getRadarSummary(spec.summary.signals, today);
 for (const k of Object.keys(spec.summary.expected)) check(`summary.${k}`, s[k], spec.summary.expected[k]);
+for (const c of spec.regulatory.cases) check(c.id, e.getRegulatoryItems(spec.regulatory.signals, today, c.showOlder, c.jurisdiction).map((s) => s.id), c.expected);
 for (const c of spec.headlines) check(c.id, e.formatRadarHeadline(c.counts.actionRequired, c.counts.highImpact, c.next), c.expected);
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const dayOf = (s) => { const [a, b, c] = s.split('-').map(Number); return Date.UTC(a, b - 1, c); };

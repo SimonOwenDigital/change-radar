@@ -32,7 +32,10 @@ pac solution unpack --zipfile "$work/$SolutionName.zip" --folder "$work/src" --p
 if ($LASTEXITCODE) { throw 'Unpack failed.' }
 
 # 1. Scan for tenant identifiers.
-$tenantId = (az account show --query tenantId -o tsv)
+# Az.Accounts first (the az CLI isn't always installed); the scan must have the tenant id, so stop without it.
+$tenantId = try { (Get-AzContext -ErrorAction Stop).Tenant.Id } catch { $null }
+if (-not $tenantId -and (Get-Command az -ErrorAction SilentlyContinue)) { $tenantId = (az account show --query tenantId -o tsv) }
+if (-not $tenantId) { throw 'No tenant id: sign in with Connect-AzAccount (or az login) first, so the scan can look for it.' }
 $envHost = ([uri]$EnvironmentUrl).Host
 $needles = @($tenantId, $envHost, $EnvironmentId) | Where-Object { $_ }
 $hits = foreach ($f in Get-ChildItem "$work/src" -Recurse -File) {

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Adopters deciding whether Change Radar is heading where they need, and contributors
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -30,6 +30,7 @@ breaks: none
 | Item | What it would do | Where it stands |
 |---|---|---|
 | **Solution owners** (ADR 0021, backlog B2) | Solution owners see and manage their own solutions' exposures, get their own alerts, and record remediation; the platform owner keeps the overview | Proposed; open questions on ownership, row-level security and licensing |
+| **Regulatory change** (ADR 0028) | Show what is changing in AI and adjacent regulation (EU, UK and US federal) from official sources, plus legal application dates from a shared regulatory register, as information-only signals. Never legal advice, and never a statement that a law applies to you | Accepted; spike T14 next, build planned for 0.4.0 |
 | **Risk-sized ratings** (spec E1) | Weigh a change's impact by the risk tier of the solution it touches, from a risk-sizing source | Idea; asset ids already stable for it |
 | **Owner facets** | Match changes by who owns an asset (a user or a service principal) | Not collected today; needs principals from the inventory |
 

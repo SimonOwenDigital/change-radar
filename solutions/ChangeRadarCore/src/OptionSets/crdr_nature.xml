@@ -43,5 +43,10 @@
         <label description="Informational" languagecode="1033" />
       </labels>
     </option>
+    <option value="169890007" IsHidden="0">
+      <labels>
+        <label description="Regulatory" languagecode="1033" />
+      </labels>
+    </option>
   </options>
 </optionset>

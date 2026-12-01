@@ -76,6 +76,8 @@ function Get-WatchEvents {
     param([object[]]$Watches = @(), [Parameter(Mandatory)]$Signal, [bool]$Created, [bool]$WasWatched, [bool]$OptedOut, [string]$ChangedFields)
     # Opted out: a topic matched it once (the watch link is kept) and someone switched Watched off. Never re-added.
     if ($OptedOut) { return }
+    # ADR 0028: a regulatory signal raises nothing until cards carry the claim-limits line.
+    if ((Get-Prop $Signal 'nature') -eq 'regulatory') { return }
     if (-not $WasWatched) {
         $sorted = [Collections.Generic.List[object]]::new(); foreach ($w in $Watches) { $sorted.Add($w) }
         $sorted.Sort([Comparison[object]] { param($a, $b) [string]::CompareOrdinal("$(Get-Prop $a 'name')", "$(Get-Prop $b 'name')") })

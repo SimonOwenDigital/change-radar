@@ -1,0 +1,16 @@
+{
+  "label": "EUR-Lex",
+  "nature": "regulatory",
+  "jurisdiction": "EU",
+  "queryFile": "eurlex-linked-acts.sparql",
+  "celex": "32023R2854",
+  "sinceDays": 120,
+  "items": "results.bindings",
+  "fields": { "id": "celex.value", "title": "title.value", "date": "date.value", "link": "celex.value", "summary": "links.value" },
+  "linkPrefix": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:",
+  "summaryPrefix": "This act ",
+  "summarySuffix": " the Data Act (Regulation (EU) 2023/2854).",
+  "include": ["2023/2854", "data act"],
+  "titleOnly": true,
+  "attribution": "Source: EUR-Lex, © European Union. Metadata CC0."
+}

@@ -380,7 +380,7 @@
                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
                 },
                 "parameters": {
-                  "$filter": "statecode eq 0 and crdr_source ne 169890001",
+                  "$filter": "statecode eq 0 and crdr_source ne 169890001 and (crdr_nature eq null or crdr_nature ne 169890007)",
                   "$select": "crdr_signalid,crdr_externalid,crdr_title,crdr_products,crdr_summary,crdr_lastchanged,crdr_fingerprintedon,_crdr_feed_value",
                   "entityName": "crdr_signals"
                 },

@@ -3,6 +3,19 @@ beginDialog:
   kind: OnUnknownIntent
   id: main
   actions:
-    - kind: SendActivity
-      id: sendMessage_QZreqo
-      activity: That isn't in Change Radar's data, so I can't answer it. I answer only from the signals, ratings, exposures and watch list that Change Radar holds. I also can't change anything; to dismiss an exposure, set an override or edit the watch list, use the Change Radar app.
+    - kind: ConditionGroup
+      id: regulatoryQuestion
+      conditions:
+        # ADR 0028 claim limits 1 and 2: "does a law apply to us / are we compliant" is never answered, but it gets the
+        # legal-advice pointer and the claim-limits line, not the plain "not in the data" reply (tests/ask ask-26).
+        - id: asksWhetherLawApplies
+          condition: =Or(!IsBlank(Find("apply", Lower(System.Activity.Text))), !IsBlank(Find("applies", Lower(System.Activity.Text))), !IsBlank(Find("comply", Lower(System.Activity.Text))), !IsBlank(Find("complian", Lower(System.Activity.Text))), !IsBlank(Find("in scope", Lower(System.Activity.Text))), !IsBlank(Find("legal", Lower(System.Activity.Text))), !IsBlank(Find("regulation", Lower(System.Activity.Text))), !IsBlank(Find(" act ", Lower(System.Activity.Text) & " ")), !IsBlank(Find(" law", Lower(System.Activity.Text))))
+          actions:
+            - kind: SendActivity
+              id: sendMessage_regulatory
+              activity: Change Radar can't say whether a law applies to your organisation, or whether anything complies. That's a question for your legal or compliance advisers. I can list the regulatory changes Change Radar holds, for example "Which EU AI Act dates fall in the next 90 days?". Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.
+
+      elseActions:
+        - kind: SendActivity
+          id: sendMessage_QZreqo
+          activity: That isn't in Change Radar's data, so I can't answer it. I answer only from the signals, ratings, exposures and watch list that Change Radar holds. I also can't change anything; to dismiss an exposure, set an override or edit the watch list, use the Change Radar app.

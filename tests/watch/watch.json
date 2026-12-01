@@ -69,6 +69,9 @@
       "expected": [] },
     { "id": "we-08", "note": "Opted out: a topic matched it once, then someone switched Watched off. It is never re-added and raises nothing", "watches": ["w-autopilot"], "created": false, "wasWatched": false, "optedOut": true, "changedFields": "key date; last modified",
       "signal": { "title": "Copilot Autopilot rolling out in the UK", "summary": "", "products": "" },
+      "expected": [] },
+    { "id": "we-09", "note": "ADR 0028: a regulatory signal matching a topic raises nothing (cards don't yet carry the claim-limits line; the Radar page section is its surface)", "watches": ["w-autopilot"], "created": true, "wasWatched": false, "changedFields": "created",
+      "signal": { "title": "Copilot Autopilot rolling out in the UK", "summary": "", "products": "", "nature": "regulatory" },
       "expected": [] }
   ],
   "changes": [

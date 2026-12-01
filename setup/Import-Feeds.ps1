@@ -29,6 +29,7 @@ $ErrorActionPreference = 'Stop'
 $EnvironmentUrl = $EnvironmentUrl.TrimEnd('/')
 $dv = "$EnvironmentUrl/api/data/v9.2"
 Import-Module Az.Accounts -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Feeds.psm1') -Force   # Get-FeedQuery (ADR 0028)
 function Invoke-Dv([string]$Path, [string]$Method = 'GET', $Body) {
     $h = @{ Authorization = "Bearer $(ConvertFrom-SecureString (Get-AzAccessToken -ResourceUrl $EnvironmentUrl -AsSecureString).Token -AsPlainText)"; Accept = 'application/json'; 'OData-Version' = '4.0' }
     $p = @{ Method = $Method; Uri = "$dv/$Path"; Headers = $h }
@@ -48,7 +49,10 @@ $steps = [Collections.Generic.List[object]]::new()
 $seedKeys = @()
 foreach ($f in Import-Csv $FeedsPath -Encoding utf8) {
     $seedKeys += $f.key
-    $profile = Get-Content -Raw (Join-Path $ProfileDir $f.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20 | ConvertTo-Json -Depth 20 -Compress
+    $profileObj = Get-Content -Raw (Join-Path $ProfileDir $f.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20
+    # ADR 0028: a profile's queryFile (seed/feed-queries) is inlined as 'query', so the collector needs no file access.
+    if ($profileObj.PSObject.Properties['queryFile']) { $profileObj | Add-Member -NotePropertyName query -NotePropertyValue (Get-FeedQuery (Join-Path $ProfileDir '..' 'feed-queries' $profileObj.queryFile)) -Force }
+    $profile = $profileObj | ConvertTo-Json -Depth 20 -Compress
     $want = [ordered]@{ crdr_key = $f.key; crdr_name = $f.name; crdr_kind = (Get-Opt 'feedkind' $f.kind); crdr_url = $f.url; crdr_products = $f.products
         crdr_horizonrule = (Get-Opt 'horizonrule' $f.horizon_rule); crdr_profile = $profile; crdr_description = $f.description
         # ADR 0018/0019: signals from an unrated feed are never fingerprinted or rated.

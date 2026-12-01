@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform admin installing Change Radar
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -83,8 +83,9 @@ Each script takes `-EnvironmentUrl` and `-ExpectedEnvironmentName` (it refuses a
 | Settings | `setup/Import-Config.ps1` (with `-AlertRecipient`, `-AlertDestinations` and `-DetailEnvironments`) | `seed/config.csv`: polling, horizons, thresholds, credit caps (25 prompts per run, raised to 100 for the first 14 nights so the backlog of Microsoft's existing changes clears in about a week; `-CatchupDays 0` to turn that off), `demo_data` off; never overwrites a setting you've changed |
 | Vocabulary, rules, subscriptions | `setup/Import-MatchingData.ps1` | `seed/vocabulary.csv`, `seed/rules.csv`, `seed/subscriptions.csv` (subscriptions arrive disabled: step 6 turns on the ones for the handlers you choose) |
 | Tenant settings | `setup/Import-MatchingData.ps1 -TenantSetting @{ key = 'copilot_spending_policy'; state = 'enabled'; scope = 'M365 Copilot'; evidence = '...' }` | Settings Change Radar can't read for itself, entered by you (ADR 0009) |
-| Sources (feeds) | `setup/Import-Feeds.ps1` | `seed/feeds.csv` and `seed/feed-profiles/`. **New feeds start switched off**, so nothing is collected or spent until you choose: switch on the ones you want in the app (Operations, Feeds, Active), or add `-UseSeedActive` to start with the ones the project recommends |
+| Sources (feeds) | `setup/Import-Feeds.ps1` | `seed/feeds.csv` and `seed/feed-profiles/`. **New feeds start switched off**, so nothing is collected or spent until you choose: switch on the ones you want in the app (Operations, Feeds, Active), or add `-UseSeedActive` to start with the ones the project recommends. **Before switching on a regulatory feed** (keys starting `EU-`, `UK-`, `US-`; ADR 0028), set `feed_user_agent` to a name and contact address for your organisation, for example `ExampleOrg-ChangeRadar (it-team@example.org)`. It isn't in the starting settings: add it in the app (Operations, Config, New, key `feed_user_agent`). legislation.gov.uk's fair use policy requires one ([`configure.md`](configure.md)) |
 | Example watch topics | `setup/Import-Watches.ps1` | `seed/watches.csv`, switched off |
+| Regulatory register (from 0.4.0) | `setup/Import-Register.ps1` | `seed/regulatory-register.json`: a reviewed, tagged snapshot of the EYW regulatory register, such as the EU AI Act dates. These are the dates when provisions start to apply, and published guidance. They show in the Radar page's Regulatory change section and, if you switch their subscriptions on, in the digest and in cards 14 and 3 days before a provision applies. They're never rated, so they cost no credits. For awareness, not legal advice (ADR 0028). Leave it out if you don't want regulatory change |
 
 **After the first night's collection**, run `setup/Import-MatchingData.ps1` again: the manual fingerprints in `seed/manual-fingerprints.csv` attach to signals, which don't exist until the first collection. Re-running it is safe: it only adds what's missing, and keeps vocabulary, rules and subscriptions you've changed in the app.
 
@@ -160,7 +161,9 @@ Import each new release's solutions over the installed ones, in order, with `--a
   pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
   ```
 
+- **Switch on any flow the release adds.** A flow that's new in an upgrade arrives switched off. Existing flows keep their state. In 0.4.0 that's **Change Radar: collect JSON feeds**: switch it on in the solution before you switch on a regulatory feed. `setup/Test-Install.ps1` lists any core flow that's off (install test, run 3).
 - Then run `setup/Import-Config.ps1 -Apply` (it adds any new settings, never changes yours) and `setup/Test-Install.ps1`.
+- **If you use the regulatory register,** run `setup/Import-Register.ps1 -Apply` after each upgrade. It loads the release's snapshot and updates the register's signals by id. A provision that's new in the snapshot goes into the next digest's Regulatory change block, if that subscription is on. It never deletes: a provision that's no longer in the snapshot is listed in the plan and left as it is.
 
 ## Uninstall
 

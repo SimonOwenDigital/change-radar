@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Adding a Signal Source
 document: CR-SRC-01
-version: "0.3"
-date: 24 November 2026
+version: "0.4"
+date: 30 November 2026
 status: For review
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -15,9 +15,9 @@ breaks: none
 
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=add-a-signal-source) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=add-a-signal-source)
 
-How to add a new public source of change signals to Change Radar, such as a Learn page, a release-notes page or an RSS feed, without writing a new flow. This follows ADR 0014: sources are data (a `crdr_feed` row and a feed profile), and three generic collectors read them.
+How to add a new public source of change signals to Change Radar, such as a Learn page, a release-notes page, an RSS or Atom feed, or a JSON API, without writing a new flow. This follows ADR 0014: sources are data (a `crdr_feed` row and a feed profile), and one generic collector per kind reads them.
 
-Allow about an hour for a source that fits one of the three kinds. A source that doesn't fit needs its own adapter: see "When none of the kinds fits" at the end.
+Allow about an hour for a source that fits one of the six kinds. A source that doesn't fit needs its own adapter: see "When none of the kinds fits" at the end.
 
 ## Before you start
 
@@ -31,9 +31,10 @@ Allow about an hour for a source that fits one of the three kinds. A source that
 |---|---|---|---|
 | `learnpage_tables` | a Learn page whose table lists dated rows, such as retirements or lifecycle states | table row | `ML-CS`, `ML-CSM`, `ML-PR` |
 | `learnpage_sections` | a Learn page of dated sections, each listing items, such as release notes | item in a section | `M365RN` |
-| `rss` | an RSS or Atom feed | feed item | `CSBLOG` |
+| `rss` | an RSS 2.0 or Atom feed | feed item | `CSBLOG`, `UK-DUAA` (Atom) |
 | `webpage_sections` | an undated page edited in place (a Learn licensing page), or an event's Book of News | heading section | `CS-BILLING`, `BON-IGNITE26` |
 | `pdf_changelog` | a PDF with a change log table at the end (a licensing guide) | change log row | `LIC-CS` |
+| `json` | a JSON API, or a SPARQL endpoint that answers in JSON (ADR 0028) | item in the response | `US-FR`, `EU-AIA` |
 
 Then choose the **horizon rule** (`crdr_horizonrule`), which says how a signal's date places it on the radar:
 
@@ -41,7 +42,7 @@ Then choose the **horizon rule** (`crdr_horizonrule`), which says how a signal's
 - `released`: the date is when something shipped. The signal is Now on the day and Shipped after it.
 - `published`: the date is when it was written, such as a blog post. These are informational and never need action.
 
-Learn pages are watched by their `git_commit_id`. A collector only reparses a page when that id changes, and records it as the feed's marker. RSS feeds are **forward-only**: the marker is the newest item date seen, because Microsoft's CDN can serve stale copies of a feed (observed 2026-11-22). An item older than the marker is never re-added.
+Learn pages are watched by their `git_commit_id`. A collector only reparses a page when that id changes, and records it as the feed's marker. RSS feeds are **forward-only**: the marker is the newest item date seen, because Microsoft's CDN can serve stale copies of a feed (observed 2026-11-22). An item older than the marker is never re-added. JSON feeds are **not** gated by a marker: an act can be added to a legislation database later with an older date, so each run reads the profile's `sinceDays` window, and the upsert writes only what is new or changed.
 
 ## 2. Write the row and the profile
 
@@ -76,8 +77,23 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - `areas`: section areas in scope; `areaProducts` maps an area to a product name.
 - `titleKeywords`: an item outside those areas is still kept if its title contains one of these words.
 
-**`rss`**
+**`rss`** (RSS 2.0 and Atom)
 - `label`: a short label shown with each signal, such as `Blog`.
+- **Atom:** read as is. An entry's link is the one with no `rel`, else `rel="alternate"` of type `text/html`, else the first. Its date is `published`, else `updated`; its summary is `summary`, else `content`.
+- `slugSegments`: how many trailing path segments of the entry id (Atom) or link make the signal id. The default is 1; legislation.gov.uk needs 3 (`uksi/2026/82`), so instruments from different years don't collide.
+- **Keyword filters** (also for `json`):
+  - `include`: keep an item only if its title or summary contains one of these words or phrases (case ignored). Leave it out to keep every item.
+  - `titleOnly`: `true` to look for `include` words in the title only. Use it for legislation, where a summary can mention a law in passing.
+  - `exclude`: drop an item whose title or link contains one of these, such as `correction slip` or `/events/`.
+
+**`json`** (ADR 0028, spike T14)
+- The row's `url` is the request. `{since}` in it becomes today minus `sinceDays` (yyyy-MM-dd).
+- `sinceDays`: the window each run reads (default 90).
+- `items`: the dotted path to the list of items in the response, such as `results` or `results.bindings`.
+- `fields`: the dotted path, within one item, to its `id`, `title`, `date`, `link` and `summary`. A date-only value stays a date; one with a time is read as UTC.
+- `linkPrefix`, `summaryPrefix`, `summarySuffix`: text put before the link, and around the summary.
+- **SPARQL:** `queryFile` names a file in `seed/feed-queries/`, and the row's `url` ends in `query=`. The loader puts the query into the profile. `{celex}` in the query becomes the profile's `celex`, and `{since}` the window start. Lines starting with `#` are left out. Keep `ORDER BY` out of the query: the EU endpoint returned no rows with it (observed 2026-11-29).
+- **The response:** the collector also reads media types it doesn't treat as JSON, such as `application/sparql-results+json`.
 
 **`webpage_sections`** (ADR 0018, ADR 0019, spike T11)
 - **Which page and marker:**
@@ -101,6 +117,14 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - **How it reads the guide:** it follows the fwlink's `Location`, HEADs the PDF, and runs AI Builder text recognition only when `Last-Modified` changes.
 - **How rows are rebuilt:** from the "Appendix X: Change Log" page to the end. Columns come from the Page, Change, Action and Date header positions, and a row ends at its date cell.
 - **Saved recognition output:** keep the output (trimmed to the change log pages) in `tests/feeds/samples/licensing-guides/`. Parity uses it, because reading again costs credits.
+
+**A regulatory source** (ADR 0028), such as a legislation database or a regulator's news, also needs:
+- **Profile:** `nature: "regulatory"`, `jurisdiction` (the register's codes: `EU`, `UK`, `US-FED`), and an `attribution` line the Radar page shows with each item.
+- **Row:** `unrated` = `true`, `horizon_rule` = `published`, `active` = `false`.
+- **Terms checked first:** read the source's terms for reuse and automated reading, and record them in ADR 0028's terms table. A source with no reuse licence isn't added.
+- **A named User-Agent where the terms ask for one** (legislation.gov.uk does): the installer sets `feed_user_agent` ([`configure.md`](configure.md)).
+- **What Change Radar does with it:** regulatory signals are never fingerprinted or rated. They appear in the Radar page's Regulatory change section and, if their subscriptions are switched on, in the digest's Regulatory change block and in date cards (ADR 0028 step 8), always with the line "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you."
+- **Primary sources only:** official legislation, the official journal or the regulator itself, never a law firm's tracker or the news.
 
 If every signal from the source belongs to one theme, or has a fixed nature (such as a retirement that Microsoft migrates automatically), add a row to `seed/theme-rules.csv`. The columns are `match` (`feed`), `value` (the key), `theme` (from `seed/themes.csv`), an optional `nature` and a `description`. A rule wins over the LLM's rating. Leave the source out of the rules if its signals vary.
 
@@ -133,7 +157,7 @@ Run `pwsh -File engine/Invoke-FeedTests.ps1` (and `Invoke-ModelTests.ps1` for mo
 1. Set `active` to `true` in `seed/feeds.csv`. That records your intent for future installs.
 2. Load the feeds: `pwsh -File setup/Import-Feeds.ps1 -EnvironmentUrl <url> -ExpectedEnvironmentName '<name>'`, then again with `-Apply`. It upserts by key and writes the profile JSON into `crdr_feed.crdr_profile`.
    - A **new** feed is always created switched **off**, whatever the seed says, and an existing feed's on or off state is never changed. Both are installer choices. To switch it on, run the import again with `-Activate <key> -Apply` (or `-Deactivate <key>` to switch one off).
-3. No flow changes are needed: the collector for its kind picks the row up on its next daily run (Learn tables 05:15, Learn sections 05:20, RSS 05:25 UTC). To run it now, use `setup/dev/Invoke-FlowRun.ps1` with the collector's workflow id.
+3. No flow changes are needed: the collector for its kind picks the row up on its next daily run (Learn tables 05:15, Learn sections 05:20, RSS 05:25, JSON 05:45 UTC). To run it now, use `setup/dev/Invoke-FlowRun.ps1` with the collector's workflow id.
 4. If you added a theme rule, the assess flow applies it at 06:30 UTC. To apply it now: `pwsh -File setup/dev/Test-RuleThemes.ps1 -EnvironmentUrl <dev url> -Backfill`.
 
 ## 6. Check the first run
@@ -144,7 +168,7 @@ Run `pwsh -File engine/Invoke-FeedTests.ps1` (and `Invoke-ModelTests.ps1` for mo
 - **Look at it:** open two or three of the new signals in the app. Check that the title reads well, the date and horizon are right, and the readable summary makes sense.
 - **Readable summaries:** `pwsh -File setup/dev/Test-ReadableSummaries.ps1 -EnvironmentUrl <dev url>` must report no differences. A new source can bring HTML the readable text doesn't yet handle. For example, the Power Platform blog uses numeric entities such as `&#8217;` for a curly apostrophe. Add a case to `tests/text/readable.json`, extend the table in `engine/ChangeRadar.Text.psm1` (the flow takes it from there), regenerate and deploy the flows, then rewrite the stored text with `-Rewrite`.
 
-New signals raise `signal.new` events, which go into the Monday digest. Ratings and fingerprints follow on the next daily runs, within the per-run caps (`rating_max_per_run`, `fingerprint_max_per_run`).
+New signals raise `signal.new` events, which go into the Monday digest; regulatory signals raise none. Ratings and fingerprints follow on the next daily runs, within the per-run caps (`rating_max_per_run`, `fingerprint_max_per_run`).
 
 ## 7. Record it
 
@@ -153,7 +177,7 @@ New signals raise `signal.new` events, which go into the Monday digest. Ratings 
 
 ## When none of the kinds fits
 
-Some sources aren't tables, dated sections or feeds: a JSON API, a page that needs a different reading, or a service that needs a token. These need their own adapter (ADR 0014, option A):
+Some sources fit none of the kinds: a page that needs a different reading, an API whose items aren't one list, or a service that needs a token. These need their own adapter (ADR 0014, option A):
 
 - an engine function in `engine/ChangeRadar.Feeds.psm1`, written against expected cases first;
 - a collector flow generated by `solutions/design/flows/New-CollectorFlows.ps1`, and a parity check;

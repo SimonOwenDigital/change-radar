@@ -98,6 +98,18 @@
             "where": "@equals(item()?['crdr_key'], 'horizon_imminent_days')"
           }
         },
+        "Config_user_agent": {
+          "type": "Query",
+          "runAfter": {
+            "List_config": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_config')?['value']",
+            "where": "@equals(item()?['crdr_key'], 'feed_user_agent')"
+          }
+        },
         "Init_records": {
           "type": "InitializeVariable",
           "runAfter": {},
@@ -152,6 +164,9 @@
               "Succeeded"
             ],
             "Config_now_days": [
+              "Succeeded"
+            ],
+            "Config_user_agent": [
               "Succeeded"
             ],
             "Init_failed": [
@@ -221,7 +236,7 @@
                     "method": "GET",
                     "uri": "@items('Each_feed')?['crdr_url']",
                     "headers": {
-                      "User-Agent": "change-radar-collector/0.1"
+                      "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
                     }
                   }
                 },
@@ -251,12 +266,13 @@
                     ]
                   },
                   "inputs": {
-                    "from": "@range(1, int(xpath(outputs('X'), 'count(/rss/channel/item)')))",
+                    "from": "@range(1, int(xpath(outputs('X'), 'count(/rss/channel/item | /*[local-name()=''feed'']/*[local-name()=''entry''])')))",
                     "select": {
-                      "title": "@trim(xpath(outputs('X'), concat('string(/rss/channel/item[', string(item()), ']/title)')))",
-                      "link": "@trim(xpath(outputs('X'), concat('string(/rss/channel/item[', string(item()), ']/link)')))",
-                      "pub": "@formatDateTime(xpath(outputs('X'), concat('string(/rss/channel/item[', string(item()), ']/pubDate)')), 'yyyy-MM-ddTHH:mm:ssZ')",
-                      "description": "@xpath(outputs('X'), concat('string(/rss/channel/item[', string(item()), ']/description)'))"
+                      "title": "@trim(if(empty(xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'title)'))), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''title''])')), xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'title)'))))",
+                      "link": "@trim(if(empty(xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'link)'))), if(empty(xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''link'' and not(@rel)]/@href)'))), if(empty(xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''link'' and @rel=''alternate'' and @type=''text/html'']/@href)'))), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''link''][1]/@href)')), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''link'' and @rel=''alternate'' and @type=''text/html'']/@href)'))), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''link'' and not(@rel)]/@href)'))), xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'link)'))))",
+                      "atomid": "@trim(xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''id''])')))",
+                      "pub": "@formatDateTime(if(empty(xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'pubDate)'))), if(empty(xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''published''])'))), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''updated''])')), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''published''])'))), xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'pubDate)'))), 'yyyy-MM-ddTHH:mm:ssZ')",
+                      "description": "@if(empty(xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'description)'))), if(empty(xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''summary''])'))), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''content''])')), xpath(outputs('X'), concat('string(', concat('/*[local-name()=''feed'']/*[local-name()=''entry''][', string(item()), ']/'), '*[local-name()=''summary''])'))), xpath(outputs('X'), concat('string(', concat('/rss/channel/item[', string(item()), ']/'), 'description)')))"
                     }
                   }
                 },
@@ -278,21 +294,51 @@
                   },
                   "inputs": "@and(not(equals(outputs('Marker'), '')), greater(ticks(outputs('Marker')), ticks(if(equals(coalesce(items('Each_feed')?['crdr_lastmarker'], ''), ''), '1900-01-01T00:00:00Z', items('Each_feed')?['crdr_lastmarker']))))"
                 },
-                "Slugged": {
-                  "type": "Select",
+                "Include_words": {
+                  "type": "Compose",
                   "runAfter": {
                     "Changed_page": [
                       "Succeeded"
                     ]
                   },
+                  "inputs": "@xml(concat('<k><w>', toLower(join(coalesce(outputs('Profile')?['include'], json('[]')), '</w><w>')), '</w></k>'))"
+                },
+                "Exclude_words": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Include_words": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@xml(concat('<k><w>', toLower(join(coalesce(outputs('Profile')?['exclude'], json('[]')), '</w><w>')), '</w></k>'))"
+                },
+                "Kept": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Exclude_words": [
+                      "Succeeded"
+                    ]
+                  },
                   "inputs": {
                     "from": "@if(outputs('Changed_page'), body('Items'), json('[]'))",
+                    "where": "@and(or(empty(coalesce(outputs('Profile')?['include'], json('[]'))), greater(int(xpath(outputs('Include_words'), concat('count(/k/w[string-length(.) > 0 and contains(''', replace(toLower(if(equals(outputs('Profile')?['titleOnly'], true), item()?['title'], concat(item()?['title'], ' ', coalesce(item()?['description'], '')))), '''', ' '), ''', .)])'))), 0)), equals(int(xpath(outputs('Exclude_words'), concat('count(/k/w[string-length(.) > 0 and contains(''', replace(toLower(concat(item()?['title'], ' ', item()?['link'])), '''', ' '), ''', .)])'))), 0))"
+                  }
+                },
+                "Slugged": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Kept": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Kept')",
                     "select": {
                       "title": "@item()?['title']",
                       "link": "@item()?['link']",
                       "pub": "@item()?['pub']",
                       "description": "@item()?['description']",
-                      "slug": "@if(endsWith(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(last(split(if(endsWith(item()?['link'], '/'), substring(item()?['link'], 0, sub(length(item()?['link']), 1)), item()?['link']), '/'))), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'), '-'), substring(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(last(split(if(endsWith(item()?['link'], '/'), substring(item()?['link'], 0, sub(length(item()?['link']), 1)), item()?['link']), '/'))), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'), 0, sub(length(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(last(split(if(endsWith(item()?['link'], '/'), substring(item()?['link'], 0, sub(length(item()?['link']), 1)), item()?['link']), '/'))), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-')), 1)), replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(last(split(if(endsWith(item()?['link'], '/'), substring(item()?['link'], 0, sub(length(item()?['link']), 1)), item()?['link']), '/'))), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'))"
+                      "slug": "@if(endsWith(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(join(skip(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/'), max(0, sub(length(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/')), int(coalesce(outputs('Profile')?['slugSegments'], 1))))), '-')), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'), '-'), substring(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(join(skip(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/'), max(0, sub(length(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/')), int(coalesce(outputs('Profile')?['slugSegments'], 1))))), '-')), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'), 0, sub(length(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(join(skip(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/'), max(0, sub(length(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/')), int(coalesce(outputs('Profile')?['slugSegments'], 1))))), '-')), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-')), 1)), replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(join(skip(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/'), max(0, sub(length(split(if(endsWith(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), '/'), substring(if(empty(item()?['atomid']), item()?['link'], item()?['atomid']), 0, sub(length(if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), 1)), if(empty(item()?['atomid']), item()?['link'], item()?['atomid'])), '/')), int(coalesce(outputs('Profile')?['slugSegments'], 1))))), '-')), ' ', '-'), '.', '-'), '/', '-'), ',', '-'), '(', '-'), ')', '-'), ':', '-'), '''', '-'), '&', '-'), '+', '-'), '_', '-'), ';', '-'), '\"', '-'), '!', '-'), '?', '-'), '[', '-'), ']', '-'), '#', '-'), '*', '-'), '|', '-'), '–', '-'), '—', '-'), '’', '-'), '‘', '-'), '--', '-'), '--', '-'), '--', '-'), '--', '-'))"
                     }
                   }
                 },
@@ -436,8 +482,10 @@
                               "item/crdr_feed@odata.bind": "@concat('/crdr_feeds(', items('Each_feed')?['crdr_feedid'], ')')",
                               "item/crdr_firstseen": "@utcNow()",
                               "item/crdr_horizon": "@items('Upsert')?['horizon']",
+                              "item/crdr_jurisdiction": "@coalesce(outputs('Profile')?['jurisdiction'], '')",
                               "item/crdr_keydate": "@items('Upsert')?['keydate']",
                               "item/crdr_lastchanged": "@items('Upsert')?['lastchanged']",
+                              "item/crdr_nature": "@if(empty(coalesce(outputs('Profile')?['nature'], '')), null, json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[outputs('Profile')?['nature']])",
                               "item/crdr_products": "@items('Upsert')?['products']",
                               "item/crdr_source": 169890006,
                               "item/crdr_summary": "@items('Upsert')?['summary']",
@@ -649,7 +697,7 @@
           }
         }
       },
-      "description": "Change Radar: collect the active RSS feeds (crdr_feed kind rss), such as the Copilot Studio blog: one informational signal per item, dated by publication (ADR 0014)."
+      "description": "Change Radar: collect the active RSS and Atom feeds (crdr_feed kind rss), such as the Copilot Studio blog or legislation.gov.uk: one informational signal per item, dated by publication, kept by the profile keywords (ADR 0014, ADR 0028)."
     },
     "templateName": ""
   },

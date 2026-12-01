@@ -63,5 +63,15 @@
         <label description="Watched item updated" languagecode="1033" />
       </labels>
     </option>
+    <option value="169890011" IsHidden="0">
+      <labels>
+        <label description="Regulatory change" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890012" IsHidden="0">
+      <labels>
+        <label description="Regulatory date" languagecode="1033" />
+      </labels>
+    </option>
   </options>
 </optionset>

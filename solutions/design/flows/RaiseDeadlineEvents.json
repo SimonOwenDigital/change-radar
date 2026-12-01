@@ -273,9 +273,153 @@
               }
             }
           }
+        },
+        "Register_rows": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Each_deadline_signal": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$filter": "@concat('crdr_nature eq 169890007 and crdr_keydate ge ', formatDateTime(utcNow(), 'yyyy-MM-dd'))",
+              "$select": "crdr_signalid,crdr_externalid,crdr_datelabel,crdr_keydate",
+              "entityName": "crdr_signals"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Each_register_row": {
+          "type": "Foreach",
+          "foreach": "@body('Register_rows')?['value']",
+          "runAfter": {
+            "Register_rows": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Reg_days_left": {
+              "type": "Compose",
+              "runAfter": {},
+              "inputs": "@div(sub(ticks(startOfDay(items('Each_register_row')?['crdr_keydate'])), ticks(startOfDay(utcNow()))), 864000000000)"
+            },
+            "Reg_corr": {
+              "type": "Compose",
+              "runAfter": {
+                "Reg_days_left": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@concat('regulatory.date|', items('Each_register_row')?['crdr_signalid'], '|', string(outputs('Reg_days_left')), '|', formatDateTime(utcNow(), 'yyyy-MM-dd'))"
+            },
+            "If_reg_due": {
+              "type": "If",
+              "runAfter": {
+                "Reg_corr": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@and(equals(string(items('Each_register_row')?['crdr_datelabel']), 'Applies from · EYW register'), contains(body('Days_list'), string(outputs('Reg_days_left'))))",
+                  true
+                ]
+              },
+              "actions": {
+                "Reg_already_raised": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "$filter": "@concat('crdr_correlationid eq ''', outputs('Reg_corr'), '''')",
+                      "$select": "crdr_eventid",
+                      "$top": 1,
+                      "entityName": "crdr_events"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "If_reg_not_raised": {
+                  "type": "If",
+                  "runAfter": {
+                    "Reg_already_raised": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@empty(body('Reg_already_raised')?['value'])",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Raise_regulatory_date_payload": {
+                      "type": "Compose",
+                      "runAfter": {},
+                      "inputs": {
+                        "externalId": "@items('Each_register_row')?['crdr_externalid']",
+                        "estate": "live",
+                        "daysLeft": "@outputs('Reg_days_left')"
+                      }
+                    },
+                    "Raise_regulatory_date": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {
+                        "Raise_regulatory_date_payload": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "crdr_events",
+                          "item/crdr_correlationid": "@if(greater(length(coalesce(outputs('Reg_corr'), '')), 100), substring(outputs('Reg_corr'), 0, 100), coalesce(outputs('Reg_corr'), ''))",
+                          "item/crdr_eventtype": 169890012,
+                          "item/crdr_name": "@if(greater(length(coalesce(concat('regulatory.date | ', items('Each_register_row')?['crdr_externalid'], ' | ', string(outputs('Reg_days_left')), ' days'), '')), 200), substring(concat('regulatory.date | ', items('Each_register_row')?['crdr_externalid'], ' | ', string(outputs('Reg_days_left')), ' days'), 0, 200), coalesce(concat('regulatory.date | ', items('Each_register_row')?['crdr_externalid'], ' | ', string(outputs('Reg_days_left')), ' days'), ''))",
+                          "item/crdr_payloadjson": "@string(outputs('Raise_regulatory_date_payload'))",
+                          "item/crdr_raisedon": "@utcNow()",
+                          "item/crdr_signal@odata.bind": "@concat('/crdr_signals(', items('Each_register_row')?['crdr_signalid'], ')')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
         }
       },
-      "description": "Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011)."
+      "description": "Change Radar: raise deadline.approaching for live signals with action required whose key date is deadline_days away (ADR 0011), and regulatory.date for pending register provisions whose applies-from date is deadline_days away (ADR 0028)."
     },
     "templateName": ""
   },

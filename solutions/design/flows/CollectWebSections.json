@@ -98,6 +98,18 @@
             "where": "@equals(item()?['crdr_key'], 'horizon_imminent_days')"
           }
         },
+        "Config_user_agent": {
+          "type": "Query",
+          "runAfter": {
+            "List_config": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_config')?['value']",
+            "where": "@equals(item()?['crdr_key'], 'feed_user_agent')"
+          }
+        },
         "Init_records": {
           "type": "InitializeVariable",
           "runAfter": {},
@@ -152,6 +164,9 @@
               "Succeeded"
             ],
             "Config_now_days": [
+              "Succeeded"
+            ],
+            "Config_user_agent": [
               "Succeeded"
             ],
             "Init_failed": [
@@ -221,7 +236,7 @@
                     "method": "GET",
                     "uri": "@items('Each_feed')?['crdr_url']",
                     "headers": {
-                      "User-Agent": "ChangeRadar/1.0 (signal collector)",
+                      "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')",
                       "Accept": "text/html,application/xhtml+xml",
                       "Accept-Language": "en-GB,en;q=0.9"
                     }
@@ -678,7 +693,7 @@
                               "item/crdr_horizon": "@items('Upsert')?['horizon']",
                               "item/crdr_keydate": "@items('Upsert')?['keydate']",
                               "item/crdr_lastchanged": "@items('Upsert')?['lastchanged']",
-                              "item/crdr_nature": "@if(empty(coalesce(outputs('Profile')?['nature'], '')), null, json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006}')?[outputs('Profile')?['nature']])",
+                              "item/crdr_nature": "@if(empty(coalesce(outputs('Profile')?['nature'], '')), null, json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[outputs('Profile')?['nature']])",
                               "item/crdr_products": "@items('Upsert')?['products']",
                               "item/crdr_source": 169890006,
                               "item/crdr_summary": "@items('Upsert')?['summary']",

@@ -47,6 +47,7 @@ import type {
   crdr_signalfingerprint,
   crdr_assetfingerprint,
   crdr_config,
+  crdr_feed,
 } from './RuntimeTypes';
 
 // ENGINE:BEGIN
@@ -64,10 +65,12 @@ type EngineSignal = {
   actionRequired?: boolean | null;
   genericImpact?: string | null;
   nature?: string | null;
+  jurisdiction?: string | null;
   live?: EngineLive;
 };
 type ItemImpact = { impact: string; basis: string };
 type RadarSummary = {
+  regulatory: number;
   incidentsActive: number;
   actionRequired: number;
   highImpact: number;
@@ -130,9 +133,14 @@ function getItemImpact(signal: EngineSignal | null | undefined, live: EngineLive
   return { impact: 'unrated', basis: 'none' };
 }
 
-// shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile).
+// Regulatory change (ADR 0028): unrated, says nothing about the estate, so it has its own section only.
+function isRegulatory(signal: EngineSignal): boolean {
+  return signal.nature === 'regulatory';
+}
+
+// shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile) and regulatory signals.
 function getTimelineRow(signal: EngineSignal, todayMs: number): string {
-  if (signal.source === 'graph_health') return 'none';
+  if (signal.source === 'graph_health' || isRegulatory(signal)) return 'none';
   const d = getDaysToLand(signal.keyDate, todayMs);
   const launched = signal.source === 'roadmap' && String(signal.dateLabel || '').toLowerCase().indexOf('launched') === 0;
   if (launched || (d !== null && d < 0 && !signal.actionRequired)) return 'shipped';
@@ -158,9 +166,10 @@ function compareTitles(a: string | undefined, b: string | undefined): number {
   return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' });
 }
 
-// Tile counts and headline over active signals (each may carry a 'live' assessment).
+// Tile counts and headline over active signals (each may carry a 'live' assessment). Regulatory signals are counted only
+// in 'regulatory' (ADR 0028).
 function getRadarSummary(signals: EngineSignal[], todayMs: number): RadarSummary {
-  const items = signals.filter((s) => s.source !== 'graph_health');
+  const items = signals.filter((s) => s.source !== 'graph_health' && !isRegulatory(s));
   const incidents = signals.filter((s) => s.source === 'graph_health' && s.horizon === 'now').length;
   const action = items.filter((s) => !!s.actionRequired);
   const high = items.filter((s) => HIGH_IMPACTS.indexOf(getItemImpact(s, s.live).impact) >= 0).length;
@@ -175,6 +184,7 @@ function getRadarSummary(signals: EngineSignal[], todayMs: number): RadarSummary
   const next = upcoming.length > 0 ? upcoming[0] : null;
   const nextOut = next ? { id: next.id, keyDate: formatUtcDay(toUtcDayMs(next.keyDate) as number), title: next.title } : null;
   return {
+    regulatory: signals.filter(isRegulatory).length,
     incidentsActive: incidents,
     actionRequired: action.length,
     highImpact: high,
@@ -222,6 +232,18 @@ function inPatternWindow(keyDate: string | null | undefined, todayMs: number, sh
   if (showOlder) return true;
   const kd = toUtcDayMs(keyDate);
   return kd === null || kd >= todayMs - PATTERN_WINDOW_DAYS * DAY_MS;
+}
+// The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
+// jurisdiction when given ('' = all); newest key date first, then title, no date last.
+function getRegulatoryItems<T extends EngineSignal>(signals: T[], todayMs: number, showOlder: boolean, jurisdiction: string): T[] {
+  return signals
+    .filter((s) => isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction))
+    .sort((a, b) => {
+      const da = toUtcDayMs(a.keyDate);
+      const db = toUtcDayMs(b.keyDate);
+      if (da === null || db === null) return da === db ? compareTitles(a.title, b.title) : da === null ? 1 : -1;
+      return db - da || compareTitles(a.title, b.title);
+    });
 }
 // Solution view (ADR 0020; engine ChangeRadar.Solutions.psm1). Group keys per asset: its solutions' unique names
 // (makers' first, each part by display name), else '(not in a solution)' when its environment has Dataverse detail,
@@ -504,8 +526,10 @@ const IMPACT_RANK: Record<string, number> = { critical: 5, high: 4, medium: 3, l
 const IMPACT_TYPE_CODES: Record<number, string> = { 169890000: 'risk', 169890001: 'opportunity', 169890002: 'risk_and_opportunity' };
 const IMPACT_TYPE_LABELS: Record<string, string> = { risk: 'Risk', opportunity: 'Opportunity', risk_and_opportunity: 'Risk and opportunity' };
 const NATURE_CODES: Record<number, string> = {
-  169890000: 'breaking', 169890001: 'deprecation', 169890002: 'behaviour_change', 169890003: 'new_capability', 169890004: 'licensing', 169890005: 'incident', 169890006: 'informational',
+  169890000: 'breaking', 169890001: 'deprecation', 169890002: 'behaviour_change', 169890003: 'new_capability', 169890004: 'licensing', 169890005: 'incident', 169890006: 'informational', 169890007: 'regulatory',
 };
+// ADR 0028 claim limit 1: shown with every regulatory signal.
+const CLAIM_LIMITS = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.';
 const ASSET_SOURCE_LIVE = 169890000;
 const ASSET_SOURCE_SYNTHETIC = 169890002;
 const ASSET_SOURCE_LABELS: Record<number, string> = { 169890000: 'Live', 169890001: 'Fixture', 169890002: 'Synthetic' };
@@ -567,6 +591,9 @@ type MemberRow = ReadableTableRow<crdr_solutionmember>;
 type SignalFpRow = ReadableTableRow<crdr_signalfingerprint>;
 type AssetFpRow = ReadableTableRow<crdr_assetfingerprint>;
 type ConfigRow = ReadableTableRow<crdr_config>;
+type FeedRow = ReadableTableRow<crdr_feed>;
+// A feed as the Regulatory change section shows it: its name, and the profile's label and attribution line (ADR 0028).
+type FeedInfo = { name: string; label: string; attribution: string };
 
 type RawBundle = {
   signals: SignalRow[];
@@ -581,6 +608,7 @@ type RawBundle = {
   assetFps: AssetFpRow[];
   demoData: string | null;
   demoConfigId: string | null; // the demo_data row, so the header switch can change it (null: no row, demo data on)
+  feeds: FeedRow[];
 };
 
 // A solution as the page shows it: one per source and unique name (a solution deployed to several environments is one
@@ -610,6 +638,8 @@ type Item = {
   actionRequired: boolean;
   genericImpact: string | null;
   nature: string | null;
+  jurisdiction: string;
+  feedId: string | null;
   impactType: string | null;
   risk: string;
   opportunity: string;
@@ -828,9 +858,9 @@ function openSignalForm(id: string, onError: (view: PageErrorView) => void): voi
 // Data loading: one cached bundle, de-duplicated across the host double-mount (data-caching.md).
 
 const winAny = window as any;
-// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) and its row id for the header switch (v5); a bundle cached by an earlier version must not be reused.
-const CACHE_KEY = '__ppRadarHome_bundleCache_v5';
-const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v5';
+// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) and feeds with signal jurisdiction (v6, ADR 0028); a bundle cached by an earlier version must not be reused.
+const CACHE_KEY = '__ppRadarHome_bundleCache_v6';
+const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v6';
 
 async function readAllRows<T>(first: DataTable<T>): Promise<T[]> {
   let page = first;
@@ -849,7 +879,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
         select: [
           'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate',
           'crdr_datelabel', 'crdr_actionrequired', 'crdr_url', 'crdr_genericimpact', 'crdr_nature', 'crdr_impacttype', 'crdr_risk',
-          'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched',
+          'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', '_crdr_feed_value',
         ],
         filter: 'statecode eq 0',
         pageSize: 500,
@@ -887,8 +917,9 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
     dataApi
       .queryTable('crdr_assetfingerprint', { select: ['crdr_assetfingerprintid', '_crdr_asset_value', 'crdr_facet', 'crdr_value'], filter: RELATED_FACET_FILTER, pageSize: 500 })
       .then((t) => readAllRows(t)),
+    dataApi.queryTable('crdr_feed', { select: ['crdr_feedid', 'crdr_name', 'crdr_profile'], pageSize: 500 }).then((t) => readAllRows(t)),
   ]);
-  const operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints'];
+  const operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds'];
   let firstFailure: { operation: string; reason: unknown } | null = null;
   results.forEach((r, i) => {
     if (r.status === 'rejected' && !firstFailure) firstFailure = { operation: operations[i], reason: r.reason };
@@ -904,6 +935,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
   const signalFps = (results[7] as PromiseFulfilledResult<SignalFpRow[]>).value;
   const demoRows = (results[8] as PromiseFulfilledResult<DataTable<ConfigRow>>).value.rows;
   const assetFps = (results[9] as PromiseFulfilledResult<AssetFpRow[]>).value;
+  const feeds = (results[10] as PromiseFulfilledResult<FeedRow[]>).value;
   const demoData = demoRows.length > 0 ? textOf((demoRows[0] as unknown as Record<string, unknown>).crdr_value) : null;
   const demoConfigId = demoRows.length > 0 ? textOf((demoRows[0] as unknown as Record<string, unknown>).crdr_configid) || null : null;
 
@@ -923,7 +955,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
       throw { operation: 'loadAssets', reason };
     }
   }
-  return { signals, assessments, exposures, assets, hasDemoData: demo.rows.length > 0, runs, solutions, members, signalFps, assetFps, demoData, demoConfigId };
+  return { signals, assessments, exposures, assets, hasDemoData: demo.rows.length > 0, runs, solutions, members, signalFps, assetFps, demoData, demoConfigId, feeds };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1295,9 +1327,9 @@ function MatrixGrid(props: { cells: Record<string, Item[]>; selected: MatrixCell
 // A card whose body can be collapsed; the choice is remembered per viewer (browser storage, best effort).
 // v3: the default changed (Simon, 2026-11-24), so earlier saved choices are ignored once.
 const SECTIONS_KEY = 'changeRadar.radar.collapsedSections.v3';
-const SECTION_IDS = ['matrix', 'timeline', 'solutions', 'patterns', 'imminent', 'estate'];
+const SECTION_IDS = ['matrix', 'timeline', 'solutions', 'patterns', 'imminent', 'estate', 'regulatory'];
 // By default the two overview visuals are open and every detailed section is collapsed, so a viewer sees where to go next.
-const DEFAULT_COLLAPSED: Record<string, boolean> = { matrix: false, timeline: false, solutions: true, patterns: true, imminent: true, estate: true };
+const DEFAULT_COLLAPSED: Record<string, boolean> = { matrix: false, timeline: false, solutions: true, patterns: true, imminent: true, estate: true, regulatory: true };
 function readCollapsed(): Record<string, boolean> {
   try {
     const raw = window.localStorage.getItem(SECTIONS_KEY);
@@ -1346,6 +1378,8 @@ function PageBody(props: GeneratedComponentProps) {
   const [timelineAsList, setTimelineAsList] = React.useState(false);
   const [estateBySolution, setEstateBySolution] = React.useState(false);
   const [patternsShowOlder, setPatternsShowOlder] = React.useState(false);
+  const [regulatoryShowOlder, setRegulatoryShowOlder] = React.useState(false);
+  const [regulatoryJurisdiction, setRegulatoryJurisdiction] = React.useState('');
   const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>(() => readCollapsed());
   const toggleSection = (id: string) => setCollapsed((prev) => { const next = { ...prev, [id]: !prev[id] }; writeCollapsed(next); return next; });
   const setAllSections = (value: boolean) => {
@@ -1438,7 +1472,7 @@ function PageBody(props: GeneratedComponentProps) {
 
   // Signals with their live assessment and effective impact.
   const model = React.useMemo(() => {
-    const empty = { items: [] as Item[], incidents: [] as Item[], all: [] as Item[], estateLive: [] as EstateEntry[], estateDemo: [] as EstateEntry[], tier: '', tierNote: '', products: [] as string[], solutionOptions: [] as SolutionOption[], assetGroups: {} as Record<string, string[]>, demoOn: true, showingDemo: false };
+    const empty = { items: [] as Item[], regulatory: [] as Item[], jurisdictions: [] as string[], feedInfo: {} as Record<string, FeedInfo>, incidents: [] as Item[], all: [] as Item[], estateLive: [] as EstateEntry[], estateDemo: [] as EstateEntry[], tier: '', tierNote: '', products: [] as string[], solutionOptions: [] as SolutionOption[], assetGroups: {} as Record<string, string[]>, demoOn: true, showingDemo: false };
     if (!bundle) return empty;
     const assessmentsBySignal: Record<string, AssessmentView[]> = {};
     bundle.assessments.forEach((row) => {
@@ -1556,6 +1590,8 @@ function PageBody(props: GeneratedComponentProps) {
         actionRequired: isTrue(r.crdr_actionrequired),
         genericImpact: codeOf(r.crdr_genericimpact, IMPACT_CODES),
         nature: codeOf(r.crdr_nature, NATURE_CODES),
+        jurisdiction: textOf(r.crdr_jurisdiction),
+        feedId: lookupId(row, '_crdr_feed_value', 'crdr_feed'),
         impactType: codeOf(r.crdr_impacttype, IMPACT_TYPE_CODES),
         risk: textOf(r.crdr_risk),
         opportunity: textOf(r.crdr_opportunity),
@@ -1568,7 +1604,17 @@ function PageBody(props: GeneratedComponentProps) {
       };
       return { ...base, impact: getItemImpact(base, live), solutionKeys: Object.keys(signalSolutions[id] || {}), related: relatedBySignal[id] || {} };
     });
-    const items = all.filter((i) => i.source !== 'graph_health');
+    // Regulatory signals (ADR 0028) are unrated and say nothing about the estate: only the Regulatory change section shows them.
+    const items = all.filter((i) => i.source !== 'graph_health' && !isRegulatory(i));
+    const regulatory = all.filter((i) => isRegulatory(i));
+    const jurisdictions = Array.from(new Set(regulatory.map((i) => i.jurisdiction).filter((j) => !!j))).sort((a, b) => a.localeCompare(b));
+    const feedInfo: Record<string, FeedInfo> = {};
+    bundle.feeds.forEach((f) => {
+      const r = f as unknown as Record<string, unknown>;
+      let profile: Record<string, unknown> = {};
+      try { profile = JSON.parse(textOf(r.crdr_profile) || '{}') as Record<string, unknown>; } catch (_e) { /* a profile that isn't JSON shows the feed name only */ }
+      feedInfo[textOf(r.crdr_feedid).toLowerCase()] = { name: textOf(r.crdr_name), label: textOf(profile.label), attribution: textOf(profile.attribution) };
+    });
     const incidents = all.filter((i) => i.source === 'graph_health' && i.horizon === 'now').sort(byDateThenTitle);
     const byId: Record<string, Item> = {};
     all.forEach((i) => { byId[i.id] = i; });
@@ -1580,7 +1626,7 @@ function PageBody(props: GeneratedComponentProps) {
     exposures.forEach((e) => {
       const sid = lookupId(e, '_crdr_signal_value', 'crdr_signal');
       const item = sid ? byId[sid] : undefined;
-      if (!item || item.source === 'graph_health') return;
+      if (!item || item.source === 'graph_health' || isRegulatory(item)) return;
       const src = Number((e as unknown as Record<string, unknown>).crdr_source);
       const source = isNaN(src) ? ASSET_SOURCE_LIVE : src;
       const key = item.id + '|' + source;
@@ -1647,7 +1693,7 @@ function PageBody(props: GeneratedComponentProps) {
       }
     }
     const products = Array.from(new Set(items.reduce((acc: string[], i) => acc.concat(i.products), []))).sort((a, b) => a.localeCompare(b));
-    return { items, incidents, all, estateLive, estateDemo, tier, tierNote, products, solutionOptions, assetGroups, demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
+    return { items, regulatory, jurisdictions, feedInfo, incidents, all, estateLive, estateDemo, tier, tierNote, products, solutionOptions, assetGroups, demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
   }, [bundle]);
 
   const summary = React.useMemo(() => getRadarSummary(model.all, todayMs), [model, todayMs]);
@@ -1727,6 +1773,15 @@ function PageBody(props: GeneratedComponentProps) {
   }, [timelineCell, timeline]);
 
   const imminent = React.useMemo(() => filtered.filter((i) => i.horizon === 'now' || i.horizon === 'imminent'), [filtered]);
+  // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
+  const regulatoryItems = React.useMemo(
+    () => getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction),
+    [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction],
+  );
+  const regulatoryInJurisdiction = React.useMemo(
+    () => model.regulatory.filter((i) => !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction).length,
+    [model, regulatoryJurisdiction],
+  );
   const estateLive = React.useMemo(() => model.estateLive.filter((e) => filteredIds[e.item.id]), [model, filteredIds]);
   const estateDemo = React.useMemo(() => model.estateDemo.filter((e) => filteredIds[e.item.id]), [model, filteredIds]);
   // By solution (ADR 0020): per-solution summary from the filtered estate, live and demo kept apart.
@@ -2343,6 +2398,99 @@ function PageBody(props: GeneratedComponentProps) {
               </>
             )}
           </Section>
+
+          <Section
+            id="regulatory"
+            title={'Regulatory change (' + regulatoryItems.length + ')'}
+            collapsed={!!collapsed.regulatory}
+            onToggle={() => toggleSection('regulatory')}
+            summary={model.regulatory.length === 0 ? 'No regulatory feeds collected' : regulatoryItems.length + ' items from official sources; not rated'}
+            actions={<Switch label="Show older items" checked={regulatoryShowOlder} onChange={(_, d) => setRegulatoryShowOlder(!!d.checked)} />}
+          >
+            <MessageBar intent="info">
+              <MessageBarBody>{CLAIM_LIMITS}</MessageBarBody>
+            </MessageBar>
+            {model.regulatory.length === 0 ? (
+              <Text>No regulatory signals yet. Regulatory feeds ship switched off: an admin chooses the jurisdictions under Operations, Feeds.</Text>
+            ) : (
+              <>
+                <div className={styles.sectionHead}>
+                  <Label htmlFor="reg-jurisdiction">Jurisdiction</Label>
+                  <Select id="reg-jurisdiction" value={regulatoryJurisdiction} onChange={(_, d) => setRegulatoryJurisdiction(d.value)}>
+                    <option value="">All</option>
+                    {model.jurisdictions.map((j) => <option key={j} value={j}>{j}</option>)}
+                  </Select>
+                </div>
+                <Caption1 className={styles.muted}>
+                  {regulatoryShowOlder
+                    ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
+                    : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'}
+                </Caption1>
+                {regulatoryItems.length === 0 ? (
+                  <Text>No regulatory items in this window.</Text>
+                ) : (
+                  <div className={styles.scrollX}>
+                    <Table className={styles.table} aria-label="Regulatory change" size="small">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHeaderCell style={{ width: '12%' }}>Date</TableHeaderCell>
+                          <TableHeaderCell style={{ width: '10%' }}>Jurisdiction</TableHeaderCell>
+                          <TableHeaderCell style={{ width: '43%' }}>Item</TableHeaderCell>
+                          <TableHeaderCell style={{ width: '20%' }}>Source</TableHeaderCell>
+                          <TableHeaderCell style={{ width: '15%' }}>Primary source</TableHeaderCell>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {(expanded['regulatory'] ? regulatoryItems : regulatoryItems.slice(0, TABLE_LIMIT)).map((i) => {
+                          const feed = i.feedId ? model.feedInfo[i.feedId] : undefined;
+                          return (
+                            <TableRow key={i.id}>
+                              <TableCell>
+                                <div className={styles.cellText}>
+                                  <Text weight="semibold">{formatDisplayDate(i.keyDate)}</Text>
+                                  <Caption1 className={styles.muted}>{i.dateLabel}</Caption1>
+                                </div>
+                              </TableCell>
+                              <TableCell><Badge appearance="tint" color="informative">{i.jurisdiction || 'Not stated'}</Badge></TableCell>
+                              <TableCell>
+                                <div className={styles.cellText}>
+                                  <button type="button" className={styles.linkButton} onClick={() => open(i.id)} aria-label={i.title + '. Opens the signal.'}>{i.title}</button>
+                                  <Caption1 className={styles.muted}>{cut(i.summary, 300)}</Caption1>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className={styles.cellText}>
+                                  <Text size={200}>{feed ? feed.label || feed.name : i.ref.indexOf('REG-') === 0 ? 'EYW Regulatory Register' : 'Feed not known'}</Text>
+                                  {feed && feed.attribution && <Caption1 className={styles.muted}>{feed.attribution}</Caption1>}
+                                  {!feed && i.ref.indexOf('REG-') === 0 && <Caption1 className={styles.muted}>Checked against the primary source linked; see the entry's as-at date.</Caption1>}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className={styles.cellText}>
+                                  {i.url ? (
+                                    <Link href={i.url} target="_blank" rel="noopener noreferrer" aria-label={i.ref + ' (opens the primary source in a new tab)'}>
+                                      {i.ref} <OpenRegular aria-hidden="true" />
+                                    </Link>
+                                  ) : (
+                                    <Text size={200}>{i.ref}</Text>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+                {regulatoryItems.length > TABLE_LIMIT && (
+                  <Button appearance="secondary" onClick={() => toggleCell('regulatory')}>
+                    {expanded['regulatory'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + regulatoryItems.length + ' regulatory items'}
+                  </Button>
+                )}
+              </>
+            )}
+          </Section>
         </>
       )}
     </div>
@@ -2356,3 +2504,4 @@ const GeneratedComponent = (props: GeneratedComponentProps) => (
 );
 
 export default GeneratedComponent;
+

@@ -1,0 +1,10 @@
+{
+  "label": "Federal Register",
+  "nature": "regulatory",
+  "jurisdiction": "US-FED",
+  "sinceDays": 90,
+  "items": "results",
+  "fields": { "id": "document_number", "title": "title", "date": "publication_date", "link": "html_url", "summary": "abstract" },
+  "include": ["artificial intelligence", "automated decision", "algorithmic", "machine learning"],
+  "attribution": "Source: FederalRegister.gov (unofficial web edition; the official edition is the PDF on GovInfo). US Government work."
+}

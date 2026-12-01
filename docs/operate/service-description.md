@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Service Description Template
 document: CR-OPS-04
-version: "0.3"
-date: 24 November 2026
+version: "0.4"
+date: 30 November 2026
 status: For review
 audience: Service owners writing Change Radar's entry in an internal service catalogue
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -36,12 +36,14 @@ breaks: none
 - Teams cards for service incidents, High or Critical ratings, deadlines, model changes and watch list matches, to `<destinations>`.
 - The weekly digest each `<Monday>` at 08:00 UTC.
 - `<Ask Change Radar in Teams and Microsoft 365 Copilot>` (delete if not enabled).
+- `<Regulatory change for awareness: new acts, guidance and applies-from dates from official EU, UK and US federal sources, on the Radar page>` (delete if the regulatory feeds aren't switched on).
 - Tuning: sources, vocabulary, rules, watch topics and caps, on request.
 
 ## 3. What's not included
 
 - Making the changes Change Radar identifies: owners remediate their own solutions through `<your change process>`.
-- Monitoring of anything other than Power Platform and Copilot changes.
+- Monitoring of anything other than Power Platform and Copilot changes, apart from the regulatory change above.
+- Legal advice. Regulatory change is shown for awareness only: Change Radar never says whether a law applies to `<organisation>`, or whether anything complies. Questions about what applies go to `<legal or compliance team>`.
 - Vendor support: Change Radar is open source with no warranty or service level (Open Source and Support).
 
 ## 4. Hours and availability

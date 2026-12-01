@@ -1,0 +1,8 @@
+{
+  "label": "UK legislation",
+  "nature": "regulatory",
+  "jurisdiction": "UK",
+  "slugSegments": 3,
+  "exclude": ["correction slip"],
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+}

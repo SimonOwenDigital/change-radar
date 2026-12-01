@@ -1,0 +1,16 @@
+# EU instrument feeds (kind json, ADR 0028, spike T14): EU acts that amend, implement or cite ONE watched instrument, one row per act.
+# The collector replaces {celex} with the profile's celex and {since} with the date sinceDays before today (yyyy-MM-dd),
+# and drops lines starting with #. No ORDER BY: on this endpoint ordering by an aggregate returns no rows (2026-11-29). Kept: CELEX sector 3 (legislation) and Commission communications (XC, e.g. guidelines).
+PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?celex (MIN(?d) AS ?date) (SAMPLE(?title) AS ?title) (GROUP_CONCAT(DISTINCT ?rlabel; separator=", ") AS ?links) WHERE {
+  ?t cdm:resource_legal_id_celex "{celex}"^^xsd:string .
+  VALUES (?rel ?rlabel) {
+    (cdm:resource_legal_amends_resource_legal "amends") (cdm:resource_legal_based_on_resource_legal "implements") (cdm:work_cites_work "cites")
+  }
+  ?w ?rel ?t . ?w cdm:resource_legal_id_celex ?celex . ?w cdm:work_date_document ?d .
+  FILTER (?d >= "{since}"^^xsd:date)
+  FILTER (STRSTARTS(STR(?celex), "3") || CONTAINS(STR(?celex), "XC"))
+  OPTIONAL { ?e cdm:expression_belongs_to_work ?w . ?e cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> . ?e cdm:expression_title ?title . }
+}
+GROUP BY ?celex

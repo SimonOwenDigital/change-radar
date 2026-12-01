@@ -35,11 +35,16 @@ function Add-DestinationActions([Collections.Specialized.OrderedDictionary]$a, [
     $a['Destinations'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Dest_final'); inputs = "@union(body('Dest_final'), body('Dest_final'))" }
 }
 # The card and email footer (engine Get-AlertFooter). $t: the event type expression.
-function AlertFooter([string]$t) { "if(equals($t, 'assessment.rated'), 'Rating: generic impact (LLM) plus production and action-date bonuses. The action is written by an LLM: check it before acting.', 'From Change Radar.')" }
+# ADR 0028 claim limit 1 (engine $RegulatoryClaim): on every regulatory card, digest block and email. Simon approves any change.
+$RegulatoryClaim = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.'
+function IsRegulatoryType([string]$t) { "startsWith(string($t), 'regulatory.')" }
+function AlertFooter([string]$t) { "if(equals($t, 'assessment.rated'), 'Rating: generic impact (LLM) plus production and action-date bonuses. The action is written by an LLM: check it before acting.', if($(IsRegulatoryType $t), '$RegulatoryClaim', 'From Change Radar.'))" }
+# The heading over a card's action (engine Get-AlertActionTitle): a regulatory card has a next step, never a recommended action.
+function AlertActionTitle([string]$t) { "if($(IsRegulatoryType $t), 'Next step', 'Recommended action')" }
 # A card's fields as an HTML email (engine Get-AlertEmail). $f: the fields expression; $footer: the footer expression.
-function EmailHtml([string]$f, [string]$footer) {
+function EmailHtml([string]$f, [string]$footer, [string]$actionTitle = "'Recommended action'") {
     $H = { param($x) HtmlEsc $x }
     $emailFacts = "concat('Key date: ', $(& $H "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])"), if(equals(length(${f}?['assets']), 0), '', concat('<br>Affected: ', $(& $H "join(${f}?['assets'], ', ')"), if(greater(${f}?['more'], 0), concat(' and ', string(${f}?['more']), ' more'), ''))))"
     $emailLinks = "concat('<a href=`"', $(& $H "${f}?['links']?['app']"), '`">Open in Change Radar</a>', if(equals(string(${f}?['links']?['source']), ''), '', concat(' · <a href=`"', $(& $H "${f}?['links']?['source']"), '`">Open source</a>')))"
-    "concat('<p><strong>', $(& $H "${f}?['heading']"), '</strong></p><p>', $(& $H "${f}?['why']"), '</p><p>', $emailFacts, '</p><p><strong>Recommended action</strong><br>', $(& $H "${f}?['action']"), '</p><p>', $emailLinks, '</p><p style=`"color:#666666;font-size:small`">', $(& $H $footer), '</p>')"
+    "concat('<p><strong>', $(& $H "${f}?['heading']"), '</strong></p><p>', $(& $H "${f}?['why']"), '</p><p>', $emailFacts, '</p><p><strong>', $actionTitle, '</strong><br>', $(& $H "${f}?['action']"), '</p><p>', $emailLinks, '</p><p style=`"color:#666666;font-size:small`">', $(& $H $footer), '</p>')"
 }

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: Draft
 audience: Whoever plans an install, and the people who approve it: platform owners, licensing and security reviewers
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -53,7 +53,7 @@ Scheduled and automated flows run under their **owner's** licence; the connectio
 | Office 365 Outlook connection (handlers only, optional) | A mailbox | Email alerts | measured |
 | Data loss prevention | Core: Dataverse, HTTP (with Microsoft Entra ID), HTTP, Power Platform for Admins V2 and AI Builder in the same data group in the environment's data policy; with the alert handlers, add Microsoft Teams, and Office 365 Outlook for email | A flow can't run if its connectors are split across groups | to verify against a real policy |
 
-**Outbound requests** (for proxy and firewall reviews): `graph.microsoft.com` and `login.microsoftonline.com` (reader app), `www.microsoft.com` (roadmap, Power Platform blog), `learn.microsoft.com` (model retirement tables, release notes, licensing pages), `news.microsoft.com` (Book of News), `go.microsoft.com` (licensing guide links, which redirect to the PDF's host: to verify), and the Dataverse URL of each detail environment. Public pages are read with a plain GET as `ChangeRadar/1.0`.
+**Outbound requests** (for proxy and firewall reviews): `graph.microsoft.com` and `login.microsoftonline.com` (reader app), `www.microsoft.com` (roadmap, Power Platform blog), `learn.microsoft.com` (model retirement tables, release notes, licensing pages), `news.microsoft.com` (Book of News), `go.microsoft.com` (licensing guide links, which redirect to the PDF's host: to verify), and the Dataverse URL of each detail environment. Only if you switch the regulatory feeds on (ADR 0028; all ship off): `publications.europa.eu` (EU legislation), `digital-strategy.ec.europa.eu` (Commission news), `www.legislation.gov.uk` (UK legislation) and `www.federalregister.gov` (US Federal Register). Public pages are read with a plain GET, sending the User-Agent in `feed_user_agent` (by default `change-radar-collector/0.4` and the project's address).
 
 ## 3. Credits: what the AI costs
 

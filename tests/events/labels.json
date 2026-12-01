@@ -19,6 +19,12 @@
     {"id": "digest-mc-01", "eventName": "asset.modelchanged | Research helper | GPT-5 Chat | GPT-6 Luna", "expected": "Research helper · moved from GPT-5 Chat to GPT-6 Luna"},
     {"id": "digest-mc-02", "eventName": "asset.modelchanged | OAI_833cbcf1-a9f4-4abb-a27c-3e2ccfdac44b_MemoryAgent_x | GPT-5 Chat | GPT-6 Luna", "expected": "MemoryAgent (created by Copilot) · moved from GPT-5 Chat to GPT-6 Luna"},
     {"id": "digest-wm-01", "eventName": "watch.matched | MC2000001 | Copilot Autopilot rolling out in the UK | Copilot Autopilot in the UK", "expected": "MC2000001 · Copilot Autopilot rolling out in the UK · watch: Copilot Autopilot in the UK"},
-    {"id": "digest-wu-01", "eventName": "watch.updated | MC2000001 | Copilot Autopilot rolling out in the UK | key date", "expected": "MC2000001 · Copilot Autopilot rolling out in the UK · changed: key date"}
+    {"id": "digest-wu-01", "eventName": "watch.updated | MC2000001 | Copilot Autopilot rolling out in the UK | key date", "expected": "MC2000001 · Copilot Autopilot rolling out in the UK · changed: key date"},
+    {"id": "digest-reg-01", "eventName": "regulatory.new | EU-AIA-52026xc06005 | Commission guidelines on Article 50 | EU | EUR-Lex · published 12 November 2026", "expected": "EU-AIA-52026xc06005 · Commission guidelines on Article 50 · EU · EUR-Lex · published 12 November 2026"},
+    {"id": "digest-reg-02", "eventName": "regulatory.new | REG-EU-AIA-ART5-1A | Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions | EU | Applies from 2 December 2026 · EYW register", "expected": "REG-EU-AIA-ART5-1A · Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions · EU · Applies from 2 December 2026 · EYW register"}
+  ],
+  "digestSectionNote": [
+    {"id": "digest-note-01", "note": "ADR 0028 step 8: the Regulatory change block carries the claim-limits line", "type": "regulatory.new", "expected": "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you."},
+    {"id": "digest-note-02", "type": "signal.new", "expected": ""}
   ]
 }

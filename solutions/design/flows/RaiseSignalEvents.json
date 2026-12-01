@@ -69,7 +69,7 @@
               "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
             },
             "parameters": {
-              "$select": "crdr_externalid,crdr_title,crdr_source,crdr_horizon,crdr_summary,crdr_products,crdr_watched,_crdr_watch_value",
+              "$select": "crdr_externalid,crdr_title,crdr_source,crdr_horizon,crdr_summary,crdr_products,crdr_watched,_crdr_watch_value,crdr_nature,crdr_jurisdiction,crdr_datelabel,crdr_keydate",
               "entityName": "crdr_signals",
               "recordId": "@triggerOutputs()?['body/_crdr_signal_value']"
             },
@@ -83,7 +83,7 @@
               "Succeeded"
             ]
           },
-          "inputs": "@toLower(coalesce(triggerOutputs()?['body/crdr_changedfields'], ''))"
+          "inputs": "@if(equals(body('Signal')?['crdr_nature'], 169890007), '', toLower(coalesce(triggerOutputs()?['body/crdr_changedfields'], '')))"
         },
         "Created_or_updated": {
           "type": "If",
@@ -302,10 +302,65 @@
             }
           }
         },
+        "If_regulatory_new": {
+          "type": "If",
+          "runAfter": {
+            "Created_or_updated": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@and(equals(body('Signal')?['crdr_nature'], 169890007), equals(toLower(coalesce(triggerOutputs()?['body/crdr_changedfields'], '')), 'created'))",
+              true
+            ]
+          },
+          "actions": {
+            "Raise_regulatory_new_payload": {
+              "type": "Compose",
+              "runAfter": {},
+              "inputs": {
+                "externalId": "@body('Signal')?['crdr_externalid']",
+                "title": "@body('Signal')?['crdr_title']",
+                "source": "@json('{\"169890000\":\"graph_mc\",\"169890001\":\"graph_health\",\"169890002\":\"roadmap\",\"169890003\":\"blog\",\"169890004\":\"community_archive\",\"169890005\":\"manual\",\"169890006\":\"feed\"}')?[string(body('Signal')?['crdr_source'])]",
+                "estate": null,
+                "jurisdiction": "@body('Signal')?['crdr_jurisdiction']"
+              }
+            },
+            "Raise_regulatory_new": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Raise_regulatory_new_payload": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crdr_events",
+                  "item/crdr_correlationid": "@if(greater(length(coalesce(concat('regulatory.new|', triggerOutputs()?['body/_crdr_signal_value'], '|', triggerOutputs()?['body/crdr_signalversionid']), '')), 100), substring(concat('regulatory.new|', triggerOutputs()?['body/_crdr_signal_value'], '|', triggerOutputs()?['body/crdr_signalversionid']), 0, 100), coalesce(concat('regulatory.new|', triggerOutputs()?['body/_crdr_signal_value'], '|', triggerOutputs()?['body/crdr_signalversionid']), ''))",
+                  "item/crdr_eventtype": 169890011,
+                  "item/crdr_name": "@if(greater(length(coalesce(concat('regulatory.new | ', body('Signal')?['crdr_externalid'], ' | ', body('Signal')?['crdr_title'], ' | ', coalesce(body('Signal')?['crdr_jurisdiction'], ''), ' | ', if(empty(body('Signal')?['crdr_keydate']), coalesce(body('Signal')?['crdr_datelabel'], ''), if(endsWith(coalesce(body('Signal')?['crdr_datelabel'], ''), ' · EYW register'), concat(replace(substring(coalesce(body('Signal')?['crdr_datelabel'], ''), 0, max(0, sub(length(coalesce(body('Signal')?['crdr_datelabel'], '')), 15))), ' ·', ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'), ' · EYW register'), concat(coalesce(body('Signal')?['crdr_datelabel'], ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'))))), '')), 200), substring(concat('regulatory.new | ', body('Signal')?['crdr_externalid'], ' | ', body('Signal')?['crdr_title'], ' | ', coalesce(body('Signal')?['crdr_jurisdiction'], ''), ' | ', if(empty(body('Signal')?['crdr_keydate']), coalesce(body('Signal')?['crdr_datelabel'], ''), if(endsWith(coalesce(body('Signal')?['crdr_datelabel'], ''), ' · EYW register'), concat(replace(substring(coalesce(body('Signal')?['crdr_datelabel'], ''), 0, max(0, sub(length(coalesce(body('Signal')?['crdr_datelabel'], '')), 15))), ' ·', ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'), ' · EYW register'), concat(coalesce(body('Signal')?['crdr_datelabel'], ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'))))), 0, 200), coalesce(concat('regulatory.new | ', body('Signal')?['crdr_externalid'], ' | ', body('Signal')?['crdr_title'], ' | ', coalesce(body('Signal')?['crdr_jurisdiction'], ''), ' | ', if(empty(body('Signal')?['crdr_keydate']), coalesce(body('Signal')?['crdr_datelabel'], ''), if(endsWith(coalesce(body('Signal')?['crdr_datelabel'], ''), ' · EYW register'), concat(replace(substring(coalesce(body('Signal')?['crdr_datelabel'], ''), 0, max(0, sub(length(coalesce(body('Signal')?['crdr_datelabel'], '')), 15))), ' ·', ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'), ' · EYW register'), concat(coalesce(body('Signal')?['crdr_datelabel'], ''), ' ', formatDateTime(coalesce(body('Signal')?['crdr_keydate'], '2000-01-01'), 'd MMMM yyyy'))))), ''))",
+                  "item/crdr_payloadjson": "@string(outputs('Raise_regulatory_new_payload'))",
+                  "item/crdr_raisedon": "@utcNow()",
+                  "item/crdr_signal@odata.bind": "@concat('/crdr_signals(', triggerOutputs()?['body/_crdr_signal_value'], ')')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
         "Watch_breaks": {
           "type": "Compose",
           "runAfter": {
-            "Created_or_updated": [
+            "If_regulatory_new": [
               "Succeeded"
             ]
           },
@@ -348,7 +403,7 @@
               "Succeeded"
             ]
           },
-          "inputs": "@concat(' ', trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(string(concat(coalesce(body('Signal')?['crdr_title'], ''), ' ', outputs('Watch_readable')))), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), decodeUriComponent('%09'), ' '), decodeUriComponent('%C2%A0'), ' '), '.', ' '), ',', ' '), ';', ' '), ':', ' '), '!', ' '), '?', ' '), '(', ' '), ')', ' '), '[', ' '), ']', ' '), '{', ' '), '}', ' '), '\"', ' '), '''', ' '), '‘', ' '), '’', ' '), '“', ' '), '”', ' '), '/', ' '), '\\', ' '), '|', ' '), '-', ' '), '–', ' '), '—', ' '), '_', ' '), '&', ' '), '+', ' '), '*', ' '), '#', ' '), '@', ' '), '<', ' '), '>', ' '), '=', ' '), '~', ' '), '`', ' '), '^', ' '), '%', ' '), '$', ' '), '…', ' '), '•', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' ')), ' ')"
+          "inputs": "@if(equals(body('Signal')?['crdr_nature'], 169890007), ' ', concat(' ', trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(string(concat(coalesce(body('Signal')?['crdr_title'], ''), ' ', outputs('Watch_readable')))), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), decodeUriComponent('%09'), ' '), decodeUriComponent('%C2%A0'), ' '), '.', ' '), ',', ' '), ';', ' '), ':', ' '), '!', ' '), '?', ' '), '(', ' '), ')', ' '), '[', ' '), ']', ' '), '{', ' '), '}', ' '), '\"', ' '), '''', ' '), '‘', ' '), '’', ' '), '“', ' '), '”', ' '), '/', ' '), '\\', ' '), '|', ' '), '-', ' '), '–', ' '), '—', ' '), '_', ' '), '&', ' '), '+', ' '), '*', ' '), '#', ' '), '@', ' '), '<', ' '), '>', ' '), '=', ' '), '~', ' '), '`', ' '), '^', ' '), '%', ' '), '$', ' '), '…', ' '), '•', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' ')), ' '))"
         },
         "Init_watch_text": {
           "type": "InitializeVariable",

@@ -64,6 +64,7 @@ One row per external change: Message Center post, incident, roadmap item, blog p
 | `crdr_watched` | Watched | bool |  | On the watch list: changes to it raise watch.updated. Set by a matching watch, or by hand (ADR 0015) |
 | `crdr_watch` | Watched because of | lookup → `watch` |  | The watch topic that put it on the watch list; empty when watched by hand (ADR 0015) |
 | `crdr_watchedon` | Watched on | datetime |  | When a watch topic put it on the watch list (ADR 0015) |
+| `crdr_jurisdiction` | Jurisdiction | string(20) |  | EU, UK or US for regulatory signals, from the feed profile (ADR 0028); empty for other signals |
 
 Alternate keys: `source_externalid` (source, externalid)
 
@@ -373,7 +374,7 @@ An asset's membership of a solution (ADR 0020). One asset can be in several solu
 | Choice | Values (ordinal order) |
 |---|---|
 | `crdr_signalsource` | graph_mc, graph_health, roadmap, blog, community_archive, manual, feed |
-| `crdr_feedkind` | learnpage_tables, learnpage_sections, rss, webpage_sections, pdf_changelog |
+| `crdr_feedkind` | learnpage_tables, learnpage_sections, rss, webpage_sections, pdf_changelog, json |
 | `crdr_horizonrule` | lifecycle, released, published |
 | `crdr_horizon` | now, imminent, future |
 | `crdr_facet` | product, resource_type, connector, capability, auth_mode, harness, setting, environment_type, model |
@@ -384,10 +385,10 @@ An asset's membership of a solution (ADR 0020). One asset can be in several solu
 | `crdr_exposurestatus` | new, confirmed, dismissed, unmatched, system |
 | `crdr_impacttype` | risk, opportunity, risk_and_opportunity |
 | `crdr_impact` | none, low, medium, high, critical |
-| `crdr_nature` | breaking, deprecation, behaviour_change, new_capability, licensing, incident, informational |
+| `crdr_nature` | breaking, deprecation, behaviour_change, new_capability, licensing, incident, informational, regulatory |
 | `crdr_rulerole` | scope, trigger, setting |
 | `crdr_rulecondition` | any, setting_absent |
-| `crdr_eventtype` | signal.new, signal.changed, incident.opened, incident.resolved, exposure.found, assessment.rated, deadline.approaching, idea.enabled, asset.modelchanged, watch.matched, watch.updated |
+| `crdr_eventtype` | signal.new, signal.changed, incident.opened, incident.resolved, exposure.found, assessment.rated, deadline.approaching, idea.enabled, asset.modelchanged, watch.matched, watch.updated, regulatory.new, regulatory.date |
 | `crdr_alertchannel` | teams_channel, teams_chat, email_digest, email |
 | `crdr_accesstier` | full, reader, maker, public |
 | `crdr_handleroutcome` | succeeded, skipped_duplicate, failed, queued |

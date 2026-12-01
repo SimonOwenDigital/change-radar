@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Tables, vocabulary, collectors, matching and assessment for Change Radar for Power Platform &amp; Copilot." languagecode="1033" />
     </Descriptions>
-    <Version>0.3.0.0</Version>
+    <Version>0.4.0.0</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ChangeRadar</UniqueName>
@@ -107,6 +107,7 @@
       <RootComponent type="20" id="{a078d786-0fe4-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="20" id="{b54f1008-01e8-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{072489ba-1ae4-f111-84ea-002248db5401}" behavior="0" />
+      <RootComponent type="29" id="{07ae000d-8eec-f111-84e9-002248db12b4}" behavior="0" />
       <RootComponent type="29" id="{082f800a-c4e5-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{09ecd2c0-1ae4-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{1c63c2ed-87e6-f111-84ea-002248db5401}" behavior="0" />

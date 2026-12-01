@@ -52,7 +52,13 @@
           "links": { "app": "{appUrl}&pagetype=entityrecord&etn=crdr_signal&id=c3", "source": "" } },
         "expected": {
           "subject": "Incident: \"Teams\" sign-in delays",
-          "html": "<p><strong>Incident: &quot;Teams&quot; sign-in delays</strong></p><p>Service incident affecting Microsoft Teams (TM000001).</p><p>Key date: none</p><p><strong>Recommended action</strong><br>Follow the incident in the Microsoft 365 admin centre and tell affected users.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=c3\">Open in Change Radar</a></p><p style=\"color:#666666;font-size:small\">From Change Radar.</p>" } }
+          "html": "<p><strong>Incident: &quot;Teams&quot; sign-in delays</strong></p><p>Service incident affecting Microsoft Teams (TM000001).</p><p>Key date: none</p><p><strong>Recommended action</strong><br>Follow the incident in the Microsoft 365 admin centre and tell affected users.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=c3\">Open in Change Radar</a></p><p style=\"color:#666666;font-size:small\">From Change Radar.</p>" } },
+      { "id": "mail-reg-01", "type": "regulatory.date",
+        "card": { "heading": "Applies from 2 December 2026 · EYW register · in 3 days", "why": "Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions. Jurisdiction: EU.", "assets": [], "more": 0, "keyDate": "2026-12-02", "action": "Read it at its primary source.",
+          "links": { "app": "{appUrl}&pagetype=entityrecord&etn=crdr_signal&id=r1", "source": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj" } },
+        "expected": {
+          "subject": "Applies from 2 December 2026 · EYW register · in 3 days",
+          "html": "<p><strong>Applies from 2 December 2026 · EYW register · in 3 days</strong></p><p>Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions. Jurisdiction: EU.</p><p>Key date: 2026-12-02</p><p><strong>Next step</strong><br>Read it at its primary source.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=r1\">Open in Change Radar</a> · <a href=\"https://eur-lex.europa.eu/eli/reg/2026/1744/oj\">Open source</a></p><p style=\"color:#666666;font-size:small\">Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</p>" } }
     ]
   }
 }

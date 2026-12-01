@@ -1,0 +1,391 @@
+{
+  "description": "ADR 0028 option C: a row of the EYW regulatory register (core columns as in eyw-regulatory-register schema.md, 2026-11-30) becomes one unrated regulatory signal. engine/ChangeRadar.Register.psm1 ConvertFrom-RegisterRow. The id is REG- plus the provision id, so a later reader updates the same signal. rs_ columns are ignored.",
+  "today": "2026-11-30",
+  "config": {
+    "horizon_now_days": "14",
+    "horizon_imminent_days": "90"
+  },
+  "cases": [
+    {
+      "id": "reg-row-01",
+      "note": "Pending, applies in 2 days: Now. rs_ extension columns ignored. Row checked against the Official Journal text of Regulation (EU) 2026/1744 on 2026-11-30.",
+      "row": {
+        "provision_id": "EU-AIA-ART5-1-BA",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 5(1)(ba)",
+        "jurisdiction": "EU",
+        "title": "Prohibition on AI systems that generate or manipulate realistic intimate or sexually explicit images, video or audio of an identifiable person without their explicit consent",
+        "status": "pending",
+        "applies_from": "2026-12-02",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Inserted by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(7)(a). Applies from 2 December 2026 under Article 113, third paragraph, point (a), as amended by Article 1(40)(a).",
+        "rs_role": "provider;deployer"
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART5-1-BA",
+        "title": "Art. 5(1)(ba), Regulation (EU) 2024/1689 (AI Act): Prohibition on AI systems that generate or manipulate realistic intimate or sexually explicit images, video or audio of an identifiable person without their explicit consent",
+        "keydate": "2026-12-02",
+        "datelabel": "Applies from · EYW register",
+        "horizon": "now",
+        "actionrequired": false,
+        "nature": "regulatory",
+        "jurisdiction": "EU",
+        "source": "feed",
+        "products": "",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "summary": "Inserted by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(7)(a). Applies from 2 December 2026 under Article 113, third paragraph, point (a), as amended by Article 1(40)(a). Register entry as at 2026-11-30."
+      }
+    },
+    {
+      "id": "reg-row-02",
+      "note": "The companion point (bb), same dates and source.",
+      "row": {
+        "provision_id": "EU-AIA-ART5-1-BB",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 5(1)(bb)",
+        "jurisdiction": "EU",
+        "title": "Prohibition on AI systems that generate or manipulate material or performances within the meaning of Directive 2011/93/EU (combating child sexual abuse), Article 2, points (c) and (e)",
+        "status": "pending",
+        "applies_from": "2026-12-02",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Inserted by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(7)(a). Applies from 2 December 2026 under Article 113, third paragraph, point (a), as amended by Article 1(40)(a)."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART5-1-BB",
+        "keydate": "2026-12-02",
+        "datelabel": "Applies from · EYW register",
+        "horizon": "now",
+        "jurisdiction": "EU"
+      }
+    },
+    {
+      "id": "reg-row-03",
+      "note": "Applies from 45 days ahead: Imminent.",
+      "row": {
+        "provision_id": "EU-X-ART1",
+        "instrument": "I",
+        "article": "Art. 1",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "pending",
+        "applies_from": "2027-01-14",
+        "source_url": "https://example.org/s",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "horizon": "imminent",
+        "datelabel": "Applies from · EYW register",
+        "summary": "Initial entry. Register entry as at 2026-11-30."
+      }
+    },
+    {
+      "id": "reg-row-04",
+      "note": "In force (date passed): not upcoming, so Future; the label says since.",
+      "row": {
+        "provision_id": "UK-X-S1",
+        "instrument": "I",
+        "article": "s. 1",
+        "jurisdiction": "UK",
+        "title": "T",
+        "status": "in_force",
+        "applies_from": "2026-02-05",
+        "source_url": "https://example.org/s",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-02-05",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "horizon": "future",
+        "datelabel": "Applies since · EYW register",
+        "keydate": "2026-02-05",
+        "jurisdiction": "UK"
+      }
+    },
+    {
+      "id": "reg-row-05",
+      "note": "Pending with no date fixed yet: no key date, Future. Jurisdiction passed through as the register writes it.",
+      "row": {
+        "provision_id": "US-X-S2",
+        "instrument": "I",
+        "article": "Sec. 2",
+        "jurisdiction": "US-FED",
+        "title": "T",
+        "status": "pending",
+        "applies_from": "",
+        "source_url": "https://example.org/s",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "keydate": null,
+        "horizon": "future",
+        "datelabel": "Applies from a date not yet fixed · EYW register",
+        "jurisdiction": "US-FED"
+      }
+    },
+    {
+      "id": "reg-row-06",
+      "note": "Amended and repealed rows keep their own labels.",
+      "row": {
+        "provision_id": "EU-X-ART2",
+        "instrument": "I",
+        "article": "Art. 2",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "repealed",
+        "applies_from": "2025-01-01",
+        "source_url": "https://example.org/s",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-10-01",
+        "change_note": "Repealed by X."
+      },
+      "expected": {
+        "horizon": "future",
+        "datelabel": "Repealed · EYW register"
+      }
+    },
+    {
+      "id": "reg-row-07",
+      "note": "Claim limit 3: a row without a primary source is refused, never shown.",
+      "row": {
+        "provision_id": "EU-X-ART3",
+        "instrument": "I",
+        "article": "Art. 3",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "pending",
+        "applies_from": "2027-01-01",
+        "source_url": "",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Initial entry."
+      },
+      "expectError": "EU-X-ART3: source_url is required"
+    },
+    {
+      "id": "reg-row-08",
+      "note": "Register row as reviewed (eyw-regulatory-register c366dd3): a paragraph with a letter and no point, Art. 5(1a).",
+      "row": {
+        "provision_id": "EU-AIA-ART5-1A",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 5(1a)",
+        "jurisdiction": "EU",
+        "title": "Conditions under which the Article 5(1)(ba) and (bb) prohibitions apply: to placing on the market or putting into service where the generation is the intended purpose or a foreseeable, reproducible outcome without adequate safeguards; to use where the deployer uses the system for that purpose",
+        "status": "pending",
+        "applies_from": "2026-12-02",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Inserted by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(7)(b). Applies from 2 December 2026 under Article 113, third paragraph, point (a), as amended by Article 1(40)(a)."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART5-1A",
+        "title": "Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions under which the Article 5(1)(ba) and (bb) prohibitions apply: to placing on the market or putting into service where the generation is the intended purpose or a foreseeable, reproducible outcome without adequate safeguards; to use where the deployer uses the system for that purpose",
+        "keydate": "2026-12-02",
+        "datelabel": "Applies from · EYW register",
+        "horizon": "now",
+        "jurisdiction": "EU"
+      }
+    },
+    {
+      "id": "reg-row-09",
+      "note": "Register row as reviewed (c366dd3): outside Article 5, a transitional deadline, Art. 111(4).",
+      "row": {
+        "provision_id": "EU-AIA-ART111-4",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 111(4)",
+        "jurisdiction": "EU",
+        "title": "Transitional deadline: providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content placed on the market before 2 August 2026 to comply with Article 50(2)",
+        "status": "pending",
+        "applies_from": "2026-12-02",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Added by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(39)(b). The text sets the deadline as 'by 2 December 2026'; applies_from records that date."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART111-4",
+        "title": "Art. 111(4), Regulation (EU) 2024/1689 (AI Act): Transitional deadline: providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content placed on the market before 2 August 2026 to comply with Article 50(2)",
+        "keydate": "2026-12-02",
+        "horizon": "now",
+        "summary": "Added by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(39)(b). The text sets the deadline as 'by 2 December 2026'; applies_from records that date. Register entry as at 2026-11-30."
+      }
+    },
+    {
+      "id": "reg-row-10",
+      "note": "crdr_signal.crdr_title holds 400 characters: a longer article, instrument and title is cut to 400 with an ellipsis (the full title stays in the register).",
+      "row": {
+        "provision_id": "EU-X-ART9",
+        "instrument": "I",
+        "article": "Art. 9",
+        "jurisdiction": "EU",
+        "title": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+        "status": "pending",
+        "applies_from": "2027-06-01",
+        "source_url": "https://example.org/s",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "title": "Art. 9, I: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wor…"
+      }
+    },
+    {
+      "id": "reg-row-11",
+      "note": "Guidance row as reviewed (eyw-regulatory-register snapshot-2026-11-30.2): location DOC. The title is the register title alone (it starts \"Guidance (non-binding):\"), and the date is a publication date, never \"applies\".",
+      "row": {
+        "provision_id": "EU-AIAGL50-DOC",
+        "instrument": "Commission Guidelines on the transparency obligations under Article 50 of Regulation (EU) 2024/1689 (AI Act), C/2026/6005",
+        "article": "Whole document",
+        "jurisdiction": "EU",
+        "title": "Guidance (non-binding): Commission guidelines on the AI Act Article 50 transparency obligations (interactive AI systems, marking and detection of AI-generated content, emotion recognition and biometric categorisation, deep fakes and AI-generated text)",
+        "status": "in_force",
+        "applies_from": "2026-11-12",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Published in OJ C/2026/6005 on 12 November 2026. Covers AI Act Article 50(1) to (4), which applies from 2 August 2026. The guidelines state they are non-binding and that only the Court of Justice can give an authoritative interpretation."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIAGL50-DOC",
+        "title": "Guidance (non-binding): Commission guidelines on the AI Act Article 50 transparency obligations (interactive AI systems, marking and detection of AI-generated content, emotion recognition and biometric categorisation, deep fakes and AI-generated text)",
+        "keydate": "2026-11-12",
+        "datelabel": "Published · EYW register",
+        "horizon": "future",
+        "jurisdiction": "EU"
+      }
+    },
+    {
+      "id": "reg-row-12",
+      "note": "Guidance not yet published: expected, never \"applies\".",
+      "row": {
+        "provision_id": "UK-XGL-DOC",
+        "instrument": "Guide",
+        "article": "Whole document",
+        "jurisdiction": "UK",
+        "title": "Guidance (non-binding): T",
+        "status": "pending",
+        "applies_from": "2027-01-20",
+        "source_url": "https://example.org/g",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "title": "Guidance (non-binding): T",
+        "datelabel": "Publication expected · EYW register",
+        "horizon": "imminent"
+      }
+    },
+    {
+      "id": "reg-row-13",
+      "note": "Amended row as reviewed (eyw-regulatory-register snapshot-2026-11-30.3): applies_from is when the amended text took effect (register schema rule), so the label says so. Already in effect, so Future, not Now.",
+      "row": {
+        "provision_id": "EU-AIA-ART4",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 4",
+        "jurisdiction": "EU",
+        "title": "AI literacy: providers and deployers take measures to support the AI literacy of their staff and others operating or using AI systems on their behalf, without having to guarantee any specific level of AI literacy of any individual",
+        "status": "amended",
+        "applies_from": "2026-07-27",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Replaced by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(5), from its entry into force on 27 July 2026 (third day after publication in OJ L of 24.7.2026, Article 4). The original Article 4 applied from 2 February 2025. New paragraphs 2 and 3 task the Commission and Member States with supporting compliance and the Board with recommendations."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART4",
+        "title": "Art. 4, Regulation (EU) 2024/1689 (AI Act): AI literacy: providers and deployers take measures to support the AI literacy of their staff and others operating or using AI systems on their behalf, without having to guarantee any specific level of AI literacy of any individual",
+        "keydate": "2026-07-27",
+        "datelabel": "Amended text applies since · EYW register",
+        "horizon": "future",
+        "jurisdiction": "EU"
+      }
+    },
+    {
+      "id": "reg-row-14",
+      "note": "Cited harmonised standard as reviewed (snapshot-2026-11-30.4): a DOC row, so its own title (\"Harmonised standard (voluntary): ...\") and \"Published\", never \"applies\".",
+      "row": {
+        "provision_id": "EU-EN18286-DOC",
+        "instrument": "EN 18286:2026, cited by Commission Implementing Decision (EU) 2026/2274",
+        "article": "Whole document",
+        "jurisdiction": "EU",
+        "title": "Harmonised standard (voluntary): EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes, cited in the Official Journal",
+        "status": "in_force",
+        "applies_from": "2026-10-14",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D2274",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Reference published by Implementing Decision (EU) 2026/2274 of 12 October 2026 (OJ L, 14.10.2026), in force on publication. Conformity gives a presumption of conformity with the AI Act requirements it covers (quality management systems for providers, including post-market monitoring processes) from 14 October 2026. Those provider obligations apply from 2 December 2027 or 2 August 2028."
+      },
+      "expected": {
+        "externalid": "REG-EU-EN18286-DOC",
+        "title": "Harmonised standard (voluntary): EN 18286:2026 Artificial intelligence – Quality management system for EU AI Act regulatory purposes, cited in the Official Journal",
+        "keydate": "2026-10-14",
+        "datelabel": "Published · EYW register",
+        "horizon": "future"
+      }
+    },
+    {
+      "id": "reg-row-15",
+      "note": "A pending date more than 90 days ahead (snapshot-2026-11-30.4): Future, labelled Applies from.",
+      "row": {
+        "provision_id": "EU-AIA-ART113-3-C-I",
+        "instrument": "Regulation (EU) 2024/1689 (AI Act)",
+        "article": "Art. 113, third paragraph, point (c)(i)",
+        "jurisdiction": "EU",
+        "title": "Application date: Chapter III, Sections 1 to 3 (high-risk classification, requirements and obligations, except Article 6(5)) for AI systems classified as high-risk under Article 6(2) and Annex III",
+        "status": "pending",
+        "applies_from": "2027-12-02",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+        "as_at": "2026-11-30",
+        "last_changed": "2026-11-30",
+        "change_note": "Point (c) replaced by Regulation (EU) 2026/1744 (Digital Omnibus on AI), Article 1(40)(b). Before the amendment these provisions fell under the AI Act's general date of application, 2 August 2026."
+      },
+      "expected": {
+        "externalid": "REG-EU-AIA-ART113-3-C-I",
+        "keydate": "2027-12-02",
+        "datelabel": "Applies from · EYW register",
+        "horizon": "future"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "snap-01",
+      "note": "A snapshot as eyw-regulatory-register cuts it (schema.md, Snapshots): tag, cut date and rows.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-11-30.2\",\"cut_on\":\"2026-11-30\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"}]}",
+      "expected": {
+        "tag": "snapshot-2026-11-30.2",
+        "cut_on": "2026-11-30",
+        "rows": 1
+      }
+    },
+    {
+      "id": "snap-02",
+      "note": "Another register is refused.",
+      "json": "{\"register\":\"some-other-register\",\"tag\":\"snapshot-2026-11-30\",\"cut_on\":\"2026-11-30\",\"rows\":[{}]}",
+      "expectError": "Not a snapshot of eyw-regulatory-register: 'some-other-register'"
+    },
+    {
+      "id": "snap-03",
+      "note": "A tag outside the convention is refused (only tagged, reviewed cuts ship).",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"main\",\"cut_on\":\"2026-11-30\",\"rows\":[{}]}",
+      "expectError": "Tag 'main' isn't snapshot-YYYY-MM-DD or snapshot-YYYY-MM-DD.N"
+    },
+    {
+      "id": "snap-04",
+      "note": "A snapshot with no rows is refused.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-11-30\",\"cut_on\":\"2026-11-30\",\"rows\":[]}",
+      "expectError": "The snapshot has no rows"
+    }
+  ]
+}

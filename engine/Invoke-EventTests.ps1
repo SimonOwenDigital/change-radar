@@ -21,6 +21,10 @@ foreach ($c in $d.deadline.cases) {
     $got = Test-DeadlineApproaching -Signal $c.signal -OpenLiveExposures $c.openLiveExposures -Today $today
     Add-Row $c.id ($got -eq $c.expected) "$got" $c.note
 }
+foreach ($c in $d.regulatoryDate.cases) {
+    $got = Test-RegulatoryDate -Signal $c.signal -Today $today
+    Add-Row $c.id ($got -eq $c.expected) "$got" $c.note
+}
 $p = Get-Content -Raw (Join-Path $Dir 'dispatch.json') | ConvertFrom-Json -Depth 20
 foreach ($c in $p.cases) {
     $got = @(Get-EventHandlers -Event $c.event -Subscriptions @($p.subscriptions))
@@ -34,12 +38,18 @@ foreach ($c in $k.cases) {
     $want = $c.expected; $problems = @()
     foreach ($f in 'heading', 'why', 'more', 'keyDate', 'action') { if ("$($card.$f)" -cne "$($want.$f)") { $problems += "${f}: '$($card.$f)'" } }
     if ((@($card.assets) -join '|') -cne (@($want.assets) -join '|')) { $problems += "assets: $(@($card.assets) -join '|')" }
+    if ($want.PSObject.Properties['footer'] -and (Get-AlertFooter $c.event.type) -cne $want.footer) { $problems += "footer: '$(Get-AlertFooter $c.event.type)'" }
+    # ADR 0028: a regulatory card never says it requires anything of the reader (the footer's claim-limits line may say 'applies to you').
+    if ("$($c.event.type)".StartsWith('regulatory.')) {
+        foreach ($w in @($k.regulatoryForbidden)) { foreach ($f in 'heading', 'why', 'action') { if ("$($card.$f)".ToLowerInvariant().Contains($w)) { $problems += "$f says '$w'" } } }
+    }
     foreach ($l in 'app', 'source') { $w = $want.links.$l.Replace('{appUrl}', $k.appUrl); if ($card.links.$l -cne $w) { $problems += "link ${l}: $($card.links.$l)" } }
     Add-Row $c.id (-not $problems) ($problems -join '; ') $c.note
 }
 $lb = Get-Content -Raw (Join-Path $Dir 'labels.json') -Encoding utf8 | ConvertFrom-Json -Depth 20
 foreach ($c in $lb.assetLabel) { $got = Get-AssetLabel $c.name; Add-Row $c.id ($got -ceq $c.expected) $got $(if ($c.PSObject.Properties['note']) { $c.note }) }
 foreach ($c in $lb.digestLine) { $got = Format-DigestLine $c.eventName; Add-Row $c.id ($got -ceq $c.expected) $got $null }
+foreach ($c in $lb.digestSectionNote) { $got = Get-DigestSectionNote $c.type; Add-Row $c.id ($got -ceq $c.expected) $got $(if ($c.PSObject.Properties['note']) { $c.note }) }
 $ds = Get-Content -Raw (Join-Path $Dir 'destinations.json') -Encoding utf8 | ConvertFrom-Json -Depth 20
 foreach ($c in $ds.parse) {
     $got = @(Get-AlertDestinations -Destinations $c.destinations -Recipient $c.recipient | ForEach-Object {

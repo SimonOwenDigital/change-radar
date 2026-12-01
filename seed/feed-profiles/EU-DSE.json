@@ -1,0 +1,9 @@
+{
+  "label": "Commission digital strategy",
+  "nature": "regulatory",
+  "jurisdiction": "EU",
+  "include": ["ai act", "artificial intelligence", "general-purpose ai", "code of practice", "guidelines", "data act", "gdpr", "nis2", "cyber resilience", "dora", "call for evidence", "consultation"],
+  "titleOnly": true,
+  "exclude": ["/events/", "/funding/"],
+  "attribution": "Source: European Commission, Shaping Europe's digital future. © European Union, CC BY 4.0."
+}

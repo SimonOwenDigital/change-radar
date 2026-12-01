@@ -1,0 +1,16 @@
+{
+  "label": "EUR-Lex",
+  "nature": "regulatory",
+  "jurisdiction": "EU",
+  "queryFile": "eurlex-linked-acts.sparql",
+  "celex": "32022L2555",
+  "sinceDays": 120,
+  "items": "results.bindings",
+  "fields": { "id": "celex.value", "title": "title.value", "date": "date.value", "link": "celex.value", "summary": "links.value" },
+  "linkPrefix": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:",
+  "summaryPrefix": "This act ",
+  "summarySuffix": " the NIS2 Directive (Directive (EU) 2022/2555).",
+  "include": ["2022/2555", "nis2"],
+  "titleOnly": true,
+  "attribution": "Source: EUR-Lex, © European Union. Metadata CC0."
+}

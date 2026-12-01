@@ -44,6 +44,7 @@ var crdr_signal_crdr_nature;
     crdr_signal_crdr_nature[crdr_signal_crdr_nature["Licensing"] = 169890004] = "Licensing";
     crdr_signal_crdr_nature[crdr_signal_crdr_nature["Incident"] = 169890005] = "Incident";
     crdr_signal_crdr_nature[crdr_signal_crdr_nature["Informational"] = 169890006] = "Informational";
+    crdr_signal_crdr_nature[crdr_signal_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
 })(crdr_signal_crdr_nature || (crdr_signal_crdr_nature = {}));
 var crdr_signal_crdr_source;
 (function (crdr_signal_crdr_source) {
@@ -100,6 +101,7 @@ var crdr_assessment_crdr_nature;
     crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Licensing"] = 169890004] = "Licensing";
     crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Incident"] = 169890005] = "Incident";
     crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Informational"] = 169890006] = "Informational";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
 })(crdr_assessment_crdr_nature || (crdr_assessment_crdr_nature = {}));
 var crdr_assessment_crdr_overrideimpact;
 (function (crdr_assessment_crdr_overrideimpact) {
@@ -203,8 +205,149 @@ var crdr_collectionrun_crdr_accesstier;
     crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Maker"] = 169890002] = "Maker";
     crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Public"] = 169890003] = "Public";
 })(crdr_collectionrun_crdr_accesstier || (crdr_collectionrun_crdr_accesstier = {}));
-export {};
-
+var crdr_solution_statecode;
+(function (crdr_solution_statecode) {
+    crdr_solution_statecode[crdr_solution_statecode["Active"] = 0] = "Active";
+    crdr_solution_statecode[crdr_solution_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_solution_statecode || (crdr_solution_statecode = {}));
+var crdr_solution_statuscode;
+(function (crdr_solution_statuscode) {
+    crdr_solution_statuscode[crdr_solution_statuscode["Active"] = 1] = "Active";
+    crdr_solution_statuscode[crdr_solution_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_solution_statuscode || (crdr_solution_statuscode = {}));
+var crdr_solution_crdr_managed;
+(function (crdr_solution_crdr_managed) {
+    crdr_solution_crdr_managed[crdr_solution_crdr_managed["No"] = 0] = "No";
+    crdr_solution_crdr_managed[crdr_solution_crdr_managed["Yes"] = 1] = "Yes";
+})(crdr_solution_crdr_managed || (crdr_solution_crdr_managed = {}));
+var crdr_solution_crdr_microsoft;
+(function (crdr_solution_crdr_microsoft) {
+    crdr_solution_crdr_microsoft[crdr_solution_crdr_microsoft["No"] = 0] = "No";
+    crdr_solution_crdr_microsoft[crdr_solution_crdr_microsoft["Yes"] = 1] = "Yes";
+})(crdr_solution_crdr_microsoft || (crdr_solution_crdr_microsoft = {}));
+var crdr_solution_crdr_source;
+(function (crdr_solution_crdr_source) {
+    crdr_solution_crdr_source[crdr_solution_crdr_source["Live"] = 169890000] = "Live";
+    crdr_solution_crdr_source[crdr_solution_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_solution_crdr_source[crdr_solution_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_solution_crdr_source || (crdr_solution_crdr_source = {}));
+var crdr_solutionmember_statecode;
+(function (crdr_solutionmember_statecode) {
+    crdr_solutionmember_statecode[crdr_solutionmember_statecode["Active"] = 0] = "Active";
+    crdr_solutionmember_statecode[crdr_solutionmember_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_solutionmember_statecode || (crdr_solutionmember_statecode = {}));
+var crdr_solutionmember_statuscode;
+(function (crdr_solutionmember_statuscode) {
+    crdr_solutionmember_statuscode[crdr_solutionmember_statuscode["Active"] = 1] = "Active";
+    crdr_solutionmember_statuscode[crdr_solutionmember_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_solutionmember_statuscode || (crdr_solutionmember_statuscode = {}));
+var crdr_solutionmember_crdr_source;
+(function (crdr_solutionmember_crdr_source) {
+    crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Live"] = 169890000] = "Live";
+    crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_solutionmember_crdr_source || (crdr_solutionmember_crdr_source = {}));
+var crdr_signalfingerprint_statecode;
+(function (crdr_signalfingerprint_statecode) {
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_signalfingerprint_statecode || (crdr_signalfingerprint_statecode = {}));
+var crdr_signalfingerprint_statuscode;
+(function (crdr_signalfingerprint_statuscode) {
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_signalfingerprint_statuscode || (crdr_signalfingerprint_statuscode = {}));
+var crdr_signalfingerprint_crdr_extractedby;
+(function (crdr_signalfingerprint_crdr_extractedby) {
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Rule"] = 169890000] = "Rule";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["LLM"] = 169890001] = "LLM";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Manual"] = 169890002] = "Manual";
+})(crdr_signalfingerprint_crdr_extractedby || (crdr_signalfingerprint_crdr_extractedby = {}));
+var crdr_signalfingerprint_crdr_facet;
+(function (crdr_signalfingerprint_crdr_facet) {
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_signalfingerprint_crdr_facet || (crdr_signalfingerprint_crdr_facet = {}));
+var crdr_signalfingerprint_crdr_status;
+(function (crdr_signalfingerprint_crdr_status) {
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Accepted"] = 169890000] = "Accepted";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Review"] = 169890001] = "Review";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Rejected"] = 169890002] = "Rejected";
+})(crdr_signalfingerprint_crdr_status || (crdr_signalfingerprint_crdr_status = {}));
+var crdr_assetfingerprint_statecode;
+(function (crdr_assetfingerprint_statecode) {
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_assetfingerprint_statecode || (crdr_assetfingerprint_statecode = {}));
+var crdr_assetfingerprint_statuscode;
+(function (crdr_assetfingerprint_statuscode) {
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_assetfingerprint_statuscode || (crdr_assetfingerprint_statuscode = {}));
+var crdr_assetfingerprint_crdr_facet;
+(function (crdr_assetfingerprint_crdr_facet) {
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_assetfingerprint_crdr_facet || (crdr_assetfingerprint_crdr_facet = {}));
+var crdr_config_statecode;
+(function (crdr_config_statecode) {
+    crdr_config_statecode[crdr_config_statecode["Active"] = 0] = "Active";
+    crdr_config_statecode[crdr_config_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_config_statecode || (crdr_config_statecode = {}));
+var crdr_config_statuscode;
+(function (crdr_config_statuscode) {
+    crdr_config_statuscode[crdr_config_statuscode["Active"] = 1] = "Active";
+    crdr_config_statuscode[crdr_config_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_config_statuscode || (crdr_config_statuscode = {}));
+var crdr_feed_statecode;
+(function (crdr_feed_statecode) {
+    crdr_feed_statecode[crdr_feed_statecode["Active"] = 0] = "Active";
+    crdr_feed_statecode[crdr_feed_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_feed_statecode || (crdr_feed_statecode = {}));
+var crdr_feed_statuscode;
+(function (crdr_feed_statuscode) {
+    crdr_feed_statuscode[crdr_feed_statuscode["Active"] = 1] = "Active";
+    crdr_feed_statuscode[crdr_feed_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_feed_statuscode || (crdr_feed_statuscode = {}));
+var crdr_feed_crdr_active;
+(function (crdr_feed_crdr_active) {
+    crdr_feed_crdr_active[crdr_feed_crdr_active["No"] = 0] = "No";
+    crdr_feed_crdr_active[crdr_feed_crdr_active["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_active || (crdr_feed_crdr_active = {}));
+var crdr_feed_crdr_horizonrule;
+(function (crdr_feed_crdr_horizonrule) {
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Lifecycle"] = 169890000] = "Lifecycle";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Released"] = 169890001] = "Released";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Published"] = 169890002] = "Published";
+})(crdr_feed_crdr_horizonrule || (crdr_feed_crdr_horizonrule = {}));
+var crdr_feed_crdr_kind;
+(function (crdr_feed_crdr_kind) {
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page tables"] = 169890000] = "Learn page tables";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page sections"] = 169890001] = "Learn page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["RSS"] = 169890002] = "RSS";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Web page sections"] = 169890003] = "Web page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["PDF change log"] = 169890004] = "PDF change log";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["JSON (API or SPARQL)"] = 169890005] = "JSON (API or SPARQL)";
+})(crdr_feed_crdr_kind || (crdr_feed_crdr_kind = {}));
+var crdr_feed_crdr_unrated;
+(function (crdr_feed_crdr_unrated) {
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["No"] = 0] = "No";
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_unrated || (crdr_feed_crdr_unrated = {}));
 
 // --- END GENERATED RUNTIME TYPES ---
 
@@ -244,8 +387,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 var __generator = (this && this.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
+    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
@@ -269,42 +412,6 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
-};
-var __values = (this && this.__values) || function(o) {
-    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
-    if (m) return m.call(o);
-    if (o && typeof o.length === "number") return {
-        next: function () {
-            if (o && i >= o.length) o = void 0;
-            return { value: o && o[i++], done: !o };
-        }
-    };
-    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
-};
-var __read = (this && this.__read) || function (o, n) {
-    var m = typeof Symbol === "function" && o[Symbol.iterator];
-    if (!m) return o;
-    var i = m.call(o), r, ar = [], e;
-    try {
-        while ((n === void 0 || n-- > 0) && !(r = i.next()).done) ar.push(r.value);
-    }
-    catch (error) { e = { error: error }; }
-    finally {
-        try {
-            if (r && !r.done && (m = i["return"])) m.call(i);
-        }
-        finally { if (e) throw e.error; }
-    }
-    return ar;
-};
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
 };
 import * as React from 'react';
 import { makeStyles, tokens, Badge, Button, Card, Caption1, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Label, Link, MessageBar, MessageBarActions, MessageBarBody, Select, Spinner, Subtitle2, Switch, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Text, Title2, ToggleButton, } from '@fluentui/react-components';
@@ -368,9 +475,13 @@ function getItemImpact(signal, live) {
         return { impact: String(gen), basis: 'generic' };
     return { impact: 'unrated', basis: 'none' };
 }
-// shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile).
+// Regulatory change (ADR 0028): unrated, says nothing about the estate, so it has its own section only.
+function isRegulatory(signal) {
+    return signal.nature === 'regulatory';
+}
+// shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile) and regulatory signals.
 function getTimelineRow(signal, todayMs) {
-    if (signal.source === 'graph_health')
+    if (signal.source === 'graph_health' || isRegulatory(signal))
         return 'none';
     var d = getDaysToLand(signal.keyDate, todayMs);
     var launched = signal.source === 'roadmap' && String(signal.dateLabel || '').toLowerCase().indexOf('launched') === 0;
@@ -397,9 +508,10 @@ function isRetiringItem(signal, todayMs) {
 function compareTitles(a, b) {
     return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' });
 }
-// Tile counts and headline over active signals (each may carry a 'live' assessment).
+// Tile counts and headline over active signals (each may carry a 'live' assessment). Regulatory signals are counted only
+// in 'regulatory' (ADR 0028).
 function getRadarSummary(signals, todayMs) {
-    var items = signals.filter(function (s) { return s.source !== 'graph_health'; });
+    var items = signals.filter(function (s) { return s.source !== 'graph_health' && !isRegulatory(s); });
     var incidents = signals.filter(function (s) { return s.source === 'graph_health' && s.horizon === 'now'; }).length;
     var action = items.filter(function (s) { return !!s.actionRequired; });
     var high = items.filter(function (s) { return HIGH_IMPACTS.indexOf(getItemImpact(s, s.live).impact) >= 0; }).length;
@@ -414,6 +526,7 @@ function getRadarSummary(signals, todayMs) {
     var next = upcoming.length > 0 ? upcoming[0] : null;
     var nextOut = next ? { id: next.id, keyDate: formatUtcDay(toUtcDayMs(next.keyDate)), title: next.title } : null;
     return {
+        regulatory: signals.filter(isRegulatory).length,
         incidentsActive: incidents,
         actionRequired: action.length,
         highImpact: high,
@@ -456,6 +569,19 @@ function inPatternWindow(keyDate, todayMs, showOlder) {
         return true;
     var kd = toUtcDayMs(keyDate);
     return kd === null || kd >= todayMs - PATTERN_WINDOW_DAYS * DAY_MS;
+}
+// The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
+// jurisdiction when given ('' = all); newest key date first, then title, no date last.
+function getRegulatoryItems(signals, todayMs, showOlder, jurisdiction) {
+    return signals
+        .filter(function (s) { return isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction); })
+        .sort(function (a, b) {
+        var da = toUtcDayMs(a.keyDate);
+        var db = toUtcDayMs(b.keyDate);
+        if (da === null || db === null)
+            return da === db ? compareTitles(a.title, b.title) : da === null ? 1 : -1;
+        return db - da || compareTitles(a.title, b.title);
+    });
 }
 var NOT_IN_SOLUTION = '(not in a solution)';
 var SOLUTION_NOT_KNOWN = '(solution not known)';
@@ -554,74 +680,37 @@ function translate(key) {
     return ERROR_COPY[key] || key;
 }
 function reportPageError(pageName, operation, code, message, kind, retry, appInsights) {
-    var e_1, _a, e_2, _b, e_3, _c, e_4, _d;
     var fields = {};
-    try {
-        for (var _f = __values(['code', 'errorCode', 'message', 'error.code', 'error.message']), _g = _f.next(); !_g.done; _g = _f.next()) {
-            var path = _g.value;
-            try {
-                var value = message;
-                try {
-                    for (var _h = (e_2 = void 0, __values(path.split('.'))), _j = _h.next(); !_j.done; _j = _h.next()) {
-                        var part = _j.value;
-                        value = value !== null && typeof value === 'object' ? value[part] : undefined;
-                    }
-                }
-                catch (e_2_1) { e_2 = { error: e_2_1 }; }
-                finally {
-                    try {
-                        if (_j && !_j.done && (_b = _h.return)) _b.call(_h);
-                    }
-                    finally { if (e_2) throw e_2.error; }
-                }
-                fields[path] = value;
-            }
-            catch (_k) {
-                fields[path] = undefined;
-            }
-        }
-    }
-    catch (e_1_1) { e_1 = { error: e_1_1 }; }
-    finally {
+    for (var _i = 0, _a = ['code', 'errorCode', 'message', 'error.code', 'error.message']; _i < _a.length; _i++) {
+        var path = _a[_i];
         try {
-            if (_g && !_g.done && (_a = _f.return)) _a.call(_f);
+            var value = message;
+            for (var _b = 0, _c = path.split('.'); _b < _c.length; _b++) {
+                var part = _c[_b];
+                value = value !== null && typeof value === 'object' ? value[part] : undefined;
+            }
+            fields[path] = value;
         }
-        finally { if (e_1) throw e_1.error; }
+        catch (_d) {
+            fields[path] = undefined;
+        }
     }
     var normalizedCode = '';
-    try {
-        for (var _l = __values([code, fields['code'], fields['errorCode'], fields['error.code']]), _m = _l.next(); !_m.done; _m = _l.next()) {
-            var candidate = _m.value;
-            var text = typeof candidate === 'string' ? candidate : typeof candidate === 'number' && Number.isFinite(candidate) ? String(candidate) : '';
-            normalizedCode = text.replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim().slice(0, 80);
-            if (normalizedCode)
-                break;
-        }
-    }
-    catch (e_3_1) { e_3 = { error: e_3_1 }; }
-    finally {
-        try {
-            if (_m && !_m.done && (_c = _l.return)) _c.call(_l);
-        }
-        finally { if (e_3) throw e_3.error; }
+    for (var _f = 0, _g = [code, fields['code'], fields['errorCode'], fields['error.code']]; _f < _g.length; _f++) {
+        var candidate = _g[_f];
+        var text = typeof candidate === 'string' ? candidate : typeof candidate === 'number' && Number.isFinite(candidate) ? String(candidate) : '';
+        normalizedCode = text.replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim().slice(0, 80);
+        if (normalizedCode)
+            break;
     }
     var normalizedMessage = '';
-    try {
-        for (var _o = __values([message, fields['message'], fields['error.message']]), _p = _o.next(); !_p.done; _p = _o.next()) {
-            var candidate = _p.value;
-            var line = typeof candidate === 'string' ? candidate.trim().split(/[\r\n\u2028\u2029]/)[0].replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim() : '';
-            if (!line || /^\[object [^\]]*\]$/.test(line) || /^at\s.*(?::\d+:\d+\)?|\((?:native|<anonymous>)\))$/.test(line))
-                continue;
-            normalizedMessage = line.length > 300 ? line.slice(0, 299) + '\u2026' : line;
-            break;
-        }
-    }
-    catch (e_4_1) { e_4 = { error: e_4_1 }; }
-    finally {
-        try {
-            if (_p && !_p.done && (_d = _o.return)) _d.call(_o);
-        }
-        finally { if (e_4) throw e_4.error; }
+    for (var _h = 0, _j = [message, fields['message'], fields['error.message']]; _h < _j.length; _h++) {
+        var candidate = _j[_h];
+        var line = typeof candidate === 'string' ? candidate.trim().split(/[\r\n\u2028\u2029]/)[0].replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim() : '';
+        if (!line || /^\[object [^\]]*\]$/.test(line) || /^at\s.*(?::\d+:\d+\)?|\((?:native|<anonymous>)\))$/.test(line))
+            continue;
+        normalizedMessage = line.length > 300 ? line.slice(0, 299) + '\u2026' : line;
+        break;
     }
     console.error('[' + String(pageName).replace(/[\r\n\]]/g, '') + '] ' + operation + ' failed', { code: normalizedCode, message: normalizedMessage });
     void appInsights;
@@ -645,7 +734,7 @@ function PageErrorBar(props) {
 var PageErrorBoundary = /** @class */ (function (_super) {
     __extends(PageErrorBoundary, _super);
     function PageErrorBoundary() {
-        var _this = _super.apply(this, __spreadArray([], __read(arguments), false)) || this;
+        var _this = _super !== null && _super.apply(this, arguments) || this;
         _this.state = { failed: false };
         return _this;
     }
@@ -720,8 +809,10 @@ var IMPACT_RANK = { critical: 5, high: 4, medium: 3, low: 2, none: 1, unrated: 0
 var IMPACT_TYPE_CODES = { 169890000: 'risk', 169890001: 'opportunity', 169890002: 'risk_and_opportunity' };
 var IMPACT_TYPE_LABELS = { risk: 'Risk', opportunity: 'Opportunity', risk_and_opportunity: 'Risk and opportunity' };
 var NATURE_CODES = {
-    169890000: 'breaking', 169890001: 'deprecation', 169890002: 'behaviour_change', 169890003: 'new_capability', 169890004: 'licensing', 169890005: 'incident', 169890006: 'informational',
+    169890000: 'breaking', 169890001: 'deprecation', 169890002: 'behaviour_change', 169890003: 'new_capability', 169890004: 'licensing', 169890005: 'incident', 169890006: 'informational', 169890007: 'regulatory',
 };
+// ADR 0028 claim limit 1: shown with every regulatory signal.
+var CLAIM_LIMITS = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.';
 var ASSET_SOURCE_LIVE = 169890000;
 var ASSET_SOURCE_SYNTHETIC = 169890002;
 var ASSET_SOURCE_LABELS = { 169890000: 'Live', 169890001: 'Fixture', 169890002: 'Synthetic' };
@@ -970,11 +1061,11 @@ function openSignalForm(id, onError) {
 // ---------------------------------------------------------------------------------------------
 // Data loading: one cached bundle, de-duplicated across the host double-mount (data-caching.md).
 var winAny = window;
-// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) and its row id for the header switch (v5); a bundle cached by an earlier version must not be reused.
-var CACHE_KEY = '__ppRadarHome_bundleCache_v5';
-var INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v5';
+// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) and feeds with signal jurisdiction (v6, ADR 0028); a bundle cached by an earlier version must not be reused.
+var CACHE_KEY = '__ppRadarHome_bundleCache_v6';
+var INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v6';
 function readAllRows(first) {
-    return __awaiter(this, void 0, Promise, function () {
+    return __awaiter(this, void 0, void 0, function () {
         var page, rows;
         return __generator(this, function (_a) {
             switch (_a.label) {
@@ -995,8 +1086,8 @@ function readAllRows(first) {
     });
 }
 function loadBundle(dataApi) {
-    return __awaiter(this, void 0, Promise, function () {
-        var results, operations, firstFailure, signals, assessments, exposures, demo, runs, solutions, members, signalFps, demoRows, assetFps, demoData, demoConfigId, assetIds, assets, i, chunk, page, reason_1;
+    return __awaiter(this, void 0, void 0, function () {
+        var results, operations, firstFailure, signals, assessments, exposures, demo, runs, solutions, members, signalFps, demoRows, assetFps, feeds, demoData, demoConfigId, assetIds, assets, i, chunk, page, reason_1;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0: return [4 /*yield*/, Promise.allSettled([
@@ -1005,7 +1096,7 @@ function loadBundle(dataApi) {
                             select: [
                                 'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate',
                                 'crdr_datelabel', 'crdr_actionrequired', 'crdr_url', 'crdr_genericimpact', 'crdr_nature', 'crdr_impacttype', 'crdr_risk',
-                                'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched',
+                                'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', '_crdr_feed_value',
                             ],
                             filter: 'statecode eq 0',
                             pageSize: 500,
@@ -1043,10 +1134,11 @@ function loadBundle(dataApi) {
                         dataApi
                             .queryTable('crdr_assetfingerprint', { select: ['crdr_assetfingerprintid', '_crdr_asset_value', 'crdr_facet', 'crdr_value'], filter: RELATED_FACET_FILTER, pageSize: 500 })
                             .then(function (t) { return readAllRows(t); }),
+                        dataApi.queryTable('crdr_feed', { select: ['crdr_feedid', 'crdr_name', 'crdr_profile'], pageSize: 500 }).then(function (t) { return readAllRows(t); }),
                     ])];
                 case 1:
                     results = _a.sent();
-                    operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints'];
+                    operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds'];
                     firstFailure = null;
                     results.forEach(function (r, i) {
                         if (r.status === 'rejected' && !firstFailure)
@@ -1064,6 +1156,7 @@ function loadBundle(dataApi) {
                     signalFps = results[7].value;
                     demoRows = results[8].value.rows;
                     assetFps = results[9].value;
+                    feeds = results[10].value;
                     demoData = demoRows.length > 0 ? textOf(demoRows[0].crdr_value) : null;
                     demoConfigId = demoRows.length > 0 ? textOf(demoRows[0].crdr_configid) || null : null;
                     assetIds = Array.from(new Set(exposures.map(function (e) { return lookupId(e, '_crdr_asset_value', 'crdr_asset'); }).filter(function (id) { return !!id; })));
@@ -1093,7 +1186,7 @@ function loadBundle(dataApi) {
                 case 7:
                     i += 15;
                     return [3 /*break*/, 2];
-                case 8: return [2 /*return*/, { signals: signals, assessments: assessments, exposures: exposures, assets: assets, hasDemoData: demo.rows.length > 0, runs: runs, solutions: solutions, members: members, signalFps: signalFps, assetFps: assetFps, demoData: demoData, demoConfigId: demoConfigId }];
+                case 8: return [2 /*return*/, { signals: signals, assessments: assessments, exposures: exposures, assets: assets, hasDemoData: demo.rows.length > 0, runs: runs, solutions: solutions, members: members, signalFps: signalFps, assetFps: assetFps, demoData: demoData, demoConfigId: demoConfigId, feeds: feeds }];
             }
         });
     });
@@ -1372,9 +1465,9 @@ function MatrixGrid(props) {
 // A card whose body can be collapsed; the choice is remembered per viewer (browser storage, best effort).
 // v3: the default changed (Simon, 2026-11-24), so earlier saved choices are ignored once.
 var SECTIONS_KEY = 'changeRadar.radar.collapsedSections.v3';
-var SECTION_IDS = ['matrix', 'timeline', 'solutions', 'patterns', 'imminent', 'estate'];
+var SECTION_IDS = ['matrix', 'timeline', 'solutions', 'patterns', 'imminent', 'estate', 'regulatory'];
 // By default the two overview visuals are open and every detailed section is collapsed, so a viewer sees where to go next.
-var DEFAULT_COLLAPSED = { matrix: false, timeline: false, solutions: true, patterns: true, imminent: true, estate: true };
+var DEFAULT_COLLAPSED = { matrix: false, timeline: false, solutions: true, patterns: true, imminent: true, estate: true, regulatory: true };
 function readCollapsed() {
     try {
         var raw = window.localStorage.getItem(SECTIONS_KEY);
@@ -1408,18 +1501,20 @@ function PageBody(props) {
     var dataApi = props.dataApi;
     var styles = useStyles();
     var dataReady = !!dataApi;
-    var _a = __read(React.useState(0), 2), reloadKey = _a[0], setReloadKey = _a[1];
-    var _b = __read(React.useState(function () {
+    var _a = React.useState(0), reloadKey = _a[0], setReloadKey = _a[1];
+    var _b = React.useState(function () {
         var cached = winAny[CACHE_KEY];
         return { bundle: cached !== null && cached !== void 0 ? cached : null, loading: cached === undefined, error: null };
-    }), 2), _c = _b[0], bundle = _c.bundle, loading = _c.loading, error = _c.error, setData = _b[1];
-    var _d = __read(React.useState(null), 2), navError = _d[0], setNavError = _d[1];
-    var _f = __read(React.useState(EMPTY_FILTERS), 2), filters = _f[0], setFilters = _f[1];
-    var _g = __read(React.useState({}), 2), expanded = _g[0], setExpanded = _g[1];
-    var _h = __read(React.useState(false), 2), timelineAsList = _h[0], setTimelineAsList = _h[1];
-    var _j = __read(React.useState(false), 2), estateBySolution = _j[0], setEstateBySolution = _j[1];
-    var _k = __read(React.useState(false), 2), patternsShowOlder = _k[0], setPatternsShowOlder = _k[1];
-    var _l = __read(React.useState(function () { return readCollapsed(); }), 2), collapsed = _l[0], setCollapsed = _l[1];
+    }), _c = _b[0], bundle = _c.bundle, loading = _c.loading, error = _c.error, setData = _b[1];
+    var _d = React.useState(null), navError = _d[0], setNavError = _d[1];
+    var _f = React.useState(EMPTY_FILTERS), filters = _f[0], setFilters = _f[1];
+    var _g = React.useState({}), expanded = _g[0], setExpanded = _g[1];
+    var _h = React.useState(false), timelineAsList = _h[0], setTimelineAsList = _h[1];
+    var _j = React.useState(false), estateBySolution = _j[0], setEstateBySolution = _j[1];
+    var _k = React.useState(false), patternsShowOlder = _k[0], setPatternsShowOlder = _k[1];
+    var _l = React.useState(false), regulatoryShowOlder = _l[0], setRegulatoryShowOlder = _l[1];
+    var _m = React.useState(''), regulatoryJurisdiction = _m[0], setRegulatoryJurisdiction = _m[1];
+    var _o = React.useState(function () { return readCollapsed(); }), collapsed = _o[0], setCollapsed = _o[1];
     var toggleSection = function (id) { return setCollapsed(function (prev) {
         var _a;
         var next = __assign(__assign({}, prev), (_a = {}, _a[id] = !prev[id], _a));
@@ -1432,9 +1527,9 @@ function PageBody(props) {
         writeCollapsed(next);
         setCollapsed(next);
     };
-    var _m = __read(React.useState('next90'), 2), timelinePreset = _m[0], setTimelinePreset = _m[1];
-    var _o = __read(React.useState(null), 2), timelineCell = _o[0], setTimelineCell = _o[1];
-    var _p = __read(React.useState(null), 2), matrixCell = _p[0], setMatrixCell = _p[1];
+    var _p = React.useState('next90'), timelinePreset = _p[0], setTimelinePreset = _p[1];
+    var _q = React.useState(null), timelineCell = _q[0], setTimelineCell = _q[1];
+    var _r = React.useState(null), matrixCell = _r[0], setMatrixCell = _r[1];
     var todayMs = React.useMemo(function () { return utcTodayMs(); }, [reloadKey]);
     function reload() {
         delete winAny[CACHE_KEY];
@@ -1445,9 +1540,9 @@ function PageBody(props) {
     // Demo data switch (Simon 2026-11-24): writes crdr_config demo_data after a confirmation. Dataverse decides who may:
     // the Change Radar Admin role (and System Administrator) can write settings, the User role can't (install test,
     // Test-UserRole), so a refused write is explained rather than guessed from roles in the page.
-    var _q = __read(React.useState(null), 2), demoAsk = _q[0], setDemoAsk = _q[1]; // the state the person asked for, awaiting confirmation
-    var _r = __read(React.useState(false), 2), demoSaving = _r[0], setDemoSaving = _r[1];
-    var _s = __read(React.useState(null), 2), demoNote = _s[0], setDemoNote = _s[1];
+    var _s = React.useState(null), demoAsk = _s[0], setDemoAsk = _s[1]; // the state the person asked for, awaiting confirmation
+    var _t = React.useState(false), demoSaving = _t[0], setDemoSaving = _t[1];
+    var _u = React.useState(null), demoNote = _u[0], setDemoNote = _u[1];
     function saveDemo(on) {
         return __awaiter(this, void 0, void 0, function () {
             var value, id, patch, row, created, next, reason_2, detail, refused;
@@ -1542,7 +1637,7 @@ function PageBody(props) {
     }, [dataReady, reloadKey]);
     // Signals with their live assessment and effective impact.
     var model = React.useMemo(function () {
-        var empty = { items: [], incidents: [], all: [], estateLive: [], estateDemo: [], tier: '', tierNote: '', products: [], solutionOptions: [], assetGroups: {}, demoOn: true, showingDemo: false };
+        var empty = { items: [], regulatory: [], jurisdictions: [], feedInfo: {}, incidents: [], all: [], estateLive: [], estateDemo: [], tier: '', tierNote: '', products: [], solutionOptions: [], assetGroups: {}, demoOn: true, showingDemo: false };
         if (!bundle)
             return empty;
         var assessmentsBySignal = {};
@@ -1669,6 +1764,8 @@ function PageBody(props) {
                 actionRequired: isTrue(r.crdr_actionrequired),
                 genericImpact: codeOf(r.crdr_genericimpact, IMPACT_CODES),
                 nature: codeOf(r.crdr_nature, NATURE_CODES),
+                jurisdiction: textOf(r.crdr_jurisdiction),
+                feedId: lookupId(row, '_crdr_feed_value', 'crdr_feed'),
                 impactType: codeOf(r.crdr_impacttype, IMPACT_TYPE_CODES),
                 risk: textOf(r.crdr_risk),
                 opportunity: textOf(r.crdr_opportunity),
@@ -1681,7 +1778,20 @@ function PageBody(props) {
             };
             return __assign(__assign({}, base), { impact: getItemImpact(base, live), solutionKeys: Object.keys(signalSolutions[id] || {}), related: relatedBySignal[id] || {} });
         });
-        var items = all.filter(function (i) { return i.source !== 'graph_health'; });
+        // Regulatory signals (ADR 0028) are unrated and say nothing about the estate: only the Regulatory change section shows them.
+        var items = all.filter(function (i) { return i.source !== 'graph_health' && !isRegulatory(i); });
+        var regulatory = all.filter(function (i) { return isRegulatory(i); });
+        var jurisdictions = Array.from(new Set(regulatory.map(function (i) { return i.jurisdiction; }).filter(function (j) { return !!j; }))).sort(function (a, b) { return a.localeCompare(b); });
+        var feedInfo = {};
+        bundle.feeds.forEach(function (f) {
+            var r = f;
+            var profile = {};
+            try {
+                profile = JSON.parse(textOf(r.crdr_profile) || '{}');
+            }
+            catch (_e) { /* a profile that isn't JSON shows the feed name only */ }
+            feedInfo[textOf(r.crdr_feedid).toLowerCase()] = { name: textOf(r.crdr_name), label: textOf(profile.label), attribution: textOf(profile.attribution) };
+        });
         var incidents = all.filter(function (i) { return i.source === 'graph_health' && i.horizon === 'now'; }).sort(byDateThenTitle);
         var byId = {};
         all.forEach(function (i) { byId[i.id] = i; });
@@ -1692,7 +1802,7 @@ function PageBody(props) {
         exposures.forEach(function (e) {
             var sid = lookupId(e, '_crdr_signal_value', 'crdr_signal');
             var item = sid ? byId[sid] : undefined;
-            if (!item || item.source === 'graph_health')
+            if (!item || item.source === 'graph_health' || isRegulatory(item))
                 return;
             var src = Number(e.crdr_source);
             var source = isNaN(src) ? ASSET_SOURCE_LIVE : src;
@@ -1761,7 +1871,7 @@ function PageBody(props) {
             }
         }
         var products = Array.from(new Set(items.reduce(function (acc, i) { return acc.concat(i.products); }, []))).sort(function (a, b) { return a.localeCompare(b); });
-        return { items: items, incidents: incidents, all: all, estateLive: estateLive, estateDemo: estateDemo, tier: tier, tierNote: tierNote, products: products, solutionOptions: solutionOptions, assetGroups: assetGroups, demoOn: demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
+        return { items: items, regulatory: regulatory, jurisdictions: jurisdictions, feedInfo: feedInfo, incidents: incidents, all: all, estateLive: estateLive, estateDemo: estateDemo, tier: tier, tierNote: tierNote, products: products, solutionOptions: solutionOptions, assetGroups: assetGroups, demoOn: demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
     }, [bundle]);
     var summary = React.useMemo(function () { return getRadarSummary(model.all, todayMs); }, [model, todayMs]);
     var filtered = React.useMemo(function () { return model.items.filter(function (i) { return passesTile(i, filters.tile, todayMs) && passesBar(i, filters); }).sort(byDateThenTitle); }, [model, filters, todayMs]);
@@ -1847,6 +1957,9 @@ function PageBody(props) {
         return { label: (row ? row.label : timelineCell.row) + ', ' + binLongLabel(timelineCell.bin, timeline.granularity), list: list };
     }, [timelineCell, timeline]);
     var imminent = React.useMemo(function () { return filtered.filter(function (i) { return i.horizon === 'now' || i.horizon === 'imminent'; }); }, [filtered]);
+    // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
+    var regulatoryItems = React.useMemo(function () { return getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction); }, [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction]);
+    var regulatoryInJurisdiction = React.useMemo(function () { return model.regulatory.filter(function (i) { return !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction; }).length; }, [model, regulatoryJurisdiction]);
     var estateLive = React.useMemo(function () { return model.estateLive.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
     var estateDemo = React.useMemo(function () { return model.estateDemo.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
     // By solution (ADR 0020): per-solution summary from the filtered estate, live and demo kept apart.
@@ -2192,8 +2305,55 @@ function PageBody(props) {
                     React.createElement(Caption1, { className: styles.muted }, model.showingDemo
                         ? 'The synthetic demo organisation: every count and chart on this page is its estate while demo data is on.'
                         : 'Test assets, kept apart from your estate and never counted in its ratings.'),
-                    estateBySolution ? renderEstateBySolution(estateDemo, false) : renderEstate(estateDemo, true))))))));
+                    estateBySolution ? renderEstateBySolution(estateDemo, false) : renderEstate(estateDemo, true)))),
+            React.createElement(Section, { id: "regulatory", title: 'Regulatory change (' + regulatoryItems.length + ')', collapsed: !!collapsed.regulatory, onToggle: function () { return toggleSection('regulatory'); }, summary: model.regulatory.length === 0 ? 'No regulatory feeds collected' : regulatoryItems.length + ' items from official sources; not rated', actions: React.createElement(Switch, { label: "Show older items", checked: regulatoryShowOlder, onChange: function (_, d) { return setRegulatoryShowOlder(!!d.checked); } }) },
+                React.createElement(MessageBar, { intent: "info" },
+                    React.createElement(MessageBarBody, null, CLAIM_LIMITS)),
+                model.regulatory.length === 0 ? (React.createElement(Text, null, "No regulatory signals yet. Regulatory feeds ship switched off: an admin chooses the jurisdictions under Operations, Feeds.")) : (React.createElement(React.Fragment, null,
+                    React.createElement("div", { className: styles.sectionHead },
+                        React.createElement(Label, { htmlFor: "reg-jurisdiction" }, "Jurisdiction"),
+                        React.createElement(Select, { id: "reg-jurisdiction", value: regulatoryJurisdiction, onChange: function (_, d) { return setRegulatoryJurisdiction(d.value); } },
+                            React.createElement("option", { value: "" }, "All"),
+                            model.jurisdictions.map(function (j) { return React.createElement("option", { key: j, value: j }, j); }))),
+                    React.createElement(Caption1, { className: styles.muted }, regulatoryShowOlder
+                        ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
+                        : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'),
+                    regulatoryItems.length === 0 ? (React.createElement(Text, null, "No regulatory items in this window.")) : (React.createElement("div", { className: styles.scrollX },
+                        React.createElement(Table, { className: styles.table, "aria-label": "Regulatory change", size: "small" },
+                            React.createElement(TableHeader, null,
+                                React.createElement(TableRow, null,
+                                    React.createElement(TableHeaderCell, { style: { width: '12%' } }, "Date"),
+                                    React.createElement(TableHeaderCell, { style: { width: '10%' } }, "Jurisdiction"),
+                                    React.createElement(TableHeaderCell, { style: { width: '43%' } }, "Item"),
+                                    React.createElement(TableHeaderCell, { style: { width: '20%' } }, "Source"),
+                                    React.createElement(TableHeaderCell, { style: { width: '15%' } }, "Primary source"))),
+                            React.createElement(TableBody, null, (expanded['regulatory'] ? regulatoryItems : regulatoryItems.slice(0, TABLE_LIMIT)).map(function (i) {
+                                var feed = i.feedId ? model.feedInfo[i.feedId] : undefined;
+                                return (React.createElement(TableRow, { key: i.id },
+                                    React.createElement(TableCell, null,
+                                        React.createElement("div", { className: styles.cellText },
+                                            React.createElement(Text, { weight: "semibold" }, formatDisplayDate(i.keyDate)),
+                                            React.createElement(Caption1, { className: styles.muted }, i.dateLabel))),
+                                    React.createElement(TableCell, null,
+                                        React.createElement(Badge, { appearance: "tint", color: "informative" }, i.jurisdiction || 'Not stated')),
+                                    React.createElement(TableCell, null,
+                                        React.createElement("div", { className: styles.cellText },
+                                            React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(i.id); }, "aria-label": i.title + '. Opens the signal.' }, i.title),
+                                            React.createElement(Caption1, { className: styles.muted }, cut(i.summary, 300)))),
+                                    React.createElement(TableCell, null,
+                                        React.createElement("div", { className: styles.cellText },
+                                            React.createElement(Text, { size: 200 }, feed ? feed.label || feed.name : i.ref.indexOf('REG-') === 0 ? 'EYW Regulatory Register' : 'Feed not known'),
+                                            feed && feed.attribution && React.createElement(Caption1, { className: styles.muted }, feed.attribution),
+                                            !feed && i.ref.indexOf('REG-') === 0 && React.createElement(Caption1, { className: styles.muted }, "Checked against the primary source linked; see the entry's as-at date."))),
+                                    React.createElement(TableCell, null,
+                                        React.createElement("div", { className: styles.cellText }, i.url ? (React.createElement(Link, { href: i.url, target: "_blank", rel: "noopener noreferrer", "aria-label": i.ref + ' (opens the primary source in a new tab)' },
+                                            i.ref,
+                                            " ",
+                                            React.createElement(OpenRegular, { "aria-hidden": "true" }))) : (React.createElement(Text, { size: 200 }, i.ref))))));
+                            }))))),
+                    regulatoryItems.length > TABLE_LIMIT && (React.createElement(Button, { appearance: "secondary", onClick: function () { return toggleCell('regulatory'); } }, expanded['regulatory'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + regulatoryItems.length + ' regulatory items')))))))));
 }
 var GeneratedComponent = function (props) { return (React.createElement(PageErrorBoundary, null,
     React.createElement(PageBody, __assign({}, props)))); };
 export default GeneratedComponent;
+

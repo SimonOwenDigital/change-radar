@@ -565,7 +565,7 @@
                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
                 },
                 "parameters": {
-                  "$filter": "statecode eq 0 and crdr_source ne 169890001",
+                  "$filter": "statecode eq 0 and crdr_source ne 169890001 and (crdr_nature eq null or crdr_nature ne 169890007)",
                   "$select": "crdr_signalid,crdr_title,crdr_products,crdr_summary,crdr_horizon,crdr_keydate,crdr_lastchanged,crdr_ratedon,_crdr_feed_value",
                   "entityName": "crdr_signals"
                 },
@@ -668,7 +668,7 @@
                   },
                   "expression": {
                     "equals": [
-                      "@and(not(equals(string(coalesce(json('{\"none\":0,\"low\":1,\"medium\":2,\"high\":3,\"critical\":4}')?[toLower(string(coalesce(outputs('Rate_answer')?['genericImpact'], '')))], '')), '')), not(equals(string(coalesce(json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006}')?[toLower(string(coalesce(outputs('Rate_answer')?['nature'], '')))], '')), '')), not(equals(string(coalesce(json('{\"risk\":169890000,\"opportunity\":169890001,\"risk_and_opportunity\":169890002}')?[toLower(string(coalesce(outputs('Rate_answer')?['impactType'], '')))], '')), '')), contains(json('[\"Copilot Credits and consumption\",\"Capability moving into Copilot\",\"Governance and controls\",\"Agents and Work IQ platform\",\"Maker experience\",\"Copilot for end users\",\"AI models and lifecycle\",\"Service incidents\",\"Other\"]'), string(coalesce(outputs('Rate_answer')?['theme'], ''))))",
+                      "@and(not(equals(string(coalesce(json('{\"none\":0,\"low\":1,\"medium\":2,\"high\":3,\"critical\":4}')?[toLower(string(coalesce(outputs('Rate_answer')?['genericImpact'], '')))], '')), '')), not(equals(string(coalesce(json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[toLower(string(coalesce(outputs('Rate_answer')?['nature'], '')))], '')), '')), not(equals(string(coalesce(json('{\"risk\":169890000,\"opportunity\":169890001,\"risk_and_opportunity\":169890002}')?[toLower(string(coalesce(outputs('Rate_answer')?['impactType'], '')))], '')), '')), contains(json('[\"Copilot Credits and consumption\",\"Capability moving into Copilot\",\"Governance and controls\",\"Agents and Work IQ platform\",\"Maker experience\",\"Copilot for end users\",\"AI models and lifecycle\",\"Service incidents\",\"Other\"]'), string(coalesce(outputs('Rate_answer')?['theme'], ''))))",
                       true
                     ]
                   },
@@ -687,7 +687,7 @@
                           "item/crdr_audience": "@if(greater(length(coalesce(string(coalesce(outputs('Rate_answer')?['audience'], '')), '')), 200), substring(string(coalesce(outputs('Rate_answer')?['audience'], '')), 0, 200), coalesce(string(coalesce(outputs('Rate_answer')?['audience'], '')), ''))",
                           "item/crdr_genericimpact": "@add(169890000, json('{\"none\":0,\"low\":1,\"medium\":2,\"high\":3,\"critical\":4}')?[toLower(string(coalesce(outputs('Rate_answer')?['genericImpact'], '')))])",
                           "item/crdr_impacttype": "@json('{\"risk\":169890000,\"opportunity\":169890001,\"risk_and_opportunity\":169890002}')?[toLower(string(coalesce(outputs('Rate_answer')?['impactType'], '')))]",
-                          "item/crdr_nature": "@json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006}')?[toLower(string(coalesce(outputs('Rate_answer')?['nature'], '')))]",
+                          "item/crdr_nature": "@json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[toLower(string(coalesce(outputs('Rate_answer')?['nature'], '')))]",
                           "item/crdr_opportunity": "@if(greater(length(coalesce(string(coalesce(outputs('Rate_answer')?['opportunity'], '')), '')), 1000), substring(string(coalesce(outputs('Rate_answer')?['opportunity'], '')), 0, 1000), coalesce(string(coalesce(outputs('Rate_answer')?['opportunity'], '')), ''))",
                           "item/crdr_ratedon": "@utcNow()",
                           "item/crdr_ratingconfidence": "@if(greater(length(coalesce(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), '')), 20), substring(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), 0, 20), coalesce(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), ''))",
@@ -1254,7 +1254,7 @@
                                       {
                                         "not": {
                                           "equals": [
-                                            "@string(coalesce(json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006}')?[toLower(coalesce(outputs('Answer')?['nature'], ''))], ''))",
+                                            "@string(coalesce(json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[toLower(coalesce(outputs('Answer')?['nature'], ''))], ''))",
                                             ""
                                           ]
                                         }
@@ -1268,7 +1268,7 @@
                                       "inputs": {
                                         "genericimpact": "@coalesce(body('Signal')?['crdr_genericimpact'], add(169890000, outputs('Generic_value')))",
                                         "estateimpact": "@add(169890000, min(int(coalesce(first(body('Config_max'))?['crdr_value'], '4')), max(1, add(add(sub(coalesce(body('Signal')?['crdr_genericimpact'], add(169890000, outputs('Generic_value'))), 169890000), if(outputs('Counts')?['production'], 1, 0)), if(outputs('Action_bonus'), 1, 0)))))",
-                                        "nature": "@coalesce(body('Signal')?['crdr_nature'], json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006}')?[toLower(coalesce(outputs('Answer')?['nature'], ''))])",
+                                        "nature": "@coalesce(body('Signal')?['crdr_nature'], json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[toLower(coalesce(outputs('Answer')?['nature'], ''))])",
                                         "rationale": "@if(greater(length(coalesce(string(coalesce(outputs('Answer')?['rationale'], '')), '')), 10000), substring(string(coalesce(outputs('Answer')?['rationale'], '')), 0, 10000), coalesce(string(coalesce(outputs('Answer')?['rationale'], '')), ''))",
                                         "action": "@if(greater(length(coalesce(string(coalesce(outputs('Answer')?['recommendedAction'], '')), '')), 4000), substring(string(coalesce(outputs('Answer')?['recommendedAction'], '')), 0, 4000), coalesce(string(coalesce(outputs('Answer')?['recommendedAction'], '')), ''))",
                                         "model": "@if(greater(length(coalesce('Change Radar signal assessment', '')), 100), substring('Change Radar signal assessment', 0, 100), coalesce('Change Radar signal assessment', ''))"

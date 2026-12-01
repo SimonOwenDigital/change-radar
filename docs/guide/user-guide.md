@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: User Guide
 document: CR-USE-01
-version: "0.3"
-date: 24 November 2026
+version: "0.4"
+date: 30 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, and leadership
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -84,8 +84,11 @@ The Radar page is the first entry in the app menu. From top to bottom:
 | **Imminent** | A table: when (with an Action badge), product, item and summary, impact, risk and opportunity (the AI's assessment, labelled), and a reference | **Ref** opens the signal |
 | **Your estate** | The changes that touch your assets, with the estate rating, rationale and recommended action | Open an exposure or assessment |
 | **By solution** | Your solutions and the changes that touch each one | Set the Solution filter from here |
+| **Regulatory change** | New laws, implementing acts, guidance and dates when obligations start to apply, from official sources (EU, UK and US federal), newest first. Each shows its jurisdiction, its source and a link to the official text. They aren't rated and aren't counted anywhere else on the page | Filter by **Jurisdiction**; **Show older items** widens it beyond 90 days. Click an item to open the signal |
 
 Each section heading collapses or expands its section; **Expand all** and **Collapse all** sit above the matrix. By default only What lands when and Your estate are open, and your choice is remembered in your browser.
+
+**Regulatory change is for awareness.** Change Radar shows what an official source has published, and when a provision starts to apply. It does not say whether a law applies to your organisation or what you need to do, and it isn't legal advice. That's why these items carry no rating and no action marker, and why their cards and digest block (see 3.7) list none of your assets. Ask your legal or compliance team about what applies to you. The sources only appear if an admin has switched on the regulatory feeds (all ship switched off).
 
 **Demo data.** When an admin switches demo data on, every count, chart and list shows the demo organisation instead of your estate, under a "Showing the demo organisation" banner. Switch it off to see your own estate again. The two are never mixed.
 
@@ -139,9 +142,12 @@ When nothing is waiting, the page offers to check the accepted AI fingerprints i
 | Deadline | An action date with an exposure in your estate is 14 or 3 days away |
 | Model change | An agent's or prompt's model changed without anyone editing it |
 | Watch | A signal matched a watched topic, or a watched signal changed |
-| Weekly digest | Each Monday at 08:00 UTC: the week's new and changed signals, exposures, ratings, model changes and watch list items |
+| Regulatory date | A provision in the EYW regulatory register starts to apply in 14 or 3 days (for awareness) |
+| Weekly digest | Each Monday at 08:00 UTC: the week's new and changed signals, exposures, ratings, model changes and watch list items, and a Regulatory change block |
 
 A card shows the signal's title, key date, up to five affected assets and the recommended action. The same can be sent as email if your admin has switched it on.
+
+**Regulatory change in cards and the digest** (if your admin has switched these subscriptions on; they ship off). New regulatory items appear in the digest's "Regulatory change, for awareness" block. A register provision gets a card 14 and 3 days before it starts to apply. These cards name the law, its jurisdiction and the date, link to the official text, and list none of your assets. Each card, and the digest block, ends with: "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you." Regulatory items never go on your watch list.
 
 ### 3.8 Ask Change Radar (if your organisation uses it)
 

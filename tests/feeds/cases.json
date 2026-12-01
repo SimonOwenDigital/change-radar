@@ -483,7 +483,7 @@
       "id": "feed-32",
       "note": "Copilot Credits Guide: 24 rows; the page footer 'Guide | November 2026' is not a date cell",
       "feed": "LIC-CC",
-      "sample": "samples/licensing-guides/LIC-CC.json",
+      "sample": "samples/licensing-guides/LIC-CC-2026-11-23.json",
       "expect": {
         "count": 24,
         "gaps": [],
@@ -567,6 +567,30 @@
       }
     },
     {
+      "id": "feed-44",
+      "note": "Copilot Credits Guide as Microsoft republished it on 2026-11-24 (Last-Modified Tue, 24 Nov 2026 00:57:50 GMT), read by CollectPdfChangeLogs on 2026-11-25 ('in scope 21, new or changed 14'). The change log moved to page 41 and several page references shifted (Copilot in SharePoint and OneDrive: page 16). Sample taken from that run's recognition output (no credits). Expected values are the flow's stored rows.",
+      "feed": "LIC-CC",
+      "sample": "samples/licensing-guides/LIC-CC.json",
+      "expect": {
+        "count": 21,
+        "gaps": [],
+        "signals": {
+          "LIC-CC-november-2026-ai-flex-plan": {
+            "title": "Microsoft Copilot Credits Guide: AI Flex Plan",
+            "keydate": "2026-11-01", "datelabel": "Licensing guide · New",
+            "summary": "New: AI Flex Plan. Topic: Purchase Options. Page(s): 3. Month: November 2026. Source: the Microsoft Copilot Credits Guide.",
+            "url": "https://go.microsoft.com/fwlink/?linkid=2368800", "horizon": "future", "actionrequired": false
+          },
+          "LIC-CC-november-2026-copilot-in-sharepoint-and-onedrive": {
+            "title": "Microsoft Copilot Credits Guide: Copilot in SharePoint and OneDrive",
+            "keydate": "2026-11-01", "datelabel": "Licensing guide · Update",
+            "summary": "Update: Copilot in SharePoint and OneDrive. Topic: Microsoft Copilot. Page(s): 16. Month: November 2026. Source: the Microsoft Copilot Credits Guide.",
+            "url": "https://go.microsoft.com/fwlink/?linkid=2368800", "horizon": "future", "actionrequired": false
+          }
+        }
+      }
+    },
+    {
       "id": "feed-34",
       "note": "Power Platform Licensing Guide as Microsoft updated it on 2026-11-24 (Last-Modified Tue, 24 Nov 2026 00:57:09 GMT; the first real changed guide, read by CollectPdfChangeLogs at 05:40 UTC). 19 rows: 5 new November 2026 rows, and the October 2026 'Business Application tools' row reworded as a November 'generally available' row, so the October id is no longer produced (the stored signal is kept: keep all, ADR 0019). Expected values are the flow's stored rows. The guide's own text reads 'generally available GA'.",
       "feed": "LIC-PP",
@@ -603,6 +627,108 @@
         "absent": [
           "LIC-PP-october-2026-business-application-tools-including-model-context-protocol"
         ]
+      }
+    },
+    {
+      "id": "feed-40",
+      "note": "ADR 0028: legislation.gov.uk title search (Atom). One signal per instrument, id from the last 3 segments of the entry id, dated by first publication, summary from the entry summary. The correction slip is excluded. Commencement No. 6 (SI 2026/82, the automated decision-making provisions from 5 Feb 2026) arrives on 3 Feb 2026 (spike T14 backtest).",
+      "feed": "UK-DUAA",
+      "sample": "samples/regulatory/UK-DUAA.atom",
+      "expect": {
+        "count": 11,
+        "gaps": [],
+        "signals": {
+          "UK-DUAA-uksi-2026-82": {
+            "title": "The Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026",
+            "keydate": "2026-02-03T03:01:03Z", "lastchanged": "2026-02-03T03:01:03Z", "url": "http://www.legislation.gov.uk/uksi/2026/82/made",
+            "datelabel": "UK legislation · published", "horizon": "future", "actionrequired": false, "jurisdiction": "UK",
+            "summaryStartsWith": "These are the sixth commencement regulations made under the Data (Use and Access) Act 2025"
+          },
+          "UK-DUAA-uksi-2026-1167": {
+            "title": "The Data (Use and Access) Act 2025 (Commencement No. 10) Regulations 2026",
+            "keydate": "2026-11-05T13:21:21Z", "url": "http://www.legislation.gov.uk/uksi/2026/1167/made"
+          }
+        },
+        "absent": [
+          "UK-DUAA-126-pdfs-uksics-20260126-en-001-pdf"
+        ]
+      }
+    },
+    {
+      "id": "feed-41",
+      "note": "ADR 0028: Commission digital strategy RSS, matched on titles only, events and funding calls excluded by link. Of 10 items only the call for evidence is regulatory; the Apply AI Summit (AI in the description only) and the AI media funding call are left out.",
+      "feed": "EU-DSE",
+      "sample": "samples/regulatory/EU-DSE.xml",
+      "expect": {
+        "count": 1,
+        "gaps": [],
+        "signals": {
+          "EU-DSE-call-evidence-advertising-repositories": {
+            "title": "Call for evidence on advertising repositories",
+            "keydate": "2026-11-04T10:10:00Z", "url": "https://digital-strategy.ec.europa.eu/en/consultations/call-evidence-advertising-repositories",
+            "datelabel": "Commission digital strategy · published", "jurisdiction": "EU"
+          }
+        },
+        "absent": [
+          "EU-DSE-commission-hosts-apply-ai-summit-boost-europes-ai-innovation-and-uptake",
+          "EU-DSE-call-proposals-eu-ai-media-platform-modular-multilingual-public-interest-infrastructure-european"
+        ]
+      }
+    },
+    {
+      "id": "feed-42",
+      "note": "ADR 0028, spike T14: EU acts linked to the AI Act (Publications Office SPARQL, kind json). 9 rows; the title must name the Act, which keeps the 5 acts about it and drops acts that only cite it in passing (Customs Code, a citizens' initiative, Cyber Resilience Act guidance, critical entities guidelines). Backtest: the Digital Omnibus and the EN 18286 citation are both here; the Article 50 guidelines too.",
+      "feed": "EU-AIA",
+      "sample": "samples/regulatory/EU-AIA.json",
+      "expect": {
+        "count": 5,
+        "gaps": [],
+        "urlStartsWith": "https://publications.europa.eu/webapi/rdf/sparql?format=application%2Fsparql-results%2Bjson&query=PREFIX%20cdm%3A",
+        "urlContains": ["%2232024R1689%22", "%222026-07-25%22"],
+        "signals": {
+          "EU-AIA-32026r1744": {
+            "title": "Regulation (EU) 2026/1744 of the European Parliament and of the Council of 8 July 2026 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 as regards the simplification of the implementation of harmonised rules on artificial intelligence (Digital Omnibus on AI) (Text with EEA relevance)",
+            "keydate": "2026-07-08", "lastchanged": "2026-07-08", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
+            "summary": "This act amends the EU AI Act (Regulation (EU) 2024/1689).",
+            "datelabel": "EUR-Lex · published", "horizon": "future", "actionrequired": false, "jurisdiction": "EU", "products": "EU AI Act"
+          },
+          "EU-AIA-32026d2274": {
+            "keydate": "2026-10-12", "summary": "This act cites the EU AI Act (Regulation (EU) 2024/1689).",
+            "title": "Commission Implementing Decision (EU) 2026/2274 of 12 October 2026 on the harmonised standards for high-risk AI systems drafted in support of Regulation (EU) 2024/1689 of the European Parliament and of the Council"
+          },
+          "EU-AIA-52026xc06005": {
+            "keydate": "2026-11-12", "summary": "This act implements the EU AI Act (Regulation (EU) 2024/1689).",
+            "title": "Communication from the Commission – Guidelines on the implementation of the transparency obligations for certain AI systems under Article 50 of Regulation (EU) 2024/1689 (the AI Act)"
+          },
+          "EU-AIA-32026r2487": { "keydate": "2026-11-10" },
+          "EU-AIA-32026r1755": { "keydate": "2026-07-20" }
+        },
+        "absent": [
+          "EU-AIA-32026r2108",
+          "EU-AIA-32026d2308",
+          "EU-AIA-52026xc06013",
+          "EU-AIA-52026xc03712"
+        ]
+      }
+    },
+    {
+      "id": "feed-43",
+      "note": "ADR 0028: US Federal Register API (kind json). 35 rules, proposed rules and presidential documents mention artificial intelligence somewhere in their text; the keywords on title and abstract keep 2. {since} in the URL is today less sinceDays (90).",
+      "feed": "US-FR",
+      "sample": "samples/regulatory/US-FR.json",
+      "expect": {
+        "count": 2,
+        "gaps": [],
+        "urlContains": ["conditions%5Bpublication_date%5D%5Bgte%5D=2026-08-24&"],
+        "signals": {
+          "US-FR-2026-22593": {
+            "title": "Medical Devices; Hematology and Pathology Devices; Classification of the Digital Cervical Cytology Slide Imaging System With Artificial Intelligence Algorithm",
+            "keydate": "2026-11-05", "url": "https://www.federalregister.gov/documents/2026/11/05/2026-22593/medical-devices-hematology-and-pathology-devices-classification-of-the-digital-cervical-cytology",
+            "summaryStartsWith": "The Food and Drug Administration (FDA) is classifying the digital cervical cytology slide imaging system with artificial intelligence algorithm",
+            "datelabel": "Federal Register · published", "jurisdiction": "US-FED"
+          },
+          "US-FR-2026-22615": { "keydate": "2026-11-05" }
+        }
       }
     }
   ]

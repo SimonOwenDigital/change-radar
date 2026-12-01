@@ -29,7 +29,9 @@
     { "id": "row-05", "signal": { "source": "graph_mc", "dateLabel": "Plan for change", "keyDate": "2026-12-10", "horizon": "imminent", "nature": "behaviour_change", "actionRequired": false }, "expected": "imminent" },
     { "id": "row-06", "signal": { "source": "roadmap", "dateLabel": "In development · GA March CY2027", "keyDate": "2027-03-01", "horizon": "future", "nature": "new_capability", "actionRequired": false }, "expected": "future" },
     { "id": "row-07", "signal": { "source": "graph_health", "dateLabel": "Incident · serviceDegradation", "keyDate": "2026-11-21", "horizon": "now", "nature": "incident", "actionRequired": false }, "expected": "none", "note": "incidents stay in the Now tile, not the timeline" },
-    { "id": "row-08", "signal": { "source": "roadmap", "dateLabel": "In development · GA January CY2027", "keyDate": "2027-01-01", "horizon": "imminent", "nature": null, "actionRequired": false }, "expected": "imminent", "note": "unrated" }
+    { "id": "row-08", "signal": { "source": "roadmap", "dateLabel": "In development · GA January CY2027", "keyDate": "2027-01-01", "horizon": "imminent", "nature": null, "actionRequired": false }, "expected": "imminent", "note": "unrated" },
+    { "id": "row-09", "signal": { "source": "feed", "dateLabel": "EUR-Lex · published", "keyDate": "2026-11-12", "horizon": "future", "nature": "regulatory", "actionRequired": false }, "expected": "none", "note": "regulatory: its own section, not the timeline (ADR 0028)" },
+    { "id": "row-10", "signal": { "source": "feed", "dateLabel": "Applies from", "keyDate": "2026-12-02", "horizon": "imminent", "nature": "regulatory", "actionRequired": true }, "expected": "none", "note": "regulatory, even future-dated with action" }
   ],
   "summary": {
     "signals": [
@@ -41,9 +43,12 @@
       { "id": "s6", "title": "Tempauth ends", "source": "graph_mc", "horizon": "future", "keyDate": "2027-04-01", "actionRequired": false, "genericImpact": "medium", "nature": "deprecation", "live": { "estateImpact": "critical", "overrideImpact": null } },
       { "id": "s7", "title": "Roadmap future", "source": "roadmap", "horizon": "future", "keyDate": "2027-03-01", "actionRequired": false, "genericImpact": null, "nature": null },
       { "id": "s8", "title": "Roadmap imminent", "source": "roadmap", "horizon": "imminent", "keyDate": "2026-12-01", "actionRequired": false, "genericImpact": "low", "nature": "new_capability" },
-      { "id": "s9", "title": "Overridden down", "source": "graph_mc", "horizon": "imminent", "keyDate": "2026-12-20", "actionRequired": false, "genericImpact": "high", "nature": "behaviour_change", "live": { "estateImpact": "high", "overrideImpact": "low" } }
+      { "id": "s9", "title": "Overridden down", "source": "graph_mc", "horizon": "imminent", "keyDate": "2026-12-20", "actionRequired": false, "genericImpact": "high", "nature": "behaviour_change", "live": { "estateImpact": "high", "overrideImpact": "low" } },
+      { "id": "r1", "title": "AI Act obligations apply", "source": "feed", "horizon": "imminent", "keyDate": "2026-11-25", "actionRequired": true, "genericImpact": "critical", "nature": "regulatory" },
+      { "id": "r2", "title": "UK regulations made", "source": "feed", "horizon": "future", "keyDate": "2026-11-05", "actionRequired": false, "genericImpact": null, "nature": "regulatory" }
     ],
     "expected": {
+      "regulatory": 2,
       "incidentsActive": 1,
       "actionRequired": 3,
       "highImpact": 3,
@@ -52,7 +57,26 @@
       "nextDeadline": { "id": "s3", "keyDate": "2026-12-07", "title": "Credits continue" },
       "headline": "3 items need action, and 3 are rated high impact. The next deadline is 2026-12-07: Credits continue."
     },
-    "note": "actionRequired: non-incident signals with action required (overdue included). highImpact: effective impact high or critical (s3, s4, s6; s9 overridden to low). retiring: nature deprecation or breaking with a key date today or later, or action still required (s5 overdue breaking, s6). nextDeadline: earliest key date today or later among action-required signals."
+    "note": "actionRequired: non-incident signals with action required (overdue included). highImpact: effective impact high or critical (s3, s4, s6; s9 overridden to low). retiring: nature deprecation or breaking with a key date today or later, or action still required (s5 overdue breaking, s6). nextDeadline: earliest key date today or later among action-required signals. Regulatory signals (r1, r2; ADR 0028) are counted only in 'regulatory': r1 would otherwise add an action, a high impact and an earlier deadline."
+  },
+  "regulatoryNote": "ADR 0028: the Regulatory change section lists nature 'regulatory' signals, newest key date first (then title; no date last), within the patterns window (90 days back onwards, or no date) unless Show older; optionally one jurisdiction.",
+  "regulatory": {
+    "signals": [
+      { "id": "ra", "title": "B act", "nature": "regulatory", "jurisdiction": "EU", "keyDate": "2026-11-12" },
+      { "id": "rb", "title": "Regs made", "nature": "regulatory", "jurisdiction": "UK", "keyDate": "2026-11-05" },
+      { "id": "rc", "title": "A rule", "nature": "regulatory", "jurisdiction": "US-FED", "keyDate": "2026-11-05" },
+      { "id": "rd", "title": "Old regs", "nature": "regulatory", "jurisdiction": "UK", "keyDate": "2026-01-20" },
+      { "id": "re", "title": "Undated", "nature": "regulatory", "jurisdiction": "EU", "keyDate": null },
+      { "id": "rf", "title": "Not regulatory", "nature": "informational", "jurisdiction": null, "keyDate": "2026-11-15" },
+      { "id": "rg", "title": "Applies soon", "nature": "regulatory", "jurisdiction": "EU", "keyDate": "2026-12-02" }
+    ],
+    "cases": [
+      { "id": "reg-01", "showOlder": false, "jurisdiction": "", "expected": ["rg", "ra", "rc", "rb", "re"], "note": "newest first, title breaks the tie, undated last, older than 90 days hidden" },
+      { "id": "reg-02", "showOlder": true, "jurisdiction": "", "expected": ["rg", "ra", "rc", "rb", "rd", "re"] },
+      { "id": "reg-03", "showOlder": false, "jurisdiction": "UK", "expected": ["rb"] },
+      { "id": "reg-04", "showOlder": true, "jurisdiction": "UK", "expected": ["rb", "rd"] },
+      { "id": "reg-05", "showOlder": true, "jurisdiction": "FR", "expected": [] }
+    ]
   },
   "headlines": [
     { "id": "headline-01", "counts": { "actionRequired": 1, "highImpact": 1 }, "next": null, "expected": "1 item needs action, and 1 is rated high impact. No upcoming deadline." },

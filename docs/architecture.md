@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 ---
 
 # Change Radar: Architecture Definition
@@ -108,7 +108,7 @@ These principles constrain every design decision. They come from the build speci
 | **Estate data stays in the tenant** | No estate metadata leaves Microsoft services. | Data protection and sovereignty. | The AI runs as AI Builder prompts in the organisation's own environment; there is no external AI service and no product telemetry. |
 | **Built to be installed by others** | Nothing tenant-specific in the solutions. | It must work in any organisation without code changes. | Identities, thresholds, vocabulary, rules, sources and channels are configuration and seed data. |
 | **Act through events** | Every meaningful change raises an event; actions subscribe to events. | New actions can be added without touching the core. | A dispatcher routes events to handlers; handlers live in their own solution. |
-| **Official sources first** | Use Microsoft's APIs and documentation; fall back to public pages honestly. | Accuracy and supportability. | Graph for service health and Message Center; public sources are read as an identified client (`ChangeRadar/1.0`). |
+| **Official sources first** | Use Microsoft's APIs and documentation; fall back to public pages honestly. | Accuracy and supportability. | Graph for service health and Message Center; public sources are read as an identified client (the `feed_user_agent` setting). Regulatory sources are official legislation and regulators only (ADR 0028). |
 | **Don't rebuild what Microsoft ships** | Use platform inventory and services where they exist. | Less to maintain. | Estate inventory comes from the Power Platform inventory; prompts run on AI Builder. |
 | **People stay in and on the loop** | People review uncertain AI output before it's used, and can correct anything afterwards. | AI is fallible; accountability stays with people. | Low-confidence fingerprints wait for review; exposures can be confirmed or dismissed; ratings can be overridden. |
 | **Live and synthetic data never mix** | Demo and test data are labelled and never combined with live data in one rating. | Demonstrations must not distort real decisions. | Every asset, exposure and assessment carries a source; the page shows one estate at a time. |
@@ -258,7 +258,7 @@ Handlers depend on Core; Core never depends on Handlers. Core installed alone gi
 | Component | Kind | Trigger | Does |
 |---|---|---|---|
 | Collect service health, Message Center | Cloud flows | Every 15 minutes, hourly | Read Graph service announcements; write signals and versions |
-| Collect roadmap; Learn page tables and sections; RSS feeds; web page sections; licensing guide change logs | Cloud flows | Daily, 05:00 to 05:40 | Read public sources described by each feed's profile; write signals |
+| Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals |
 | Collect estate inventory | Cloud flow | Daily, 04:00 | Read the tenant-wide Power Platform inventory; write assets and fingerprints |
 | Collect Dataverse detail | Cloud flow | Daily, 04:30 | Read solutions, components, prompts and their callers in each detail environment |
 | Fingerprint signals | Cloud flow with an AI Builder prompt | Daily, 05:30 | Describe new and changed signals in the vocabulary; capped per run |

@@ -31,9 +31,9 @@ function Get-ItemImpact {
 }
 
 function Get-TimelineRow {
-    <# shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile). #>
+    <# shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile) and regulatory signals (their own section, ADR 0028). #>
     param($Signal, [datetime]$Today = [datetime]::UtcNow.Date)
-    if ((Get-Prop $Signal 'source') -eq 'graph_health') { return 'none' }
+    if ((Get-Prop $Signal 'source') -eq 'graph_health' -or (Test-RegulatorySignal $Signal)) { return 'none' }
     $d = Get-DaysToLand (Get-Prop $Signal 'keyDate') $Today
     $launched = (Get-Prop $Signal 'source') -eq 'roadmap' -and "$(Get-Prop $Signal 'dateLabel')" -like 'Launched*'
     if ($launched -or ($null -ne $d -and $d -lt 0 -and -not (Get-Prop $Signal 'actionRequired'))) { return 'shipped' }
@@ -51,9 +51,11 @@ function Format-RadarHeadline {
 }
 
 function Get-RadarSummary {
-    <# Tile counts and headline over active signals (each may carry a 'live' assessment). #>
+    <# Tile counts and headline over active signals (each may carry a 'live' assessment). Regulatory signals are counted
+       only in 'regulatory': they are unrated and say nothing about the estate (ADR 0028). #>
     param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date)
-    $items = @($Signals | Where-Object { (Get-Prop $_ 'source') -ne 'graph_health' })
+    $regulatory = @($Signals | Where-Object { Test-RegulatorySignal $_ }).Count
+    $items = @($Signals | Where-Object { (Get-Prop $_ 'source') -ne 'graph_health' -and -not (Test-RegulatorySignal $_) })
     $incidents = @($Signals | Where-Object { (Get-Prop $_ 'source') -eq 'graph_health' -and (Get-Prop $_ 'horizon') -eq 'now' }).Count
     $action = @($items | Where-Object { Get-Prop $_ 'actionRequired' })
     $high = @($items | Where-Object { $script:High -contains (Get-ItemImpact $_ (Get-Prop $_ 'live')).impact }).Count
@@ -63,7 +65,7 @@ function Get-RadarSummary {
     $next = @($action | Where-Object { ($d = Get-DaysToLand (Get-Prop $_ 'keyDate') $Today) -ne $null -and $d -ge 0 } |
             Sort-Object { ConvertTo-UtcDay (Get-Prop $_ 'keyDate') }, { Get-Prop $_ 'title' }) | Select-Object -First 1
     $nextOut = if ($next) { [pscustomobject]@{ id = (Get-Prop $next 'id'); keyDate = (ConvertTo-UtcDay (Get-Prop $next 'keyDate')).ToString('yyyy-MM-dd'); title = (Get-Prop $next 'title') } } else { $null }
-    [pscustomobject]@{ incidentsActive = $incidents; actionRequired = $action.Count; highImpact = $high; retiring = $retiring; futureRoadmap = $future; nextDeadline = $nextOut
+    [pscustomobject]@{ regulatory = $regulatory; incidentsActive = $incidents; actionRequired = $action.Count; highImpact = $high; retiring = $retiring; futureRoadmap = $future; nextDeadline = $nextOut
         headline = (Format-RadarHeadline $action.Count $high $nextOut) }
 }
 
@@ -75,4 +77,18 @@ function Test-InPatternWindow {
     $null -eq $d -or $d -ge -90
 }
 
-Export-ModuleMember -Function Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow
+function Test-RegulatorySignal($Signal) { "$(Get-Prop $Signal 'nature')" -eq 'regulatory' }
+
+function Get-RegulatoryItems {
+    <# The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with -ShowOlder), one
+       jurisdiction when given; newest key date first, then title, no date last. #>
+    param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date, [switch]$ShowOlder, [string]$Jurisdiction = '')
+    $list = @($Signals | Where-Object {
+            (Test-RegulatorySignal $_) -and (Test-InPatternWindow (Get-Prop $_ 'keyDate') $Today -ShowOlder:$ShowOlder) -and
+            (-not $Jurisdiction -or "$(Get-Prop $_ 'jurisdiction')" -ceq $Jurisdiction) })
+    $dated = @($list | Where-Object { Get-Prop $_ 'keyDate' } | Sort-Object @{ Expression = { ConvertTo-UtcDay (Get-Prop $_ 'keyDate') }; Descending = $true }, @{ Expression = { "$(Get-Prop $_ 'title')" } })
+    $undated = @($list | Where-Object { -not (Get-Prop $_ 'keyDate') } | Sort-Object { "$(Get-Prop $_ 'title')" })
+    @($dated + $undated | ForEach-Object { Get-Prop $_ 'id' })
+}
+
+Export-ModuleMember -Function Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Get-RegulatoryItems

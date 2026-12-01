@@ -33,5 +33,10 @@
         <label description="PDF change log" languagecode="1033" />
       </labels>
     </option>
+    <option value="169890005" IsHidden="0">
+      <labels>
+        <label description="JSON (API or SPARQL)" languagecode="1033" />
+      </labels>
+    </option>
   </options>
 </optionset>

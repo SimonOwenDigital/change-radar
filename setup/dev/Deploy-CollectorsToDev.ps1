@@ -55,6 +55,7 @@ $flowNames = [ordered]@{
     CollectLearnTables   = 'Change Radar: collect Learn page tables (feeds)'
     CollectLearnSections = 'Change Radar: collect Learn page sections (feeds)'
     CollectRssFeeds      = 'Change Radar: collect RSS feeds'
+    CollectJsonFeeds     = 'Change Radar: collect JSON feeds'
     CollectWebSections   = 'Change Radar: collect web page sections (feeds)'
     CollectPdfChangeLogs = 'Change Radar: collect licensing guide change logs (feeds)'
     RecomputeHorizons    = 'Change Radar: recompute horizons'

@@ -55,7 +55,15 @@ foreach ($f in $feeds) {
             $content = Get-Content -Raw $sample -Encoding utf8
             "   (pdf_changelog: compared with the saved recognition output $(Split-Path $sample -Leaf); stored marker '$($f.crdr_lastmarker)')"
         } else {
-        $content = (Invoke-WebRequest -Uri $f.crdr_url -UserAgent 'ChangeRadar/1.0 (parity check)' -Headers @{ Accept = 'text/html,application/xhtml+xml,application/rss+xml,application/xml'; 'Accept-Language' = 'en-GB,en;q=0.9' }).Content
+        # ADR 0028: json feeds fetch the built request URL ({since}, inlined query); the SPARQL endpoint's
+        # application/sparql-results+json comes back as bytes, so it is decoded as UTF-8.
+        $url = if ($kind -eq 'json') { Get-FeedRequestUrl -Feed $feedRow -FeedProfile ($f.crdr_profile | ConvertFrom-Json -Depth 20) -Today $today } else { $f.crdr_url }
+        # The flow's headers: the configured User-Agent (legislation.gov.uk fair use), and for json the flow's Accept (the
+        # SPARQL endpoint answers 406 to a list without application/sparql-results+json, observed 2026-11-30).
+        $ua = if ($config['feed_user_agent']) { $config['feed_user_agent'] } else { 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)' }
+        $accept = if ($kind -eq 'json') { 'application/json, application/sparql-results+json' } else { 'text/html,application/xhtml+xml,application/rss+xml,application/atom+xml,application/xml,application/json' }
+        $content = (Invoke-WebRequest -Uri $url -UserAgent $ua -Headers @{ Accept = $accept; 'Accept-Language' = 'en-GB,en;q=0.9' }).Content
+        if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
         }
         $r = Invoke-FeedAdapter -Content $content -Feed $feedRow -FeedProfile ($f.crdr_profile | ConvertFrom-Json -Depth 20) -Today $today -Config $config
         if ($kind -ne 'rss' -or -not $f.crdr_lastmarker -or ([datetimeoffset]"$($r.marker)") -ge ([datetimeoffset]"$($f.crdr_lastmarker)")) { break }
@@ -83,6 +91,10 @@ foreach ($f in $feeds) {
                 "   fixed summary: $($s.crdr_externalid)"; $checks.summary = @($e.summary, $e.summary)
             }
         }
+        # A web page section keeps the date it was first seen or last changed: the flow rewrites a section only when its
+        # text changes, while Learn's updated_at moves on page republishes with the same git_commit_id (observed
+        # 2026-11-30: CS-BILLING, PBI-LICENSING). So an earlier stored date on an unchanged section is not a difference.
+        if ($kind -eq 'webpage_sections' -and "$($e.title)" -ceq "$($s.crdr_title)" -and "$($e.summary)" -ceq "$($s.crdr_summary)" -and $checks.keydate[1] -lt $checks.keydate[0]) { $checks.keydate = @($checks.keydate[1], $checks.keydate[1]) }
         foreach ($k in $checks.Keys) { if ("$($checks[$k][0])" -cne "$($checks[$k][1])") { $problems.Add("$($e.externalid) ${k}: engine '$($checks[$k][0])', stored '$($checks[$k][1])'") } }
     }
     # Signals are never deleted, so a stored signal the engine no longer produces is kept history, not a difference, when the
@@ -90,7 +102,7 @@ foreach ($f in $feeds) {
     # than the kind's window (learnpage_sections sinceDays, learnpage_tables retiredWithinDays; default 90), or an RSS item
     # older than the oldest item still in the feed.
     $prof = $f.crdr_profile | ConvertFrom-Json -Depth 20
-    $window = switch ($kind) { 'learnpage_sections' { [int]($(if ($prof -and $prof.PSObject.Properties['sinceDays']) { $prof.sinceDays } else { 90 })) } 'learnpage_tables' { [int]($(if ($prof -and $prof.PSObject.Properties['retiredWithinDays']) { $prof.retiredWithinDays } else { 90 })) } default { $null } }
+    $window = switch ($kind) { 'learnpage_sections' { [int]($(if ($prof -and $prof.PSObject.Properties['sinceDays']) { $prof.sinceDays } else { 90 })) } 'learnpage_tables' { [int]($(if ($prof -and $prof.PSObject.Properties['retiredWithinDays']) { $prof.retiredWithinDays } else { 90 })) } 'json' { [int]($(if ($prof -and $prof.PSObject.Properties['sinceDays']) { $prof.sinceDays } else { 90 })) } default { $null } }
     $oldestItem = if ($kind -eq 'rss' -and $r.signals.Count) { (@($r.signals | ForEach-Object { [datetime]"$($_.keydate)" }) | Measure-Object -Minimum).Minimum } else { $null }
     $kept = 0
     foreach ($id in $byId.Keys) {

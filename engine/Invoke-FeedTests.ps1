@@ -22,6 +22,10 @@ $rows = [Collections.Generic.List[object]]::new()
 foreach ($c in $spec.cases) {
     $feed = $feeds[$c.feed]
     $profile = Get-Content -Raw (Join-Path $SeedDir 'feed-profiles' $feed.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20
+    if ($profile.PSObject.Properties['queryFile']) {
+        # As the seed loader does: a profile's query file is inlined into the profile as 'query' (ADR 0028).
+        $profile | Add-Member -NotePropertyName query -NotePropertyValue (Get-FeedQuery (Join-Path $SeedDir 'feed-queries' $profile.queryFile)) -Force
+    }
     $content = Get-Content -Raw (Join-Path $casesDir $c.sample) -Encoding utf8
     $opts = @{}; $last = $null
     if ($c.PSObject.Properties['options']) { foreach ($p in $c.options.PSObject.Properties) { if ($p.Name -eq 'lastMarker') { $last = $p.Value } else { $opts[$p.Name] = $p.Value } } }
@@ -40,6 +44,11 @@ foreach ($c in $spec.cases) {
                 if ("$($got.($f.Name))" -cne "$($f.Value)") { $problems.Add("$($s.Name) $($f.Name) '$($got.($f.Name))'") }
             }
         }
+    }
+    if ($x.PSObject.Properties['urlStartsWith'] -or $x.PSObject.Properties['urlContains']) {
+        $u = Get-FeedRequestUrl -Feed $feed -FeedProfile $profile -Today $today
+        if ($x.PSObject.Properties['urlStartsWith'] -and -not $u.StartsWith($x.urlStartsWith)) { $problems.Add("url starts '$($u.Substring(0, [math]::Min(120, $u.Length)))'") }
+        if ($x.PSObject.Properties['urlContains']) { foreach ($part in $x.urlContains) { if (-not $u.Contains($part)) { $problems.Add("url lacks '$part'") } } }
     }
     if ($x.PSObject.Properties['absent']) { foreach ($a in $x.absent) { if (@($r.signals | Where-Object externalid -ceq $a).Count) { $problems.Add("unexpected $a") } } }
     $rows.Add([pscustomobject]@{ Case = $c.id; Result = $(if ($problems.Count) { 'FAIL' } else { 'PASS' }); Detail = ($problems -join '; '); Note = $c.note })

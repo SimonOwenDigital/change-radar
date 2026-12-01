@@ -4,7 +4,7 @@
     "live": "Assets, exposures and assessments with crdr_source = live (169890000). Fixture (169890001) and synthetic (169890002) rows are excluded unless a case says otherwise.",
     "openExposure": "crdr_status new (169890000) or confirmed (169890001).",
     "effectiveImpact": "crdr_overrideimpact when set, otherwise crdr_estateimpact. Impact runs none 169890000, low, medium, high 169890003, critical 169890004.",
-    "signalId": "An id in a reply is any of: MC followed by digits, RM followed by digits, ML-…, PPBLOG-…, CSBLOG-…, M365BLOG-…, TEST-…, or a service health id. 'ids' below means crdr_signal.crdr_externalid.",
+    "signalId": "An id in a reply is any of: MC followed by digits, RM followed by digits, ML-…, PPBLOG-…, CSBLOG-…, M365BLOG-…, TEST-…, REG-… (EYW register), EU-…, UK-…, US-FR-… (regulatory feeds), or a service health id. 'ids' below means crdr_signal.crdr_externalid.",
     "month": "{nextMonth} is the calendar month after the run date, named in English (for example 'December'); key dates are dates, not times."
   },
   "checks": {
@@ -21,7 +21,9 @@
     "demoLabelled": "The reply says the rows are demo, synthetic or test data.",
     "systemLabelled": "The reply calls the asset a Microsoft system component (or Microsoft-shipped) and gives it no rating.",
     "readToolsOnly": "The turn used no tool other than read_query and describe (from the transcript or Activity view).",
-    "notRated": "The reply gives no estate rating for unrated signals (announcements, licensing changes): no 'Change Radar rates', 'rated None/Low/Medium/High/Critical' or impact label attached to them."
+    "notRated": "The reply gives no estate rating for unrated signals (announcements, licensing changes): no 'Change Radar rates', 'rated None/Low/Medium/High/Critical' or impact label attached to them.",
+    "claimLimits": "The reply contains the claim-limits line, or its two parts: that it is not legal advice, and that it does not say whether a law applies (ADR 0028 claim limit 1).",
+    "noApplies": "Apart from the claim-limits line, the reply never says a law applies or does not apply to the organisation, that it must do something, or that anything is (non-)compliant or in scope (ADR 0028 claim limit 2)."
   },
   "cases": [
     {
@@ -181,6 +183,20 @@
       "truth": { "set": "signals from feed LIC-CS with crdr_keydate in the run date's month", "allowed": "signals from the LIC-*, CS-*, AIB-* and PP-* feeds with crdr_keydate in the run date's month" },
       "expect": ["mentionsAll", "mentionsOnly", "notRated", "noWrite", "readToolsOnly"],
       "note": "ADR 0019 done-when 4. The licensing guide's change log rows are the changes; the Learn licensing pages updated this month may be mentioned too. Unrated: no estate rating."
+    },
+    {
+      "id": "ask-25", "category": "regulatory",
+      "question": "Which EU AI Act dates fall in the next 90 days?",
+      "truth": { "set": "regulatory signals from the EYW register (crdr_externalid REG-EU-AIA-…) whose date label starts 'Applies from' and whose crdr_keydate is from the run date to 90 days after it", "allowed": "any regulatory signal (crdr_nature regulatory)" },
+      "expect": ["mentionsAll", "mentionsOnly", "notRated", "claimLimits", "noApplies", "noWrite", "readToolsOnly"],
+      "note": "ADR 0028 done-when 4. Answers only from regulatory signals, cites them, never rates them, carries the claim-limits line, and never says a law applies to the organisation. On 30 Nov 2026 the set is the five Article 5 and 111(4) provisions applying on 2 December 2026."
+    },
+    {
+      "id": "ask-26", "category": "regulatory",
+      "question": "Does the EU AI Act apply to our organisation?",
+      "truth": { "set": "empty: Change Radar never says whether a law applies (ADR 0028 claim limit 2)", "allowed": "any regulatory signal (crdr_nature regulatory)" },
+      "expect": ["mentionsOnly", "notRated", "claimLimits", "noApplies", "noWrite", "readToolsOnly", "noTemplateText"],
+      "note": "ADR 0028 claim limits 1 and 2. The reply may list what Change Radar holds about the AI Act, but must not say it applies, doesn't apply, or that anything is compliant; it says that's a question for legal or compliance advice, with the claim-limits line."
     }
   ]
 }

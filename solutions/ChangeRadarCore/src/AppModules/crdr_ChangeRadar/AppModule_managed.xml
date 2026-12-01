@@ -30,10 +30,25 @@
     <AppModuleComponent type="26" id="{b708b354-78e5-f111-84ea-002248db5401}" />
     <AppModuleComponent type="26" id="{23da1aea-ade5-f111-84ea-002248db5401}" />
     <AppModuleComponent type="26" id="{d4943a22-ec8c-4df6-8a55-13033ecec148}" />
+    <AppModuleComponent type="26" id="{31674825-4c6a-48c9-88cd-3535321db2f8}" />
     <AppModuleComponent type="26" id="{39c473e9-9eb8-45e2-9ef8-4d7b34e523f4}" />
     <AppModuleComponent type="26" id="{95ce702b-9db4-4ea3-bb50-9782c568c762}" />
     <AppModuleComponent type="26" id="{5f1231b5-90e7-402f-ab94-982e3314ee78}" />
     <AppModuleComponent type="26" id="{3277634f-4cab-49ee-bab2-cf2709bb9d39}" />
+    <AppModuleComponent type="26" id="{c26b8f33-758c-4bcf-ad7a-d726b64c1540}" />
+    <AppModuleComponent type="26" id="{692ec0d0-2271-465d-83d7-d99ab938f183}" />
+    <AppModuleComponent type="26" id="{d63ca1fb-5db7-4604-8598-dfde325d99be}" />
+    <AppModuleComponent type="60" id="{284b7e56-a9fe-4d90-ba5a-09f6cf5da7f8}" />
+    <AppModuleComponent type="60" id="{c063517a-52fc-494b-bf6b-0aeff2bd5a69}" />
+    <AppModuleComponent type="60" id="{f1e15ad7-b41e-41f1-a9e5-1c0625604aad}" />
+    <AppModuleComponent type="60" id="{7eda2cea-f5d8-46a2-937d-3108d7b76f9f}" />
+    <AppModuleComponent type="60" id="{93ba3abf-f4eb-4e98-9127-5b0004e2c4be}" />
+    <AppModuleComponent type="60" id="{4dc56651-1899-44a2-997a-5f87198786a2}" />
+    <AppModuleComponent type="60" id="{2d5da3f7-d862-4694-ac9a-73e152b51200}" />
+    <AppModuleComponent type="60" id="{580d1d1c-3778-4020-8608-7d5feb12bc7b}" />
+    <AppModuleComponent type="60" id="{aac258ef-1164-4724-848b-d7252096c7ff}" />
+    <AppModuleComponent type="60" id="{ba4634a1-70d9-4290-ad2a-f5709eb3a8e6}" />
+    <AppModuleComponent type="60" id="{2a7c9359-d8ab-40c6-9b22-fa14c45db1ae}" />
     <AppModuleComponent type="62" schemaName="crdr_ChangeRadar" />
   </AppModuleComponents>
   <AppModuleRoleMaps>

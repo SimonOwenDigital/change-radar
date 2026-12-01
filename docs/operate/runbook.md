@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -31,7 +31,7 @@ All times are UTC. The order matters: the estate is refreshed before matching, s
 | Hourly | Collect Message Center | Message Center posts |
 | 04:00 | Collect estate inventory | The tenant's apps, flows and agents |
 | 04:30 | Collect Dataverse detail | Solutions, prompts and their callers in each detail environment |
-| 05:00 to 05:40 | Roadmap, Learn pages, RSS feeds, web pages, licensing guides | Public sources, as each feed's profile describes |
+| 05:00 to 05:45 | Roadmap, Learn pages, RSS and Atom feeds, web pages, licensing guides, JSON feeds (regulatory sources, if switched on) | Public sources, as each feed's profile describes |
 | 05:30 | Fingerprint signals (AI) | New and changed signals, up to the cap |
 | 06:00 | Recompute horizons; Match exposures | Now, Imminent, Future; open, update or close exposures |
 | 06:30 | Assess signals (AI) | Ratings, up to the caps |

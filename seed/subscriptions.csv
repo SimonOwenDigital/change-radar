@@ -27,3 +27,7 @@ Ratings in the email digest,assessment.rated,Digest-Email,,false,false,"Weekly e
 Model changes in the email digest,asset.modelchanged,Digest-Email,,false,false,"Weekly email digest: agents and prompts whose model moved (ADR 0011 addendum)"
 Watch matches in the email digest,watch.matched,Digest-Email,,false,false,"Weekly email digest: signals added to the watch list (ADR 0011 addendum)"
 Watched item updates in the email digest,watch.updated,Digest-Email,,false,false,"Weekly email digest: watched signals that changed (ADR 0011 addendum)"
+Regulatory change in the digest,regulatory.new,Digest-Weekly,,false,false,"Monday digest: new regulatory change (feed items and register rows), for awareness, with the claim-limits line (ADR 0028)"
+Regulatory dates to Teams,regulatory.date,Notify-Teams,,false,false,"Card when a register provision's applies-from date is 14 or 3 days away, for awareness, with the claim-limits line (ADR 0028)"
+Regulatory change in the email digest,regulatory.new,Digest-Email,,false,false,"Weekly email digest: new regulatory change, for awareness, with the claim-limits line (ADR 0028)"
+Regulatory dates by email,regulatory.date,Notify-Email,,false,false,"Email when a register provision's applies-from date is 14 or 3 days away, for awareness, with the claim-limits line (ADR 0028)"

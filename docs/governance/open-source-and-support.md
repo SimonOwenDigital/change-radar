@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, third-party risk, architecture review, and the service owner
 owner: Simon Owen
-release: Change Radar 0.3.1
+release: Change Radar 0.4.0
 intro: keep
 breaks: none
 ---
@@ -59,6 +59,7 @@ Check a download against its checksum before importing it (Installation Guide, s
 | Microsoft Graph service communications API | Microsoft API, generally available | A collector records the failure; a release follows |
 | Power Platform inventory (Power Platform for Admins V2) | Microsoft API, generally available | As above |
 | Microsoft Learn pages, the roadmap and blogs | Public web pages | Sources are data: a changed page is fixed by editing its feed profile |
+| Official legislation and regulators (EU Publications Office, European Commission, legislation.gov.uk, US Federal Register; ADR 0028) | Public APIs and feeds, switched off until chosen | Sources are data, as above. Each source's terms of reuse are recorded in ADR 0028 |
 | AI Builder prompts and text recognition | Microsoft service | Microsoft migrates models on its own schedule (AI Use Statement) |
 | Copilot Studio (Ask Change Radar, optional) | Microsoft service | Optional: remove the Ask solution |
 | Installer tools: PowerShell 7, Az.Accounts, Power Platform CLI | Microsoft tools | Tested versions are listed in Prerequisites |

@@ -9,6 +9,9 @@ $script:Levels = @('none', 'low', 'medium', 'high', 'critical')
 $script:OpenStatuses = @('new', 'confirmed')
 # The fields collectors track in crdr_signalversion.crdr_changedfields (wording-only changes aren't events, ADR 0011).
 $script:SignalKeyFields = @('title', 'keyDate', 'dateLabel', 'actionRequired')
+# ADR 0028 claim limit 1: on every regulatory card, digest block and email. Simon approves any change to it.
+$script:RegulatoryClaim = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.'
+$script:RegisterSuffix = ' · EYW register'
 
 function Get-Prop($o, [string]$name) { if ($null -eq $o) { return $null }; if ($o -is [hashtable]) { return $o[$name] }; $p = $o.PSObject.Properties[$name]; if ($p) { $p.Value } else { $null } }
 # Date-only strings (e.g. a Dataverse date-only key date) are UTC days, never local time.
@@ -23,6 +26,9 @@ function Get-RecordEvents {
     $events = [Collections.Generic.List[string]]::new()
     switch ($Table) {
         'signal' {
+            # ADR 0028 step 8: a new regulatory signal raises regulatory.new only (never signal.new, so existing subscriptions
+            # never receive it); a change raises nothing (dates are regulatory.date, from the daily check).
+            if ((Get-Prop $After 'nature') -eq 'regulatory') { if ($null -eq $Before) { $events.Add('regulatory.new') }; break }
             $health = (Get-Prop $After 'source') -eq 'graph_health'
             # A new incident that is already over (horizon future: restored, review published) is not an opening
             # (install test: the first night collects the last month's incidents, most of them over).
@@ -54,9 +60,34 @@ function Test-DeadlineApproaching {
     <# deadline.approaching: action required, key date exactly 14 or 3 UTC days from today, at least one open live exposure. #>
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Signal, [int]$OpenLiveExposures, [datetime]$Today = [datetime]::UtcNow.Date, [int[]]$Days = @(14, 3))
-    if (-not (Get-Prop $Signal 'actionRequired') -or $OpenLiveExposures -lt 1) { return $false }
+    if (-not (Get-Prop $Signal 'actionRequired') -or $OpenLiveExposures -lt 1 -or (Get-Prop $Signal 'nature') -eq 'regulatory') { return $false }
     $kd = ConvertTo-UtcDay (Get-Prop $Signal 'keyDate'); if (-not $kd) { return $false }
     $Days -contains [int]$kd.Subtract($Today.Date).TotalDays
+}
+
+function Test-RegulatoryDate {
+    <# regulatory.date (ADR 0028 step 8): a pending register provision, known by the label only the register reader writes
+       ('Applies from · EYW register', engine ConvertFrom-RegisterRow), whose applies-from date is exactly 14 or 3 UTC days
+       from today. No exposures: it is for awareness. #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)]$Signal, [datetime]$Today = [datetime]::UtcNow.Date, [int[]]$Days = @(14, 3))
+    if ((Get-Prop $Signal 'nature') -ne 'regulatory' -or "$(Get-Prop $Signal 'dateLabel')" -cne "Applies from$($script:RegisterSuffix)") { return $false }
+    $kd = ConvertTo-UtcDay (Get-Prop $Signal 'keyDate'); if (-not $kd) { return $false }
+    $Days -contains [int]$kd.Subtract($Today.Date).TotalDays
+}
+
+function Format-RegulatoryDate([string]$Label, $KeyDate) {
+    <# A regulatory signal's date label with its date written out: a register row's 'Applies from · EYW register' reads
+       'Applies from 2 December 2026 · EYW register'; a feed item's 'EUR-Lex · published' reads 'EUR-Lex · published 12 November 2026'. #>
+    $kd = ConvertTo-UtcDay $KeyDate; if (-not $kd) { return $Label }
+    $d = $kd.ToString('d MMMM yyyy', [Globalization.CultureInfo]::InvariantCulture)
+    if ($Label.EndsWith($script:RegisterSuffix)) { return "$($Label.Substring(0, $Label.Length - $script:RegisterSuffix.Length).Replace(' ·', '')) $d$($script:RegisterSuffix)" }
+    "$Label $d"
+}
+
+function Get-DigestSectionNote([string]$Type) {
+    <# The line under a digest block: the claim-limits line for the Regulatory change block (ADR 0028), otherwise none. #>
+    if ($Type -like 'regulatory.*') { $script:RegulatoryClaim } else { '' }
 }
 
 function Get-EventHandlers {
@@ -163,6 +194,20 @@ function Get-AlertCard {
             $heading = "Watched item updated: $title"; $why = "$ext changed: $(Get-Prop $Event 'changes')."
             $action = 'Open it in Change Radar to see what changed.'; $app = $signalLink
         }
+        # ADR 0028 step 8: regulatory change, for awareness. Lead with the date label, name the instrument (in the title) and
+        # jurisdiction, link the primary source. Never 'action required', 'you must', 'applies to you' or 'affected', and no
+        # assets: Change Radar does not say whether a law applies to anyone. The footer carries the claim-limits line.
+        { $_ -in 'regulatory.date', 'regulatory.new' } {
+            $dated = Format-RegulatoryDate "$(Get-Prop $Signal 'dateLabel')" (Get-Prop $Signal 'keyDate')
+            $jur = "$(Get-Prop $Signal 'jurisdiction')"; $jurText = if ($jur) { " Jurisdiction: $jur." } else { '' }
+            if ($type -eq 'regulatory.date') {
+                $heading = "$dated · in $(Get-Prop $Event 'daysLeft') days"
+                $why = "$(if ($title.EndsWith('.')) { $title.Substring(0, $title.Length - 1) } else { $title }).$jurText"
+            } else {
+                $heading = "Regulatory change: $title"; $why = "$dated.$jurText"
+            }
+            $action = 'Read it at its primary source.'; $app = $signalLink; $shown = @(); $more = 0
+        }
         default { throw "No card for event type '$type'." }
     }
     # ADR 0013 step 5: a model retirement's feed profile says what Microsoft does (migrationNote); rating and deadline cards say it too.
@@ -223,7 +268,13 @@ function ConvertTo-HtmlText([AllowNull()][string]$s) {
 }
 
 function Get-AlertFooter([string]$Type) {
-    if ($Type -eq 'assessment.rated') { 'Rating: generic impact (LLM) plus production and action-date bonuses. The action is written by an LLM: check it before acting.' } else { 'From Change Radar.' }
+    if ($Type -eq 'assessment.rated') { 'Rating: generic impact (LLM) plus production and action-date bonuses. The action is written by an LLM: check it before acting.' }
+    elseif ($Type -like 'regulatory.*') { $script:RegulatoryClaim } else { 'From Change Radar.' }
+}
+
+function Get-AlertActionTitle([string]$Type) {
+    <# The heading over a card's action. A regulatory card has a next step, never a recommended action (ADR 0028). #>
+    if ($Type -like 'regulatory.*') { 'Next step' } else { 'Recommended action' }
 }
 
 function Get-AlertEmail {
@@ -240,9 +291,9 @@ function Get-AlertEmail {
     $linkHtml = "<a href=`"$(& $h (Get-Prop $links 'app'))`">Open in Change Radar</a>"
     $src = "$(Get-Prop $links 'source')"; if ($src) { $linkHtml += " · <a href=`"$(& $h $src)`">Open source</a>" }
     $html = "<p><strong>$(& $h (Get-Prop $Card 'heading'))</strong></p><p>$(& $h (Get-Prop $Card 'why'))</p><p>$facts</p>" +
-            "<p><strong>Recommended action</strong><br>$(& $h (Get-Prop $Card 'action'))</p><p>$linkHtml</p>" +
+            "<p><strong>$(Get-AlertActionTitle $Type)</strong><br>$(& $h (Get-Prop $Card 'action'))</p><p>$linkHtml</p>" +
             "<p style=`"color:#666666;font-size:small`">$(& $h (Get-AlertFooter $Type))</p>"
     [pscustomobject]@{ subject = "$(Get-Prop $Card 'heading')"; html = $html }
 }
 
-Export-ModuleMember -Function Get-RecordEvents, Test-DeadlineApproaching, Get-EventHandlers, Get-AlertCard, Get-EffectiveImpact, Get-AssetLabel, Format-DigestLine, Get-AlertDestinations, Get-AlertEmail, Get-AlertFooter
+Export-ModuleMember -Function Get-RecordEvents, Test-DeadlineApproaching, Test-RegulatoryDate, Format-RegulatoryDate, Get-DigestSectionNote, Get-AlertActionTitle, Get-EventHandlers, Get-AlertCard, Get-EffectiveImpact, Get-AssetLabel, Format-DigestLine, Get-AlertDestinations, Get-AlertEmail, Get-AlertFooter
