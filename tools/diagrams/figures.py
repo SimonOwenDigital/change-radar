@@ -12,6 +12,19 @@ from crdiagram import C, Figure  # noqa: E402
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parents[2] / "docs" / "diagrams"
 FIGURES = {}
 
+# The release these figures were last reviewed for (ADR 0034). setup/dev/New-DocsPack.ps1 refuses a release pack while it
+# names another release, as it does for a document whose front matter does: change it only after reading every figure.
+REVIEWED_FOR = "0.5.0"
+
+# Counts and role names come from the unpacked solutions, never typed (ADR 0034).
+_SRC = Path(__file__).parents[2] / "solutions"
+TABLES = len([p for p in (_SRC / "ChangeRadarCore/src/Entities").iterdir() if p.is_dir() and p.name.startswith("crdr_")])
+CORE_FLOWS = len(list((_SRC / "ChangeRadarCore/src/Workflows").glob("*.json")))
+HANDLER_FLOWS = len(list((_SRC / "ChangeRadarHandlers/src/Workflows").glob("*.json")))
+ROLE_NAMES = sorted(p.stem.replace("Change Radar ", "") for p in (_SRC / "ChangeRadarCore/src/Roles").glob("*.xml"))
+ROLES = len(ROLE_NAMES)
+ROLE_LIST = ", ".join(ROLE_NAMES[:-1]) + " and " + ROLE_NAMES[-1] if len(ROLE_NAMES) > 1 else "".join(ROLE_NAMES)
+
 
 def figure(name):
     def wrap(fn):
@@ -74,11 +87,11 @@ def context():
 
     # People
     f.group(1240, 30, 330, 830, "People and channels", C["business"], C["business_e"], "Insights and action")
-    ppl = [("Platform owner, admins", ["Radar page: triage,", "confirm, override, tune"]),
+    ppl = [("Platform owner, admins", ["Radar page: Keep running,", "confirm, override, tune"]),
            ("Solution owners, makers", ["Cards and Ask Change", "Radar about their assets"]),
            ("Teams chats and channels", ["Cards for incidents, high", "ratings, deadlines; digest"]),
            ("Email (optional)", ["The same alerts", "by email"]),
-           ("Leadership", ["Weekly digest and the", "priority matrix"])]
+           ("Leadership", ["Weekly digest and the", "Radar page's Overview"])]
     for i, (t, b) in enumerate(ppl):
         y = 85 + i * 152
         f.box(1260, y, 290, 125, t, b, "#ffffff", C["business_e"], dash="6 4" if i == 3 else None)
@@ -167,7 +180,7 @@ def process():
     b(1190, 685, "Remediate", ["Update the flow, move the", "model, change a setting"], "ppl")
     b(995, 685, "Ask Change Radar", ["What does this change", "mean for my apps?"], "ppl")
     b(1395, 685, "Confirm it's done", ["The exposure closes", "at the next match"], "ppl")
-    b(1395, 862, "Read the digest", ["Priority matrix and", "what lands when"], "lead")
+    b(1395, 862, "Read the digest", ["The Overview and", "what lands when"], "lead")
 
     a, e = C["application_e"], C["business_e"]
     f.arrow([(299, 138), (299, 232)], C["external_e"])
@@ -204,12 +217,12 @@ def capabilities():
               ("Generic rating", "Impact on any estate", "AI"), ("Estate assessment", "Impact on your estate", "AI"),
               ("Human review", "Confirm, dismiss, override", "People")]),
             ("Communication", C["business"], C["business_e"],
-             [("Radar page and app", "Matrix, timeline, lists", "Automated"), ("Teams cards", "Incidents, High, deadlines", "Automated"),
+             [("Radar page and app", "Outcome views, by role", "Automated"), ("Teams cards", "Incidents, High, deadlines", "Automated"),
               ("Weekly digest", "Monday summary", "Automated"), ("Email (optional)", "The same, by email", "Automated"),
               ("Ask Change Radar", "Questions in Teams, Copilot", "AI")]),
             ("Operations and governance", C["technology"], C["technology_e"],
              [("Configuration", "Settings, vocabulary, rules, feeds", "People"), ("Credit safeguards", "Caps, catch-up, scope", "Rules"),
-              ("Access", "Reader, User, Admin roles", "People"), ("Audit trail", "Runs, handler runs, alert log", "Automated"),
+              ("Access", f"{ROLE_LIST} roles", "People"), ("Audit trail", "Runs, handler runs, alert log", "Automated"),
               ("Install and estimate", "Checks, credit forecast", "Automated")])]
     cw = 300
     for i, (name, fill, edge, caps) in enumerate(cols):
@@ -292,7 +305,7 @@ def data_model():
 def application():
     f = Figure(1600, 1040, "Application components")
     A, D = C["application_e"], C["data_e"]
-    f.group(20, 20, 1150, 1005, "ChangeRadarCore (required)", C["application"], A, "19 cloud flows, 2 AI Builder prompts, the app and its pages, 20 tables, 3 roles")
+    f.group(20, 20, 1150, 1005, "ChangeRadarCore (required)", C["application"], A, f"{CORE_FLOWS} cloud flows, 2 AI Builder prompts, the app and its pages, {TABLES} tables, {ROLES} roles")
 
     def mini(x, y, w, t, sub=None, fill="#ffffff", edge=A, h=58):
         f.rect(x, y, w, h, fill, edge, 8, 1.4)
@@ -321,10 +334,10 @@ def application():
         mini(58 + i * 271, 635, 259, t, s, edge=C["business_e"], h=64)
     f.group(40, 745, 560, 262, "Experience", "#F7F5FC", C["technology_e"])
     mini(58, 790, 524, "Change Radar app", "model-driven: forms, views, operations", edge=C["technology_e"])
-    mini(58, 856, 524, "Radar page", "matrix, timeline, estate, by solution, demo switch", edge=C["technology_e"])
+    mini(58, 856, 524, "Radar page", "six outcome views by role, what lands when, filters", edge=C["technology_e"])
     mini(58, 922, 524, "Fingerprint review page", "accept or reject fingerprints", edge=C["technology_e"])
     f.group(620, 745, 530, 262, "Data", "#F6FAFD", D)
-    f.lines(640, 800, ["20 Dataverse tables (crdr_), organisation-owned", "Roles: Reader, User, Admin",
+    f.lines(640, 800, [f"{TABLES} Dataverse tables (crdr_), organisation-owned", f"Roles: {ROLE_LIST}",
                        "Settings, vocabulary, rules, feeds, subscriptions", "Environment variables and connection references"], 14, 500, C["ink"], gap=1.6)
 
     f.group(1200, 20, 380, 640, "ChangeRadarHandlers", C["business"], C["business_e"], "Alerts; every handler arrives off")
@@ -409,7 +422,7 @@ def technology():
 
     f.group(410, 80, 780, 860, "Power Platform", "#ffffff", C["application_e"])
     f.group(430, 140, 740, 560, "Change Radar environment (Dataverse)", C["application"], C["application_e"], "Production or Sandbox; never the default environment")
-    tiles = [("Dataverse", ["20 tables, 3 roles,", "settings and data"], C["data"], D), ("Power Automate", ["Cloud flows: 19 in Core,", "5 in Handlers"], "#ffffff", C["application_e"]),
+    tiles = [("Dataverse", [f"{TABLES} tables, {ROLES} roles,", "settings and data"], C["data"], D), ("Power Automate", [f"Cloud flows: {CORE_FLOWS} in Core,", f"{HANDLER_FLOWS} in Handlers"], "#ffffff", C["application_e"]),
              ("AI Builder", ["2 prompts (fingerprint,", "assessment), text recognition"], C["ai"], C["ai_e"]),
              ("Model-driven app", ["Radar and Fingerprint", "review generative pages"], "#ffffff", T),
              ("Copilot Studio", ["Ask Change Radar agent", "(optional)"], C["ai"], C["ai_e"]),
@@ -447,8 +460,8 @@ def security():
              [("Power Platform inventory", "Read: delegated, as a Global Reader or Power Platform administrator", R, None),
               ("Change Radar's tables", "Write: its own tables only, through the flows", Wr, None),
               ("Teams and Outlook", "Post and send: only through handlers, which arrive off", X, "7 5")]),
-            ("People", ["Change Radar User", "or Admin role"],
-             [("Change Radar's tables", "Read. User: confirm, dismiss, override. Admin: configure", P, None)]),
+            ("People", ["Change Radar Viewer,", "User or Admin role"],
+             [("Change Radar's tables", "Read. Viewer: only reads. User: confirm, dismiss, override. Admin: configure", P, None)]),
             ("Agent users", ["Anyone chatting with", "Ask Change Radar"],
              [("Change Radar's tables", "Read, as themselves: no role, no data", AI, "5 4")]),
             ("Dataverse service", ["The platform's service", "principal"],

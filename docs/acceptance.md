@@ -98,7 +98,16 @@ Tables without a place in the app's menu (versions, fingerprints of assets, even
 | Create a vocabulary value | Refused | ☐ |
 | Create a signal | Refused | ☐ |
 
-### 3.4 No role
+### 3.4 Change Radar Viewer
+
+Use a real account that holds only **Basic User** and **Change Radar Viewer**.
+
+| Test | Expected | Pass or fail |
+|---|---|---|
+| Open the app and the Radar page | Both open; every outcome view shows | ☐ |
+| Open an exposure and try to change its status | Refused: the Viewer only reads | ☐ |
+
+### 3.5 No role
 
 | Test | Expected | Pass or fail |
 |---|---|---|
@@ -109,9 +118,9 @@ Tables without a place in the app's menu (versions, fingerprints of assets, even
 | Test | Expected | Pass or fail |
 |---|---|---|
 | Open the Radar page | It loads without an error; the header shows the access tier and when sources were read | ☐ |
-| Compare a tile with the matching view | The numbers agree | ☐ |
+| Compare the Overview's By outcome table, or Keep running's **To review** count, with the matching view (for example **Exposures**, status New) | The numbers agree | ☐ |
 | Use a filter, then Clear filters | The page narrows, then everything returns | ☐ |
-| Set the Solution filter | Every section narrows to that solution | ☐ |
+| Set the Solution filter | Every view and count narrows to that solution | ☐ |
 | Open a signal and choose Open source | Microsoft's page opens | ☐ |
 | Open an exposure | The evidence says which rule matched what | ☐ |
 | Open Fingerprint review | Counts and threshold shown; the line under the buttons says what each choice will do | ☐ |

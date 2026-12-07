@@ -1,0 +1,12 @@
+term,allowedIn,retiredIn,why
+priority matrix,docs/decisions/;docs/releases.md,0.5.0,"The Radar page opens on outcomes; the matrix is now an option under What lands when, called Matrix (the priority grid)"
+Five tiles,docs/decisions/;docs/releases.md,0.5.0,The five tiles (Active incidents to Future) were removed with the classic page
+Compare a tile,docs/decisions/;docs/releases.md,0.5.0,The tiles they compared were removed with the classic page
+Imminent table,docs/decisions/;docs/releases.md,0.5.0,The Imminent table was removed; Keep running's Needs you replaces it
+Expand all,docs/decisions/;docs/releases.md,0.5.0,The classic page's collapsible sections were removed
+Collapse all,docs/decisions/;docs/releases.md,0.5.0,The classic page's collapsible sections were removed
+Show older items,docs/decisions/;docs/releases.md,0.5.0,Regulatory change uses dates (This range; Past dates; Any date) and Patterns follows the time range
+timeline,docs/decisions/;docs/releases.md,0.5.0,The D3 timeline was replaced by What lands when's column chart
+19 cloud flows,docs/decisions/;docs/releases.md,0.4.0,ChangeRadarCore has 20 flows since 0.4.0
+Cloud flows: 19,docs/decisions/;docs/releases.md,0.4.0,ChangeRadarCore has 20 flows since 0.4.0
+"Reader, User, Admin",docs/decisions/;docs/releases.md,0.5.0,Change Radar Viewer joined the roles in 0.5.0

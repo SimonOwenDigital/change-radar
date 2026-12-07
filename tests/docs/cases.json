@@ -1,0 +1,48 @@
+{
+  "description": "Release documentation checks (ADR 0034), written before engine/ChangeRadar.DocChecks.psm1. They stop a release whose shipped documents, README or diagrams describe something the release has retired, or state a count the solutions don't have. The 0.5.0 documents shipped with six diagrams and an acceptance check describing the 0.4 page (7 December 2026).",
+  "facts": {
+    "about": "Counts read from the unpacked solutions: tables are ChangeRadarCore's crdr_ entities (SystemUser is the platform's, not Change Radar's); flows are each solution's Workflows/*.json; roles are ChangeRadarCore's Roles/*.xml.",
+    "expected": { "tables": 20, "coreFlows": 20, "handlerFlows": 5, "roles": 4, "roleNames": ["Change Radar Admin", "Change Radar Reader", "Change Radar User", "Change Radar Viewer"] },
+    "note": "the 0.5.0 solutions; update with the solutions when they change"
+  },
+  "retired": {
+    "about": "A retired term is matched as a phrase, case ignored, in every shipped file except those its allowedIn names (path prefixes). Hits list file and term.",
+    "terms": [
+      { "term": "priority matrix", "allowedIn": ["docs/decisions/"] },
+      { "term": "Five tiles", "allowedIn": [] }
+    ],
+    "cases": [
+      { "id": "ret-01", "file": "docs/architecture.md", "text": "the priority matrix shows what is high impact", "expected": ["docs/architecture.md: priority matrix"] },
+      { "id": "ret-02", "file": "docs/decisions/0012-radar-home.md", "text": "a priority matrix (ADR 0012)", "expected": [], "note": "allowed in decision records" },
+      { "id": "ret-03", "file": "docs/guide/cards.md", "text": "Priority Matrix", "expected": ["docs/guide/cards.md: priority matrix"], "note": "case ignored" },
+      { "id": "ret-04", "file": "docs/guide/user-guide.md", "text": "Switch to Matrix for the priority grid. Tiles for the review queue.", "expected": [], "note": "the current words are fine" },
+      { "id": "ret-05", "file": "README.md", "text": "five tiles and a priority matrix", "expected": ["README.md: Five tiles", "README.md: priority matrix"] }
+    ]
+  },
+  "counts": {
+    "about": "A count in shipped text that names security roles or tables must equal the solution's. Words such as 'a table of' carry no count and are ignored.",
+    "facts": { "tables": 20, "roles": 4 },
+    "cases": [
+      { "id": "cnt-01", "text": "20 tables, 20 cloud flows, 4 security roles", "expected": [] },
+      { "id": "cnt-02", "text": "the model-driven app, 3 security roles, 3 environment variables", "expected": ["3 security roles (the solution has 4)"] },
+      { "id": "cnt-03", "text": "19 tables", "expected": ["19 tables (the solution has 20)"] },
+      { "id": "cnt-04", "text": "a table of changes; the tables are organisation-owned", "expected": [] },
+      { "id": "cnt-05", "text": "20 Dataverse tables (crdr_)", "expected": [] },
+      { "id": "cnt-06", "text": "3 roles", "expected": ["3 roles (the solution has 4)"] }
+    ]
+  },
+  "rendered": {
+    "about": "Each diagram's PNG (Word's fallback) must be rendered from its current SVG. tools/diagrams/render.ps1 records both files' SHA-256 in docs/diagrams/rendered.json; a diagram is stale when either file no longer matches the record, or has none. On 7 December 2026 the security diagram's PNG kept the 0.4 roles after its SVG changed, because the renderer counted the old PNG as done.",
+    "cases": [
+      { "id": "rnd-01", "files": { "09-security": { "svg": "aa", "png": "bb" } }, "manifest": { "09-security": { "svg": "aa", "png": "bb" } }, "expected": [] },
+      { "id": "rnd-02", "files": { "09-security": { "svg": "a2", "png": "bb" } }, "manifest": { "09-security": { "svg": "aa", "png": "bb" } }, "expected": ["09-security: the SVG changed since its PNG was rendered"] },
+      { "id": "rnd-03", "files": { "09-security": { "svg": "aa", "png": "b2" } }, "manifest": { "09-security": { "svg": "aa", "png": "bb" } }, "expected": ["09-security: the PNG isn't the one rendered"] },
+      { "id": "rnd-04", "files": { "12-new": { "svg": "cc", "png": "dd" } }, "manifest": {}, "expected": ["12-new: never rendered"] },
+      { "id": "rnd-05", "files": { "12-new": { "svg": "cc", "png": null } }, "manifest": {}, "expected": ["12-new: no PNG"] }
+    ]
+  },
+  "shipped": {
+    "about": "The real check: every document in tools/docbuild/documents.csv, README.md and tools/diagrams/figures.py, against tests/docs/retired-terms.csv and the solution facts. No hits, no wrong counts. docs/releases.md is history: its counts are left out, and retired terms are allowed there.",
+    "expected": { "retiredHits": 0, "countProblems": 0, "staleDiagrams": 0 }
+  }
+}

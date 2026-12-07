@@ -39,6 +39,13 @@ $problems = @(foreach ($d in $docs) {
         $release = (Select-String -Path $md -Pattern '^release:\s*Change Radar (\S+)' | Select-Object -First 1)
         if (-not $release -or $release.Matches[0].Groups[1].Value -ne $Version) { "$($d.source).md: front matter 'release' isn't Change Radar $Version" }
     })
+# The diagrams carry the same stamp in their source (ADR 0034): a release pack waits until every figure is reviewed.
+$figures = Get-Content (Join-Path $repo 'tools' 'diagrams' 'figures.py') -Raw
+$reviewed = [regex]::Match($figures, '(?m)^REVIEWED_FOR = "([^"]+)"')
+if (-not $reviewed.Success -or $reviewed.Groups[1].Value -ne $Version) { $problems += "tools/diagrams/figures.py: REVIEWED_FOR isn't $Version. Review every figure, then set it" }
+# Retired terms and counts in what ships (engine/Invoke-DocTests.ps1, ADR 0034).
+pwsh -NoProfile -File (Join-Path $repo 'engine' 'Invoke-DocTests.ps1') | Out-Null
+if ($LASTEXITCODE) { $problems += 'the release documentation checks fail: run engine/Invoke-DocTests.ps1' }
 $notes = Get-Content (Join-Path $repo 'docs' 'releases.md') -Raw
 if ($notes -notmatch "(?m)^## $([regex]::Escape($Version)) ") { $problems += "docs/releases.md has no entry for $Version" }
 $placeholders = @([regex]::Matches($notes, '\((write before publishing|draft: [^)]*)\)') | ForEach-Object Value)

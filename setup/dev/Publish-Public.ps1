@@ -14,6 +14,7 @@
     pwsh -File setup/dev/Publish-Public.ps1 -Version 0.3.0
     pwsh -File setup/dev/Publish-Public.ps1 -Version 0.3.0 -Target C:/Dev/change-radar-public -Apply
     pwsh -File setup/dev/Publish-Public.ps1 -Version 0.3.0 -Assets
+    pwsh -File setup/dev/Publish-Public.ps1 -Version 0.5.0 -Target C:/Dev/change-radar-public -Apply -DocsCorrection
 #>
 [CmdletBinding()]
 param(
@@ -21,7 +22,10 @@ param(
     [string]$Target,
     [string]$ReaderAppName = 'crdr-reader',
     [switch]$Assets,
-    [switch]$Apply
+    [switch]$Apply,
+    # Documents corrected after a release (ADR 0034): the release is already tagged; commit the corrected public files
+    # on top, and leave the tag on the release's own commit, which names the solutions that shipped.
+    [switch]$DocsCorrection
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -59,7 +63,9 @@ try {
     if ($LASTEXITCODE) { throw 'The publish tests fail.' }
     $cmd = @($publish, '--repo', $repo, '--allow', (Join-Path $repo 'tools' 'publish' 'public-paths.txt'), '--require-link', 'empoweryour.world')
     if ($Apply) {
-        if (git -C $Target tag --list "v$Version") { throw "Refusing: v$Version is already tagged in the target." }
+        $tagged = [bool](git -C $Target tag --list "v$Version")
+        if ($tagged -and -not $DocsCorrection) { throw "Refusing: v$Version is already tagged in the target. For corrected documents, add -DocsCorrection." }
+        if ($DocsCorrection -and -not $tagged) { throw "Refusing: -DocsCorrection needs v$Version already tagged in the target." }
         $cmd += '--target', $Target
     } else { $cmd += '--show-held' }
     uv @python @cmd
@@ -68,6 +74,13 @@ try {
 
 if (-not $Apply) { Write-Host 'Plan only. Re-run with -Target and -Apply.'; return }
 git -C $Target add -A
+if ($DocsCorrection) {
+    git -C $Target commit -q -m "Change Radar ${Version}: documents corrected"
+    if ($LASTEXITCODE) { throw 'Nothing to commit in the target, or the commit failed.' }
+    Write-Host "Committed the corrected documents in the target; v$Version stays on the release commit. Look through it, then, by a person:"
+    Write-Host "  git -C $Target push origin HEAD:main"
+    return
+}
 git -C $Target commit -q -m "Change Radar $Version"
 if ($LASTEXITCODE) { throw 'Nothing to commit in the target, or the commit failed.' }
 git -C $Target tag "v$Version"

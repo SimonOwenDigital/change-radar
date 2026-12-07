@@ -491,7 +491,7 @@ AI Builder prompts in ChangeRadarCore. They keep the same id in every environmen
 
 | Component | Solution | Kind | Notes |
 |---|---|---|---|
-| **Radar** | Core | Generative page in the Change Radar app | Priority matrix, what lands when, estate by solution, the demo data switch. Reads Change Radar's tables; writes only the demo data setting (Admin role) |
+| **Radar** | Core | Generative page in the Change Radar app | An Overview, a Home for each role and six outcome views (from 0.5.0), with what lands when (chart or matrix), filters and the Solution lens, and the demo data switch. Reads Change Radar's tables and the outcome rules (settings); writes only the demo data setting (Admin role) |
 | **Fingerprint review** | Core | Generative page in the Change Radar app | Accept or reject fingerprints. Writes only a fingerprint's status |
 | **Ask Change Radar** (`crdr_AskChangeRadar`) | Ask | Copilot Studio agent | Tools: MicrosoftDataverse MicrosoftDataverseMCPServer. 13 system topics. Reads as the person asking (end-user authentication) |
 

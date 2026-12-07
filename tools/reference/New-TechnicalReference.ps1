@@ -284,7 +284,7 @@ Add '| Component | Solution | Kind | Notes |'
 Add '|---|---|---|---|'
 foreach ($p in Get-ChildItem (Join-Path $sol 'ChangeRadarCore' 'src' 'uxagentprojects') -Directory) {
     $u = (Read-Xml (Join-Path $p.FullName 'uxagentproject.xml')).uxagentproject
-    $note = @{ 'Radar' = 'Priority matrix, what lands when, estate by solution, the demo data switch. Reads Change Radar''s tables; writes only the demo data setting (Admin role)'
+    $note = @{ 'Radar' = 'An Overview, a Home for each role and six outcome views (from 0.5.0), with what lands when (chart or matrix), filters and the Solution lens, and the demo data switch. Reads Change Radar''s tables and the outcome rules (settings); writes only the demo data setting (Admin role)'
         'Fingerprint review' = 'Accept or reject fingerprints. Writes only a fingerprint''s status' }[$u.name]
     Add ("| **{0}** | Core | Generative page in the Change Radar app | {1} |" -f $u.name, $note)
 }

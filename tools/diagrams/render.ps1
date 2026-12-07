@@ -24,9 +24,22 @@ foreach ($svg in Get-ChildItem $OutDir -Filter *.svg) {
     $html = Join-Path $tmp ($svg.BaseName + '.html')
     [IO.File]::WriteAllText($html, "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:#fff;overflow:hidden}</style></head><body>$text</body></html>")
     $png = Join-Path $OutDir ($svg.BaseName + '.png')
+    # The old PNG goes first, so an Edge that returns early can't leave it in place (7 December 2026: one did).
+    Remove-Item $png -ErrorAction SilentlyContinue
     & $edge --headless=new --disable-gpu --hide-scrollbars --no-first-run --force-device-scale-factor=$Scale "--window-size=$w,$h" "--screenshot=$png" ("file:///" + ($html -replace '\\', '/')) 2>$null | Out-Null
-    for ($i = 0; $i -lt 40 -and -not (Test-Path $png); $i++) { Start-Sleep -Milliseconds 250 }
-    if (-not (Test-Path $png)) { throw "Rendering $($svg.Name) failed." }
+    $last = -1
+    for ($i = 0; $i -lt 80; $i++) {
+        Start-Sleep -Milliseconds 250
+        if (Test-Path $png) { $size = (Get-Item $png).Length; if ($size -gt 0 -and $size -eq $last) { break }; $last = $size }
+    }
+    if (-not (Test-Path $png) -or (Get-Item $png).Length -eq 0) { throw "Rendering $($svg.Name) failed." }
     Write-Host ("{0,-34} {1}x{2} -> {3}" -f $svg.Name, $w, $h, (Split-Path $png -Leaf))
 }
 Remove-Item $tmp -Recurse -Force
+# The record engine/Invoke-DocTests.ps1 checks: each PNG rendered from its current SVG (ADR 0034).
+Import-Module (Join-Path $PSScriptRoot '..' '..' 'engine' 'ChangeRadar.DocChecks.psm1') -Force
+$record = [ordered]@{}
+$hashes = Get-DiagramHash $OutDir
+foreach ($k in ($hashes.Keys | Sort-Object)) { $record[$k] = [ordered]@{ svg = $hashes[$k].svg; png = $hashes[$k].png } }
+$record | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $OutDir 'rendered.json')
+Write-Host "Recorded $($record.Count) diagrams in rendered.json."
