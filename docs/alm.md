@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform admins who deploy and upgrade Change Radar, and maintainers who build releases
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # ALM and deployment
 
 > **For:** platform admins who deploy and upgrade Change Radar, and maintainers who build releases. **Kind:** explanation and how-to.
-> **Status:** describes release 0.4.1. Install and upgrade were proved in install test runs 1 and 2 (24 November 2026) and run 3, the upgrade from 0.3.0 to 0.4.0 (30 November 2026; `install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
+> **Status:** describes release 0.5.0. Install and upgrade were proved in install test runs 1 and 2 (24 November 2026) and run 3, the upgrade from 0.3.0 to 0.4.0 (30 November 2026; `install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm)
 

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform admin installing Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -85,7 +85,7 @@ Each script takes `-EnvironmentUrl` and `-ExpectedEnvironmentName` (it refuses a
 | Tenant settings | `setup/Import-MatchingData.ps1 -TenantSetting @{ key = 'copilot_spending_policy'; state = 'enabled'; scope = 'M365 Copilot'; evidence = '...' }` | Settings Change Radar can't read for itself, entered by you (ADR 0009) |
 | Sources (feeds) | `setup/Import-Feeds.ps1` | `seed/feeds.csv` and `seed/feed-profiles/`. **New feeds start switched off**, so nothing is collected or spent until you choose: switch on the ones you want in the app (Operations, Feeds, Active), or add `-UseSeedActive` to start with the ones the project recommends. **Before switching on a regulatory feed** (keys starting `EU-`, `UK-`, `US-`; ADR 0028), set `feed_user_agent` to a name and contact address for your organisation, for example `ExampleOrg-ChangeRadar (it-team@example.org)`. It isn't in the starting settings: from 0.4.1 set it with `setup/Import-Config.ps1 -FeedUserAgent 'ExampleOrg-ChangeRadar (it-team@example.org)' -Apply`, which refuses a value without a web address or an email address, or add it in the app (Operations, Config, New, key `feed_user_agent`). Then switch the feeds on with `-Activate`, for example `-Activate EU-AIA,UK-DUAA`. legislation.gov.uk's fair use policy requires one ([`configure.md`](configure.md)) |
 | Example watch topics | `setup/Import-Watches.ps1` | `seed/watches.csv`, switched off |
-| Regulatory register (from 0.4.0) | `setup/Import-Register.ps1` | `seed/regulatory-register.json`: a reviewed, tagged snapshot of the EYW regulatory register, such as the EU AI Act dates. These are the dates when provisions start to apply, and published guidance. They show in the Radar page's Regulatory change section and, if you switch their subscriptions on, in the digest and in cards 14 and 3 days before a provision applies. They're never rated, so they cost no credits. For awareness, not legal advice (ADR 0028). Leave it out if you don't want regulatory change |
+| Regulatory register (from 0.4.0) | `setup/Import-Register.ps1` | `seed/regulatory-register.json`: a reviewed, tagged snapshot of the EYW regulatory register's cross-sector rows, the ones that apply to every sector, such as the EU AI Act dates. Sector-specific rows (life sciences, financial services, energy) aren't in the release: they come with EYW's live register subscription, as a full edition you load with `-SnapshotPath`. These are the dates when provisions start to apply, and published guidance. They show in the Radar page's Regulatory change section and, if you switch their subscriptions on, in the digest and in cards 14 and 3 days before a provision applies. They're never rated, so they cost no credits. For awareness, not legal advice (ADR 0028). Leave it out if you don't want regulatory change |
 
 **After the first night's collection**, run `setup/Import-MatchingData.ps1` again: the manual fingerprints in `seed/manual-fingerprints.csv` attach to signals, which don't exist until the first collection. Re-running it is safe: it only adds what's missing, and keeps vocabulary, rules and subscriptions you've changed in the app.
 
@@ -123,7 +123,7 @@ To turn one off: `-Off <name> -Apply`. A handler you write yourself that changes
 ## 7. Give people access
 
 - Share the **Change Radar** app with the people who'll use it. They need a licence with premium Power Apps use rights.
-- Assign them the **Change Radar User** role (or **Change Radar Admin** for those who configure it), alongside **Basic User**. Both roles ship in the solution and are linked to the app (`solutions/design/roles.json`). What a User can and can't do was tested at the clean install with a non-admin account (`setup/dev/Test-UserRole.ps1`, 32 of 32): reads everything and sees the app; changes an exposure's status, an assessment's override, a signal's Watched flag and a fingerprint's review status; can't change settings, feeds or rules, or create rules, subscriptions, vocabulary or signals.
+- Assign them the **Change Radar User** role (or **Change Radar Admin** for those who configure it, or **Change Radar Viewer** for those who only read: the CoE Lead, governance and compliance, architects, sponsors, FinOps), alongside **Basic User**. The roles ship in the solution and are linked to the app (`solutions/design/roles.json`). What a User can and can't do was tested at the clean install with a non-admin account (`setup/dev/Test-UserRole.ps1`, 32 of 32): reads everything and sees the app; changes an exposure's status, an assessment's override, a signal's Watched flag and a fingerprint's review status; can't change settings, feeds or rules, or create rules, subscriptions, vocabulary or signals.
 - When you change **your own** roles in the admin centre, add the new role and save **before** removing System Administrator: without it, the save fails silently. To get System Administrator back, use the environment's **Membership**, **Add me**.
 
 ## 8. Optional extras
@@ -141,7 +141,7 @@ To turn one off: `-Off <name> -Apply`. A handler you write yourself that changes
 After the first night's runs (collectors from 04:00 UTC, matching at 06:00, rating at 06:30):
 
 - **Operations, Collection runs:** one successful run for each collector, and the access tier you expect.
-- **Radar page:** signals in the matrix and the timeline; the header shows your access tier.
+- **Radar page:** the Overview shows changes in its radar and table, and Keep running shows the review queue; the header shows your access tier. If the page warns that no outcome rules are loaded, run `setup/Import-Config.ps1 -Apply`.
 - **Teams:** a card arrives for the first High or Critical rating, and the digest arrives on Monday.
 - **Or run the check script**, which confirms all of this and more in one read-only run (solution, flows, connections, variables, settings, seed data, each collector's last run, signals, the reader and its role, the people roles, alert failures), with what to do about anything that isn't right:
   ```powershell

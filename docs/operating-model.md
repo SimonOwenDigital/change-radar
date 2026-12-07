@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, service owners and change managers deciding how Change Radar fits their organisation
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -67,7 +67,7 @@ R: responsible · A: accountable · C: consulted · I: informed.
 | As it happens | Platform owner, admins | Act on cards: incidents, High or Critical ratings, deadlines, model changes, watch matches | Minutes |
 | Each working day | Platform owner or an admin | Triage the Radar: exposures, overrides, fingerprints; decide who acts | 10 minutes |
 | Each working day | Admins | Health check: collection runs, cards (Runbook 2.1) | 5 minutes |
-| Monday | Platform owner | Digest, What lands when, patterns, watch list | 20 minutes |
+| Monday | Platform owner | Digest, Keep running at 90 days with What lands when, Estate, watch list | 20 minutes |
 | Monday | Leadership | The digest and the matrix | 5 minutes |
 | Monday, if regulatory feeds are on | Whoever your organisation names (often governance or compliance, with the platform owner) | The digest's Regulatory change block and the Radar page's Regulatory change section; questions about whether a law applies go to your legal or compliance advisers, not to Change Radar | 10 minutes |
 | Monthly | Service owner, admins | Capacity against forecast; health check; overrides and dismissals; new releases | 30 minutes |

@@ -1,0 +1,235 @@
+{
+  "description": "Outcome views (ADR 0031, release plan 0.5.0): which outcomes a signal belongs to, where it sits on the Overview, push or pull, capability needs, risk area, audience group, time windows, the triage target and persona defaults. Written before seed/outcome-rules.csv, seed/capability-map.csv and engine/ChangeRadar.Outcomes.psm1 (CLAUDE.md). Outcome ids: run (Keep running), obl (Obligations), val (Value), cap (Capability), ado (Adoption), est (Estate). Natures and impact types use the schema choice names. 'today' is a Monday.",
+  "today": "2026-12-07",
+  "conventions": {
+    "signal": "title, nature, impactType, theme, audience (semicolon-separated, matched case-insensitively as a substring), products, actionRequired, keyDate, liveExposures (open live exposures: New or Confirmed). A missing field is null.",
+    "incident": "A signal is an incident when its nature is incident or its theme is Service incidents.",
+    "membership": "Every outcome whose rules match, sorted alphabetically by id. Capability membership comes from the capability map: any matching row.",
+    "placement": "One outcome or null: the first whose placement rule matches, in the order est, run, obl, cap, ado, val. Placement rules are the membership rules, except cap, which places only its own rows (theme Agents and Work IQ platform or Capability moving into Copilot, or theme AI models and lifecycle with nature new_capability).",
+    "force": "push when impact type is risk, or action is required, or nature is breaking, deprecation, incident, regulatory or licensing; otherwise pull when impact type is opportunity or risk_and_opportunity, or nature is new_capability; otherwise push.",
+    "capabilities": "Every capability with a map row that matches, once each, in the order of its first row.",
+    "seedFormat": "Both seed files: each row ANDs its non-empty conditions; a cell lists alternatives separated by |; a leading ! means none of them (an empty field counts as none). theme and nature match exactly; audience matches as a case-insensitive substring. outcome-rules.csv: id, outcome, use (both = membership and placement; place = placement only), theme, nature, impacttype, audience, flag (incident, action or exposure), description. capability-map.csv: id, capability, kind (benefit or cope), theme, nature, audience, module, description.",
+    "windows": "now = 0 to 14 days ahead, 90 = 0 to 90, 12 = 0 to 365, inclusive. An incident is in every window from 14 days ago onwards. No key date: in no window.",
+    "riskArea": "The first that matches: Security (audience names security); Data and privacy (audience names privacy, compliance or data protection, or the title has the word data, privacy, retention or residency); AI (theme names AI models, Agents or Copilot, or products name Copilot or AI Builder); Governance controls (theme Governance and controls); otherwise Other.",
+    "audienceGroup": "The first that matches: End users (audience names end users, or theme Copilot for end users); Makers (audience names maker or builder, or theme Maker experience); otherwise Admins and others.",
+    "keepRunning": "Action due: action required, keyed 0 to 14 days ahead. Incidents: incidents in the now window.",
+    "workingDays": "Monday to Friday after the given day, up to and including today.",
+    "triage": "Only New exposures from the live estate count; demo and test exposures never do. Breach when the oldest waits more working days than the target. The Critical target applies to exposures whose signal's estate rating is Critical."
+  },
+  "membership": [
+    { "id": "mem-01", "kind": "positive", "signal": { "nature": "incident", "theme": "Service incidents" }, "expected": ["run"], "note": "incident" },
+    { "id": "mem-02", "kind": "positive", "signal": { "nature": "behaviour_change", "theme": "Other", "actionRequired": true }, "expected": ["run"], "note": "action required" },
+    { "id": "mem-03", "kind": "positive", "signal": { "nature": "informational", "theme": "Other", "liveExposures": 2 }, "expected": ["run"], "note": "open live exposures" },
+    { "id": "mem-04", "kind": "near_miss", "signal": { "nature": "informational", "theme": "Other", "actionRequired": false, "liveExposures": 0 }, "expected": [], "note": "no incident, action or exposure" },
+    { "id": "mem-05", "kind": "positive", "signal": { "nature": "regulatory" }, "expected": ["obl"], "note": "regulatory, unthemed and unrated" },
+    { "id": "mem-06", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Governance and controls", "impactType": "risk" }, "expected": ["cap", "obl"], "note": "governance theme; also the Agent governance and controls capability" },
+    { "id": "mem-07", "kind": "positive", "signal": { "nature": "behaviour_change", "theme": "Other", "audience": "Security; Power Platform admins" }, "expected": ["obl"], "note": "security audience" },
+    { "id": "mem-08", "kind": "near_miss", "signal": { "nature": "behaviour_change", "theme": "Other", "audience": "Power Platform admins" }, "expected": [], "note": "admins alone isn't an obligations audience" },
+    { "id": "mem-09", "kind": "positive", "signal": { "nature": "breaking", "theme": "Other" }, "expected": ["est"] },
+    { "id": "mem-10", "kind": "positive", "signal": { "nature": "deprecation", "theme": "Capability moving into Copilot", "liveExposures": 1 }, "expected": ["cap", "est", "run"], "note": "retiring, with an exposure, and a Copilot-native move" },
+    { "id": "mem-11", "kind": "positive", "signal": { "nature": "behaviour_change", "theme": "AI models and lifecycle" }, "expected": ["cap", "est"], "note": "a model changing under agents" },
+    { "id": "mem-12", "kind": "near_miss", "signal": { "nature": "new_capability", "theme": "AI models and lifecycle", "impactType": "opportunity" }, "expected": ["cap", "val"], "note": "a new model isn't estate; it's capability and value" },
+    { "id": "mem-13", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Copilot for end users", "impactType": "opportunity" }, "expected": ["ado", "val"] },
+    { "id": "mem-14", "kind": "positive", "signal": { "nature": "behaviour_change", "theme": "Other", "audience": "Power Apps makers" }, "expected": ["ado"], "note": "maker audience" },
+    { "id": "mem-15", "kind": "near_miss", "signal": { "nature": "licensing", "theme": "Maker experience" }, "expected": ["cap", "val"], "note": "licensing doesn't reach people as a feature; capacity and credits instead" },
+    { "id": "mem-16", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Maker experience", "impactType": "risk" }, "expected": ["ado", "cap"], "note": "maker enablement; not value, rated risk only" },
+    { "id": "mem-17", "kind": "positive", "signal": { "nature": "behaviour_change", "theme": "Copilot Credits and consumption" }, "expected": ["cap", "val"] },
+    { "id": "mem-18", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Other", "impactType": "risk_and_opportunity" }, "expected": ["val"] },
+    { "id": "mem-19", "kind": "near_miss", "signal": { "nature": "behaviour_change", "theme": "Other", "impactType": "opportunity" }, "expected": [], "note": "an opportunity counts as value only on a new capability" },
+    { "id": "mem-20", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Agents and Work IQ platform", "impactType": "risk" }, "expected": ["cap"] },
+    { "id": "mem-21", "kind": "positive", "signal": { "nature": "licensing" }, "expected": ["cap", "val"], "note": "an unrated licensing feed item" },
+    { "id": "mem-22", "kind": "positive", "signal": { "nature": "new_capability", "theme": "Other", "audience": "END USERS" }, "expected": ["ado"], "note": "audience matched case-insensitively" },
+    { "id": "mem-23", "kind": "near_miss", "signal": { "nature": null, "theme": null }, "expected": [], "note": "not yet typed or themed" }
+  ],
+  "placement": [
+    { "id": "pl-01", "signal": { "nature": "deprecation", "theme": "Capability moving into Copilot", "liveExposures": 1 }, "expected": "est", "note": "estate comes first" },
+    { "id": "pl-02", "signal": { "nature": "breaking", "theme": "AI models and lifecycle", "actionRequired": true }, "expected": "est", "note": "a retirement that needs action sits in Estate; Keep running still lists it" },
+    { "id": "pl-03", "signal": { "nature": "informational", "theme": "Other", "liveExposures": 2 }, "expected": "run" },
+    { "id": "pl-04", "signal": { "nature": "incident", "theme": "Service incidents" }, "expected": "run" },
+    { "id": "pl-05", "signal": { "nature": "new_capability", "theme": "Governance and controls", "impactType": "risk" }, "expected": "obl", "note": "obligations before capability" },
+    { "id": "pl-06", "signal": { "nature": "new_capability", "theme": "Agents and Work IQ platform", "impactType": "opportunity" }, "expected": "cap", "note": "capability's own theme, before value" },
+    { "id": "pl-07", "signal": { "nature": "new_capability", "theme": "AI models and lifecycle", "impactType": "opportunity" }, "expected": "cap" },
+    { "id": "pl-08", "signal": { "nature": "new_capability", "theme": "Copilot for end users", "impactType": "opportunity" }, "expected": "ado" },
+    { "id": "pl-09", "signal": { "nature": "new_capability", "theme": "Maker experience", "impactType": "risk" }, "expected": "ado", "note": "maker enablement is a capability need, but doesn't place there" },
+    { "id": "pl-10", "signal": { "nature": "licensing", "theme": "Maker experience" }, "expected": "val", "note": "capacity and credits is a capability need, but doesn't place there" },
+    { "id": "pl-11", "signal": { "nature": "informational", "theme": "Other" }, "expected": null }
+  ],
+  "force": [
+    { "id": "frc-01", "signal": { "nature": "new_capability", "impactType": "risk" }, "expected": "push" },
+    { "id": "frc-02", "signal": { "nature": "new_capability", "impactType": "opportunity" }, "expected": "pull" },
+    { "id": "frc-03", "signal": { "nature": "new_capability", "impactType": "opportunity", "actionRequired": true }, "expected": "push", "note": "action makes it a must-do" },
+    { "id": "frc-04", "signal": { "nature": "deprecation", "impactType": "opportunity" }, "expected": "push" },
+    { "id": "frc-05", "signal": { "nature": "new_capability", "impactType": "risk_and_opportunity" }, "expected": "pull" },
+    { "id": "frc-06", "signal": { "nature": "new_capability", "impactType": null }, "expected": "pull" },
+    { "id": "frc-07", "signal": { "nature": "behaviour_change", "impactType": null }, "expected": "push" },
+    { "id": "frc-08", "signal": { "nature": "regulatory" }, "expected": "push" },
+    { "id": "frc-09", "signal": { "nature": "licensing", "impactType": "opportunity" }, "expected": "push" },
+    { "id": "frc-10", "signal": { "nature": "behaviour_change", "impactType": "opportunity" }, "expected": "pull" }
+  ],
+  "capabilities": [
+    { "id": "cap-01", "signal": { "nature": "new_capability", "theme": "Agents and Work IQ platform" }, "expected": ["Agent platform and orchestration"] },
+    { "id": "cap-02", "signal": { "nature": "deprecation", "theme": "Capability moving into Copilot" }, "expected": ["Moving work to Copilot-native routes"] },
+    { "id": "cap-03", "signal": { "nature": "breaking", "theme": "AI models and lifecycle" }, "expected": ["Model evaluation and re-testing"] },
+    { "id": "cap-04", "signal": { "nature": "behaviour_change", "theme": "Governance and controls" }, "expected": ["Agent governance and controls"] },
+    { "id": "cap-05", "signal": { "nature": "new_capability", "theme": "Maker experience" }, "expected": ["Maker enablement"] },
+    { "id": "cap-06", "signal": { "nature": "behaviour_change", "theme": "Maker experience" }, "expected": [], "note": "only new maker features are worth teaching" },
+    { "id": "cap-07", "signal": { "nature": "licensing", "theme": "AI models and lifecycle" }, "expected": ["Model evaluation and re-testing", "Capacity and credit management"], "note": "two rows, in the map's order" },
+    { "id": "cap-08", "signal": { "nature": "new_capability", "theme": "Copilot Credits and consumption" }, "expected": ["Capacity and credit management"] },
+    { "id": "cap-09", "signal": { "nature": "new_capability", "theme": "Other" }, "expected": [] }
+  ],
+  "capabilityKinds": [
+    { "id": "kind-01", "capability": "Agent platform and orchestration", "expected": "benefit" },
+    { "id": "kind-02", "capability": "Moving work to Copilot-native routes", "expected": "cope" },
+    { "id": "kind-03", "capability": "Model evaluation and re-testing", "expected": "cope" },
+    { "id": "kind-04", "capability": "Agent governance and controls", "expected": "cope" },
+    { "id": "kind-05", "capability": "Maker enablement", "expected": "benefit" },
+    { "id": "kind-06", "capability": "Capacity and credit management", "expected": "cope" }
+  ],
+  "riskArea": [
+    { "id": "area-01", "signal": { "theme": "Governance and controls", "audience": "Security; admins" }, "expected": "Security", "note": "the first area that matches" },
+    { "id": "area-02", "signal": { "theme": "Other", "audience": "Compliance" }, "expected": "Data and privacy" },
+    { "id": "area-03", "signal": { "theme": "Other", "audience": "admins", "title": "Data residency for agents" }, "expected": "Data and privacy" },
+    { "id": "area-04", "signal": { "theme": "Other", "audience": "admins", "title": "Dataverse search update", "products": "Microsoft Dataverse" }, "expected": "Other", "note": "Dataverse isn't the word data" },
+    { "id": "area-05", "signal": { "theme": "Agents and Work IQ platform", "audience": "admins" }, "expected": "AI" },
+    { "id": "area-06", "signal": { "theme": "Other", "products": "AI Builder" }, "expected": "AI" },
+    { "id": "area-07", "signal": { "theme": "Governance and controls", "audience": "admins", "products": "Power Apps" }, "expected": "Governance controls" },
+    { "id": "area-08", "signal": { "theme": "Other", "products": "Power Pages", "title": "New site templates" }, "expected": "Other" }
+  ],
+  "audienceGroup": [
+    { "id": "aud-01", "signal": { "audience": "End users" }, "expected": "End users" },
+    { "id": "aud-02", "signal": { "theme": "Copilot for end users", "audience": "admins" }, "expected": "End users" },
+    { "id": "aud-03", "signal": { "audience": "Agent builders" }, "expected": "Makers" },
+    { "id": "aud-04", "signal": { "theme": "Maker experience" }, "expected": "Makers" },
+    { "id": "aud-05", "signal": { "theme": "Other", "audience": "Power Platform admins" }, "expected": "Admins and others" },
+    { "id": "aud-06", "signal": { "audience": "makers; end users" }, "expected": "End users", "note": "end users first" }
+  ],
+  "windows": [
+    { "id": "win-01", "signal": { "keyDate": "2026-12-07" }, "range": "now", "expected": true, "note": "today" },
+    { "id": "win-02", "signal": { "keyDate": "2026-12-21" }, "range": "now", "expected": true, "note": "14 days" },
+    { "id": "win-03", "signal": { "keyDate": "2026-12-22" }, "range": "now", "expected": false, "note": "15 days" },
+    { "id": "win-04", "signal": { "keyDate": "2027-03-07" }, "range": "90", "expected": true, "note": "90 days" },
+    { "id": "win-05", "signal": { "keyDate": "2027-03-08" }, "range": "90", "expected": false, "note": "91 days" },
+    { "id": "win-06", "signal": { "keyDate": "2027-12-07" }, "range": "12", "expected": true, "note": "365 days" },
+    { "id": "win-07", "signal": { "keyDate": "2027-12-08" }, "range": "12", "expected": false, "note": "366 days" },
+    { "id": "win-08", "signal": { "keyDate": "2026-12-06" }, "range": "12", "expected": false, "note": "landed yesterday" },
+    { "id": "win-09", "signal": { "keyDate": "2026-11-23", "nature": "incident" }, "range": "now", "expected": true, "note": "incident 14 days ago" },
+    { "id": "win-10", "signal": { "keyDate": "2026-11-22", "theme": "Service incidents" }, "range": "now", "expected": false, "note": "incident 15 days ago" },
+    { "id": "win-11", "signal": { "keyDate": null }, "range": "12", "expected": false, "note": "no key date" }
+  ],
+  "workingDays": [
+    { "id": "wd-01", "from": "2026-12-07", "expected": 0, "note": "today" },
+    { "id": "wd-02", "from": "2026-12-04", "expected": 1, "note": "Friday: only Monday counts" },
+    { "id": "wd-03", "from": "2026-12-03", "expected": 2 },
+    { "id": "wd-04", "from": "2026-12-02", "expected": 3 },
+    { "id": "wd-05", "from": "2026-12-05", "expected": 1, "note": "Saturday" },
+    { "id": "wd-06", "from": "2026-11-20", "expected": 11, "note": "the oldest live exposure in pp-lab on 7 December" }
+  ],
+  "triage": [
+    { "id": "tri-01", "targets": { "days": 2, "critical": 1 },
+      "exposures": [
+        { "status": "new", "source": "live", "createdOn": "2026-12-03" },
+        { "status": "new", "source": "live", "createdOn": "2026-12-04" },
+        { "status": "confirmed", "source": "live", "createdOn": "2026-11-01" },
+        { "status": "new", "source": "synthetic", "createdOn": "2026-10-01" }
+      ],
+      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": null, "criticalBreach": false },
+      "note": "on target; confirmed and synthetic exposures don't count" },
+    { "id": "tri-02", "targets": { "days": 2, "critical": 1 },
+      "exposures": [ { "status": "new", "source": "live", "createdOn": "2026-12-02" } ],
+      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": true, "criticalWaiting": null, "criticalBreach": false } },
+    { "id": "tri-03", "targets": { "days": 2, "critical": 1 },
+      "exposures": [
+        { "status": "new", "source": "live", "createdOn": "2026-12-04", "rating": "critical" },
+        { "status": "new", "source": "live", "createdOn": "2026-12-03", "rating": "critical" }
+      ],
+      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": 2, "criticalBreach": true },
+      "note": "within the general target, over the Critical one" },
+    { "id": "tri-04", "targets": { "days": 2, "critical": 1 }, "exposures": [],
+      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false } },
+    { "id": "tri-05", "targets": { "days": 2, "critical": 1 },
+      "exposures": [ { "status": "new", "source": "synthetic", "createdOn": "2026-11-01" }, { "status": "dismissed", "source": "live", "createdOn": "2026-11-01" } ],
+      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false },
+      "note": "demo exposures and decided ones never count" },
+    { "id": "tri-06", "targets": { "days": 5, "critical": 3 },
+      "exposures": [ { "status": "new", "source": "live", "createdOn": "2026-12-02" } ],
+      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": false, "criticalWaiting": null, "criticalBreach": false },
+      "note": "the targets are settings" }
+  ],
+  "keepRunning": [
+    { "id": "kr-01",
+      "signals": [
+        { "id": "A", "actionRequired": true, "keyDate": "2026-12-17" },
+        { "id": "B", "actionRequired": true, "keyDate": "2026-12-27" },
+        { "id": "C", "actionRequired": true, "keyDate": "2026-12-05" },
+        { "id": "D", "nature": "incident", "keyDate": "2026-12-04" },
+        { "id": "E", "theme": "Service incidents", "keyDate": "2026-11-17" }
+      ],
+      "expected": { "actionDue": ["A"], "incidents": ["D"] },
+      "note": "action due within 14 days, not past; incidents from the last 14 days" }
+  ],
+  "personas": [
+    { "id": "per-01", "persona": "admin", "expected": { "lead": ["run"], "part": ["obl", "est"], "lands": "run", "time": "now", "rail": ["run", "obl", "est", "val", "cap", "ado"], "costFirst": false } },
+    { "id": "per-02", "persona": "coe", "expected": { "lead": ["val", "cap", "ado"], "part": ["run", "est"], "lands": "home", "time": "90", "rail": ["val", "cap", "ado", "run", "est", "obl"], "costFirst": false } },
+    { "id": "per-03", "persona": "gov", "expected": { "lead": ["obl"], "part": ["run"], "lands": "obl", "time": "90", "rail": ["obl", "run", "val", "cap", "ado", "est"], "costFirst": false } },
+    { "id": "per-04", "persona": "arch", "expected": { "lead": ["cap", "est"], "part": ["obl", "val"], "lands": "home", "time": "12", "rail": ["cap", "est", "obl", "val", "run", "ado"], "costFirst": false } },
+    { "id": "per-05", "persona": "spon", "expected": { "lead": ["val", "ado"], "part": ["cap"], "lands": "val", "time": "12", "rail": ["val", "ado", "cap", "run", "obl", "est"], "costFirst": false } },
+    { "id": "per-06", "persona": "fin", "expected": { "lead": ["val"], "part": ["cap", "est"], "lands": "val", "time": "12", "rail": ["val", "cap", "est", "run", "obl", "ado"], "costFirst": true } },
+    { "id": "per-07", "persona": "someone-else", "expected": { "lead": ["run"], "part": ["obl", "est"], "lands": "run", "time": "now", "rail": ["run", "obl", "est", "val", "cap", "ado"], "costFirst": false }, "note": "an unknown or missing persona falls back to the Platform Admin" }
+  ],
+  "configRows": {
+    "about": "How the two seed files reach Dataverse and come back: one crdr_config row per seed row, so admins edit a rule in the app and no new table is needed (0.5.0, step 4). Key: outcome_rule.<id> or capability_map.<id>. Value: compact JSON with every field, in the order shown, empty fields as empty strings. Description: the row's description. Reading back: rows sorted by id; other keys ignored; a row whose value isn't valid JSON, or lacks a required field, is skipped and reported.",
+    "toRow": [
+      { "id": "cfg-01", "file": "outcome-rules", "row": { "id": "run-01", "outcome": "run", "use": "both", "theme": "", "nature": "", "impacttype": "", "audience": "", "flag": "incident", "description": "Service health incidents and advisories" },
+        "expected": { "key": "outcome_rule.run-01", "value": "{\"outcome\":\"run\",\"use\":\"both\",\"theme\":\"\",\"nature\":\"\",\"impacttype\":\"\",\"audience\":\"\",\"flag\":\"incident\"}", "description": "Service health incidents and advisories" } },
+      { "id": "cfg-02", "file": "capability-map", "row": { "id": "cm-05", "capability": "Maker enablement", "kind": "benefit", "theme": "Maker experience", "nature": "new_capability", "audience": "", "module": "", "description": "New maker features worth teaching" },
+        "expected": { "key": "capability_map.cm-05", "value": "{\"capability\":\"Maker enablement\",\"kind\":\"benefit\",\"theme\":\"Maker experience\",\"nature\":\"new_capability\",\"audience\":\"\",\"module\":\"\"}", "description": "New maker features worth teaching" } }
+    ],
+    "fromRows": [
+      { "id": "cfg-03",
+        "rows": [
+          { "key": "capability_map.cm-02", "value": "{\"capability\":\"B\",\"kind\":\"cope\",\"theme\":\"Other\",\"nature\":\"\",\"audience\":\"\",\"module\":\"\"}" },
+          { "key": "demo_data", "value": "off" },
+          { "key": "capability_map.cm-01", "value": "{\"capability\":\"A\",\"kind\":\"benefit\",\"theme\":\"Other\",\"nature\":\"\",\"audience\":\"\",\"module\":\"\"}" },
+          { "key": "outcome_rule.obl-01", "value": "{\"outcome\":\"obl\",\"use\":\"both\",\"theme\":\"\",\"nature\":\"regulatory\",\"impacttype\":\"\",\"audience\":\"\",\"flag\":\"\"}" }
+        ],
+        "expected": { "rules": ["obl-01"], "map": ["cm-01", "cm-02"], "problems": [] },
+        "note": "sorted by id; other settings ignored" },
+      { "id": "cfg-04",
+        "rows": [
+          { "key": "outcome_rule.bad-01", "value": "{not json" },
+          { "key": "outcome_rule.bad-02", "value": "{\"use\":\"both\",\"nature\":\"regulatory\"}" },
+          { "key": "outcome_rule.run-01", "value": "{\"outcome\":\"run\",\"use\":\"both\",\"theme\":\"\",\"nature\":\"\",\"impacttype\":\"\",\"audience\":\"\",\"flag\":\"incident\"}" }
+        ],
+        "expected": { "rules": ["run-01"], "map": [], "problems": ["outcome_rule.bad-01", "outcome_rule.bad-02"] },
+        "note": "a broken row is skipped and reported; the rest still work" }
+    ],
+    "roundTrip": { "id": "cfg-05", "note": "both real seed files, to config rows and back, give the same rows and fields" }
+  },
+  "triageTargets": [
+    { "id": "tgt-01", "config": { "triage_target_days": "2", "triage_target_days_critical": "1" }, "expected": { "days": 2, "critical": 1 } },
+    { "id": "tgt-02", "config": {}, "expected": { "days": 2, "critical": 1 }, "note": "no rows: the defaults" },
+    { "id": "tgt-03", "config": { "triage_target_days": "5", "triage_target_days_critical": "3" }, "expected": { "days": 5, "critical": 3 } },
+    { "id": "tgt-04", "config": { "triage_target_days": "abc", "triage_target_days_critical": " 0 " }, "expected": { "days": 2, "critical": 0 }, "note": "not a number: the default; 0 means the same day" },
+    { "id": "tgt-05", "config": { "triage_target_days": "-1", "triage_target_days_critical": "1.5" }, "expected": { "days": 2, "critical": 1 }, "note": "negative or fractional: the default" }
+  ],
+  "agenda": {
+    "about": "Chart + agenda (ADR 0029 M3) in each outcome view: Now and 90 days in weeks (Monday starts), 12 months in months, from today's bin to the bin of the range's last day. An item's bin is its key date's bin, or the first bin when it's dated before today (an incident).",
+    "bins": [
+      { "id": "agd-01", "range": "now", "expected": { "granularity": "week", "count": 3, "first": "2026-12-07", "last": "2026-12-21" } },
+      { "id": "agd-02", "range": "90", "expected": { "granularity": "week", "count": 13, "first": "2026-12-07", "last": "2027-03-01" }, "note": "today + 90 is Sunday 7 March, in the week of 1 March" },
+      { "id": "agd-03", "range": "12", "expected": { "granularity": "month", "count": 13, "first": "2026-12-01", "last": "2027-12-01" } }
+    ],
+    "itemBin": [
+      { "id": "agb-01", "range": "now", "keyDate": "2026-12-09", "expected": "2026-12-07" },
+      { "id": "agb-02", "range": "now", "keyDate": "2026-11-30", "expected": "2026-12-07", "note": "an incident dated before today goes in the first bin" },
+      { "id": "agb-03", "range": "12", "keyDate": "2027-06-15", "expected": "2027-06-01" },
+      { "id": "agb-04", "range": "90", "keyDate": "2026-12-13", "expected": "2026-12-07", "note": "Sunday belongs to the week before" }
+    ]
+  },
+  "seed": [
+    { "id": "seed-01", "check": "outcomeRulesValid", "note": "seed/outcome-rules.csv: every outcome is known; use is both or place; every theme is in seed/themes.csv; every nature and impact type is a schema choice (a leading ! negates); every flag is incident, action or exposure; every row has at least one condition" },
+    { "id": "seed-02", "check": "capabilityFromMap", "note": "seed/outcome-rules.csv has no membership row for cap: Capability membership comes from seed/capability-map.csv" },
+    { "id": "seed-03", "check": "capabilityMapValid", "note": "seed/capability-map.csv: kind is benefit or cope; every theme and nature is valid; every row has at least one condition; a capability can have several rows (any one matches), and they all have the same kind" },
+    { "id": "seed-04", "check": "noModulesInPublicMap", "note": "the public seed names capabilities only: the module column is empty in every row (Simon, 2026-12-07); EYW's delivery fills it at install" }
+  ]
+}

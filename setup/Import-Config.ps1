@@ -18,6 +18,11 @@
     it is set to today + -CatchupDays (default 14), so the first weeks run at catchup_max_per_run. On an existing install it is
     created empty (no catch-up) unless -CatchupDays is given. It is never changed once it exists.
 
+    The outcome rules (seed/outcome-rules.csv) and the capability map (seed/capability-map.csv) load the same way, one
+    setting per row (outcome_rule.<id>, capability_map.<id>; release plan 0.5.0). The Radar page reads them to build its
+    outcome views. An admin's edit to a rule is kept, like any other setting; a rule row the release adds is created.
+    -CapabilityMapPath loads another map instead, for example one whose module column names a delivery partner's modules.
+
     Runs as the signed-in user (Connect-AzAccount), who needs write access to crdr_config.
 .EXAMPLE
     ./setup/Import-Config.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -AlertRecipient admin@contoso.com
@@ -34,6 +39,8 @@ param(
     [string]$FeedUserAgent,
     [ValidateRange(0, 119)][int]$CatchupDays = 14,
     [string]$ConfigPath = (Join-Path $PSScriptRoot '..' 'seed' 'config.csv'),
+    [string]$OutcomeRulesPath = (Join-Path $PSScriptRoot '..' 'seed' 'outcome-rules.csv'),
+    [string]$CapabilityMapPath = (Join-Path $PSScriptRoot '..' 'seed' 'capability-map.csv'),
     [switch]$Apply
 )
 Set-StrictMode -Version Latest
@@ -60,6 +67,10 @@ if ($app) { $install['app_url'] = "$EnvironmentUrl/main.aspx?appid=$($app[0].app
 $fresh = -not @((Invoke-RestMethod -Headers (Get-Header) -Uri "$dv/crdr_signals?`$select=crdr_signalid&`$filter=crdr_fingerprintedon ne null&`$top=1").value).Count
 $catchup = if ($CatchupDays -gt 0 -and ($fresh -or $PSBoundParameters.ContainsKey('CatchupDays'))) { [datetime]::UtcNow.Date.AddDays($CatchupDays).ToString('yyyy-MM-dd') } else { '' }
 $rows = @(Import-Csv $ConfigPath)
+# The outcome rules and capability map, one setting per row (release plan 0.5.0).
+Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Outcomes.psm1') -Force
+$rows += @(Read-OutcomeRules $OutcomeRulesPath | ForEach-Object { ConvertTo-OutcomeConfigRow $_ 'outcome-rules' })
+$rows += @(Read-CapabilityMap $CapabilityMapPath | ForEach-Object { ConvertTo-OutcomeConfigRow $_ 'capability-map' })
 # feed_user_agent isn't in the seed (an empty value would be sent as it is), so it's added only when given.
 if ($FeedUserAgent -and -not @($rows | Where-Object key -eq 'feed_user_agent').Count) {
     $install['feed_user_agent'] = $FeedUserAgent

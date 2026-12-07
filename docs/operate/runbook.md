@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operations runbook
 
 > **For:** the platform team who run Change Radar day to day. **Kind:** how-to and reference.
-> **Status:** describes release 0.4.1. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
+> **Status:** describes release 0.5.0. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook)
 
@@ -72,7 +72,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 
 | When | Check |
 |---|---|
-| Quarterly | Access review: who holds Change Radar User and Admin; who receives alerts (`alert_destinations`) |
+| Quarterly | Access review: who holds Change Radar Viewer, User and Admin; who receives alerts (`alert_destinations`) |
 | Quarterly | Sources and watch list still match what the organisation cares about |
 | Quarterly | The connection owner account is active, with its licence, and has a named deputy |
 | Yearly, 30 days before expiry | **Renew the reader's certificate** (5.6). Key Vault emails its contacts 30 days before expiry |

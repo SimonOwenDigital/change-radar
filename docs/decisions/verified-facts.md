@@ -148,3 +148,12 @@ Seen in data, not documented (treat as assumptions until a spike confirms): a pr
 | A webpage_sections signal's summary (section HTML) round-trips through Dataverse unchanged: comparing it with the freshly built HTML found 0 changes across 241 sections on a forced re-read. | pp-lab, 2026-11-23 |
 | `pac copilot pack` refuses a workspace cloned with `pac copilot clone` when it has a connector tool or connection references ("Unsupported file: connectionreferences.mcs.yml. Unsupported directory: actions/"); `pac copilot push` from the cloned workspace works. Component types: bot 10232, botcomponent 10233, connection reference 10169. | pac 2.15.1, 2026-11-23 |
 | A Copilot Studio Fallback topic made from the template hands over to Escalate after three fallbacks in a row (`System.FallbackCount < 3`). | pp-lab, 2026-11-23 |
+
+## Checked 2026-12-07 (ADR 0033, decisions and audit)
+
+| Fact | Source |
+|---|---|
+| Dataverse auditing records data changes only when it's on at three levels: environment, table and column. Turning it on or off needs System Administrator or System Customizer. Tables and columns carry `IsAuditEnabled`; the environment setting is `isauditenabled` on the organisation row. | [Manage Dataverse auditing](https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing); [Configure auditing](https://learn.microsoft.com/power-apps/developer/data-platform/auditing/configure) |
+| Audit retention (`auditretentionperiodv2`) defaults to 30 days; valid values are 1 to 365,000 days, or -1 to keep forever. Audit logs use log storage capacity and can appear with a delay. | As above |
+| Audit records hold old and new values, not a reason. Update logs are written only when the new value differs from the old. | [Manage Dataverse auditing](https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing) |
+| Reading audit history needs `prvReadRecordAuditHistory` and `prvReadAuditSummary`. The audit table is read-only, can't be read through the TDS (SQL) endpoint, and joins only to `systemuser`. Audit rows can't be deleted directly; `DeleteRecordChangeHistory` and bulk delete remove them, and a deletion is itself logged. | [Retrieve the history of audited data changes](https://learn.microsoft.com/power-apps/developer/data-platform/auditing/retrieve-audit-data); [Auditing overview](https://learn.microsoft.com/power-apps/developer/data-platform/auditing/overview) |

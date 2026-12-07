@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Change Radar admins who adjust what it collects, matches, rates and sends
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Admin tuning guide
 
 > **For:** Change Radar admins who adjust what it collects, matches, rates and sends. **Kind:** how-to.
-> **Status:** describes release 0.4.1. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
+> **Status:** describes release 0.5.0. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning)
 
@@ -126,7 +126,7 @@ Matching is by word, on the title and readable summary, and costs no credits.
 | | |
 |---|---|
 | **Symptoms** | Now is crowded with things that aren't urgent (lower `horizon_now_days`); changes surprise you because they sat in Future (raise `horizon_imminent_days`) |
-| **Check** | Horizons are recomputed every night at 06:00 UTC; the Radar page's tiles and timeline move the next day |
+| **Check** | Horizons are recomputed every night at 06:00 UTC; the Radar page's outcome views and What lands when move the next day |
 
 ## 9. Services, alerts and subscriptions
 

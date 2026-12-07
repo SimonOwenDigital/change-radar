@@ -8,6 +8,8 @@
 !**/deploymentSettings.template.json
 !**/deploymentSettings.handlers.template.json
 local.settings.json
+local.settings.*.json
+!**/local.settings.example.json
 .vscode/settings.json
 
 # PAC CLI and build output

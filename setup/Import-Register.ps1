@@ -5,6 +5,9 @@
     default; -Apply to change.
 .DESCRIPTION
     ADR 0028 option C. The snapshot is a tagged, reviewed cut of eyw-regulatory-register, shipped with the release.
+    The release ships the cross-sector edition: rows that apply to every sector, with no sector packs (Simon,
+    2026-12-06). A full edition, with the sector packs, comes with EYW's live register subscription; load it with
+    -SnapshotPath. The reader refuses a cross-sector file that carries a sector row.
     Each row becomes one signal through engine ConvertFrom-RegisterRow, upserted by its alternate key (source feed,
     external id REG-<provision_id>), as the signed-in user (Az.Accounts), only in the environment named
     -ExpectedEnvironmentName.
@@ -18,6 +21,7 @@
 .EXAMPLE
     ./Import-Register.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>'
     ./Import-Register.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -Apply
+    ./Import-Register.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -SnapshotPath <full edition file> -Apply
 #>
 [CmdletBinding()]
 param(
@@ -59,7 +63,7 @@ $plan = foreach ($row in $snapshot.rows) {
     $body = [ordered]@{
         crdr_title = $s.title; crdr_summary = $s.summary; crdr_keydate = $s.keydate; crdr_datelabel = $s.datelabel
         crdr_horizon = (Get-Opt 'horizon' $s.horizon); crdr_actionrequired = $s.actionrequired; crdr_nature = (Get-Opt 'nature' $s.nature)
-        crdr_jurisdiction = $s.jurisdiction; crdr_url = $s.url; crdr_products = $s.products; crdr_lastchanged = $s.lastchanged
+        crdr_jurisdiction = $s.jurisdiction; crdr_sectors = $s.sectors; crdr_url = $s.url; crdr_products = $s.products; crdr_lastchanged = $s.lastchanged
     }
     if (-not $existing) { $body.crdr_firstseen = [datetime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
     [pscustomobject]@{ Action = $(if ($existing) { 'update' } else { 'create' }); Id = $s.externalid; DateLabel = $s.datelabel; KeyDate = $s.keydate; Key = $key; Body = $body
@@ -69,7 +73,7 @@ $inSnapshot = @($plan | ForEach-Object Id)
 $stored = @((Invoke-Dv "crdr_signals?`$select=crdr_externalid&`$filter=crdr_source eq $src and startswith(crdr_externalid,'REG-')").value | ForEach-Object crdr_externalid)
 $notInSnapshot = @($stored | Where-Object { $inSnapshot -notcontains $_ })
 
-"PLAN ($ExpectedEnvironmentName): register $($snapshot.tag), cut $($snapshot.cut_on), $(@($plan).Count) rows"
+"PLAN ($ExpectedEnvironmentName): register $($snapshot.tag), $($snapshot.edition) edition, cut $($snapshot.cut_on), $(@($plan).Count) rows"
 $plan | Format-Table Action, Id, KeyDate, DateLabel -AutoSize | Out-String -Width 200
 if ($notInSnapshot.Count) { "Not in this snapshot (left as they are, never deleted): $($notInSnapshot -join ', ')" }
 if (-not $Apply) { 'Plan only. Nothing was changed. Re-run with -Apply.'; return }

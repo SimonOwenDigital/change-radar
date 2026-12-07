@@ -5,6 +5,21 @@
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log)
 
+## Run 5: 7 December 2026 (0.5.0)
+
+**Upgrade** of the install test environment from 0.4.1 (Core and Handlers, managed) to the 0.5.0 build (`out/release/0.5.0`, commit `24aee67`), following `install.md`, with Simon's go-ahead. What's being proved: the outcome views on the Radar page (release plan 0.5.0), the Change Radar Viewer role, the triage target settings and the outcome rules loaded as settings, and the register's cross-sector edition (`snapshot-2026-12-06`).
+
+| # | Step | What happened | Finding | Fix |
+|---|---|---|---|---|
+| 0 | Build | The Radar page exported from pp-lab first: the repo's unpacked page was older than the one uploaded during the build of the views. Export scan clean, 20 of 20 flows match. Every engine suite passed; the checker's findings are the same as 0.4.1's | Upload the page and export the solution together, so the repo never lags | Note for the release checklist |
+| 1 | Import Core with `--stage-and-upgrade`, then Handlers, both `--async` | Core 3 minutes 37 seconds, Handlers 21 seconds; both 0.5.0.0. Same settings files as Run 4 | — | ✓ |
+| 2 | Flows after the upgrade | 28 flows, 22 on, before and after; no flow changed state | — | ✓ |
+| 3 | `Import-Config.ps1 -Apply` | 24 created: `triage_target_days` (2), `triage_target_days_critical` (1), 15 `outcome_rule.*` and 7 `capability_map.*` | — | ✓ |
+| 4 | `Import-Register.ps1 -Apply` (the default, cross-sector edition) | snapshot-2026-12-06, 140 rows: 99 created, 41 updated | — | ✓ |
+| 5 | `Test-Install.ps1` | 60 pass, 0 warn, 0 fail, including the Viewer role: present, reads 20 tables, changes none | — | ✓ |
+| 6 | Browser kit against this environment (`-SettingsFile local.settings.install-test.json`) | Simon signed in, 7 December: every check matches the oracle (live estate, 80 changes in 12 months): the Overview's six rows, the CoE Lead switch, Keep running (23 to review, 2 action due, 2 incidents, Needs you 27), every view's list counts, Past dates (137), the EN 18286 decision's "Also in the EYW register" line, Patterns across the items (58), and the Cards or Table switch. 62 s including sign-in. Two earlier attempts: a parameter name clash in the kit (fixed), then no one at the sign-in | — | ✓ |
+| 7 | The Viewer role as a signed-in user | Not run: no test account holding only Basic User and Change Radar Viewer. Covered by step 5's privilege check | — | Optional |
+
 ## Run 4: 1 December 2026 (0.4.1)
 
 **Upgrade** of the install test environment from 0.4.0 (Core and Handlers, managed) to the 0.4.1 build (`out/release/0.4.1`, commit `8217917`), following `install.md`. What's being proved: the Radar page's Time frame filter, register snapshot `snapshot-2026-12-01` (then `.2`, row 7a) with the reader's label fix, and the two script fixes from Run 3.
@@ -19,7 +34,7 @@
 | 6 | `Import-Config.ps1 -FeedUserAgent 'Install test'` (plan) | Refused: "no contact", before anything was read or written | Run 3's finding 3 is fixed | ✓ |
 | 7 | `Test-Install.ps1` | 58 pass, 0 warn, 0 fail | — | ✓ |
 | 7a | Snapshot `snapshot-2026-12-01.2`, added to 0.4.1 after the build (Simon): `Import-Register.ps1 -Apply` | 8 created (AI Act Article 5(1)(a) to (h), "Applies since"), 33 updated; 41 `REG-` signals; 8 `regulatory.new` events. The seed isn't in the solution zips, so no rebuild | — | ✓ |
-| 8 | Radar page, Regulatory change section, Time frame | Expected from the data, after 7a: 57 regulatory items. With Show older off: Any date 31, Next 30 days 6, Next 90 days 7, Next 12 months 9, Past dates 16. With it on: 57, 6, 7, 9, 42 (the eight Article 5 rows are dated 2 February 2025, so they show only with Show older) | — | ☐ Simon, in the app |
+| 8 | Radar page, Regulatory change section, Time frame | Expected from the data, after 7a: 57 regulatory items. With Show older off: Any date 31, Next 30 days 6, Next 90 days 7, Next 12 months 9, Past dates 16. With it on: 57, 6, 7, 9, 42 (the eight Article 5 rows are dated 2 February 2025, so they show only with Show older). Checked by Simon in the app, 1 December 2026: "the filter looks right" | — | ✓ |
 
 ## Run 3: 30 November 2026 (0.4.0, ADR 0028)
 

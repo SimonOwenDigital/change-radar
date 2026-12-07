@@ -7,14 +7,14 @@ date: 24 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 ---
 
 # Quick reference cards
 
 > **For:** platform owners and admins, solution owners and makers, leadership, and Change Radar admins. **Kind:** reference, one printed page per role.
-> **Status:** describes release 0.4.1. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
+> **Status:** describes release 0.5.0. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards)
 
@@ -23,14 +23,14 @@ intro: keep
 | Step | Where | What to do |
 |---|---|---|
 | 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match, and a regulatory date if that card is switched on (for awareness only). **Open in Change Radar** or **Open source** |
-| 2. Headline | Radar page | Changes needing action, high impact, next deadline |
-| 3. Matrix | Radar page, priority matrix | Start top left: high impact, next 30 days |
-| 4. Exposures | Radar page or **Exposures** view | Set **Status**: Confirmed if real, Dismissed if not |
+| 2. Keep running | Radar page (Viewing as Platform Admin lands here, for Now) | The tiles: exposures to review and the oldest waiting against your target (2 working days, 1 for Critical), actions due, incidents |
+| 3. Needs you | Keep running | Work down the list, oldest and most serious first |
+| 4. Exposures | Open the change, or the **Exposures** view | Set **Status**: Confirmed if real, Dismissed if not |
 | 5. Ratings | **Assessments** view | Wrong for your estate? Set **Override impact** and the required **Override reason** |
 | 6. Fingerprints | **Fingerprint review** page | Accept or Reject what's waiting. Read the preview line first. Takes effect at 06:00 UTC |
 | 7. Decide | Your own change or ticket process | Who acts, by when. Change Radar doesn't assign work |
 
-**Monday (20 minutes):** read the digest (08:00 UTC); check **What lands when** for the next 90 days; scan **Patterns across the items**; review the **Watch list**.
+**Monday (20 minutes):** read the digest (08:00 UTC); on Keep running, switch to **90 days** and check **What lands when**; open **Estate** for technical debt; review the **Watch list**.
 
 **Exposure statuses:** New (found, not looked at) · Confirmed (you agree) · Dismissed (not relevant) · No longer matches (closed by the next match).
 
@@ -38,7 +38,7 @@ intro: keep
 
 | When | Do |
 |---|---|
-| You're told a change touches your solution | Open the link, or the Radar page with the **Solution** filter set to your solution |
+| You're told a change touches your solution | Open the link, or the Radar page with the **Solution** filter set to your solution: every view narrows to it |
 | You want to know why | Open the **exposure**: which asset, which rule, what evidence |
 | You want the detail | Open the signal, then **Open source** for Microsoft's page. Read the rating's **recommended action** |
 | You fix it | Update the flow, move the prompt to a supported model, change the connector or setting |
@@ -53,10 +53,10 @@ intro: keep
 | Read | It tells you |
 |---|---|
 | The Monday digest (Teams, 08:00 UTC) | The week's new and changed changes, newly affected assets, ratings, model changes and watched items. If your admin has switched it on, a **Regulatory change, for awareness** block lists new regulatory items |
-| The Radar page's **Regulatory change** section | What's changing in law and official guidance (EU, UK, US federal), newest first, with a link to the official text. Filter by **Jurisdiction** and **Time frame**. Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you |
-| The Radar page headline | How many changes need action, how many are high impact, the next deadline |
-| The priority matrix | What matters most (rows: High, Medium, Low) and when it lands (columns: 30 days, 1 to 3 months, 3 to 6 months, later) |
-| What lands when | The next 90 days by week, or 12 months by month. A red ring means action is required |
+| **Obligations**, Regulatory change | What's changing in law and official guidance (EU, UK, US federal), newest first, with a link to the official text. Filter by **Jurisdiction**, **Time frame** and, when the register has sector rows, **Sector**. Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you |
+| The Radar page's **Overview** | Everything in the next 12 months as one radar: the six outcomes as sectors, now at the centre. Orange pushes (a risk or a must-do), blue pulls (an opportunity) |
+| **Home** (choose your role in **Viewing as**) | A card for each outcome you lead or take part in, with its numbers and top items, and the themes building up |
+| **What lands when**, at the foot of each outcome | Its changes by week, or by month over 12 months, stacked by rating. Switch to **Matrix** for what matters most and when it lands |
 
 **Questions worth asking each week:**
 

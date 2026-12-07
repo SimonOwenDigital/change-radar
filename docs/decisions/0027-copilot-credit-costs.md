@@ -39,6 +39,10 @@ Until now, the Copilot Credit cost of a prompt call (0.46) was computed. The nig
 
 - The credit figures in the requirements, costs and runbook pages are now marked as billed, not computed. Their numbers don't change.
 - **Re-check after 2 December 2026**, when the prompt model line-up changes. Score the prompts again and read the billed `featureName` and `llmModelName` from `msdyn_aievent`. If Sol starts billing as premium (10 Copilot Credits per 1,000 tokens), the cost would rise a hundredfold: move to Luna.
+  - **2 December 2026 (spike T13, section 5):** Sol scored 44 of 48 (27 November: 43 of 48). All 48 calls were answered by `prod-gpt-6-sol` and billed as basic, at 0.41 a call, so **no change**.
+  - Learn no longer lists Sol among the models for prompts, and regions outside Europe change on 7 December.
+  - **Luna, the fallback,** scored 42 of 48 on the same day and also billed as basic. It is still usable, two cases behind Sol.
+  - Still to do: a re-run on 7 December.
 - One case (RM570671, `capability: uses_mcp`) failed on every model in every run. It's a prompt or test-case issue for the backlog, not a model choice.
 - **Not closed:** spike T4 (the Copilot Credits reporting API, for consumption as an asset facet) is a separate question and stays open.
 - The spike cost about 70 Copilot Credits.

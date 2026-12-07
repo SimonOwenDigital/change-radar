@@ -65,6 +65,7 @@ One row per external change: Message Center post, incident, roadmap item, blog p
 | `crdr_watch` | Watched because of | lookup → `watch` |  | The watch topic that put it on the watch list; empty when watched by hand (ADR 0015) |
 | `crdr_watchedon` | Watched on | datetime |  | When a watch topic put it on the watch list (ADR 0015) |
 | `crdr_jurisdiction` | Jurisdiction | string(20) |  | EU, UK or US for regulatory signals, from the feed profile (ADR 0028); empty for other signals |
+| `crdr_sectors` | Sectors | string(400) |  | Register sector codes, comma-separated (for example energy,financial-services); empty when the item applies to every sector (ADR 0028, Sector filter) |
 
 Alternate keys: `source_externalid` (source, externalid)
 

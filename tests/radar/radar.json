@@ -64,6 +64,7 @@
     "signals": [
       {
         "id": "ra",
+        "sectors": "life-sciences",
         "title": "B act",
         "nature": "regulatory",
         "jurisdiction": "EU",
@@ -71,6 +72,7 @@
       },
       {
         "id": "rb",
+        "sectors": "energy,financial-services",
         "title": "Regs made",
         "nature": "regulatory",
         "jurisdiction": "UK",
@@ -85,6 +87,7 @@
       },
       {
         "id": "rd",
+        "sectors": "energy",
         "title": "Old regs",
         "nature": "regulatory",
         "jurisdiction": "UK",
@@ -340,6 +343,77 @@
           "re"
         ],
         "note": "An unknown time frame filters nothing (same as reg-01)"
+      },
+      {
+        "id": "reg-15",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "sector": "life-sciences",
+        "expected": [
+          "ra",
+          "rc"
+        ],
+        "note": "Sector: rows tagged with it, plus rows with no sector (they apply to every sector); rb is tagged with other sectors"
+      },
+      {
+        "id": "reg-16",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "sector": "energy",
+        "expected": [
+          "rc",
+          "rb"
+        ],
+        "note": "A row with two sectors shows under each"
+      },
+      {
+        "id": "reg-17",
+        "showOlder": true,
+        "jurisdiction": "UK",
+        "timeFrame": "",
+        "sector": "financial-services",
+        "expected": [
+          "rb"
+        ],
+        "note": "Sector and jurisdiction together; rd is tagged energy only"
+      },
+      {
+        "id": "reg-18",
+        "showOlder": true,
+        "jurisdiction": "UK",
+        "timeFrame": "",
+        "sector": "energy",
+        "expected": [
+          "rb",
+          "rd"
+        ],
+        "note": "Sector with Show older"
+      },
+      {
+        "id": "reg-19",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "sector": "mining",
+        "expected": [
+          "rc"
+        ],
+        "note": "A sector no row is tagged with still shows the rows with no sector"
+      },
+      {
+        "id": "reg-20",
+        "showOlder": false,
+        "jurisdiction": "",
+        "timeFrame": "past",
+        "sector": "",
+        "expected": [
+          "ra",
+          "rc",
+          "rb"
+        ],
+        "note": "No sector filters nothing (same as reg-09)"
       }
     ]
   },
@@ -371,5 +445,23 @@
     {"id": "pw-05", "keyDate": null, "showOlder": false, "expected": true, "note": "no key date: kept"},
     {"id": "pw-06", "keyDate": "2025-01-01", "showOlder": true, "expected": true, "note": "Show older items"},
     {"id": "pw-07", "keyDate": "2026-08-22T23:30:00Z", "showOlder": false, "expected": false, "note": "UTC day, not local time"}
-  ]
+  ],
+  "sectorLabels": [
+    {"id": "sector-label-01", "code": "life-sciences", "expected": "Life sciences"},
+    {"id": "sector-label-02", "code": "financial-services", "expected": "Financial services"},
+    {"id": "sector-label-03", "code": "energy", "expected": "Energy"},
+    {"id": "sector-label-04", "code": "oil-and-gas-upstream", "expected": "Oil and gas upstream"}
+  ],
+  "sameDocument": {
+    "about": "ADR 0029 M2 and backlog B4 (Simon, 2026-12-01: keep both, and make clear they're the same item from different sources). A feed item and an EYW register row are the same document when their links name the same CELEX number and the register row is a whole document (its id ends in -DOC, as engine ConvertFrom-RegisterRow treats it). Register rows have ids starting REG-. Result: each signal that has a partner, with its partners' ids, sorted. Both stay in every list and count.",
+    "cases": [
+    {"id": "sd-01", "signals": [{"id": "EU-AIA-52026xc06005", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}, {"id": "REG-EU-AIAGL50-DOC", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}], "expected": {"EU-AIA-52026xc06005": ["REG-EU-AIAGL50-DOC"], "REG-EU-AIAGL50-DOC": ["EU-AIA-52026xc06005"]}, "note": "feed item first"},
+    {"id": "sd-02", "signals": [{"id": "REG-EU-AIAGL50-DOC", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}, {"id": "EU-AIA-52026xc06005", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}], "expected": {"EU-AIA-52026xc06005": ["REG-EU-AIAGL50-DOC"], "REG-EU-AIAGL50-DOC": ["EU-AIA-52026xc06005"]}, "note": "register row first"},
+    {"id": "sd-03", "signals": [{"id": "EU-AIA-32026d2274", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D2274"}, {"id": "REG-EU-AIAGL50-DOC", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}], "expected": {}, "note": "a feed item with no register row, and a register row with no feed item"},
+    {"id": "sd-04", "signals": [{"id": "EU-AIA-32026r1744", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744"}, {"id": "REG-EU-AIA-ART5-1-BA", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744"}], "expected": {}, "note": "a provision of the act is not the same document as the act"},
+    {"id": "sd-05", "signals": [{"id": "EU-AIA-32026r2487", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A32026r2487"}, {"id": "REG-EU-AIASBX-DOC", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R2487"}], "expected": {"EU-AIA-32026r2487": ["REG-EU-AIASBX-DOC"], "REG-EU-AIASBX-DOC": ["EU-AIA-32026r2487"]}, "note": "an encoded colon and lower case still match"},
+    {"id": "sd-06", "signals": [{"id": "UK-DUAA-S80", "url": "https://www.legislation.gov.uk/ukpga/2025/18/section/80"}, {"id": "REG-UK-DUAA-DOC", "url": "https://www.legislation.gov.uk/ukpga/2025/18/section/80"}], "expected": {}, "note": "only CELEX numbers pair, for now"},
+    {"id": "sd-07", "signals": [{"id": "EU-AIA-52026xc06005", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}, {"id": "REG-EU-AIAGL50-DOC", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}, {"id": "EU-AIA-52026xc06005-2", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC06005"}], "expected": {"EU-AIA-52026xc06005": ["REG-EU-AIAGL50-DOC"], "EU-AIA-52026xc06005-2": ["REG-EU-AIAGL50-DOC"], "REG-EU-AIAGL50-DOC": ["EU-AIA-52026xc06005", "EU-AIA-52026xc06005-2"]}, "note": "two feed items for one register row: each pairs with it; feed items are not paired with each other"}
+    ]
+  }
 }

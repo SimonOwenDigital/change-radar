@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 ---
 
 # Change Radar: Architecture Definition
@@ -95,7 +95,7 @@ Change Radar sits between two things it doesn't own: **what Microsoft is changin
 - Every change in scope is collected, described and dated, without anyone reading Message Center by hand.
 - Every change that touches the estate produces an **exposure** naming the asset, the matched facet and the rule, so nobody has to take an AI's word for it.
 - High and Critical impacts, incidents and approaching deadlines reach a named person in Teams the same day.
-- A weekly digest and a priority matrix give leadership one view of what lands when.
+- A weekly digest and the Radar page's Overview give leadership one view of what's coming, by outcome and by when.
 
 ## 3. Architecture principles
 
@@ -140,11 +140,11 @@ Figure 3 shows the same loop as a process across the roles involved, and when ea
 
 **Each night (04:00 to 07:00 UTC),** Change Radar collects signals and refreshes its copy of the estate, fingerprints new and changed signals, matches them against the estate, rates them, and raises events. Service health is collected every 15 minutes, so an incident reaches Teams within the quarter hour.
 
-**Each working day,** the platform owner or an admin triages the Radar: the priority matrix shows what's high impact and when it lands. They confirm or dismiss exposures, override a rating where the AI is wrong, review fingerprints below the confidence threshold, and decide who acts. Cards in Teams bring incidents, High or Critical ratings and approaching deadlines to them without opening the app.
+**Each working day,** the platform owner or an admin triages on the Radar page's **Keep running** view: the review queue against a target, and what needs them, oldest and most serious first. They confirm or dismiss exposures, override a rating where the AI is wrong, review fingerprints below the confidence threshold, and decide who acts. Cards in Teams bring incidents, High or Critical ratings and approaching deadlines to them without opening the app.
 
 **When an action is assigned,** the solution owner or maker remediates: updates a flow, moves a prompt to a supported model, changes a connector or a setting. They can ask Ask Change Radar what a change means for their apps. At the next nightly match, an exposure whose asset no longer matches closes by itself.
 
-**Every Monday,** the weekly digest summarises the week's new and changed signals, exposures and ratings, and leadership sees the priority matrix and what lands when.
+**Every Monday,** the weekly digest summarises the week's new and changed signals, exposures and ratings, and leadership sees the Overview: everything coming in the next 12 months, by outcome and by when.
 
 | Activity | Change Radar | Platform owner, admins | Solution owners, makers | Leadership |
 |---|---|---|---|---|
@@ -168,7 +168,8 @@ Figure 4 maps what Change Radar can do into five capability areas, marked by whe
 | Platform owner | Head of the Power Platform service or CoE | Owns Change Radar; triages; decides | Change Radar Admin |
 | Admin | Power Platform or Microsoft 365 admin | Triage, review, configuration | Change Radar Admin or User |
 | Solution owner, maker | Owner of apps, flows or agents | Remediates their assets | Change Radar User; Ask Change Radar |
-| Leadership | Head of digital, IT leadership | Reviews the weekly picture | Digest; Change Radar User to open the app |
+| CoE Lead, governance and compliance, architect, business sponsor, FinOps | The people who follow the outcome views without triaging | Plan, assure, set direction, budget | Change Radar Viewer |
+| Leadership | Head of digital, IT leadership | Reviews the weekly picture | Digest; Change Radar Viewer to open the app |
 | Connection owner | A named admin or service account | The account the flows run as | Owns the connections (section 8) |
 | Installer | Power Platform admin, with Entra and Azure help once | Installs and upgrades | System Administrator at install |
 
@@ -247,7 +248,7 @@ Change Radar is three Power Platform solutions. Figure 6 shows their components 
 
 | Solution | Holds | Required? |
 |---|---|---|
-| `ChangeRadarCore` | 20 tables, 20 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 3 security roles, 3 environment variables, 2 connection references | Yes |
+| `ChangeRadarCore` | 20 tables, 20 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 4 security roles, 3 environment variables, 2 connection references | Yes |
 | `ChangeRadarHandlers` | Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, a Handler template, and the Teams and Outlook connection references. Every handler arrives switched off | For alerts |
 | `ChangeRadarAsk` | The Copilot Studio agent Ask Change Radar and its Dataverse connection reference | Optional |
 
@@ -269,7 +270,7 @@ Handlers depend on Core; Core never depends on Handlers. Core installed alone gi
 | Dispatch events | Cloud flow | A new event | Create a queued handler run for each matching, enabled subscription |
 | Handlers | Cloud flows (ChangeRadarHandlers) | A queued run (Notify) or Monday 08:00 (Digest) | Post a card or send an email; mark the run Succeeded or Failed |
 | Change Radar app | Model-driven app | People | Forms, views and operations for every table |
-| Radar page | Generative page | People | Priority matrix, what lands when, estate by solution, demo data switch |
+| Radar page | Generative page | People | Overview, Home and six outcome views for six roles; what lands when (chart or matrix); filters and the Solution lens; demo data switch |
 | Fingerprint review page | Generative page | People | Accept or reject fingerprints below the threshold |
 | Ask Change Radar | Copilot Studio agent | People, in Teams or Microsoft 365 Copilot | Answer questions from Change Radar's tables, as the person asking |
 
@@ -305,7 +306,7 @@ The order matters: the estate is refreshed before matching, signals are collecte
 
 ### 6.6 User experience
 
-- **The Radar page** opens on two visuals: a **priority matrix** (impact against time to land) and **what lands when** (a weekly timeline). Detailed sections (exposed estate, by solution, incidents, lists) are collapsed until needed. A Solution filter scopes every section to one solution, including signals related to its components. An admin can switch demo data on or off from the header.
+- **The Radar page** (from 0.5.0, ADR 0029 to 0031) arranges the changes by **outcome**: Keep running, Obligations, Value, Capability, Adoption and Estate, with an **Overview** radar and a **Home** for each role. **Viewing as** sets where each role lands and its time range. Which changes belong to which outcome is decided by rules held as settings (`outcome_rule.*`, `capability_map.*`), and the page's logic is checked against `tests/outcomes/outcomes.json` (page parity). Filters and a Solution lens apply to every view. An admin can switch demo data on or off from the header.
 - **Teams cards** bring incidents, High or Critical ratings, deadlines, model changes and watch matches to a chat or channel; the **weekly digest** summarises the week every Monday.
 - **The Change Radar app** gives forms and views for every table, and the operations pages for settings, vocabulary, rules, sources and subscriptions.
 - **Ask Change Radar** answers questions in Teams or Microsoft 365 Copilot, reading Change Radar's data as the person asking.
@@ -378,7 +379,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 | Connection owner | Read the tenant inventory (delegated, Global Reader or Power Platform administrator) | Power Platform inventory | The connection |
 | | Write Change Radar's own tables | The Change Radar environment | The Dataverse connection |
 | | Post cards and send email, only through handlers that are switched on | Teams, Outlook | The Handlers connections |
-| People | Read; a User can confirm, dismiss and override; an Admin can configure | Change Radar's tables | Change Radar User or Admin role |
+| People | Read; a User can confirm, dismiss and override; an Admin can configure; a Viewer only reads | Change Radar's tables | Change Radar Viewer, User or Admin role |
 | Agent users | Read, as themselves; without a role they see nothing | Change Radar's tables | Copilot Studio sharing |
 | Dataverse service principal | Read the reader certificate | The Key Vault, only | Key Vault Secrets User |
 

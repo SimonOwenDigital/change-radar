@@ -1,216 +1,5 @@
 // --- BEGIN GENERATED RUNTIME TYPES ---
 
-var crdr_assessment_statecode;
-(function (crdr_assessment_statecode) {
-    crdr_assessment_statecode[crdr_assessment_statecode["Active"] = 0] = "Active";
-    crdr_assessment_statecode[crdr_assessment_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_assessment_statecode || (crdr_assessment_statecode = {}));
-var crdr_assessment_statuscode;
-(function (crdr_assessment_statuscode) {
-    crdr_assessment_statuscode[crdr_assessment_statuscode["Active"] = 1] = "Active";
-    crdr_assessment_statuscode[crdr_assessment_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_assessment_statuscode || (crdr_assessment_statuscode = {}));
-var crdr_assessment_crdr_actionbonus;
-(function (crdr_assessment_crdr_actionbonus) {
-    crdr_assessment_crdr_actionbonus[crdr_assessment_crdr_actionbonus["No"] = 0] = "No";
-    crdr_assessment_crdr_actionbonus[crdr_assessment_crdr_actionbonus["Yes"] = 1] = "Yes";
-})(crdr_assessment_crdr_actionbonus || (crdr_assessment_crdr_actionbonus = {}));
-var crdr_assessment_crdr_estateimpact;
-(function (crdr_assessment_crdr_estateimpact) {
-    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["None"] = 169890000] = "None";
-    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Low"] = 169890001] = "Low";
-    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Medium"] = 169890002] = "Medium";
-    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["High"] = 169890003] = "High";
-    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Critical"] = 169890004] = "Critical";
-})(crdr_assessment_crdr_estateimpact || (crdr_assessment_crdr_estateimpact = {}));
-var crdr_assessment_crdr_genericimpact;
-(function (crdr_assessment_crdr_genericimpact) {
-    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["None"] = 169890000] = "None";
-    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Low"] = 169890001] = "Low";
-    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Medium"] = 169890002] = "Medium";
-    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["High"] = 169890003] = "High";
-    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Critical"] = 169890004] = "Critical";
-})(crdr_assessment_crdr_genericimpact || (crdr_assessment_crdr_genericimpact = {}));
-var crdr_assessment_crdr_nature;
-(function (crdr_assessment_crdr_nature) {
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Breaking"] = 169890000] = "Breaking";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Deprecation"] = 169890001] = "Deprecation";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Behaviour change"] = 169890002] = "Behaviour change";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["New capability"] = 169890003] = "New capability";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Licensing"] = 169890004] = "Licensing";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Incident"] = 169890005] = "Incident";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Informational"] = 169890006] = "Informational";
-    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
-})(crdr_assessment_crdr_nature || (crdr_assessment_crdr_nature = {}));
-var crdr_assessment_crdr_overrideimpact;
-(function (crdr_assessment_crdr_overrideimpact) {
-    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["None"] = 169890000] = "None";
-    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Low"] = 169890001] = "Low";
-    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Medium"] = 169890002] = "Medium";
-    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["High"] = 169890003] = "High";
-    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Critical"] = 169890004] = "Critical";
-})(crdr_assessment_crdr_overrideimpact || (crdr_assessment_crdr_overrideimpact = {}));
-var crdr_assessment_crdr_productionbonus;
-(function (crdr_assessment_crdr_productionbonus) {
-    crdr_assessment_crdr_productionbonus[crdr_assessment_crdr_productionbonus["No"] = 0] = "No";
-    crdr_assessment_crdr_productionbonus[crdr_assessment_crdr_productionbonus["Yes"] = 1] = "Yes";
-})(crdr_assessment_crdr_productionbonus || (crdr_assessment_crdr_productionbonus = {}));
-var crdr_assessment_crdr_source;
-(function (crdr_assessment_crdr_source) {
-    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Live"] = 169890000] = "Live";
-    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Fixture"] = 169890001] = "Fixture";
-    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Synthetic"] = 169890002] = "Synthetic";
-})(crdr_assessment_crdr_source || (crdr_assessment_crdr_source = {}));
-var crdr_asset_statecode;
-(function (crdr_asset_statecode) {
-    crdr_asset_statecode[crdr_asset_statecode["Active"] = 0] = "Active";
-    crdr_asset_statecode[crdr_asset_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_asset_statecode || (crdr_asset_statecode = {}));
-var crdr_asset_statuscode;
-(function (crdr_asset_statuscode) {
-    crdr_asset_statuscode[crdr_asset_statuscode["Active"] = 1] = "Active";
-    crdr_asset_statuscode[crdr_asset_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_asset_statuscode || (crdr_asset_statuscode = {}));
-var crdr_asset_crdr_criticality;
-(function (crdr_asset_crdr_criticality) {
-    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["None"] = 169890000] = "None";
-    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Low"] = 169890001] = "Low";
-    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Medium"] = 169890002] = "Medium";
-    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["High"] = 169890003] = "High";
-    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Critical"] = 169890004] = "Critical";
-})(crdr_asset_crdr_criticality || (crdr_asset_crdr_criticality = {}));
-var crdr_asset_crdr_environmenttype;
-(function (crdr_asset_crdr_environmenttype) {
-    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Production"] = 169890000] = "Production";
-    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Sandbox"] = 169890001] = "Sandbox";
-    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Developer"] = 169890002] = "Developer";
-    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Default"] = 169890003] = "Default";
-    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Trial"] = 169890004] = "Trial";
-})(crdr_asset_crdr_environmenttype || (crdr_asset_crdr_environmenttype = {}));
-var crdr_asset_crdr_managed;
-(function (crdr_asset_crdr_managed) {
-    crdr_asset_crdr_managed[crdr_asset_crdr_managed["No"] = 0] = "No";
-    crdr_asset_crdr_managed[crdr_asset_crdr_managed["Yes"] = 1] = "Yes";
-})(crdr_asset_crdr_managed || (crdr_asset_crdr_managed = {}));
-var crdr_asset_crdr_microsoftsystem;
-(function (crdr_asset_crdr_microsoftsystem) {
-    crdr_asset_crdr_microsoftsystem[crdr_asset_crdr_microsoftsystem["No"] = 0] = "No";
-    crdr_asset_crdr_microsoftsystem[crdr_asset_crdr_microsoftsystem["Yes"] = 1] = "Yes";
-})(crdr_asset_crdr_microsoftsystem || (crdr_asset_crdr_microsoftsystem = {}));
-var crdr_asset_crdr_source;
-(function (crdr_asset_crdr_source) {
-    crdr_asset_crdr_source[crdr_asset_crdr_source["Live"] = 169890000] = "Live";
-    crdr_asset_crdr_source[crdr_asset_crdr_source["Fixture"] = 169890001] = "Fixture";
-    crdr_asset_crdr_source[crdr_asset_crdr_source["Synthetic"] = 169890002] = "Synthetic";
-})(crdr_asset_crdr_source || (crdr_asset_crdr_source = {}));
-var crdr_assetfingerprint_statecode;
-(function (crdr_assetfingerprint_statecode) {
-    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Active"] = 0] = "Active";
-    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_assetfingerprint_statecode || (crdr_assetfingerprint_statecode = {}));
-var crdr_assetfingerprint_statuscode;
-(function (crdr_assetfingerprint_statuscode) {
-    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Active"] = 1] = "Active";
-    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_assetfingerprint_statuscode || (crdr_assetfingerprint_statuscode = {}));
-var crdr_assetfingerprint_crdr_facet;
-(function (crdr_assetfingerprint_crdr_facet) {
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Product"] = 169890000] = "Product";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
-    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Model"] = 169890008] = "Model";
-})(crdr_assetfingerprint_crdr_facet || (crdr_assetfingerprint_crdr_facet = {}));
-var crdr_collectionrun_statecode;
-(function (crdr_collectionrun_statecode) {
-    crdr_collectionrun_statecode[crdr_collectionrun_statecode["Active"] = 0] = "Active";
-    crdr_collectionrun_statecode[crdr_collectionrun_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_collectionrun_statecode || (crdr_collectionrun_statecode = {}));
-var crdr_collectionrun_statuscode;
-(function (crdr_collectionrun_statuscode) {
-    crdr_collectionrun_statuscode[crdr_collectionrun_statuscode["Active"] = 1] = "Active";
-    crdr_collectionrun_statuscode[crdr_collectionrun_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_collectionrun_statuscode || (crdr_collectionrun_statuscode = {}));
-var crdr_collectionrun_crdr_accesstier;
-(function (crdr_collectionrun_crdr_accesstier) {
-    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Full"] = 169890000] = "Full";
-    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Reader"] = 169890001] = "Reader";
-    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Maker"] = 169890002] = "Maker";
-    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Public"] = 169890003] = "Public";
-})(crdr_collectionrun_crdr_accesstier || (crdr_collectionrun_crdr_accesstier = {}));
-var crdr_config_statecode;
-(function (crdr_config_statecode) {
-    crdr_config_statecode[crdr_config_statecode["Active"] = 0] = "Active";
-    crdr_config_statecode[crdr_config_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_config_statecode || (crdr_config_statecode = {}));
-var crdr_config_statuscode;
-(function (crdr_config_statuscode) {
-    crdr_config_statuscode[crdr_config_statuscode["Active"] = 1] = "Active";
-    crdr_config_statuscode[crdr_config_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_config_statuscode || (crdr_config_statuscode = {}));
-var crdr_exposure_statecode;
-(function (crdr_exposure_statecode) {
-    crdr_exposure_statecode[crdr_exposure_statecode["Active"] = 0] = "Active";
-    crdr_exposure_statecode[crdr_exposure_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_exposure_statecode || (crdr_exposure_statecode = {}));
-var crdr_exposure_statuscode;
-(function (crdr_exposure_statuscode) {
-    crdr_exposure_statuscode[crdr_exposure_statuscode["Active"] = 1] = "Active";
-    crdr_exposure_statuscode[crdr_exposure_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_exposure_statuscode || (crdr_exposure_statuscode = {}));
-var crdr_exposure_crdr_source;
-(function (crdr_exposure_crdr_source) {
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Live"] = 169890000] = "Live";
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Fixture"] = 169890001] = "Fixture";
-    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Synthetic"] = 169890002] = "Synthetic";
-})(crdr_exposure_crdr_source || (crdr_exposure_crdr_source = {}));
-var crdr_exposure_crdr_status;
-(function (crdr_exposure_crdr_status) {
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["New"] = 169890000] = "New";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Confirmed"] = 169890001] = "Confirmed";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Dismissed"] = 169890002] = "Dismissed";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["No longer matches"] = 169890003] = "No longer matches";
-    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Microsoft system component (not rated)"] = 169890004] = "Microsoft system component (not rated)";
-})(crdr_exposure_crdr_status || (crdr_exposure_crdr_status = {}));
-var crdr_feed_statecode;
-(function (crdr_feed_statecode) {
-    crdr_feed_statecode[crdr_feed_statecode["Active"] = 0] = "Active";
-    crdr_feed_statecode[crdr_feed_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_feed_statecode || (crdr_feed_statecode = {}));
-var crdr_feed_statuscode;
-(function (crdr_feed_statuscode) {
-    crdr_feed_statuscode[crdr_feed_statuscode["Active"] = 1] = "Active";
-    crdr_feed_statuscode[crdr_feed_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_feed_statuscode || (crdr_feed_statuscode = {}));
-var crdr_feed_crdr_active;
-(function (crdr_feed_crdr_active) {
-    crdr_feed_crdr_active[crdr_feed_crdr_active["No"] = 0] = "No";
-    crdr_feed_crdr_active[crdr_feed_crdr_active["Yes"] = 1] = "Yes";
-})(crdr_feed_crdr_active || (crdr_feed_crdr_active = {}));
-var crdr_feed_crdr_horizonrule;
-(function (crdr_feed_crdr_horizonrule) {
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Lifecycle"] = 169890000] = "Lifecycle";
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Released"] = 169890001] = "Released";
-    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Published"] = 169890002] = "Published";
-})(crdr_feed_crdr_horizonrule || (crdr_feed_crdr_horizonrule = {}));
-var crdr_feed_crdr_kind;
-(function (crdr_feed_crdr_kind) {
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page tables"] = 169890000] = "Learn page tables";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page sections"] = 169890001] = "Learn page sections";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["RSS"] = 169890002] = "RSS";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Web page sections"] = 169890003] = "Web page sections";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["PDF change log"] = 169890004] = "PDF change log";
-    crdr_feed_crdr_kind[crdr_feed_crdr_kind["JSON (API or SPARQL)"] = 169890005] = "JSON (API or SPARQL)";
-})(crdr_feed_crdr_kind || (crdr_feed_crdr_kind = {}));
-var crdr_feed_crdr_unrated;
-(function (crdr_feed_crdr_unrated) {
-    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["No"] = 0] = "No";
-    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["Yes"] = 1] = "Yes";
-})(crdr_feed_crdr_unrated || (crdr_feed_crdr_unrated = {}));
 var crdr_signal_statecode;
 (function (crdr_signal_statecode) {
     crdr_signal_statecode[crdr_signal_statecode["Active"] = 0] = "Active";
@@ -272,40 +61,150 @@ var crdr_signal_crdr_watched;
     crdr_signal_crdr_watched[crdr_signal_crdr_watched["No"] = 0] = "No";
     crdr_signal_crdr_watched[crdr_signal_crdr_watched["Yes"] = 1] = "Yes";
 })(crdr_signal_crdr_watched || (crdr_signal_crdr_watched = {}));
-var crdr_signalfingerprint_statecode;
-(function (crdr_signalfingerprint_statecode) {
-    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Active"] = 0] = "Active";
-    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Inactive"] = 1] = "Inactive";
-})(crdr_signalfingerprint_statecode || (crdr_signalfingerprint_statecode = {}));
-var crdr_signalfingerprint_statuscode;
-(function (crdr_signalfingerprint_statuscode) {
-    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Active"] = 1] = "Active";
-    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Inactive"] = 2] = "Inactive";
-})(crdr_signalfingerprint_statuscode || (crdr_signalfingerprint_statuscode = {}));
-var crdr_signalfingerprint_crdr_extractedby;
-(function (crdr_signalfingerprint_crdr_extractedby) {
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Rule"] = 169890000] = "Rule";
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["LLM"] = 169890001] = "LLM";
-    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Manual"] = 169890002] = "Manual";
-})(crdr_signalfingerprint_crdr_extractedby || (crdr_signalfingerprint_crdr_extractedby = {}));
-var crdr_signalfingerprint_crdr_facet;
-(function (crdr_signalfingerprint_crdr_facet) {
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Product"] = 169890000] = "Product";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
-    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Model"] = 169890008] = "Model";
-})(crdr_signalfingerprint_crdr_facet || (crdr_signalfingerprint_crdr_facet = {}));
-var crdr_signalfingerprint_crdr_status;
-(function (crdr_signalfingerprint_crdr_status) {
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Accepted"] = 169890000] = "Accepted";
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Review"] = 169890001] = "Review";
-    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Rejected"] = 169890002] = "Rejected";
-})(crdr_signalfingerprint_crdr_status || (crdr_signalfingerprint_crdr_status = {}));
+var crdr_assessment_statecode;
+(function (crdr_assessment_statecode) {
+    crdr_assessment_statecode[crdr_assessment_statecode["Active"] = 0] = "Active";
+    crdr_assessment_statecode[crdr_assessment_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_assessment_statecode || (crdr_assessment_statecode = {}));
+var crdr_assessment_statuscode;
+(function (crdr_assessment_statuscode) {
+    crdr_assessment_statuscode[crdr_assessment_statuscode["Active"] = 1] = "Active";
+    crdr_assessment_statuscode[crdr_assessment_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_assessment_statuscode || (crdr_assessment_statuscode = {}));
+var crdr_assessment_crdr_actionbonus;
+(function (crdr_assessment_crdr_actionbonus) {
+    crdr_assessment_crdr_actionbonus[crdr_assessment_crdr_actionbonus["No"] = 0] = "No";
+    crdr_assessment_crdr_actionbonus[crdr_assessment_crdr_actionbonus["Yes"] = 1] = "Yes";
+})(crdr_assessment_crdr_actionbonus || (crdr_assessment_crdr_actionbonus = {}));
+var crdr_assessment_crdr_estateimpact;
+(function (crdr_assessment_crdr_estateimpact) {
+    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["None"] = 169890000] = "None";
+    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Low"] = 169890001] = "Low";
+    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Medium"] = 169890002] = "Medium";
+    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["High"] = 169890003] = "High";
+    crdr_assessment_crdr_estateimpact[crdr_assessment_crdr_estateimpact["Critical"] = 169890004] = "Critical";
+})(crdr_assessment_crdr_estateimpact || (crdr_assessment_crdr_estateimpact = {}));
+var crdr_assessment_crdr_genericimpact;
+(function (crdr_assessment_crdr_genericimpact) {
+    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["None"] = 169890000] = "None";
+    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Low"] = 169890001] = "Low";
+    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Medium"] = 169890002] = "Medium";
+    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["High"] = 169890003] = "High";
+    crdr_assessment_crdr_genericimpact[crdr_assessment_crdr_genericimpact["Critical"] = 169890004] = "Critical";
+})(crdr_assessment_crdr_genericimpact || (crdr_assessment_crdr_genericimpact = {}));
+var crdr_assessment_crdr_nature;
+(function (crdr_assessment_crdr_nature) {
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Breaking"] = 169890000] = "Breaking";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Deprecation"] = 169890001] = "Deprecation";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Behaviour change"] = 169890002] = "Behaviour change";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["New capability"] = 169890003] = "New capability";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Licensing"] = 169890004] = "Licensing";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Incident"] = 169890005] = "Incident";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Informational"] = 169890006] = "Informational";
+    crdr_assessment_crdr_nature[crdr_assessment_crdr_nature["Regulatory"] = 169890007] = "Regulatory";
+})(crdr_assessment_crdr_nature || (crdr_assessment_crdr_nature = {}));
+var crdr_assessment_crdr_overrideimpact;
+(function (crdr_assessment_crdr_overrideimpact) {
+    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["None"] = 169890000] = "None";
+    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Low"] = 169890001] = "Low";
+    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Medium"] = 169890002] = "Medium";
+    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["High"] = 169890003] = "High";
+    crdr_assessment_crdr_overrideimpact[crdr_assessment_crdr_overrideimpact["Critical"] = 169890004] = "Critical";
+})(crdr_assessment_crdr_overrideimpact || (crdr_assessment_crdr_overrideimpact = {}));
+var crdr_assessment_crdr_productionbonus;
+(function (crdr_assessment_crdr_productionbonus) {
+    crdr_assessment_crdr_productionbonus[crdr_assessment_crdr_productionbonus["No"] = 0] = "No";
+    crdr_assessment_crdr_productionbonus[crdr_assessment_crdr_productionbonus["Yes"] = 1] = "Yes";
+})(crdr_assessment_crdr_productionbonus || (crdr_assessment_crdr_productionbonus = {}));
+var crdr_assessment_crdr_source;
+(function (crdr_assessment_crdr_source) {
+    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Live"] = 169890000] = "Live";
+    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_assessment_crdr_source[crdr_assessment_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_assessment_crdr_source || (crdr_assessment_crdr_source = {}));
+var crdr_exposure_statecode;
+(function (crdr_exposure_statecode) {
+    crdr_exposure_statecode[crdr_exposure_statecode["Active"] = 0] = "Active";
+    crdr_exposure_statecode[crdr_exposure_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_exposure_statecode || (crdr_exposure_statecode = {}));
+var crdr_exposure_statuscode;
+(function (crdr_exposure_statuscode) {
+    crdr_exposure_statuscode[crdr_exposure_statuscode["Active"] = 1] = "Active";
+    crdr_exposure_statuscode[crdr_exposure_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_exposure_statuscode || (crdr_exposure_statuscode = {}));
+var crdr_exposure_crdr_source;
+(function (crdr_exposure_crdr_source) {
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Live"] = 169890000] = "Live";
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_exposure_crdr_source[crdr_exposure_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_exposure_crdr_source || (crdr_exposure_crdr_source = {}));
+var crdr_exposure_crdr_status;
+(function (crdr_exposure_crdr_status) {
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["New"] = 169890000] = "New";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Confirmed"] = 169890001] = "Confirmed";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Dismissed"] = 169890002] = "Dismissed";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["No longer matches"] = 169890003] = "No longer matches";
+    crdr_exposure_crdr_status[crdr_exposure_crdr_status["Microsoft system component (not rated)"] = 169890004] = "Microsoft system component (not rated)";
+})(crdr_exposure_crdr_status || (crdr_exposure_crdr_status = {}));
+var crdr_asset_statecode;
+(function (crdr_asset_statecode) {
+    crdr_asset_statecode[crdr_asset_statecode["Active"] = 0] = "Active";
+    crdr_asset_statecode[crdr_asset_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_asset_statecode || (crdr_asset_statecode = {}));
+var crdr_asset_statuscode;
+(function (crdr_asset_statuscode) {
+    crdr_asset_statuscode[crdr_asset_statuscode["Active"] = 1] = "Active";
+    crdr_asset_statuscode[crdr_asset_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_asset_statuscode || (crdr_asset_statuscode = {}));
+var crdr_asset_crdr_criticality;
+(function (crdr_asset_crdr_criticality) {
+    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["None"] = 169890000] = "None";
+    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Low"] = 169890001] = "Low";
+    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Medium"] = 169890002] = "Medium";
+    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["High"] = 169890003] = "High";
+    crdr_asset_crdr_criticality[crdr_asset_crdr_criticality["Critical"] = 169890004] = "Critical";
+})(crdr_asset_crdr_criticality || (crdr_asset_crdr_criticality = {}));
+var crdr_asset_crdr_environmenttype;
+(function (crdr_asset_crdr_environmenttype) {
+    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Production"] = 169890000] = "Production";
+    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Sandbox"] = 169890001] = "Sandbox";
+    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Developer"] = 169890002] = "Developer";
+    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Default"] = 169890003] = "Default";
+    crdr_asset_crdr_environmenttype[crdr_asset_crdr_environmenttype["Trial"] = 169890004] = "Trial";
+})(crdr_asset_crdr_environmenttype || (crdr_asset_crdr_environmenttype = {}));
+var crdr_asset_crdr_managed;
+(function (crdr_asset_crdr_managed) {
+    crdr_asset_crdr_managed[crdr_asset_crdr_managed["No"] = 0] = "No";
+    crdr_asset_crdr_managed[crdr_asset_crdr_managed["Yes"] = 1] = "Yes";
+})(crdr_asset_crdr_managed || (crdr_asset_crdr_managed = {}));
+var crdr_asset_crdr_microsoftsystem;
+(function (crdr_asset_crdr_microsoftsystem) {
+    crdr_asset_crdr_microsoftsystem[crdr_asset_crdr_microsoftsystem["No"] = 0] = "No";
+    crdr_asset_crdr_microsoftsystem[crdr_asset_crdr_microsoftsystem["Yes"] = 1] = "Yes";
+})(crdr_asset_crdr_microsoftsystem || (crdr_asset_crdr_microsoftsystem = {}));
+var crdr_asset_crdr_source;
+(function (crdr_asset_crdr_source) {
+    crdr_asset_crdr_source[crdr_asset_crdr_source["Live"] = 169890000] = "Live";
+    crdr_asset_crdr_source[crdr_asset_crdr_source["Fixture"] = 169890001] = "Fixture";
+    crdr_asset_crdr_source[crdr_asset_crdr_source["Synthetic"] = 169890002] = "Synthetic";
+})(crdr_asset_crdr_source || (crdr_asset_crdr_source = {}));
+var crdr_collectionrun_statecode;
+(function (crdr_collectionrun_statecode) {
+    crdr_collectionrun_statecode[crdr_collectionrun_statecode["Active"] = 0] = "Active";
+    crdr_collectionrun_statecode[crdr_collectionrun_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_collectionrun_statecode || (crdr_collectionrun_statecode = {}));
+var crdr_collectionrun_statuscode;
+(function (crdr_collectionrun_statuscode) {
+    crdr_collectionrun_statuscode[crdr_collectionrun_statuscode["Active"] = 1] = "Active";
+    crdr_collectionrun_statuscode[crdr_collectionrun_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_collectionrun_statuscode || (crdr_collectionrun_statuscode = {}));
+var crdr_collectionrun_crdr_accesstier;
+(function (crdr_collectionrun_crdr_accesstier) {
+    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Full"] = 169890000] = "Full";
+    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Reader"] = 169890001] = "Reader";
+    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Maker"] = 169890002] = "Maker";
+    crdr_collectionrun_crdr_accesstier[crdr_collectionrun_crdr_accesstier["Public"] = 169890003] = "Public";
+})(crdr_collectionrun_crdr_accesstier || (crdr_collectionrun_crdr_accesstier = {}));
 var crdr_solution_statecode;
 (function (crdr_solution_statecode) {
     crdr_solution_statecode[crdr_solution_statecode["Active"] = 0] = "Active";
@@ -348,6 +247,107 @@ var crdr_solutionmember_crdr_source;
     crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Fixture"] = 169890001] = "Fixture";
     crdr_solutionmember_crdr_source[crdr_solutionmember_crdr_source["Synthetic"] = 169890002] = "Synthetic";
 })(crdr_solutionmember_crdr_source || (crdr_solutionmember_crdr_source = {}));
+var crdr_signalfingerprint_statecode;
+(function (crdr_signalfingerprint_statecode) {
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_signalfingerprint_statecode[crdr_signalfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_signalfingerprint_statecode || (crdr_signalfingerprint_statecode = {}));
+var crdr_signalfingerprint_statuscode;
+(function (crdr_signalfingerprint_statuscode) {
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_signalfingerprint_statuscode[crdr_signalfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_signalfingerprint_statuscode || (crdr_signalfingerprint_statuscode = {}));
+var crdr_signalfingerprint_crdr_extractedby;
+(function (crdr_signalfingerprint_crdr_extractedby) {
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Rule"] = 169890000] = "Rule";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["LLM"] = 169890001] = "LLM";
+    crdr_signalfingerprint_crdr_extractedby[crdr_signalfingerprint_crdr_extractedby["Manual"] = 169890002] = "Manual";
+})(crdr_signalfingerprint_crdr_extractedby || (crdr_signalfingerprint_crdr_extractedby = {}));
+var crdr_signalfingerprint_crdr_facet;
+(function (crdr_signalfingerprint_crdr_facet) {
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_signalfingerprint_crdr_facet[crdr_signalfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_signalfingerprint_crdr_facet || (crdr_signalfingerprint_crdr_facet = {}));
+var crdr_signalfingerprint_crdr_status;
+(function (crdr_signalfingerprint_crdr_status) {
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Accepted"] = 169890000] = "Accepted";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Review"] = 169890001] = "Review";
+    crdr_signalfingerprint_crdr_status[crdr_signalfingerprint_crdr_status["Rejected"] = 169890002] = "Rejected";
+})(crdr_signalfingerprint_crdr_status || (crdr_signalfingerprint_crdr_status = {}));
+var crdr_config_statecode;
+(function (crdr_config_statecode) {
+    crdr_config_statecode[crdr_config_statecode["Active"] = 0] = "Active";
+    crdr_config_statecode[crdr_config_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_config_statecode || (crdr_config_statecode = {}));
+var crdr_config_statuscode;
+(function (crdr_config_statuscode) {
+    crdr_config_statuscode[crdr_config_statuscode["Active"] = 1] = "Active";
+    crdr_config_statuscode[crdr_config_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_config_statuscode || (crdr_config_statuscode = {}));
+var crdr_assetfingerprint_statecode;
+(function (crdr_assetfingerprint_statecode) {
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Active"] = 0] = "Active";
+    crdr_assetfingerprint_statecode[crdr_assetfingerprint_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_assetfingerprint_statecode || (crdr_assetfingerprint_statecode = {}));
+var crdr_assetfingerprint_statuscode;
+(function (crdr_assetfingerprint_statuscode) {
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Active"] = 1] = "Active";
+    crdr_assetfingerprint_statuscode[crdr_assetfingerprint_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_assetfingerprint_statuscode || (crdr_assetfingerprint_statuscode = {}));
+var crdr_assetfingerprint_crdr_facet;
+(function (crdr_assetfingerprint_crdr_facet) {
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Product"] = 169890000] = "Product";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Resource type"] = 169890001] = "Resource type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Connector"] = 169890002] = "Connector";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Capability"] = 169890003] = "Capability";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Auth mode"] = 169890004] = "Auth mode";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Harness"] = 169890005] = "Harness";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Setting"] = 169890006] = "Setting";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Environment type"] = 169890007] = "Environment type";
+    crdr_assetfingerprint_crdr_facet[crdr_assetfingerprint_crdr_facet["Model"] = 169890008] = "Model";
+})(crdr_assetfingerprint_crdr_facet || (crdr_assetfingerprint_crdr_facet = {}));
+var crdr_feed_statecode;
+(function (crdr_feed_statecode) {
+    crdr_feed_statecode[crdr_feed_statecode["Active"] = 0] = "Active";
+    crdr_feed_statecode[crdr_feed_statecode["Inactive"] = 1] = "Inactive";
+})(crdr_feed_statecode || (crdr_feed_statecode = {}));
+var crdr_feed_statuscode;
+(function (crdr_feed_statuscode) {
+    crdr_feed_statuscode[crdr_feed_statuscode["Active"] = 1] = "Active";
+    crdr_feed_statuscode[crdr_feed_statuscode["Inactive"] = 2] = "Inactive";
+})(crdr_feed_statuscode || (crdr_feed_statuscode = {}));
+var crdr_feed_crdr_active;
+(function (crdr_feed_crdr_active) {
+    crdr_feed_crdr_active[crdr_feed_crdr_active["No"] = 0] = "No";
+    crdr_feed_crdr_active[crdr_feed_crdr_active["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_active || (crdr_feed_crdr_active = {}));
+var crdr_feed_crdr_horizonrule;
+(function (crdr_feed_crdr_horizonrule) {
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Lifecycle"] = 169890000] = "Lifecycle";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Released"] = 169890001] = "Released";
+    crdr_feed_crdr_horizonrule[crdr_feed_crdr_horizonrule["Published"] = 169890002] = "Published";
+})(crdr_feed_crdr_horizonrule || (crdr_feed_crdr_horizonrule = {}));
+var crdr_feed_crdr_kind;
+(function (crdr_feed_crdr_kind) {
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page tables"] = 169890000] = "Learn page tables";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Learn page sections"] = 169890001] = "Learn page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["RSS"] = 169890002] = "RSS";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["Web page sections"] = 169890003] = "Web page sections";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["PDF change log"] = 169890004] = "PDF change log";
+    crdr_feed_crdr_kind[crdr_feed_crdr_kind["JSON (API or SPARQL)"] = 169890005] = "JSON (API or SPARQL)";
+})(crdr_feed_crdr_kind || (crdr_feed_crdr_kind = {}));
+var crdr_feed_crdr_unrated;
+(function (crdr_feed_crdr_unrated) {
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["No"] = 0] = "No";
+    crdr_feed_crdr_unrated[crdr_feed_crdr_unrated["Yes"] = 1] = "Yes";
+})(crdr_feed_crdr_unrated || (crdr_feed_crdr_unrated = {}));
 
 // --- END GENERATED RUNTIME TYPES ---
 
@@ -413,9 +413,18 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import * as React from 'react';
 import { makeStyles, tokens, Badge, Button, Card, Caption1, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Label, Link, MessageBar, MessageBarActions, MessageBarBody, Select, Spinner, Subtitle2, Switch, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Text, Title2, ToggleButton, } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, ChevronDownRegular, ChevronRightRegular, DismissRegular, EyeRegular, ListRegular, OpenRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ChevronDownRegular, ChevronRightRegular, DismissRegular, WarningRegular } from '@fluentui/react-icons';
 var DAY_MS = 86400000;
 var HIGH_IMPACTS = ['high', 'critical'];
 var RETIRING_NATURES = ['deprecation', 'breaking'];
@@ -585,13 +594,29 @@ function inRegulatoryTimeFrame(keyDate, todayMs, timeFrame) {
         return d < 0;
     return d >= 0 && d <= REG_TIME_FRAME_DAYS[timeFrame];
 }
+// Sector filter on the Regulatory change section (Simon, 2026-12-02): a signal tagged with the sector (register codes,
+// comma-separated), or with no sector at all (a horizontal row, or a feed item), which applies to every sector.
+// '' filters nothing.
+function inRegulatorySector(sectors, sector) {
+    if (!sector)
+        return true;
+    var codes = String(sectors || '').split(',').map(function (c) { return c.trim(); }).filter(function (c) { return !!c; });
+    return codes.length === 0 || codes.indexOf(sector) >= 0;
+}
+// A register sector code as a label: 'life-sciences' reads 'Life sciences'. Made from the code, so a new sector needs
+// no change here.
+function sectorLabel(code) {
+    var s = String(code || '').trim().replace(/-/g, ' ');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
 // The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
-// jurisdiction when given ('' = all), and the time frame when given ('' = any date); newest key date first, then
-// title, no date last.
-function getRegulatoryItems(signals, todayMs, showOlder, jurisdiction, timeFrame) {
+// jurisdiction when given ('' = all), the time frame when given ('' = any date) and the sector when given ('' = all);
+// newest key date first, then title, no date last.
+function getRegulatoryItems(signals, todayMs, showOlder, jurisdiction, timeFrame, sector) {
     if (timeFrame === void 0) { timeFrame = ''; }
+    if (sector === void 0) { sector = ''; }
     return signals
-        .filter(function (s) { return isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame); })
+        .filter(function (s) { return isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame) && inRegulatorySector(s.sectors, sector); })
         .sort(function (a, b) {
         var da = toUtcDayMs(a.keyDate);
         var db = toUtcDayMs(b.keyDate);
@@ -683,6 +708,219 @@ function getRelatedSignals(solutionAssets, assetFingerprints, signalFingerprints
         (links[f.signal] = links[f.signal] || {})[k.replace('|', ': ')] = true;
     });
     return Object.keys(links).sort().map(function (s) { return ({ signal: s, links: Object.keys(links[s]).sort() }); });
+}
+var OUTCOME_IDS = ['run', 'obl', 'val', 'cap', 'ado', 'est'];
+var PLACE_ORDER = ['est', 'run', 'obl', 'cap', 'ado', 'val'];
+var OUTCOME_SPANS = { now: 14, '90': 90, '12': 365 };
+var PERSONAS = {
+    admin: { lead: ['run'], part: ['obl', 'est'], lands: 'run', time: 'now', costFirst: false },
+    coe: { lead: ['val', 'cap', 'ado'], part: ['run', 'est'], lands: 'home', time: '90', costFirst: false },
+    gov: { lead: ['obl'], part: ['run'], lands: 'obl', time: '90', costFirst: false },
+    arch: { lead: ['cap', 'est'], part: ['obl', 'val'], lands: 'home', time: '12', costFirst: false },
+    spon: { lead: ['val', 'ado'], part: ['cap'], lands: 'val', time: '12', costFirst: false },
+    fin: { lead: ['val'], part: ['cap', 'est'], lands: 'val', time: '12', costFirst: true },
+};
+function isIncidentSignal(s) {
+    return s.nature === 'incident' || s.theme === 'Service incidents';
+}
+// One cell: alternatives separated by |; a leading ! means none of them. Exact, or a case-insensitive substring.
+function testRuleCell(cell, value, substring) {
+    var c = String(cell || '').trim();
+    if (!c)
+        return true;
+    var negate = c.charAt(0) === '!';
+    var alts = c.replace(/^!+/, '').split('|').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+    var v = String(value == null ? '' : value);
+    var hit = alts.some(function (a) { return (substring ? v.toLowerCase().indexOf(a.toLowerCase()) >= 0 : v === a); });
+    return negate ? !hit : hit;
+}
+function testRuleFlag(flag, s) {
+    switch (String(flag || '').trim()) {
+        case '': return true;
+        case 'incident': return isIncidentSignal(s);
+        case 'action': return !!s.actionRequired;
+        case 'exposure': return (s.liveExposures || 0) > 0;
+        default: return false;
+    }
+}
+function testRuleRow(r, s) {
+    return testRuleCell(r.theme, s.theme, false) && testRuleCell(r.nature, s.nature, false) && testRuleCell(r.impacttype, s.impactType, false)
+        && testRuleCell(r.audience, s.audience, true) && testRuleFlag(r.flag, s);
+}
+function getCapabilityNeeds(s, map) {
+    var seen = [];
+    map.forEach(function (r) { if (seen.indexOf(r.capability) < 0 && testRuleRow(r, s))
+        seen.push(r.capability); });
+    return seen;
+}
+function getSignalOutcomes(s, rules, map) {
+    return OUTCOME_IDS.filter(function (o) { return (o === 'cap' ? getCapabilityNeeds(s, map).length > 0
+        : rules.some(function (r) { return r.outcome === o && r.use === 'both' && testRuleRow(r, s); })); }).sort();
+}
+function getOverviewSector(s, rules) {
+    var _loop_1 = function (o) {
+        if (rules.some(function (r) { return r.outcome === o && testRuleRow(r, s); }))
+            return { value: o };
+    };
+    for (var _i = 0, PLACE_ORDER_1 = PLACE_ORDER; _i < PLACE_ORDER_1.length; _i++) {
+        var o = PLACE_ORDER_1[_i];
+        var state_1 = _loop_1(o);
+        if (typeof state_1 === "object")
+            return state_1.value;
+    }
+    return null;
+}
+function getSignalForce(s) {
+    var n = s.nature || '', it = s.impactType || '';
+    if (it === 'risk' || s.actionRequired || ['breaking', 'deprecation', 'incident', 'regulatory', 'licensing'].indexOf(n) >= 0)
+        return 'push';
+    if (it === 'opportunity' || it === 'risk_and_opportunity' || n === 'new_capability')
+        return 'pull';
+    return 'push';
+}
+function getRiskArea(s) {
+    var aud = s.audience || '', theme = s.theme || '', title = s.title || '', prod = s.products || '';
+    if (/security/i.test(aud))
+        return 'Security';
+    if (/privacy|compliance|data protection/i.test(aud) || /\b(data|privacy|retention|residency)\b/i.test(title))
+        return 'Data and privacy';
+    if (/AI models|Agents|Copilot/.test(theme) || /Copilot|AI Builder/.test(prod))
+        return 'AI';
+    if (theme === 'Governance and controls')
+        return 'Governance controls';
+    return 'Other';
+}
+function getAudienceGroup(s) {
+    var aud = s.audience || '', theme = s.theme || '';
+    if (/end users/i.test(aud) || theme === 'Copilot for end users')
+        return 'End users';
+    if (/maker|builder/i.test(aud) || theme === 'Maker experience')
+        return 'Makers';
+    return 'Admins and others';
+}
+function inOutcomeWindow(s, range, todayMs) {
+    var day = toUtcDayMs(s.keyDate);
+    if (day === null)
+        return false;
+    var n = Math.round((day - todayMs) / DAY_MS);
+    if (isIncidentSignal(s))
+        return n >= -14;
+    return n >= 0 && n <= (OUTCOME_SPANS[range] || 0);
+}
+// Monday to Friday after the given day, up to and including today.
+function getWorkingDays(fromMs, todayMs) {
+    var n = 0;
+    for (var d = fromMs + DAY_MS; d <= todayMs; d += DAY_MS) {
+        var w = new Date(d).getUTCDay();
+        if (w !== 0 && w !== 6)
+            n++;
+    }
+    return n;
+}
+function getTriageStatus(exposures, targets, todayMs) {
+    var open = exposures.filter(function (e) { return e.status === 'new' && e.source === 'live'; });
+    var oldest = function (set) {
+        var days = set.map(function (e) { return toUtcDayMs(e.createdOn); }).filter(function (d) { return d !== null; }).sort(function (a, b) { return a - b; });
+        return days.length ? getWorkingDays(days[0], todayMs) : null;
+    };
+    var all = oldest(open), crit = oldest(open.filter(function (e) { return e.rating === 'critical'; }));
+    return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical };
+}
+function getKeepRunningItems(signals, todayMs) {
+    return {
+        actionDue: signals.filter(function (s) { return s.actionRequired && !isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs); }),
+        incidents: signals.filter(function (s) { return isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs); }),
+    };
+}
+function getPersonaDefaults(persona) {
+    var p = (persona && PERSONAS[persona]) || PERSONAS.admin;
+    var rest = OUTCOME_IDS.filter(function (o) { return p.lead.indexOf(o) < 0 && p.part.indexOf(o) < 0; });
+    return { lead: p.lead, part: p.part, lands: p.lands, time: p.time, rail: p.lead.concat(p.part, rest), costFirst: p.costFirst };
+}
+// The rules back from crdr_config: sorted by id; other settings ignored; a broken row skipped and reported.
+function outcomeConfigFromRows(rows) {
+    var shapes = {
+        'outcome_rule.': { fields: ['outcome', 'use', 'theme', 'nature', 'impacttype', 'audience', 'flag'], required: ['outcome', 'use'] },
+        'capability_map.': { fields: ['capability', 'kind', 'theme', 'nature', 'audience', 'module'], required: ['capability', 'kind'] },
+    };
+    var rules = [], map = [], problems = [];
+    rows.slice().sort(function (a, b) { return (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); }).forEach(function (r) {
+        var prefix = Object.keys(shapes).filter(function (p) { return r.key.indexOf(p) === 0; })[0];
+        if (!prefix)
+            return;
+        var v = null;
+        try {
+            var parsed = JSON.parse(r.value || '');
+            v = parsed && typeof parsed === 'object' ? parsed : null;
+        }
+        catch (_e) {
+            v = null;
+        }
+        if (!v || shapes[prefix].required.some(function (f) { return !String(v[f] == null ? '' : v[f]).trim(); })) {
+            problems.push({ key: r.key, problem: 'not a valid rule' });
+            return;
+        }
+        var o = { id: r.key.substring(prefix.length) };
+        shapes[prefix].fields.forEach(function (f) { o[f] = String(v[f] == null ? '' : v[f]); });
+        o.description = String(r.description || '');
+        if (prefix === 'outcome_rule.')
+            rules.push(o);
+        else
+            map.push(o);
+    });
+    return { rules: rules, map: map, problems: problems };
+}
+// Chart + agenda (ADR 0029 M3): Now and 90 days in weeks, 12 months in months, from today's bin to the bin of the range's
+// last day (getTimelineBin, cases bins in tests/radar/radar.json). An item dated before today goes in the first bin.
+function getAgendaBins(range, todayMs) {
+    var g = range === '12' ? 'month' : 'week';
+    var first = getTimelineBin(todayMs, g), last = getTimelineBin(todayMs + (OUTCOME_SPANS[range] || 0) * DAY_MS, g);
+    var bins = [];
+    for (var b = first; b <= last;) {
+        bins.push(b);
+        var d = new Date(b);
+        b = g === 'month' ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) : b + 7 * DAY_MS;
+    }
+    return { granularity: g, bins: bins };
+}
+function getAgendaItemBin(keyDayMs, range, todayMs) {
+    var g = range === '12' ? 'month' : 'week';
+    var first = getTimelineBin(todayMs, g), b = getTimelineBin(keyDayMs, g);
+    return b < first ? first : b;
+}
+// triage_target_days (default 2) and triage_target_days_critical (default 1): a whole number, 0 or more.
+function getTriageTargets(config) {
+    var read = function (name, def) { var s = String(config[name] == null ? '' : config[name]).trim(); return /^\d+$/.test(s) ? parseInt(s, 10) : def; };
+    return { days: read('triage_target_days', 2), critical: read('triage_target_days_critical', 1) };
+}
+// The same document from a feed and from the EYW register (ADR 0029 M2, backlog B4): mirrors engine Get-SameDocument.
+function celexOf(url) {
+    var m = /CELEX(?::|%3A)([0-9A-Z()]+)/i.exec(String(url || ''));
+    return m ? m[1].toUpperCase() : null;
+}
+function getSameDocument(signals) {
+    var docs = {};
+    signals.forEach(function (s) {
+        if (s.id.indexOf('REG-') !== 0 || !/-DOC$/.test(s.id))
+            return;
+        var c = celexOf(s.url);
+        if (c)
+            (docs[c] = docs[c] || []).push(s.id);
+    });
+    var out = {};
+    var add = function (a, b) { var l = (out[a] = out[a] || []); if (l.indexOf(b) < 0)
+        l.push(b); l.sort(); };
+    signals.forEach(function (s) {
+        if (s.id.indexOf('REG-') === 0)
+            return;
+        var c = celexOf(s.url);
+        if (!c || !docs[c])
+            return;
+        docs[c].forEach(function (r) { add(s.id, r); add(r, s.id); });
+    });
+    var sorted = {};
+    Object.keys(out).sort().forEach(function (k) { sorted[k] = out[k]; });
+    return sorted;
 }
 var PAGE_NAME = 'Radar';
 var ERROR_COPY = {
@@ -1090,9 +1328,9 @@ function openSignalForm(id, onError) {
 // ---------------------------------------------------------------------------------------------
 // Data loading: one cached bundle, de-duplicated across the host double-mount (data-caching.md).
 var winAny = window;
-// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) and feeds with signal jurisdiction (v6, ADR 0028); a bundle cached by an earlier version must not be reused.
-var CACHE_KEY = '__ppRadarHome_bundleCache_v6';
-var INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v6';
+// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) feeds with signal jurisdiction (v6, ADR 0028) and signal sectors (v7) and the outcome rules with exposure dates (v8, release plan 0.5.0); a bundle cached by an earlier version must not be reused.
+var CACHE_KEY = '__ppRadarHome_bundleCache_v8';
+var INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v8';
 function readAllRows(first) {
     return __awaiter(this, void 0, void 0, function () {
         var page, rows;
@@ -1116,7 +1354,7 @@ function readAllRows(first) {
 }
 function loadBundle(dataApi) {
     return __awaiter(this, void 0, void 0, function () {
-        var results, operations, firstFailure, signals, assessments, exposures, demo, runs, solutions, members, signalFps, demoRows, assetFps, feeds, demoData, demoConfigId, assetIds, assets, i, chunk, page, reason_1;
+        var results, operations, firstFailure, signals, assessments, exposures, demo, runs, solutions, members, signalFps, demoRows, assetFps, feeds, outcomeConfig, demoData, demoConfigId, assetIds, assets, i, chunk, page, reason_1;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0: return [4 /*yield*/, Promise.allSettled([
@@ -1125,7 +1363,7 @@ function loadBundle(dataApi) {
                             select: [
                                 'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate',
                                 'crdr_datelabel', 'crdr_actionrequired', 'crdr_url', 'crdr_genericimpact', 'crdr_nature', 'crdr_impacttype', 'crdr_risk',
-                                'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', '_crdr_feed_value',
+                                'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', 'crdr_sectors', '_crdr_feed_value',
                             ],
                             filter: 'statecode eq 0',
                             pageSize: 500,
@@ -1139,7 +1377,7 @@ function loadBundle(dataApi) {
                             .then(function (t) { return readAllRows(t); }),
                         dataApi
                             .queryTable('crdr_exposure', {
-                            select: ['crdr_exposureid', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status'],
+                            select: ['crdr_exposureid', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status', 'createdon'],
                             filter: 'crdr_status eq 169890000 or crdr_status eq 169890001',
                             pageSize: 500,
                         })
@@ -1164,10 +1402,17 @@ function loadBundle(dataApi) {
                             .queryTable('crdr_assetfingerprint', { select: ['crdr_assetfingerprintid', '_crdr_asset_value', 'crdr_facet', 'crdr_value'], filter: RELATED_FACET_FILTER, pageSize: 500 })
                             .then(function (t) { return readAllRows(t); }),
                         dataApi.queryTable('crdr_feed', { select: ['crdr_feedid', 'crdr_name', 'crdr_profile'], pageSize: 500 }).then(function (t) { return readAllRows(t); }),
+                        dataApi
+                            .queryTable('crdr_config', {
+                            select: ['crdr_configid', 'crdr_key', 'crdr_value', 'crdr_description'],
+                            filter: "startswith(crdr_key,'outcome_rule.') or startswith(crdr_key,'capability_map.') or startswith(crdr_key,'triage_target')",
+                            pageSize: 500,
+                        })
+                            .then(function (t) { return readAllRows(t); }),
                     ])];
                 case 1:
                     results = _a.sent();
-                    operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds'];
+                    operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds', 'loadOutcomeRules'];
                     firstFailure = null;
                     results.forEach(function (r, i) {
                         if (r.status === 'rejected' && !firstFailure)
@@ -1186,6 +1431,7 @@ function loadBundle(dataApi) {
                     demoRows = results[8].value.rows;
                     assetFps = results[9].value;
                     feeds = results[10].value;
+                    outcomeConfig = results[11].value;
                     demoData = demoRows.length > 0 ? textOf(demoRows[0].crdr_value) : null;
                     demoConfigId = demoRows.length > 0 ? textOf(demoRows[0].crdr_configid) || null : null;
                     assetIds = Array.from(new Set(exposures.map(function (e) { return lookupId(e, '_crdr_asset_value', 'crdr_asset'); }).filter(function (id) { return !!id; })));
@@ -1215,7 +1461,7 @@ function loadBundle(dataApi) {
                 case 7:
                     i += 15;
                     return [3 /*break*/, 2];
-                case 8: return [2 /*return*/, { signals: signals, assessments: assessments, exposures: exposures, assets: assets, hasDemoData: demo.rows.length > 0, runs: runs, solutions: solutions, members: members, signalFps: signalFps, assetFps: assetFps, demoData: demoData, demoConfigId: demoConfigId, feeds: feeds }];
+                case 8: return [2 /*return*/, { signals: signals, assessments: assessments, exposures: exposures, assets: assets, hasDemoData: demo.rows.length > 0, runs: runs, solutions: solutions, members: members, signalFps: signalFps, assetFps: assetFps, demoData: demoData, demoConfigId: demoConfigId, feeds: feeds, outcomeConfig: outcomeConfig }];
             }
         });
     });
@@ -1526,6 +1772,704 @@ function Section(props) {
             props.collapsed ? (props.summary ? React.createElement(Caption1, { className: styles.muted }, props.summary) : null) : props.actions),
         !props.collapsed && React.createElement("div", { id: bodyId, className: styles.sectionBody }, props.children)));
 }
+// ---------------------------------------------------------------------------------------------
+// Outcome views (ADR 0031, release plan 0.5.0): the rail, Viewing as, the time control, the Overview radar and Home.
+// The outcome pages themselves follow in step 3c; until then an outcome shows the sections below.
+var OUTCOME_INFO = {
+    run: { name: 'Keep running and safe', short: 'Keep running', question: 'What will break or weaken what we run, and have we dealt with it?' },
+    obl: { name: 'Stay within our obligations', short: 'Obligations', question: 'What changes our security, privacy or AI risk, or our obligations, and can we show we responded?' },
+    val: { name: 'Capture value', short: 'Value', question: 'What opportunities are coming, and what might change our costs?' },
+    cap: { name: 'Build the capabilities we need', short: 'Capability', question: 'What capabilities should we build, to benefit from what’s coming or to cope with it?' },
+    ado: { name: 'Adoption and enablement', short: 'Adoption', question: 'Which new capabilities reach our people, and are they ready to use them?' },
+    est: { name: 'Shape the estate', short: 'Estate', question: 'What in our estate is on a retirement path, or about to break?' },
+};
+var PERSONA_NAMES = { admin: 'Platform Admin', coe: 'CoE Lead', gov: 'Governance and compliance', arch: 'Architect', spon: 'Business sponsor', fin: 'FinOps' };
+var TIME_RANGES = [{ key: 'now', label: 'Now' }, { key: '90', label: '90 days' }, { key: '12', label: '12 months' }];
+var PERSONA_STORE = 'crdr.radarHome.persona';
+var EXPOSURE_NEW = 169890000;
+function readPersona() {
+    try {
+        var v = window.localStorage.getItem(PERSONA_STORE);
+        return v && PERSONAS[v] ? v : 'admin';
+    }
+    catch (_e) {
+        return 'admin';
+    }
+}
+function writePersona(value) {
+    try {
+        window.localStorage.setItem(PERSONA_STORE, value);
+    }
+    catch (_e) { /* storage unavailable: the choice lasts this visit only */ }
+}
+// Keep running's "Needs you": incidents, then action items, then changes with exposures to review (whatever their date),
+// by rating and date.
+var RATING_RANK = { critical: 0, high: 1, medium: 2, low: 3, none: 4, unrated: 5 };
+function outcomeNeeds(m, range, todayMs) {
+    var day = function (s) { return toUtcDayMs(s.keyDate) || 0; };
+    return m.items.filter(function (s) { return s.newExposures > 0 || (inOutcomeWindow(s, range, todayMs) && (isIncidentSignal(s) || !!s.actionRequired)); })
+        .sort(function (a, b) {
+        var _a, _b;
+        return Number(isIncidentSignal(b)) - Number(isIncidentSignal(a)) || Number(!!b.actionRequired) - Number(!!a.actionRequired)
+            || Number(b.newExposures > 0) - Number(a.newExposures > 0) || ((_a = RATING_RANK[a.item.impact.impact]) !== null && _a !== void 0 ? _a : 9) - ((_b = RATING_RANK[b.item.impact.impact]) !== null && _b !== void 0 ? _b : 9) || day(a) - day(b);
+    });
+}
+function outcomeNumbers(o, m, range, todayMs) {
+    var inRange = m.items.filter(function (s) { return s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs); });
+    var soon = function (a, b) { return (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0); };
+    if (o === 'run') {
+        var kr = getKeepRunningItems(m.items, todayMs);
+        var needs = outcomeNeeds(m, range, todayMs);
+        return { nums: [[m.triage.toReview, 'to review'], [kr.actionDue.length, 'action in 14 days'], [kr.incidents.length, 'incidents']], top: needs.slice(0, 3) };
+    }
+    if (o === 'obl') {
+        var reg = inRange.filter(function (s) { return s.nature === 'regulatory'; });
+        return { nums: [[inRange.length - reg.length, 'risk posture changes'], [reg.length, 'regulatory, for awareness']], top: inRange.filter(function (s) { return s.nature !== 'regulatory'; }).sort(soon).slice(0, 3) };
+    }
+    if (o === 'val') {
+        var opp = inRange.filter(function (s) { return s.nature === 'new_capability'; }), cost = inRange.filter(function (s) { return s.nature === 'licensing' || s.theme === 'Copilot Credits and consumption'; });
+        return { nums: [[opp.length, 'opportunities'], [cost.length, 'cost changes']], top: opp.sort(soon).slice(0, 3) };
+    }
+    if (o === 'cap') {
+        var needs_1 = {};
+        inRange.forEach(function (s) { return getCapabilityNeeds(s, m.map).forEach(function (c) { needs_1[c] = (needs_1[c] || 0) + 1; }); });
+        return { nums: [[Object.keys(needs_1).length, 'capability needs'], [inRange.length, 'changes behind them']], top: inRange.sort(soon).slice(0, 3) };
+    }
+    if (o === 'ado') {
+        return { nums: [[inRange.length, 'reaching people'], [inRange.filter(function (s) { return getAudienceGroup(s) === 'End users'; }).length, 'for end users']], top: inRange.sort(soon).slice(0, 3) };
+    }
+    var debt = m.items.filter(function (s) { return s.outcomes.indexOf('est') >= 0 && s.openExposures > 0; });
+    return { nums: [[debt.reduce(function (a, s) { return a + s.openExposures; }, 0), 'exposures on a retirement path'], [inRange.length, 'breaking or retiring']], top: inRange.sort(soon).slice(0, 3) };
+}
+var useOutcomeStyles = makeStyles({
+    shell: { display: 'grid', gridTemplateColumns: 'minmax(0, 210px) minmax(0, 1fr)', gap: tokens.spacingHorizontalL, alignItems: 'start', '@media (max-width: 760px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+    rail: { display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2 },
+    railHead: { paddingTop: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, fontSize: tokens.fontSizeBase100, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.colorNeutralForeground3 },
+    railItem: {
+        display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '1px', textAlign: 'left', cursor: 'pointer',
+        paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM,
+        borderTopWidth: '0', borderRightWidth: '0', borderBottomWidth: '0', borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: 'transparent',
+        backgroundColor: 'transparent', color: tokens.colorNeutralForeground1, fontFamily: tokens.fontFamilyBase, fontSize: tokens.fontSizeBase300,
+        ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+        ':focus-visible': { outlineWidth: '2px', outlineStyle: 'solid', outlineColor: tokens.colorStrokeFocus2 },
+    },
+    railItemOn: { backgroundColor: tokens.colorBrandBackground2, borderLeftColor: tokens.colorBrandStroke1 },
+    railName: { fontWeight: tokens.fontWeightSemibold },
+    railRole: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3 },
+    railLead: { fontSize: tokens.fontSizeBase100, color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold },
+    main: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, minWidth: '0' },
+    topBar: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: tokens.spacingHorizontalL },
+    field: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+    head: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
+    question: { color: tokens.colorNeutralForeground2, maxWidth: '80ch' },
+    chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, alignItems: 'center', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+    overview: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: tokens.spacingHorizontalL, alignItems: 'start' },
+    radarSvg: { width: '100%', maxWidth: '640px', height: 'auto', display: 'block', marginLeft: 'auto', marginRight: 'auto' },
+    legend: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, color: tokens.colorNeutralForeground2, fontSize: tokens.fontSizeBase200, alignItems: 'center' },
+    swatch: { display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', marginRight: tokens.spacingHorizontalXS },
+    steps: { margin: '0', paddingLeft: tokens.spacingHorizontalL, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+    num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+    home: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: tokens.spacingHorizontalM },
+    card: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+    cardLead: { borderTopWidth: '3px', borderTopStyle: 'solid', borderTopColor: tokens.colorBrandStroke1 },
+    nums: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXL },
+    numBlock: { display: 'flex', flexDirection: 'column' },
+    big: { fontSize: tokens.fontSizeHero700, lineHeight: tokens.lineHeightHero700, fontWeight: tokens.fontWeightSemibold, fontVariantNumeric: 'tabular-nums' },
+    topLink: { display: 'inline', textAlign: 'left' },
+    top: { margin: '0', paddingLeft: tokens.spacingHorizontalL, display: 'flex', flexDirection: 'column', gap: '2px', color: tokens.colorNeutralForeground2, fontSize: tokens.fontSizeBase200 },
+});
+function OutcomeRail(props) {
+    var o = useOutcomeStyles();
+    var d = getPersonaDefaults(props.persona);
+    var item = function (key, name, roleText, lead) { return (React.createElement("button", { key: key, type: "button", className: o.railItem + (props.view === key ? ' ' + o.railItemOn : ''), "aria-current": props.view === key ? 'page' : undefined, onClick: function () { return props.onView(key); } },
+        React.createElement("span", { className: o.railName }, name),
+        roleText && React.createElement("span", { className: lead ? o.railLead : o.railRole }, roleText))); };
+    return (React.createElement("nav", { "aria-label": "Outcomes", className: o.rail },
+        item('overview', 'Overview', 'the whole picture', false),
+        item('home', 'Home', 'for ' + PERSONA_NAMES[props.persona], false),
+        React.createElement("span", { className: o.railHead },
+            "Outcomes, ordered for ",
+            PERSONA_NAMES[props.persona]),
+        d.rail.map(function (id) {
+            var lead = d.lead.indexOf(id) >= 0, part = d.part.indexOf(id) >= 0;
+            return item(id, OUTCOME_INFO[id].short, lead ? 'you lead' : part ? 'you take part' : '', lead);
+        })));
+}
+function OutcomeHead(props) {
+    var o = useOutcomeStyles();
+    var leads = Object.keys(PERSONAS).filter(function (p) { return PERSONAS[p].lead.indexOf(props.id) >= 0; });
+    var parts = Object.keys(PERSONAS).filter(function (p) { return PERSONAS[p].part.indexOf(props.id) >= 0; });
+    return (React.createElement("div", { className: o.head },
+        React.createElement(Title2, { as: "h2" }, OUTCOME_INFO[props.id].name),
+        React.createElement(Text, { className: o.question }, OUTCOME_INFO[props.id].question),
+        React.createElement("div", { className: o.chips },
+            React.createElement("span", null, "Led by"),
+            leads.map(function (p) { return React.createElement(Badge, { key: p, appearance: "tint", color: "brand" }, PERSONA_NAMES[p]); }),
+            parts.length > 0 && React.createElement("span", null, "with"),
+            parts.map(function (p) { return React.createElement(Badge, { key: p, appearance: "outline", color: "informative" }, PERSONA_NAMES[p]); }))));
+}
+var RADAR_SECTORS = ['run', 'obl', 'est', 'cap', 'ado', 'val'];
+function OverviewView(props) {
+    var o = useOutcomeStyles();
+    var d = getPersonaDefaults(props.persona);
+    var role = function (id) { return (d.lead.indexOf(id) >= 0 ? 'lead' : d.part.indexOf(id) >= 0 ? 'part' : ''); };
+    var all = props.model.items.filter(function (s) { return inOutcomeWindow(s, '12', props.todayMs); });
+    var buckets = {};
+    RADAR_SECTORS.forEach(function (id) { buckets[id] = []; });
+    all.forEach(function (s) { if (s.sector)
+        buckets[s.sector].push(s); });
+    var R = [0, 70, 135, 195], cx = 320, cy = 240;
+    var ringOf = function (n) { return (n <= 14 ? 0 : n <= 90 ? 1 : 2); };
+    var rad = function (n) { var r = ringOf(n), lo = [0, 14, 90][r], hi = [14, 90, 365][r]; return R[r] + 14 + (R[r + 1] - R[r] - 22) * Math.min(1, (n - lo) / (hi - lo)); };
+    var pt = function (a, r) { return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    var angA = function (i) { return -Math.PI / 2 + (i * Math.PI) / 3; };
+    var hash = function (s) { var x = 0; for (var k = 0; k < s.length; k++)
+        x = (x * 31 + s.charCodeAt(k)) % 9973; return x / 9973; };
+    var days = function (s) { return Math.max(0, Math.round(((toUtcDayMs(s.keyDate) || props.todayMs) - props.todayMs) / DAY_MS)); };
+    var colour = function (f) { return (f === 'push' ? tokens.colorPaletteDarkOrangeBorderActive : tokens.colorPaletteBlueBorderActive); };
+    var rows = RADAR_SECTORS.map(function (id) {
+        var its = buckets[id], push = its.filter(function (s) { return s.force === 'push'; }).length;
+        return { id: id, push: push, pull: its.length - push, now: its.filter(function (s) { return days(s) <= 14; }).length, any: all.filter(function (s) { return s.outcomes.indexOf(id) >= 0; }).length };
+    });
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: o.head },
+            React.createElement(Title2, { as: "h2" }, "Overview: the forces on your platform"),
+            React.createElement(Text, { className: o.question }, "Everything keyed in the next 12 months, by the outcome it affects and how soon. The nearer the centre, the sooner. Orange pushes on you (a risk or a must-do); blue pulls you forward (an opportunity). Each change sits in one sector: the first outcome its rules match, in the order Estate, Keep running, Obligations, Capability, Adoption, Value.")),
+        React.createElement("div", { className: o.overview },
+            React.createElement(Card, null,
+                React.createElement("svg", { className: o.radarSvg, viewBox: "0 0 640 480", role: "img", "aria-label": 'Forcefield radar: six outcomes as sectors, time as rings from now at the centre to 12 months at the edge, ' + all.length + ' changes. The table beside it gives the same numbers.' },
+                    RADAR_SECTORS.map(function (id, i) {
+                        var _a = pt(angA(i), R[3]), x0 = _a[0], y0 = _a[1], _b = pt(angA(i + 1), R[3]), x1 = _b[0], y1 = _b[1], r = role(id);
+                        return (React.createElement("path", { key: 's' + id, d: 'M' + cx + ',' + cy + ' L' + x0 + ',' + y0 + ' A' + R[3] + ',' + R[3] + ' 0 0 1 ' + x1 + ',' + y1 + ' Z', fill: r === 'lead' ? tokens.colorBrandBackground2 : r === 'part' ? tokens.colorNeutralBackground3 : tokens.colorNeutralBackground1, stroke: tokens.colorNeutralStroke2, strokeWidth: 1, style: { cursor: 'pointer' }, tabIndex: 0, role: "button", "aria-label": 'Open ' + OUTCOME_INFO[id].name, onClick: function () { return props.onView(id); }, onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                props.onView(id);
+                            } } }));
+                    }),
+                    [1, 2, 3].map(function (k) { return React.createElement("circle", { key: 'r' + k, cx: cx, cy: cy, r: R[k], fill: "none", stroke: tokens.colorNeutralStroke2, strokeDasharray: "3 4" }); }),
+                    [['now', R[1]], ['90 days', R[2]], ['12 months', R[3]]].map(function (_a) {
+                        var l = _a[0], r = _a[1];
+                        return (React.createElement("text", { key: 'l' + l, x: cx + 4, y: cy - r + 12, fontSize: 10.5, fill: tokens.colorNeutralForeground3, style: { pointerEvents: 'none' } }, l));
+                    }),
+                    RADAR_SECTORS.map(function (id, i) { return buckets[id].map(function (s) {
+                        var _a = pt(angA(i) + (Math.PI / 3) * (0.12 + 0.76 * hash(s.id)), rad(days(s))), x = _a[0], y = _a[1];
+                        var big = !!s.actionRequired || isIncidentSignal(s) || s.newExposures > 0;
+                        return (React.createElement("circle", { key: 'd' + s.id, cx: x.toFixed(1), cy: y.toFixed(1), r: big ? 6 : 4.5, fill: colour(s.force), stroke: tokens.colorNeutralBackground1, strokeWidth: 1.5, style: { cursor: 'pointer' }, onClick: function () { return props.onOpen(s.id); } },
+                            React.createElement("title", null, s.title + ' · ' + formatDisplayDate(s.keyDate || null))));
+                    }); }),
+                    RADAR_SECTORS.map(function (id, i) {
+                        var _a = pt(angA(i) + Math.PI / 6, R[3] + 26), lx = _a[0], ly = _a[1], anchor = Math.abs(lx - cx) < 20 ? 'middle' : lx > cx ? 'start' : 'end';
+                        var push = buckets[id].filter(function (s) { return s.force === 'push'; }).length;
+                        return (React.createElement("g", { key: 't' + id, style: { pointerEvents: 'none' } },
+                            React.createElement("text", { x: lx, y: ly, textAnchor: anchor, fontSize: 13, fontWeight: role(id) ? 600 : 400, fill: role(id) ? tokens.colorNeutralForeground1 : tokens.colorNeutralForeground3 }, OUTCOME_INFO[id].short + (role(id) === 'lead' ? ' ★' : '')),
+                            React.createElement("text", { x: lx, y: ly + 14, textAnchor: anchor, fontSize: 12, fill: tokens.colorNeutralForeground2 }, buckets[id].length + ' · ' + push + ' push')));
+                    }),
+                    React.createElement("circle", { cx: cx, cy: cy, r: 4, fill: tokens.colorNeutralForeground1 })),
+                React.createElement("div", { className: o.legend },
+                    React.createElement("span", null,
+                        React.createElement("span", { className: o.swatch, style: { backgroundColor: colour('push') } }),
+                        "Push: a risk or a must-do"),
+                    React.createElement("span", null,
+                        React.createElement("span", { className: o.swatch, style: { backgroundColor: colour('pull') } }),
+                        "Pull: an opportunity"),
+                    React.createElement("span", null,
+                        React.createElement("span", { className: o.swatch, style: { backgroundColor: tokens.colorBrandBackground2, borderRadius: '2px' } }),
+                        "Outcomes you lead \u2605"),
+                    React.createElement("span", null, "Larger dot: needs action or review. Select a sector to open it, or a dot to open the change."))),
+            React.createElement("div", { className: o.main },
+                React.createElement(Card, null,
+                    React.createElement(Subtitle2, { as: "h3" }, "How this works"),
+                    React.createElement("ol", { className: o.steps },
+                        React.createElement("li", null,
+                            React.createElement(Text, null,
+                                React.createElement("strong", null, "Choose who you are."),
+                                " Viewing as, above, sets your persona: you're viewing as ",
+                                React.createElement("strong", null, PERSONA_NAMES[props.persona]),
+                                ".")),
+                        React.createElement("li", null,
+                            React.createElement(Text, null,
+                                React.createElement("strong", null, "Your outcomes come first."),
+                                " The outcomes on the left are ordered for you: the ones you lead, then those you take part in. Every outcome stays open to everyone.")),
+                        React.createElement("li", null,
+                            React.createElement(Text, null,
+                                React.createElement("strong", null, "Pick a time range."),
+                                " Now, 90 days or 12 months. ",
+                                React.createElement("strong", null, "Home"),
+                                " brings your outcomes together on one page.")))),
+                React.createElement(Card, null,
+                    React.createElement(Subtitle2, { as: "h3" }, 'By outcome, 12 months: ' + all.length + ' changes'),
+                    React.createElement(Table, { size: "small", "aria-label": "The radar in numbers" },
+                        React.createElement(TableHeader, null,
+                            React.createElement(TableRow, null,
+                                React.createElement(TableHeaderCell, null, "Outcome"),
+                                React.createElement(TableHeaderCell, null, "Your role"),
+                                React.createElement(TableHeaderCell, { className: o.num }, "Push"),
+                                React.createElement(TableHeaderCell, { className: o.num }, "Pull"),
+                                React.createElement(TableHeaderCell, { className: o.num }, "In 14 days"),
+                                React.createElement(TableHeaderCell, { className: o.num }, "In it at all"))),
+                        React.createElement(TableBody, null, rows.map(function (r) { return (React.createElement(TableRow, { key: r.id },
+                            React.createElement(TableCell, null,
+                                React.createElement(Link, { as: "button", onClick: function () { return props.onView(r.id); } }, OUTCOME_INFO[r.id].name)),
+                            React.createElement(TableCell, null, role(r.id) === 'lead' ? React.createElement(Badge, { appearance: "tint", color: "brand" }, "lead") : role(r.id) === 'part' ? React.createElement(Badge, { appearance: "outline", color: "informative" }, "take part") : null),
+                            React.createElement(TableCell, { className: o.num }, r.push),
+                            React.createElement(TableCell, { className: o.num }, r.pull),
+                            React.createElement(TableCell, { className: o.num }, r.now),
+                            React.createElement(TableCell, { className: o.num }, r.any))); }))),
+                    React.createElement(Caption1, null, "\"In it at all\" counts every change an outcome's rules match, so a change can count in several.")),
+                React.createElement("div", null,
+                    React.createElement(Button, { appearance: "primary", onClick: function () { return props.onView(d.lands); } }, d.lands === 'home' ? 'Go to your Home' : 'Go to ' + OUTCOME_INFO[d.lands].short))))));
+}
+function HomeView(props) {
+    var o = useOutcomeStyles();
+    var d = getPersonaDefaults(props.persona);
+    var label = (TIME_RANGES.filter(function (t) { return t.key === props.range; })[0] || TIME_RANGES[0]).label.toLowerCase();
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: o.head },
+            React.createElement(Title2, { as: "h2" }, 'Home: ' + PERSONA_NAMES[props.persona]),
+            React.createElement(Text, { className: o.question }, 'Your outcomes, ' + label + '. The ones you lead first.')),
+        React.createElement("div", { className: o.home }, d.lead.concat(d.part).map(function (id) {
+            var lead = d.lead.indexOf(id) >= 0, v = outcomeNumbers(id, props.model, props.range, props.todayMs);
+            return (React.createElement(Card, { key: id, className: o.card + (lead ? ' ' + o.cardLead : '') },
+                React.createElement(Subtitle2, { as: "h3" },
+                    OUTCOME_INFO[id].name,
+                    " ",
+                    React.createElement(Caption1, null, lead ? 'you lead' : 'you take part')),
+                React.createElement("div", { className: o.nums }, v.nums.map(function (_a) {
+                    var n = _a[0], l = _a[1];
+                    return React.createElement("div", { key: l, className: o.numBlock },
+                        React.createElement("span", { className: o.big }, n),
+                        React.createElement(Caption1, null, l));
+                })),
+                v.top.length ? (React.createElement("ul", { className: o.top }, v.top.map(function (s) { return React.createElement("li", { key: s.id },
+                    React.createElement(Link, { as: "button", className: o.topLink, onClick: function () { return props.onOpen(s.id); } }, cut(s.title, 90))); }))) : (React.createElement(Caption1, null, 'Nothing in ' + label + '. Try a longer range.')),
+                React.createElement("div", null,
+                    React.createElement(Button, { size: "small", onClick: function () { return props.onView(id); } }, 'Open ' + OUTCOME_INFO[id].short))));
+        })),
+        React.createElement(PatternsSection, { model: props.model, range: props.range, todayMs: props.todayMs, onOpen: props.onOpen }),
+        React.createElement(Caption1, null, "Other outcomes are one click away on the left. Nothing is hidden by persona; it only sets the order and the defaults.")));
+}
+// Patterns across the items (ADR 0012), on Home: the seed themes with their counts in the range; select one to list it.
+function PatternsSection(props) {
+    var _a = React.useState(null), theme = _a[0], setTheme = _a[1];
+    var its = props.model.items.filter(function (s) { return s.nature !== 'regulatory' && !isIncidentSignal(s) && inOutcomeWindow(s, props.range, props.todayMs); });
+    var groups = THEMES.filter(function (th) { return th !== 'Service incidents'; }).map(function (th) { return ({ th: th, items: its.filter(function (s) { return themeKey(s.item) === th; }) }); })
+        .concat([{ th: NOT_THEMED, items: its.filter(function (s) { return themeKey(s.item) === NOT_THEMED; }) }]);
+    var label = function (th) { return (th === NOT_THEMED ? 'Not yet themed' : th); };
+    var shown = theme === null ? [] : (groups.filter(function (g) { return g.th === theme; })[0] || { items: [] }).items;
+    return (React.createElement(ViewSection, { title: 'Patterns across the items (' + its.length + ')', note: 'Themes building up ' + rangeLabel(props.range) + '. Select a theme to list its changes.' },
+        React.createElement("div", { role: "group", "aria-label": "Themes", style: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS } }, groups.map(function (g) { return (React.createElement(ToggleButton, { key: g.th, size: "small", checked: theme === g.th, "aria-pressed": theme === g.th, onClick: function () { return setTheme(theme === g.th ? null : g.th); } }, label(g.th) + ' (' + g.items.length + ')')); })),
+        theme !== null && (React.createElement(OutcomeItemList, { items: shown, limit: 8, todayMs: props.todayMs, solutionLabel: {}, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: 'Nothing in ' + label(theme) + ' ' + rangeLabel(props.range) + '.' }, "Try a longer range.") }))));
+}
+// Outcome views, step 3c: shared pieces (count tiles, item cards with a rating edge, empty states) and Keep running.
+// One warm hue, light to dark (ADR 0029, Simon 2026-11-30): Low to Critical. Every edge also has a text label.
+var RATING_EDGE = {
+    critical: tokens.colorPaletteDarkRedBorderActive,
+    high: tokens.colorPaletteDarkOrangeBorderActive,
+    medium: tokens.colorPaletteDarkOrangeBorder2,
+    low: tokens.colorPaletteDarkOrangeBorder1,
+};
+var RATING_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', none: 'No impact', unrated: 'Not rated' };
+var BASIS_LABEL = { estate: 'your estate', override: 'overridden', generic: 'generic' };
+function dayCounter(keyDate, todayMs) {
+    var d = toUtcDayMs(keyDate || null);
+    if (d === null)
+        return { text: 'no date', soon: false };
+    var n = Math.round((d - todayMs) / DAY_MS);
+    return { text: n === 0 ? 'today' : n === 1 ? 'in 1 day' : n > 1 ? 'in ' + n + ' days' : n === -1 ? '1 day ago' : -n + ' days ago', soon: n >= -1 && n <= 14 };
+}
+var useViewStyles = makeStyles({
+    tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: tokens.spacingHorizontalM },
+    tile: { display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2 },
+    tileNum: { fontSize: tokens.fontSizeHero700, lineHeight: tokens.lineHeightHero700, fontWeight: tokens.fontWeightSemibold, fontVariantNumeric: 'tabular-nums' },
+    tileLabel: { fontWeight: tokens.fontWeightSemibold },
+    tileSub: { fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
+    tileWarn: { fontSize: tokens.fontSizeBase200, color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+    list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+    card: {
+        display: 'grid', gridTemplateColumns: 'minmax(0, 110px) minmax(0, 1fr) minmax(0, 150px)', gap: tokens.spacingHorizontalM, alignItems: 'start',
+        paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM,
+        backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2,
+        borderLeftWidth: '4px', borderLeftStyle: 'solid', borderLeftColor: tokens.colorNeutralStroke1,
+        '@media (max-width: 640px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+    },
+    when: { display: 'flex', flexDirection: 'column', fontSize: tokens.fontSizeBase200, fontVariantNumeric: 'tabular-nums' },
+    soon: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+    later: { fontWeight: tokens.fontWeightSemibold },
+    body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' },
+    title: { display: 'inline', textAlign: 'left', fontWeight: tokens.fontWeightSemibold },
+    meta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, overflowWrap: 'anywhere' },
+    right: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, alignItems: 'flex-start', fontSize: tokens.fontSizeBase200 },
+    chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
+    empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
+    sectionHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalM },
+});
+function CountTiles(props) {
+    var v = useViewStyles();
+    return (React.createElement("div", { className: v.tiles }, props.tiles.map(function (t) { return (React.createElement("div", { key: t.label, role: "group", "aria-label": t.label, className: v.tile },
+        React.createElement("span", { className: v.tileNum }, t.value),
+        React.createElement("span", { className: v.tileLabel }, t.label),
+        React.createElement("span", { className: t.warn ? v.tileWarn : v.tileSub }, t.sub))); })));
+}
+function EmptyState(props) {
+    var v = useViewStyles();
+    return React.createElement("div", { className: v.empty },
+        React.createElement(Text, { weight: "semibold" }, props.title),
+        React.createElement(Text, null, props.children));
+}
+function ItemCard(props) {
+    var v = useViewStyles();
+    var s = props.s, i = s.item, regulatory = s.nature === 'regulatory';
+    var rating = regulatory ? '' : i.impact.impact;
+    var when = dayCounter(s.keyDate, props.todayMs);
+    var sols = i.solutionKeys.map(function (k) { return props.solutionLabel[k]; }).filter(function (x) { return !!x; });
+    return (React.createElement("div", { className: v.card, style: { borderLeftColor: RATING_EDGE[rating] || tokens.colorNeutralStroke1 } },
+        React.createElement("div", { className: v.when },
+            React.createElement("span", null, isIncidentSignal(s) ? 'Incident' : s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'),
+            React.createElement("span", { className: when.soon ? v.soon : v.later }, when.text)),
+        React.createElement("div", { className: v.body },
+            React.createElement(Link, { as: "button", className: v.title, onClick: function () { return props.onOpen(s.id); } }, cut(s.title, 160)),
+            React.createElement("span", { className: v.meta }, [i.ref, i.dateLabel, sols.slice(0, 3).join(', ') + (sols.length > 3 ? ' and ' + (sols.length - 3) + ' more' : '')].filter(function (x) { return !!x; }).join(' · ')),
+            s.sameAs.map(function (line) { return React.createElement("span", { key: line, className: v.meta }, '⧉ ' + line + '. The same document from another source; both are kept.'); }),
+            i.live && (i.live.rationale || i.live.action) && (React.createElement("span", { className: v.meta }, 'Why it matters here (AI assessment): ' + cut(i.live.rationale || '', 220) + (i.live.action ? ' Recommended: ' + cut(i.live.action, 160) : '')))),
+        React.createElement("div", { className: v.right },
+            regulatory ? React.createElement("span", null, "For awareness") : React.createElement("span", null,
+                React.createElement("strong", null, RATING_LABEL[rating] || 'Not rated'),
+                BASIS_LABEL[i.impact.basis] ? ' · ' + BASIS_LABEL[i.impact.basis] : ''),
+            React.createElement("div", { className: v.chips },
+                s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "danger" }, s.newExposures + ' to review'),
+                s.actionRequired && React.createElement(Badge, { appearance: "filled", color: "danger" }, "Action"),
+                props.extra))));
+}
+function OutcomeItemList(props) {
+    var v = useViewStyles();
+    var _a = React.useState(false), all = _a[0], setAll = _a[1];
+    var mode = React.useContext(ListModeContext);
+    var limit = props.limit || 12;
+    if (!props.items.length)
+        return React.createElement(React.Fragment, null, props.empty);
+    var shown = all ? props.items : props.items.slice(0, limit);
+    return (React.createElement("div", { className: v.list },
+        mode === 'table'
+            ? React.createElement(ItemTable, { items: shown, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: props.extra })
+            : shown.map(function (s) { return React.createElement(ItemCard, { key: s.id, s: s, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: props.extra ? props.extra(s) : undefined }); }),
+        props.items.length > limit && (React.createElement("div", null,
+            React.createElement(Button, { size: "small", onClick: function () { return setAll(!all); } }, all ? 'Show the first ' + limit : 'Show all ' + props.items.length)))));
+}
+function KeepRunningView(props) {
+    var v = useViewStyles();
+    var m = props.model, t = m.triage, kr = getKeepRunningItems(m.items, props.todayMs);
+    var needs = outcomeNeeds(m, props.range, props.todayMs);
+    var waitText = t.oldestWaiting === null ? 'none waiting' : 'oldest waiting ' + t.oldestWaiting + ' working day' + (t.oldestWaiting === 1 ? '' : 's') + ' · target ' + m.targets.days;
+    return (React.createElement(React.Fragment, null,
+        React.createElement(CountTiles, { tiles: [
+                { label: 'To review', value: t.toReview, sub: waitText, warn: t.breach },
+                { label: 'Critical waiting', value: t.criticalWaiting === null ? 0 : t.criticalWaiting, sub: t.criticalWaiting === null ? 'no Critical exposure waiting' : 'working days · target ' + m.targets.critical, warn: t.criticalBreach },
+                { label: 'Action due in 14 days', value: kr.actionDue.length, sub: kr.actionDue.length ? 'needs someone to act' : 'none due' },
+                { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none in the last 14 days' },
+            ] }),
+        React.createElement(Card, null,
+            React.createElement("div", { className: v.sectionHead },
+                React.createElement(Subtitle2, { as: "h3" }, 'Needs you (' + needs.length + ')'),
+                React.createElement(Caption1, null, "Incidents first, then action items, then changes with exposures to review, by rating and date. A change with an exposure waiting shows whatever its date: it waits until someone decides. Open one to confirm or dismiss its exposures on the form.")),
+            React.createElement(OutcomeItemList, { items: needs, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: "Nothing needs you." }, 'No exposures are waiting for review, and no action or incident is due in this range. Change Radar matches the estate again tonight.') })),
+        React.createElement(ChartAgenda, { items: inRangeFor(m, 'run', props.range, props.todayMs), range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-run" })));
+}
+// Outcome views, step 3c: Obligations, Estate, Value, Capability and Adoption. Each list's heading carries its count, which
+// the browser kit checks against the oracle (spikes/browser-tests).
+function inRangeFor(m, o, range, todayMs) {
+    var day = function (s) { return toUtcDayMs(s.keyDate) || 0; };
+    return m.items.filter(function (s) { return s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs); }).sort(function (a, b) { return day(a) - day(b); });
+}
+function rangeLabel(range) {
+    return (TIME_RANGES.filter(function (t) { return t.key === range; })[0] || TIME_RANGES[0]).label.toLowerCase();
+}
+function ViewSection(props) {
+    var v = useViewStyles();
+    return (React.createElement(Card, null,
+        React.createElement("div", { className: v.sectionHead },
+            React.createElement(Subtitle2, { as: "h3" }, props.title),
+            props.note && React.createElement(Caption1, null, props.note)),
+        props.children));
+}
+var RISK_AREAS = ['Security', 'Data and privacy', 'AI', 'Governance controls'];
+function ObligationsView(props) {
+    var v = useViewStyles();
+    var all = inRangeFor(props.model, 'obl', props.range, props.todayMs);
+    var posture = all.filter(function (s) { return s.nature !== 'regulatory'; });
+    // Regulatory change keeps its own filters (ADR 0028): jurisdiction, sector (only when a row has one) and time, where
+    // This range follows the page's range and Past dates or Any date reach what the range leaves out.
+    var _a = React.useState(''), jur = _a[0], setJur = _a[1];
+    var _b = React.useState(''), sector = _b[0], setSector = _b[1];
+    var _c = React.useState('range'), when = _c[0], setWhen = _c[1];
+    var day = function (s) { return toUtcDayMs(s.keyDate); };
+    var reg = props.model.items.filter(function (s) { return s.nature === 'regulatory'
+        && (when === 'any' || (when === 'past' ? day(s) !== null && day(s) < props.todayMs : inOutcomeWindow(s, props.range, props.todayMs)))
+        && (!jur || s.item.jurisdiction === jur) && (!sector || inRegulatorySector(s.item.sectors, sector)); })
+        .sort(function (a, b) { return (when === 'past' ? (day(b) || 0) - (day(a) || 0) : (day(a) || 0) - (day(b) || 0)); });
+    var label = rangeLabel(props.range);
+    return (React.createElement(React.Fragment, null,
+        React.createElement(CountTiles, { tiles: RISK_AREAS.map(function (a) { return ({ label: a, value: posture.filter(function (s) { return getRiskArea(s) === a; }).length, sub: label }); }) }),
+        React.createElement(ViewSection, { title: 'Changes to your risk posture (' + posture.length + ')', note: "Security, data and privacy, AI and governance changes, worked out from each change's theme and audience." },
+            React.createElement(OutcomeItemList, { items: posture, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: function (s) { return React.createElement(Badge, { appearance: "outline", color: "informative" }, getRiskArea(s)); }, empty: React.createElement(EmptyState, { title: 'No risk posture changes in ' + label + '.' }, "Try a longer range.") })),
+        React.createElement(ViewSection, { title: 'Regulatory change (' + reg.length + ')', note: "Regulatory change, for awareness. This is not legal advice and does not say whether a law applies to you." },
+            React.createElement("div", { className: v.chips, role: "group", "aria-label": "Regulatory change filters" },
+                React.createElement(Select, { "aria-label": "Jurisdiction", value: jur, onChange: function (_e, d) { return setJur(d.value); } },
+                    React.createElement("option", { value: "" }, "Every jurisdiction"),
+                    props.jurisdictions.map(function (j) { return React.createElement("option", { key: j, value: j }, j); })),
+                props.sectors.length > 0 && (React.createElement(Select, { "aria-label": "Sector", value: sector, onChange: function (_e, d) { return setSector(d.value); } },
+                    React.createElement("option", { value: "" }, "Every sector"),
+                    props.sectors.map(function (c) { return React.createElement("option", { key: c, value: c }, sectorLabel(c)); }))),
+                React.createElement(Select, { "aria-label": "Regulatory dates", value: when, onChange: function (_e, d) { return setWhen(d.value); } },
+                    React.createElement("option", { value: "range" }, 'This range (' + rangeLabel(props.range) + ')'),
+                    React.createElement("option", { value: "past" }, "Past dates"),
+                    React.createElement("option", { value: "any" }, "Any date"))),
+            sector && React.createElement(Caption1, null, "A sector keeps its own items and the items with no sector, which apply to every sector."),
+            React.createElement(OutcomeItemList, { items: reg, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: function (s) { return (s.item.jurisdiction ? React.createElement(Badge, { appearance: "outline" }, s.item.jurisdiction) : null); }, empty: React.createElement(EmptyState, { title: 'No regulatory change dated in ' + label + '.' }, "Choose Past dates or Any date above to see the rest.") })),
+        React.createElement(ChartAgenda, { items: all, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-obl" }),
+        React.createElement(ViewSection, { title: "Evidence of response" },
+            React.createElement(EmptyState, { title: "The decision log starts in 0.6." }, "Every confirm, dismiss and override will be listed here with who decided, when and why, and exported from the Decisions view for an audit pack (ADR 0033). Today, Dataverse auditing records override changes, but not dismissals or reasons."))));
+}
+function EstateView(props) {
+    var m = props.model, label = rangeLabel(props.range);
+    var day = function (s) { return toUtcDayMs(s.keyDate) || 0; };
+    var debt = m.items.filter(function (s) { return s.outcomes.indexOf('est') >= 0 && s.openExposures > 0; }).sort(function (a, b) { return day(a) - day(b); });
+    var coming = inRangeFor(m, 'est', props.range, props.todayMs);
+    var bySol = {};
+    m.items.filter(function (s) { return s.openExposures > 0; }).forEach(function (s) { return s.item.solutionKeys.forEach(function (k) {
+        var name = props.solutionLabel[k];
+        if (!name)
+            return;
+        var r = bySol[k] || (bySol[k] = { name: name, changes: 0, exposures: 0, review: 0 });
+        r.changes += 1;
+        r.exposures += s.openExposures;
+        r.review += s.newExposures > 0 ? 1 : 0;
+    }); });
+    var sols = Object.keys(bySol).map(function (k) { return bySol[k]; }).sort(function (a, b) { return b.review - a.review || b.changes - a.changes || a.name.localeCompare(b.name); });
+    return (React.createElement(React.Fragment, null,
+        React.createElement(CountTiles, { tiles: [
+                { label: 'Exposures on a retirement path', value: debt.reduce(function (a, s) { return a + s.openExposures; }, 0), sub: 'open, whatever the date' },
+                { label: 'Breaking or retiring', value: coming.length, sub: label },
+                { label: 'Solutions touched', value: sols.length, sub: 'by changes with open exposures' },
+            ] }),
+        React.createElement(ViewSection, { title: 'Technical debt (' + debt.length + ')', note: "Breaking and retiring changes that touch your estate, shown while their exposures are open. Retiring, updating or merging a solution waits for the tenant registry (ADR 0032)." },
+            React.createElement(OutcomeItemList, { items: debt, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: function (s) { return React.createElement(Badge, { appearance: "outline" }, s.openExposures + ' exposure' + (s.openExposures === 1 ? '' : 's')); }, empty: React.createElement(EmptyState, { title: "Nothing on a retirement path touches your estate." }, "Change Radar matches the estate again tonight.") })),
+        React.createElement(ViewSection, { title: 'Breaking or retiring (' + coming.length + ')' },
+            React.createElement(OutcomeItemList, { items: coming, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: 'Nothing breaking or retiring in ' + label + '.' }, "Try a longer range.") })),
+        React.createElement(ChartAgenda, { items: coming, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-est" }),
+        React.createElement(ViewSection, { title: 'By solution (' + sols.length + ')' }, sols.length ? (React.createElement(Table, { size: "small", "aria-label": "Solutions touched by changes with open exposures" },
+            React.createElement(TableHeader, null,
+                React.createElement(TableRow, null,
+                    React.createElement(TableHeaderCell, null, "Solution"),
+                    React.createElement(TableHeaderCell, null, "Changes"),
+                    React.createElement(TableHeaderCell, null, "Open exposures"),
+                    React.createElement(TableHeaderCell, null, "Changes with exposures to review"))),
+            React.createElement(TableBody, null, sols.map(function (r) { return React.createElement(TableRow, { key: r.name },
+                React.createElement(TableCell, null, r.name),
+                React.createElement(TableCell, null, r.changes),
+                React.createElement(TableCell, null, r.exposures),
+                React.createElement(TableCell, null, r.review)); })))) : React.createElement(EmptyState, { title: "No open exposure is in a named solution." }, "Assets outside a solution count in the lists above."))));
+}
+function ValueView(props) {
+    var v = useViewStyles();
+    var all = inRangeFor(props.model, 'val', props.range, props.todayMs), label = rangeLabel(props.range);
+    var opp = all.filter(function (s) { return s.nature === 'new_capability'; });
+    var cost = props.model.items.filter(function (s) { return (s.nature === 'licensing' || s.theme === 'Copilot Credits and consumption') && inOutcomeWindow(s, props.range, props.todayMs); })
+        .sort(function (a, b) { return (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0); });
+    var themes = {};
+    opp.forEach(function (s) { var k = s.theme || 'Not themed'; (themes[k] = themes[k] || []).push(s); });
+    var order = Object.keys(themes).sort(function (a, b) { return themes[b].length - themes[a].length || a.localeCompare(b); });
+    var oppBlock = (React.createElement(ViewSection, { key: "opp", title: 'Opportunities (' + opp.length + ')', note: "New capabilities rated as an opportunity, grouped by theme. The opportunity text on each change is an AI assessment, not fact. Figures belong to the value and FinOps modules, not to Change Radar." }, order.length ? order.map(function (th) { return (React.createElement("div", { key: th, className: v.list },
+        React.createElement(Text, { weight: "semibold" }, th + ' (' + themes[th].length + ')'),
+        React.createElement(OutcomeItemList, { items: themes[th], limit: 4, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: null }))); }) : React.createElement(EmptyState, { title: 'No opportunities in ' + label + '.' }, "Try 12 months.")));
+    var costBlock = (React.createElement(ViewSection, { key: "cost", title: 'Cost watch (' + cost.length + ')', note: "Licensing, credits and capacity changes. Whether a cost rises or falls needs a rating change, planned for later." },
+        React.createElement(OutcomeItemList, { items: cost, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: 'No licensing or credit changes in ' + label + '.' }, "Try 12 months.") })));
+    return React.createElement(React.Fragment, null,
+        props.costFirst ? [costBlock, oppBlock] : [oppBlock, costBlock],
+        React.createElement(ChartAgenda, { items: all, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-val" }));
+}
+var RESOURCING = [['Build', 'grow our own people'], ['Buy', 'hire, or buy a product'], ['Borrow', 'a partner or contractor'], ['Bot', 'automate it'], ['Defer', 'accept the risk for now']];
+function CapabilityView(props) {
+    var v = useViewStyles();
+    var m = props.model, label = rangeLabel(props.range);
+    var inRange = m.items.filter(function (s) { return inOutcomeWindow(s, props.range, props.todayMs); });
+    var names = [];
+    m.map.forEach(function (r) { if (names.indexOf(r.capability) < 0)
+        names.push(r.capability); });
+    var needs = names.map(function (c) {
+        var rows = m.map.filter(function (r) { return r.capability === c; });
+        var its = inRange.filter(function (s) { return getCapabilityNeeds(s, rows).length > 0; }).sort(function (a, b) { return (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0); });
+        return { c: c, kind: rows[0].kind, why: rows.map(function (r) { return r.description; }).filter(function (x) { return !!x; })[0] || '', its: its };
+    }).filter(function (n) { return n.its.length > 0; }).sort(function (a, b) { return b.its.length - a.its.length; });
+    var capItems = inRange.filter(function (s) { return getCapabilityNeeds(s, m.map).length > 0; }).sort(function (a, b) { return (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0); });
+    return (React.createElement(React.Fragment, null,
+        React.createElement(ViewSection, { title: 'Capability needs (' + needs.length + ')', note: 'Suggested by the changes coming in ' + label + ', from the capability map (an editable setting): which changes point at a capability, not a finding that you lack it.' }, needs.length ? needs.map(function (n) { return (React.createElement(Card, { key: n.c, appearance: "outline" },
+            React.createElement("div", { className: v.sectionHead },
+                React.createElement(Text, { weight: "semibold" }, n.c),
+                React.createElement(Badge, { appearance: "outline", color: n.kind === 'benefit' ? 'success' : 'warning' }, n.kind === 'benefit' ? 'To benefit' : 'To cope'),
+                React.createElement(Caption1, null, n.its.length + ' change' + (n.its.length === 1 ? '' : 's') + ' point here · next ' + dayCounter(n.its[0].keyDate, props.todayMs).text)),
+            n.why && React.createElement(Caption1, null, n.why),
+            React.createElement("ul", { className: v.list, style: { margin: 0, paddingLeft: tokens.spacingHorizontalL } }, n.its.slice(0, 3).map(function (s) { return React.createElement("li", { key: s.id },
+                React.createElement(Link, { as: "button", className: v.title, onClick: function () { return props.onOpen(s.id); } }, cut(s.title, 120))); })),
+            React.createElement("div", { className: v.chips, role: "group", "aria-label": 'Resourcing for ' + n.c + ', recorded from 0.6' },
+                React.createElement(Caption1, null, "Resourcing:"),
+                RESOURCING.map(function (_a) {
+                    var r = _a[0], why = _a[1];
+                    return React.createElement(Button, { key: r, size: "small", disabled: true, title: why }, r);
+                }),
+                React.createElement(Caption1, null, "recorded from 0.6")))); }) : React.createElement(EmptyState, { title: 'No capability needs in ' + label + '.' }, "Try 12 months.")),
+        React.createElement(ChartAgenda, { items: capItems, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-cap" })));
+}
+var AUDIENCE_GROUPS = ['End users', 'Makers', 'Admins and others'];
+function AdoptionView(props) {
+    var all = inRangeFor(props.model, 'ado', props.range, props.todayMs), label = rangeLabel(props.range);
+    return (React.createElement(React.Fragment, null,
+        React.createElement(CountTiles, { tiles: AUDIENCE_GROUPS.map(function (g) { return ({ label: g, value: all.filter(function (s) { return getAudienceGroup(s) === g; }).length, sub: label }); }) }),
+        React.createElement(ViewSection, { title: 'New capabilities reaching people (' + all.length + ')', note: "Enablement (comms, training, champions) is owned by people. Its status is recorded from 0.6." },
+            React.createElement(OutcomeItemList, { items: all, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: function (s) { return React.createElement(Badge, { appearance: "outline", color: "informative" }, getAudienceGroup(s)); }, empty: React.createElement(EmptyState, { title: 'Nothing new reaches people in ' + label + '.' }, "Try a longer range.") })),
+        React.createElement(ChartAgenda, { items: all, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-ado" }),
+        React.createElement(ViewSection, { title: "Are people using it?" },
+            React.createElement(EmptyState, { title: "Needs usage data." }, "Adoption after release needs telemetry Change Radar doesn't read today, such as maker and agent usage from the admin centre. Once connected, each capability can show its use 30 and 90 days after release."))));
+}
+// ADR 0029 patterns in the outcome views: M1 (cards or a table, one switch for every list, remembered per browser) and M3
+// (Chart + agenda: a column per week or month, stacked by rating, selecting a column lists its changes).
+var LIST_MODE_STORE = 'crdr.radarHome.listMode';
+var ListModeContext = React.createContext('cards');
+function readListMode() {
+    try {
+        return window.localStorage.getItem(LIST_MODE_STORE) === 'table' ? 'table' : 'cards';
+    }
+    catch (_e) {
+        return 'cards';
+    }
+}
+function writeListMode(value) {
+    try {
+        window.localStorage.setItem(LIST_MODE_STORE, value);
+    }
+    catch (_e) { /* storage unavailable: the choice lasts this visit only */ }
+}
+function ItemTable(props) {
+    var v = useViewStyles();
+    return (React.createElement(Table, { size: "small", "aria-label": "Changes" },
+        React.createElement(TableHeader, null,
+            React.createElement(TableRow, null,
+                React.createElement(TableHeaderCell, null, "When"),
+                React.createElement(TableHeaderCell, null, "Change"),
+                React.createElement(TableHeaderCell, null, "Rating"),
+                React.createElement(TableHeaderCell, null, "Notes"))),
+        React.createElement(TableBody, null, props.items.map(function (s) {
+            var regulatory = s.nature === 'regulatory', rating = regulatory ? '' : s.item.impact.impact, when = dayCounter(s.keyDate, props.todayMs);
+            var sols = s.item.solutionKeys.map(function (k) { return props.solutionLabel[k]; }).filter(function (x) { return !!x; });
+            return (React.createElement(TableRow, { key: s.id },
+                React.createElement(TableCell, { style: { borderLeft: '4px solid ' + (RATING_EDGE[rating] || tokens.colorNeutralStroke1) } },
+                    React.createElement("div", { className: v.when },
+                        React.createElement("span", null, s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'),
+                        React.createElement("span", { className: when.soon ? v.soon : v.later }, when.text))),
+                React.createElement(TableCell, null,
+                    React.createElement("div", { className: v.body },
+                        React.createElement(Link, { as: "button", className: v.title, onClick: function () { return props.onOpen(s.id); } }, cut(s.title, 160)),
+                        React.createElement("span", { className: v.meta }, [s.item.ref, sols.slice(0, 3).join(', ')].filter(function (x) { return !!x; }).join(' · ')),
+                        s.sameAs.map(function (line) { return React.createElement("span", { key: line, className: v.meta }, '⧉ ' + line); }))),
+                React.createElement(TableCell, null, regulatory ? 'For awareness' : (RATING_LABEL[rating] || 'Not rated') + (BASIS_LABEL[s.item.impact.basis] ? ' · ' + BASIS_LABEL[s.item.impact.basis] : '')),
+                React.createElement(TableCell, null,
+                    React.createElement("div", { className: v.chips },
+                        s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "danger" }, s.newExposures + ' to review'),
+                        s.actionRequired && React.createElement(Badge, { appearance: "filled", color: "danger" }, "Action"),
+                        props.extra ? props.extra(s) : null))));
+        }))));
+}
+var AGENDA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function agendaLabel(binMs, granularity, long) {
+    var d = new Date(binMs);
+    if (granularity === 'month')
+        return (long ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()] : AGENDA_MONTHS[d.getUTCMonth()]) + ' ' + d.getUTCFullYear();
+    return (long ? 'Week of ' : '') + d.getUTCDate() + ' ' + AGENDA_MONTHS[d.getUTCMonth()];
+}
+var STACK_ORDER = ['critical', 'high', 'medium', 'low', 'other'];
+var STACK_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', other: 'No impact, not rated or for awareness' };
+function stackKey(s) {
+    var r = s.nature === 'regulatory' ? '' : s.item.impact.impact;
+    return RATING_EDGE[r] ? r : 'other';
+}
+function ChartAgenda(props) {
+    var v = useViewStyles();
+    var _a = React.useState(null), selected = _a[0], setSelected = _a[1];
+    var _b = React.useState(false), all = _b[0], setAll = _b[1];
+    var _c = React.useState(false), asMatrix = _c[0], setAsMatrix = _c[1];
+    var _d = React.useState(null), cell = _d[0], setCell = _d[1];
+    var _f = getAgendaBins(props.range, props.todayMs), granularity = _f.granularity, bins = _f.bins;
+    // The priority matrix (ADR 0030: kept as an option under Chart + agenda): rating by time to land, the classic grid.
+    var matrixCells = {};
+    var byId = {};
+    props.items.forEach(function (s) {
+        byId[s.id] = s;
+        var key = impactRow(s.item.impact.impact) + '|' + getTimeBucket(s.keyDate || null, props.todayMs);
+        (matrixCells[key] = matrixCells[key] || []).push(s.item);
+    });
+    var cellItems = cell ? (matrixCells[cell.row + '|' + cell.col] || []).map(function (i) { return byId[i.id]; }).filter(function (s) { return !!s; }) : [];
+    var groups = {};
+    bins.forEach(function (b) { groups[b] = []; });
+    props.items.forEach(function (s) {
+        var d = toUtcDayMs(s.keyDate);
+        if (d === null)
+            return;
+        var b = getAgendaItemBin(d, props.range, props.todayMs);
+        if (groups[b])
+            groups[b].push(s);
+    });
+    var max = Math.max.apply(Math, __spreadArray([1], bins.map(function (b) { return groups[b].length; }), false));
+    var W = 640, H = 150, top = 16, bottom = 22, gap = 4, colW = (W - gap * (bins.length - 1)) / bins.length;
+    var colour = function (k) { return RATING_EDGE[k] || tokens.colorNeutralStroke1; };
+    var mix = function (its) { return STACK_ORDER.map(function (k) { return [k, its.filter(function (s) { return stackKey(s) === k; }).length]; }).filter(function (_a) {
+        var n = _a[1];
+        return n > 0;
+    })
+        .map(function (_a) {
+        var k = _a[0], n = _a[1];
+        return n + ' ' + (k === 'other' ? 'other' : STACK_LABEL[k]);
+    }).join(' · '); };
+    var shown = all ? bins.filter(function (b) { return groups[b].length; }) : selected !== null ? [selected] : [];
+    return (React.createElement(ViewSection, { title: 'What lands when (' + props.items.length + ')', note: 'This outcome’s changes ' + rangeLabel(props.range) + (asMatrix ? ', by rating and time to land. Select a count to list its changes.' : ', by ' + granularity + ', stacked by rating. Select a column to list its changes.') },
+        React.createElement("div", { className: v.chips, role: "group", "aria-label": "Show what lands when as" },
+            React.createElement(ToggleButton, { size: "small", checked: !asMatrix, "aria-pressed": !asMatrix, onClick: function () { setAsMatrix(false); setCell(null); } }, "Chart"),
+            React.createElement(ToggleButton, { size: "small", checked: asMatrix, "aria-pressed": asMatrix, onClick: function () { setAsMatrix(true); setSelected(null); setAll(false); } }, "Matrix")),
+        asMatrix && (React.createElement(React.Fragment, null,
+            React.createElement(MatrixGrid, { cells: matrixCells, selected: cell, onSelect: setCell }),
+            cell && (React.createElement("div", { className: v.list },
+                React.createElement(Text, { weight: "semibold" }, (MATRIX_ROWS.filter(function (r) { return r.key === cell.row; })[0] || { label: cell.row }).label + ', ' + (BUCKETS.filter(function (b) { return b.key === cell.col; })[0] || { label: cell.col }).label.toLowerCase() + ' (' + cellItems.length + ')'),
+                React.createElement(OutcomeItemList, { items: cellItems, limit: 8, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: "Nothing in this cell." }, "Select another count.") }))))),
+        !asMatrix && React.createElement(React.Fragment, null,
+            React.createElement("svg", { viewBox: '0 0 ' + W + ' ' + H, style: { width: '100%', height: 'auto', display: 'block' }, role: "group", "aria-label": 'Changes by ' + granularity }, bins.map(function (b, i) {
+                var x = i * (colW + gap), its = groups[b];
+                var y = H - bottom;
+                var label = agendaLabel(b, granularity, true) + ': ' + its.length + ' change' + (its.length === 1 ? '' : 's') + (its.length ? ' (' + mix(its) + ')' : '');
+                return (React.createElement("g", { key: b, role: "button", tabIndex: 0, "aria-label": label, "aria-pressed": selected === b, style: { cursor: 'pointer' }, onClick: function () { setAll(false); setSelected(selected === b ? null : b); }, onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setAll(false);
+                        setSelected(selected === b ? null : b);
+                    } } },
+                    React.createElement("title", null, label),
+                    React.createElement("rect", { x: x, y: top, width: colW, height: H - top - bottom, fill: selected === b ? tokens.colorBrandBackground2 : 'transparent' }),
+                    STACK_ORDER.map(function (k) {
+                        var n = its.filter(function (s) { return stackKey(s) === k; }).length;
+                        if (!n)
+                            return null;
+                        var h = ((H - top - bottom) * n) / max;
+                        y -= h;
+                        return React.createElement("rect", { key: k, x: x + 2, y: y, width: Math.max(1, colW - 4), height: Math.max(1, h - 1), rx: 2, fill: colour(k) });
+                    }),
+                    its.length > 0 && React.createElement("text", { x: x + colW / 2, y: y - 3, textAnchor: "middle", fontSize: 11, fontWeight: 600, fill: tokens.colorNeutralForeground1 }, its.length),
+                    (bins.length <= 14 || i % 2 === 0) && React.createElement("text", { x: x + colW / 2, y: H - 6, textAnchor: "middle", fontSize: 10.5, fill: tokens.colorNeutralForeground3 }, agendaLabel(b, granularity, false))));
+            })),
+            React.createElement("div", { className: v.chips },
+                STACK_ORDER.map(function (k) { return React.createElement(Caption1, { key: k },
+                    React.createElement("span", { style: { display: 'inline-block', width: 10, height: 10, borderRadius: 2, marginRight: 4, backgroundColor: colour(k) } }),
+                    STACK_LABEL[k]); }),
+                React.createElement(Button, { size: "small", appearance: "subtle", onClick: function () { setSelected(null); setAll(!all); } }, all ? 'Hide the list' : 'Show every ' + granularity))),
+        !asMatrix && shown.map(function (b) { return (React.createElement("div", { key: b, id: props.idPrefix + '-' + b, className: v.list },
+            React.createElement(Text, { weight: "semibold" }, agendaLabel(b, granularity, true) + ' (' + groups[b].length + ')'),
+            groups[b].length > 0 && React.createElement(Caption1, null, mix(groups[b])),
+            React.createElement(OutcomeItemList, { items: groups[b], limit: 5, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, empty: React.createElement(EmptyState, { title: 'Nothing lands in this ' + granularity + '.' }, "Select another column.") }))); })));
+}
 function PageBody(props) {
     var dataApi = props.dataApi;
     var styles = useStyles();
@@ -1544,7 +2488,8 @@ function PageBody(props) {
     var _l = React.useState(false), regulatoryShowOlder = _l[0], setRegulatoryShowOlder = _l[1];
     var _m = React.useState(''), regulatoryJurisdiction = _m[0], setRegulatoryJurisdiction = _m[1];
     var _o = React.useState(''), regulatoryTimeFrame = _o[0], setRegulatoryTimeFrame = _o[1];
-    var _p = React.useState(function () { return readCollapsed(); }), collapsed = _p[0], setCollapsed = _p[1];
+    var _p = React.useState(''), regulatorySector = _p[0], setRegulatorySector = _p[1];
+    var _q = React.useState(function () { return readCollapsed(); }), collapsed = _q[0], setCollapsed = _q[1];
     var toggleSection = function (id) { return setCollapsed(function (prev) {
         var _a;
         var next = __assign(__assign({}, prev), (_a = {}, _a[id] = !prev[id], _a));
@@ -1557,9 +2502,9 @@ function PageBody(props) {
         writeCollapsed(next);
         setCollapsed(next);
     };
-    var _q = React.useState('next90'), timelinePreset = _q[0], setTimelinePreset = _q[1];
-    var _r = React.useState(null), timelineCell = _r[0], setTimelineCell = _r[1];
-    var _s = React.useState(null), matrixCell = _s[0], setMatrixCell = _s[1];
+    var _r = React.useState('next90'), timelinePreset = _r[0], setTimelinePreset = _r[1];
+    var _s = React.useState(null), timelineCell = _s[0], setTimelineCell = _s[1];
+    var _t = React.useState(null), matrixCell = _t[0], setMatrixCell = _t[1];
     var todayMs = React.useMemo(function () { return utcTodayMs(); }, [reloadKey]);
     function reload() {
         delete winAny[CACHE_KEY];
@@ -1570,9 +2515,17 @@ function PageBody(props) {
     // Demo data switch (Simon 2026-11-24): writes crdr_config demo_data after a confirmation. Dataverse decides who may:
     // the Change Radar Admin role (and System Administrator) can write settings, the User role can't (install test,
     // Test-UserRole), so a refused write is explained rather than guessed from roles in the page.
-    var _t = React.useState(null), demoAsk = _t[0], setDemoAsk = _t[1]; // the state the person asked for, awaiting confirmation
-    var _u = React.useState(false), demoSaving = _u[0], setDemoSaving = _u[1];
-    var _v = React.useState(null), demoNote = _v[0], setDemoNote = _v[1];
+    var _u = React.useState(null), demoAsk = _u[0], setDemoAsk = _u[1]; // the state the person asked for, awaiting confirmation
+    var _v = React.useState(false), demoSaving = _v[0], setDemoSaving = _v[1];
+    var _w = React.useState(null), demoNote = _w[0], setDemoNote = _w[1];
+    // Outcome views (release plan 0.5.0): the persona is remembered per browser and sets the landing view and time range.
+    var _x = React.useState(function () { return readPersona(); }), persona = _x[0], setPersona = _x[1];
+    var _y = React.useState(function () { return getPersonaDefaults(readPersona()).lands; }), view = _y[0], setView = _y[1];
+    var _z = React.useState(function () { return getPersonaDefaults(readPersona()).time; }), range = _z[0], setRange = _z[1];
+    var choosePersona = function (p) { var d = getPersonaDefaults(p); writePersona(p); setPersona(p); setRange(d.time); setView(d.lands); };
+    var o = useOutcomeStyles();
+    var _0 = React.useState(function () { return readListMode(); }), listMode = _0[0], setListMode = _0[1];
+    var chooseListMode = function (m) { writeListMode(m); setListMode(m); };
     function saveDemo(on) {
         return __awaiter(this, void 0, void 0, function () {
             var value, id, patch, row, created, next, reason_2, detail, refused;
@@ -1667,7 +2620,7 @@ function PageBody(props) {
     }, [dataReady, reloadKey]);
     // Signals with their live assessment and effective impact.
     var model = React.useMemo(function () {
-        var empty = { items: [], regulatory: [], jurisdictions: [], feedInfo: {}, incidents: [], all: [], estateLive: [], estateDemo: [], tier: '', tierNote: '', products: [], solutionOptions: [], assetGroups: {}, demoOn: true, showingDemo: false };
+        var empty = { items: [], regulatory: [], jurisdictions: [], sectors: [], feedInfo: {}, incidents: [], all: [], estateLive: [], estateDemo: [], tier: '', tierNote: '', products: [], solutionOptions: [], assetGroups: {}, demoOn: true, showingDemo: false };
         if (!bundle)
             return empty;
         var assessmentsBySignal = {};
@@ -1795,6 +2748,7 @@ function PageBody(props) {
                 genericImpact: codeOf(r.crdr_genericimpact, IMPACT_CODES),
                 nature: codeOf(r.crdr_nature, NATURE_CODES),
                 jurisdiction: textOf(r.crdr_jurisdiction),
+                sectors: textOf(r.crdr_sectors),
                 feedId: lookupId(row, '_crdr_feed_value', 'crdr_feed'),
                 impactType: codeOf(r.crdr_impacttype, IMPACT_TYPE_CODES),
                 risk: textOf(r.crdr_risk),
@@ -1812,6 +2766,8 @@ function PageBody(props) {
         var items = all.filter(function (i) { return i.source !== 'graph_health' && !isRegulatory(i); });
         var regulatory = all.filter(function (i) { return isRegulatory(i); });
         var jurisdictions = Array.from(new Set(regulatory.map(function (i) { return i.jurisdiction; }).filter(function (j) { return !!j; }))).sort(function (a, b) { return a.localeCompare(b); });
+        // Sector options come from the data, so a new register sector shows up without a page change.
+        var sectors = Array.from(new Set(regulatory.flatMap(function (i) { return i.sectors.split(',').map(function (c) { return c.trim(); }); }).filter(function (c) { return !!c; }))).sort(function (a, b) { return sectorLabel(a).localeCompare(sectorLabel(b)); });
         var feedInfo = {};
         bundle.feeds.forEach(function (f) {
             var r = f;
@@ -1901,7 +2857,7 @@ function PageBody(props) {
             }
         }
         var products = Array.from(new Set(items.reduce(function (acc, i) { return acc.concat(i.products); }, []))).sort(function (a, b) { return a.localeCompare(b); });
-        return { items: items, regulatory: regulatory, jurisdictions: jurisdictions, feedInfo: feedInfo, incidents: incidents, all: all, estateLive: estateLive, estateDemo: estateDemo, tier: tier, tierNote: tierNote, products: products, solutionOptions: solutionOptions, assetGroups: assetGroups, demoOn: demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
+        return { items: items, regulatory: regulatory, jurisdictions: jurisdictions, sectors: sectors, feedInfo: feedInfo, incidents: incidents, all: all, estateLive: estateLive, estateDemo: estateDemo, tier: tier, tierNote: tierNote, products: products, solutionOptions: solutionOptions, assetGroups: assetGroups, demoOn: demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
     }, [bundle]);
     var summary = React.useMemo(function () { return getRadarSummary(model.all, todayMs); }, [model, todayMs]);
     var filtered = React.useMemo(function () { return model.items.filter(function (i) { return passesTile(i, filters.tile, todayMs) && passesBar(i, filters); }).sort(byDateThenTitle); }, [model, filters, todayMs]);
@@ -1988,8 +2944,9 @@ function PageBody(props) {
     }, [timelineCell, timeline]);
     var imminent = React.useMemo(function () { return filtered.filter(function (i) { return i.horizon === 'now' || i.horizon === 'imminent'; }); }, [filtered]);
     // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
-    var regulatoryItems = React.useMemo(function () { return getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame); }, [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame]);
-    var regulatoryInJurisdiction = React.useMemo(function () { return model.regulatory.filter(function (i) { return !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction; }).length; }, [model, regulatoryJurisdiction]);
+    var regulatoryItems = React.useMemo(function () { return getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame, regulatorySector); }, [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame, regulatorySector]);
+    // The count the caption reads "N of" against: the jurisdiction and sector chosen, before the window and time frame.
+    var regulatoryInJurisdiction = React.useMemo(function () { return model.regulatory.filter(function (i) { return (!regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction) && inRegulatorySector(i.sectors, regulatorySector); }).length; }, [model, regulatoryJurisdiction, regulatorySector]);
     var estateLive = React.useMemo(function () { return model.estateLive.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
     var estateDemo = React.useMemo(function () { return model.estateDemo.filter(function (e) { return filteredIds[e.item.id]; }); }, [model, filteredIds]);
     // By solution (ADR 0020): per-solution summary from the filtered estate, live and demo kept apart.
@@ -2117,6 +3074,112 @@ function PageBody(props) {
             e.assessment.action && React.createElement(Text, { size: 200 },
                 React.createElement("strong", null, "Recommended action: "),
                 e.assessment.action))) : (React.createElement(Caption1, { className: styles.muted }, "No estate assessment yet.")))); }))); };
+    // The shown estate only (live, or the demo organisation when demo data is on), so the two are never mixed.
+    var outcomeModel = React.useMemo(function () {
+        if (!bundle)
+            return null;
+        var rows = (bundle.outcomeConfig || []).map(function (r) {
+            var x = r;
+            return { key: textOf(x.crdr_key), value: textOf(x.crdr_value), description: textOf(x.crdr_description) };
+        });
+        var cfg = outcomeConfigFromRows(rows);
+        var settings = {};
+        rows.forEach(function (r) { settings[r.key] = r.value; });
+        var targets = getTriageTargets(settings);
+        var shown = model.showingDemo ? ASSET_SOURCE_SYNTHETIC : ASSET_SOURCE_LIVE;
+        var bySignal = {};
+        bundle.exposures.forEach(function (e) {
+            var x = e;
+            if (Number(x.crdr_source) !== shown)
+                return;
+            var sid = lookupId(e, '_crdr_signal_value', 'crdr_signal');
+            if (!sid)
+                return;
+            (bySignal[sid] = bySignal[sid] || []).push({ status: Number(x.crdr_status) === EXPOSURE_NEW ? 'new' : 'confirmed', source: 'live', createdOn: toDayString(x.createdon) || '' });
+        });
+        var triageAll = [];
+        // The same document from a feed and from the EYW register (backlog B4): both stay, each says where else it comes from.
+        var byRef = {};
+        model.all.forEach(function (i) { if (i.ref)
+            byRef[i.ref] = i; });
+        var same = getSameDocument(model.all.filter(function (i) { return !!i.ref; }).map(function (i) { return ({ id: i.ref, url: i.url }); }));
+        var sameLine = function (ref) {
+            if (ref.indexOf('REG-') === 0)
+                return 'Also in the EYW register (' + ref + ')';
+            var p = byRef[ref], feed = p && p.feedId ? model.feedInfo[p.feedId] : undefined;
+            return 'Also from ' + (feed && (feed.label || feed.name) ? 'the ' + (feed.label || feed.name) + ' feed' : 'a feed') + ' (' + ref + ')';
+        };
+        var items = model.all.map(function (i) {
+            var ex = bySignal[i.id] || [];
+            var rating = i.live ? i.live.overrideImpact || i.live.estateImpact : null;
+            ex.forEach(function (x) { x.rating = rating; triageAll.push(x); });
+            var s = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, liveExposures: ex.length };
+            return __assign(__assign({}, s), { id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter(function (x) { return x.status === 'new'; }).length, exposures: ex, sameAs: (same[i.ref] || []).map(sameLine) });
+        });
+        return { items: items, map: cfg.map, problems: cfg.problems, targets: targets, triage: getTriageStatus(triageAll, targets, todayMs), hasRules: cfg.rules.length > 0 };
+    }, [bundle, model, todayMs]);
+    var isOutcomeView = OUTCOME_IDS.indexOf(view) >= 0;
+    // The filters and the Solution lens apply to every view (ADR 0030); the review queue follows them.
+    var shownModel = React.useMemo(function () {
+        if (!outcomeModel)
+            return null;
+        var items = outcomeModel.items.filter(function (s) { return passesBar(s.item, filters); });
+        var ex = [];
+        items.forEach(function (s) { return s.exposures.forEach(function (x) { return ex.push(x); }); });
+        return __assign(__assign({}, outcomeModel), { items: items, triage: getTriageStatus(ex, outcomeModel.targets, todayMs) });
+    }, [outcomeModel, filters, todayMs]);
+    var filterStatus = shownModel && outcomeModel ? (shownModel.items.length === outcomeModel.items.length ? 'No filters: every change is shown.' : shownModel.items.length + ' of ' + outcomeModel.items.length + ' changes match the filters.') : '';
+    var filterBar = (React.createElement("section", { "aria-label": "Filters", className: styles.filters },
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-horizon" }, "Horizon"),
+            React.createElement(Select, { id: "flt-horizon", value: filters.horizon, onChange: function (_, d) { return setFilter('horizon', d.value); } },
+                React.createElement("option", { value: "" }, "All horizons"),
+                HORIZON_OPTIONS.map(function (h) { return React.createElement("option", { key: h.value, value: h.value }, h.label); }))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-source" }, "Source"),
+            React.createElement(Select, { id: "flt-source", value: filters.source, onChange: function (_, d) { return setFilter('source', d.value); } },
+                React.createElement("option", { value: "" }, "All sources"),
+                SOURCE_ORDER.filter(function (s) { return s !== 'graph_health' && model.items.some(function (i) { return i.source === s; }); }).map(function (s) { return React.createElement("option", { key: s, value: s }, SOURCE_LABELS[s]); }))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-product" }, "Product"),
+            React.createElement(Select, { id: "flt-product", value: filters.product, onChange: function (_, d) { return setFilter('product', d.value); } },
+                React.createElement("option", { value: "" }, "All products"),
+                model.products.map(function (p) { return React.createElement("option", { key: p, value: p }, p); }))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-theme" }, "Theme"),
+            React.createElement(Select, { id: "flt-theme", value: filters.theme, onChange: function (_, d) { return setFilter('theme', d.value); } },
+                React.createElement("option", { value: "" }, "All themes"),
+                THEMES.map(function (t) { return React.createElement("option", { key: t, value: t }, t); }),
+                React.createElement("option", { value: NOT_THEMED }, "Not yet themed"))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-type" }, "Impact type"),
+            React.createElement(Select, { id: "flt-type", value: filters.impactType, onChange: function (_, d) { return setFilter('impactType', d.value); } },
+                React.createElement("option", { value: "" }, "All types"),
+                React.createElement("option", { value: "risk" }, "Risk"),
+                React.createElement("option", { value: "opportunity" }, "Opportunity"),
+                React.createElement("option", { value: "risk_and_opportunity" }, "Risk and opportunity"),
+                React.createElement("option", { value: NOT_RATED }, "Not rated"))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-watched" }, "Watch list"),
+            React.createElement(Select, { id: "flt-watched", value: filters.watched, onChange: function (_, d) { return setFilter('watched', d.value); } },
+                React.createElement("option", { value: "" }, "All items"),
+                React.createElement("option", { value: "watched" }, 'Watched only (' + model.items.filter(function (i) { return i.watched; }).length + ')'))),
+        React.createElement("div", { className: styles.filter },
+            React.createElement(Label, { htmlFor: "flt-solution" }, "Solution"),
+            React.createElement(Select, { id: "flt-solution", value: filters.solution, onChange: function (_, d) { return setFilter('solution', d.value); } },
+                React.createElement("option", { value: "" }, "All solutions"),
+                !model.showingDemo && (React.createElement("optgroup", { label: "Your estate" }, model.solutionOptions.filter(function (o) { return o.source === ASSET_SOURCE_LIVE; }).map(function (o) { return React.createElement("option", { key: o.key, value: o.key }, o.label + (o.microsoft ? ' (Microsoft)' : '')); }))),
+                model.solutionOptions.some(function (o) { return o.source !== ASSET_SOURCE_LIVE; }) && (React.createElement("optgroup", { label: model.showingDemo ? 'Demo organisation' : 'Test fixtures' }, model.solutionOptions.filter(function (o) { return o.source !== ASSET_SOURCE_LIVE; }).map(function (o) { return React.createElement("option", { key: o.key, value: o.key }, o.label); }))))),
+        React.createElement(Button, { appearance: "secondary", disabled: !filtersActive, onClick: function () { return setFilters(EMPTY_FILTERS); } }, "Clear filters"),
+        React.createElement(Text, { role: "status", "aria-live": "polite" }, filterStatus)));
+    // Outcome views built so far (release plan 0.5.0, step 3c); the others still show the full Radar page below their heading.
+    var builtViews = ['run', 'obl', 'est', 'val', 'cap', 'ado'];
+    var isBuiltView = builtViews.indexOf(view) >= 0;
+    var solutionNames = React.useMemo(function () {
+        var out = {};
+        model.solutionOptions.forEach(function (o) { out[o.key] = o.label; });
+        return out;
+    }, [model]);
     return (React.createElement("div", { className: styles.root },
         React.createElement("header", { className: styles.header },
             React.createElement(Title2, { as: "h1", className: styles.headerTitle }, "Change Radar"),
@@ -2145,249 +3208,36 @@ function PageBody(props) {
                 React.createElement("strong", null, "Showing the demo organisation."),
                 " Every count, chart and list on this page is the synthetic demo estate's (its exposures, ratings and solutions), not your tenant's. Switch demo data off to see your live estate."))),
         loading && React.createElement(Spinner, { label: "Loading the radar" }),
-        !loading && bundle && (React.createElement(React.Fragment, null,
-            React.createElement("p", { className: styles.headline }, summary.headline),
-            React.createElement("nav", { "aria-label": "Radar tiles", className: styles.tiles }, tiles.map(function (t) { return (React.createElement(ToggleButton, { key: t.key, className: styles.tile, checked: filters.tile === t.key, "aria-pressed": filters.tile === t.key, "aria-label": t.label + ': ' + t.count + '. ' + t.hint + '. ' + (filters.tile === t.key ? 'Filter on; press to clear.' : 'Press to filter the sections below.'), onClick: function () { return toggleTile(t.key); } },
-                React.createElement("span", { className: styles.tileCount }, t.count),
-                React.createElement("span", null, t.label),
-                React.createElement(Caption1, null, t.hint))); })),
-            filters.tile === 'now' && (React.createElement(Card, { className: styles.card, "aria-labelledby": "incidents-title" },
-                React.createElement(Subtitle2, { as: "h2", id: "incidents-title" }, "Active incidents"),
-                model.incidents.length === 0 ? (React.createElement(Text, null, "No active incidents.")) : (React.createElement("div", { className: styles.incidentList }, model.incidents.map(function (i) { return (React.createElement("div", { key: i.id },
-                    React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(i.id); } }, i.title),
-                    React.createElement(Caption1, { className: styles.muted }, ' · ' + (i.productsText || 'No product') + ' · ' + i.dateLabel + ' · ' + i.ref))); }))))),
-            React.createElement("section", { "aria-label": "Filters", className: styles.filters },
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-horizon" }, "Horizon"),
-                    React.createElement(Select, { id: "flt-horizon", value: filters.horizon, onChange: function (_, d) { return setFilter('horizon', d.value); } },
-                        React.createElement("option", { value: "" }, "All horizons"),
-                        HORIZON_OPTIONS.map(function (h) { return React.createElement("option", { key: h.value, value: h.value }, h.label); }))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-source" }, "Source"),
-                    React.createElement(Select, { id: "flt-source", value: filters.source, onChange: function (_, d) { return setFilter('source', d.value); } },
-                        React.createElement("option", { value: "" }, "All sources"),
-                        SOURCE_ORDER.filter(function (s) { return s !== 'graph_health' && model.items.some(function (i) { return i.source === s; }); }).map(function (s) { return React.createElement("option", { key: s, value: s }, SOURCE_LABELS[s]); }))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-product" }, "Product"),
-                    React.createElement(Select, { id: "flt-product", value: filters.product, onChange: function (_, d) { return setFilter('product', d.value); } },
-                        React.createElement("option", { value: "" }, "All products"),
-                        model.products.map(function (p) { return React.createElement("option", { key: p, value: p }, p); }))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-theme" }, "Theme"),
-                    React.createElement(Select, { id: "flt-theme", value: filters.theme, onChange: function (_, d) { return setFilter('theme', d.value); } },
-                        React.createElement("option", { value: "" }, "All themes"),
-                        THEMES.map(function (t) { return React.createElement("option", { key: t, value: t }, t); }),
-                        React.createElement("option", { value: NOT_THEMED }, "Not yet themed"))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-type" }, "Impact type"),
-                    React.createElement(Select, { id: "flt-type", value: filters.impactType, onChange: function (_, d) { return setFilter('impactType', d.value); } },
-                        React.createElement("option", { value: "" }, "All types"),
-                        React.createElement("option", { value: "risk" }, "Risk"),
-                        React.createElement("option", { value: "opportunity" }, "Opportunity"),
-                        React.createElement("option", { value: "risk_and_opportunity" }, "Risk and opportunity"),
-                        React.createElement("option", { value: NOT_RATED }, "Not rated"))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-watched" }, "Watch list"),
-                    React.createElement(Select, { id: "flt-watched", value: filters.watched, onChange: function (_, d) { return setFilter('watched', d.value); } },
-                        React.createElement("option", { value: "" }, "All items"),
-                        React.createElement("option", { value: "watched" }, 'Watched only (' + model.items.filter(function (i) { return i.watched; }).length + ')'))),
-                React.createElement("div", { className: styles.filter },
-                    React.createElement(Label, { htmlFor: "flt-solution" }, "Solution"),
-                    React.createElement(Select, { id: "flt-solution", value: filters.solution, onChange: function (_, d) { return setFilter('solution', d.value); } },
-                        React.createElement("option", { value: "" }, "All solutions"),
-                        !model.showingDemo && (React.createElement("optgroup", { label: "Your estate" }, model.solutionOptions.filter(function (o) { return o.source === ASSET_SOURCE_LIVE; }).map(function (o) { return React.createElement("option", { key: o.key, value: o.key }, o.label + (o.microsoft ? ' (Microsoft)' : '')); }))),
-                        model.solutionOptions.some(function (o) { return o.source !== ASSET_SOURCE_LIVE; }) && (React.createElement("optgroup", { label: model.showingDemo ? 'Demo organisation' : 'Test fixtures' }, model.solutionOptions.filter(function (o) { return o.source !== ASSET_SOURCE_LIVE; }).map(function (o) { return React.createElement("option", { key: o.key, value: o.key }, o.label); }))))),
-                React.createElement(Button, { appearance: "secondary", disabled: !filtersActive, onClick: function () { return setFilters(EMPTY_FILTERS); } }, "Clear filters"),
-                React.createElement(Text, { role: "status", "aria-live": "polite" }, resultText)),
-            filters.solution && solutionScope && (React.createElement("div", { className: styles.scopeBar, role: "group", "aria-label": "Solution scope" },
-                React.createElement(Text, null,
-                    React.createElement("strong", null, solutionLabel(filters.solution)),
-                    ': ' + solutionScope.affects + (solutionScope.affects === 1 ? ' signal affects it' : ' signals affect it') + ' (an exposure on one of its components)',
-                    filters.solution.indexOf('(') < 0 ? ', ' + solutionScope.related + ' related (they share a connector, capability, model, setting, harness or authentication mode with a component).' : '.'),
-                filters.solution.indexOf('(') < 0 && (React.createElement(Switch, { label: "Include related signals", checked: filters.solutionScope !== 'affects', onChange: function (_, d) { return setFilter('solutionScope', d.checked ? '' : 'affects'); } })))),
-            React.createElement("div", { className: styles.sectionTools, role: "group", "aria-label": "Show or hide sections" },
-                React.createElement(Button, { size: "small", appearance: "subtle", icon: React.createElement(ChevronDownRegular, null), onClick: function () { return setAllSections(false); } }, "Expand all"),
-                React.createElement(Button, { size: "small", appearance: "subtle", icon: React.createElement(ChevronRightRegular, null), onClick: function () { return setAllSections(true); } }, "Collapse all")),
-            React.createElement(Section, { id: "matrix", title: "Priority matrix: impact against time to land", collapsed: !!collapsed.matrix, onToggle: function () { return toggleSection('matrix'); }, summary: filtered.length + ' items' },
-                React.createElement("div", { className: styles.legend },
-                    React.createElement("span", null, "Each count is the items at that impact landing in that window; a red outline and \"action\" mean some need action. Select a count to list its items."),
-                    matrixUndated > 0 && React.createElement("span", null, matrixUndated + ' without a date are not shown.')),
-                React.createElement(MatrixGrid, { cells: matrix, selected: matrixSelection ? matrixCell : null, onSelect: setMatrixCell }),
-                matrixSelection && (React.createElement("section", { className: styles.tlPanel, "aria-label": 'Items: ' + matrixSelection.label },
-                    React.createElement("div", { className: styles.sectionHead },
-                        React.createElement(Text, { weight: "semibold", className: styles.sectionTitle }, matrixSelection.label + ' (' + matrixSelection.list.length + ')'),
-                        React.createElement(Button, { size: "small", appearance: "subtle", icon: React.createElement(DismissRegular, null), onClick: function () { return setMatrixCell(null); } }, "Close")),
-                    React.createElement("ul", { className: styles.list }, matrixSelection.list.map(function (i) { return (React.createElement("li", { key: i.id, className: styles.tlPanelItem },
-                        React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(i.id); } }, i.title),
-                        React.createElement(Caption1, { className: styles.muted }, i.ref + ' · ' + formatDisplayDate(i.keyDate)),
-                        React.createElement(ImpactBadge, { impact: i.impact.impact }),
-                        i.actionRequired && React.createElement("span", { className: styles.actionMark }, "Action required"),
-                        relationOf(i))); }))))),
-            React.createElement(Section, { id: "timeline", title: "What lands when", collapsed: !!collapsed.timeline, onToggle: function () { return toggleSection('timeline'); }, summary: (TIMELINE_PRESETS.find(function (p) { return p.key === timelinePreset; }) || TIMELINE_PRESETS[0]).label + ': ' + timeline.points.length + ' items', actions: React.createElement(ToggleButton, { icon: React.createElement(ListRegular, null), checked: timelineAsList, "aria-pressed": timelineAsList, onClick: function () { return setTimelineAsList(!timelineAsList); } }, "Show as a list") },
-                React.createElement("div", { className: styles.tlControls, role: "group", "aria-label": "Timeline range" }, TIMELINE_PRESETS.map(function (p) { return (React.createElement(ToggleButton, { key: p.key, size: "small", checked: timelinePreset === p.key, "aria-pressed": timelinePreset === p.key, onClick: function () { setTimelinePreset(p.key); setTimelineCell(null); } }, p.label)); })),
-                React.createElement("div", { className: styles.legend },
-                    React.createElement("span", null, 'Each count is the items landing that ' + (timeline.granularity === 'month' ? 'month' : 'week') + '; a red outline and "action" mean some need action. Select a count to list its items.'),
-                    timelinePreset !== 'past90' && (React.createElement("span", null,
-                        timeline.shipped90 + ' shipped in the last 90 days: ',
-                        React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { setTimelinePreset('past90'); setTimelineCell(null); } }, "show Past 90 days"))),
-                    React.createElement("span", null, 'Outside this range: ' + timeline.earlier + ' earlier, ' + timeline.later + ' later' + (timeline.undated ? ', ' + timeline.undated + ' without a date' : '') + '.')),
-                timelineAsList ? (timeline.rows.map(function (r) {
-                    var pts = timeline.points.filter(function (p) { return p.row === r.key; }).sort(function (a, b) { return a.day - b.day; });
-                    return (React.createElement("div", { key: r.key },
-                        React.createElement(Text, { weight: "semibold" }, r.label + ' (' + pts.length + ')'),
-                        React.createElement("ul", { className: styles.list }, pts.map(function (p) { return (React.createElement("li", { key: p.id },
-                            React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(p.id); } }, p.title),
-                            React.createElement(Caption1, { className: styles.muted }, ' · ' + formatDisplayDate(formatUtcDay(p.day)) + ' · ' + p.ref + (p.action ? ' · Action required' : '')))); }))));
-                })) : (React.createElement(React.Fragment, null,
-                    React.createElement(TimelineGrid, { points: timeline.points, bins: timeline.bins, granularity: timeline.granularity, rows: timeline.rows, todayMs: todayMs, selected: timelineSelection ? timelineCell : null, onSelect: setTimelineCell }),
-                    timelineSelection && (React.createElement("section", { className: styles.tlPanel, "aria-label": 'Items: ' + timelineSelection.label },
-                        React.createElement("div", { className: styles.sectionHead },
-                            React.createElement(Text, { weight: "semibold", className: styles.sectionTitle }, timelineSelection.label + ' (' + timelineSelection.list.length + ')'),
-                            React.createElement(Button, { size: "small", appearance: "subtle", icon: React.createElement(DismissRegular, null), onClick: function () { return setTimelineCell(null); } }, "Close")),
-                        React.createElement("ul", { className: styles.list }, timelineSelection.list.map(function (p) { return (React.createElement("li", { key: p.id, className: styles.tlPanelItem },
-                            React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(p.id); } }, p.title),
-                            React.createElement(Caption1, { className: styles.muted }, p.ref + ' · ' + formatDisplayDate(formatUtcDay(p.day))),
-                            React.createElement(ImpactBadge, { impact: p.impact }),
-                            p.action && React.createElement("span", { className: styles.actionMark }, "Action required"),
-                            relationOf(itemById[p.id]))); }))))))),
-            React.createElement(Section, { id: "solutions", title: "By solution", collapsed: !!collapsed.solutions, onToggle: function () { return toggleSection('solutions'); }, summary: model.showingDemo
-                    ? solutionView.demo.filter(function (r) { return r.items > 0; }).length + ' solutions with exposures in the demo organisation'
-                    : solutionView.live.filter(function (r) { return r.items > 0; }).length + ' solutions with live exposures' + (solutionView.demo.some(function (r) { return r.items > 0; }) ? ', ' + solutionView.demo.filter(function (r) { return r.items > 0; }).length + ' in test fixtures' : '') },
-                React.createElement(Caption1, { className: styles.muted }, "Affects: signals with an open exposure on one of the solution's components. Related: signals that share a connector, capability, model, setting, harness or authentication mode with a component, without an exposure. A solution deployed to several environments is one row. Select a solution to show only it in every section; select it again to clear."),
-                !model.showingDemo && renderSolutionTable(solutionView.live, 'Solutions in your estate'),
-                solutionView.demo.length > 0 && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: styles.sectionHead },
-                        React.createElement(Subtitle2, { as: "h3" }, model.showingDemo ? 'Demo organisation' : 'Test fixtures'),
-                        React.createElement(Badge, { appearance: "filled", color: "warning" }, "Not your estate")),
-                    renderSolutionTable(solutionView.demo, model.showingDemo ? 'Solutions in the demo organisation' : 'Solutions in test fixtures'))),
-                filters.solution && React.createElement(Caption1, null, 'Showing only: ' + solutionLabel(filters.solution) + '.')),
-            React.createElement(Section, { id: "patterns", title: "Patterns across the items", collapsed: !!collapsed.patterns, onToggle: function () { return toggleSection('patterns'); }, summary: patternItems.length + ' items in ' + patterns.filter(function (p) { return p.items.length > 0; }).length + ' themes', actions: React.createElement(Switch, { label: "Show older items", checked: patternsShowOlder, onChange: function (_, d) { return setPatternsShowOlder(!!d.checked); } }) },
-                React.createElement(Caption1, { className: styles.muted }, patternsShowOlder
-                    ? 'All ' + filtered.length + ' items, whenever they landed.'
-                    : patternItems.length + ' of ' + filtered.length + ' items: those landing from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, and those with no date. ' + (filtered.length - patternItems.length) + ' older items are hidden.'),
-                React.createElement("div", { className: styles.themes }, patterns.map(function (p) { return (React.createElement("section", { key: p.key, className: styles.theme, "aria-label": p.label + ': ' + p.items.length + ' items' },
-                    React.createElement("div", { className: styles.themeHead },
-                        React.createElement(Text, { weight: "semibold" }, p.label),
-                        React.createElement(Badge, { appearance: "tint", color: "informative" }, p.items.length)),
-                    p.items.length === 0 ? React.createElement(Caption1, { className: styles.muted }, "No items.") : React.createElement(ItemList, { cellKey: 'p|' + p.key, items: p.items, expanded: expanded, onToggle: toggleCell, onOpen: open }))); }))),
-            React.createElement(Section, { id: "imminent", title: 'Imminent (' + imminent.length + ')', collapsed: !!collapsed.imminent, onToggle: function () { return toggleSection('imminent'); } },
-                React.createElement(Caption1, { className: styles.muted }, "Now and Imminent items, soonest first."),
-                imminent.length === 0 ? (React.createElement(Text, null, "No imminent items match the filters.")) : (React.createElement("div", { className: styles.scrollX },
-                    React.createElement(Table, { className: styles.table, "aria-labelledby": "imminent-title", size: "small" },
-                        React.createElement(TableHeader, null,
-                            React.createElement(TableRow, null,
-                                React.createElement(TableHeaderCell, { style: { width: '12%' } }, "When"),
-                                React.createElement(TableHeaderCell, { style: { width: '13%' } }, "Product"),
-                                React.createElement(TableHeaderCell, { style: { width: '30%' } }, "Item"),
-                                React.createElement(TableHeaderCell, { style: { width: '15%' } }, "Impact"),
-                                React.createElement(TableHeaderCell, { style: { width: '22%' } }, "Risk and opportunity (LLM assessment)"),
-                                React.createElement(TableHeaderCell, { style: { width: '8%' } }, "Ref"))),
-                        React.createElement(TableBody, null, (expanded['imminent'] ? imminent : imminent.slice(0, TABLE_LIMIT)).map(function (i) { return (React.createElement(TableRow, { key: i.id },
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText },
-                                    React.createElement(Text, { weight: "semibold" }, formatDisplayDate(i.keyDate)),
-                                    React.createElement(Caption1, { className: styles.muted }, i.dateLabel),
-                                    i.actionRequired && React.createElement(Badge, { appearance: "filled", color: "danger", icon: React.createElement(WarningRegular, null) }, "Action"))),
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText },
-                                    React.createElement(Text, { size: 200 }, i.productsText || 'Not stated'))),
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText },
-                                    React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(i.id); }, "aria-label": i.title + '. Opens the signal.' }, i.title),
-                                    i.watched && React.createElement(Badge, { appearance: "tint", color: "brand", icon: React.createElement(EyeRegular, null) }, "Watched"),
-                                    React.createElement(Caption1, { className: styles.muted }, cut(i.summary, 300)))),
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText },
-                                    React.createElement("div", { className: styles.badges },
-                                        React.createElement(ImpactBadge, { impact: i.impact.impact }),
-                                        i.impact.basis !== 'generic' && i.genericImpact && React.createElement(ImpactBadge, { impact: i.genericImpact, prefix: "Generic" })),
-                                    React.createElement(Caption1, { className: styles.muted }, 'Basis: ' + basisLabel(i.impact.basis)),
-                                    i.impactType && React.createElement(Caption1, null, IMPACT_TYPE_LABELS[i.impactType]),
-                                    i.audience && React.createElement(Caption1, { className: styles.muted }, i.audience))),
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText },
-                                    i.risk && React.createElement(Text, { size: 200 },
-                                        React.createElement("strong", null, "Risk: "),
-                                        i.risk),
-                                    i.opportunity && React.createElement(Text, { size: 200 },
-                                        React.createElement("strong", null, "Opportunity: "),
-                                        i.opportunity),
-                                    !i.risk && !i.opportunity && React.createElement(Caption1, { className: styles.muted }, "Not yet rated"),
-                                    i.confidence && React.createElement(Caption1, { className: styles.muted }, 'Confidence: ' + i.confidence))),
-                            React.createElement(TableCell, null,
-                                React.createElement("div", { className: styles.cellText }, i.url ? (React.createElement(Link, { href: i.url, target: "_blank", rel: "noopener noreferrer", "aria-label": i.ref + ' (opens the source in a new tab)' },
-                                    i.ref,
-                                    " ",
-                                    React.createElement(OpenRegular, { "aria-hidden": "true" }))) : (React.createElement(Text, { size: 200 }, i.ref)))))); }))))),
-                imminent.length > TABLE_LIMIT && (React.createElement(Button, { appearance: "secondary", onClick: function () { return toggleCell('imminent'); } }, expanded['imminent'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + imminent.length + ' imminent items'))),
-            React.createElement(Section, { id: "estate", title: model.showingDemo ? 'The demo organisation\'s estate' : 'Your estate', collapsed: !!collapsed.estate, onToggle: function () { return toggleSection('estate'); }, summary: model.showingDemo
-                    ? estateDemo.length + ' signals with exposures in the demo organisation'
-                    : estateLive.length + ' signals with live exposures' + (estateDemo.length ? ', ' + estateDemo.length + ' in test fixtures' : ''), actions: React.createElement(Switch, { label: "Group by solution", checked: estateBySolution, onChange: function (_, d) { return setEstateBySolution(!!d.checked); } }) },
-                React.createElement(Caption1, { className: styles.muted }, estateBySolution
-                    ? 'Signals with open exposures, under each solution that holds an exposed asset. An asset in two solutions appears under both.'
-                    : 'Signals with open exposures (new or confirmed), and the affected assets.'),
-                !model.showingDemo && (estateLive.length === 0 ? React.createElement(Text, null, "No live exposures match the filters.") : estateBySolution ? renderEstateBySolution(estateLive, true) : renderEstate(estateLive, false)),
-                model.showingDemo && estateDemo.length === 0 && React.createElement(Text, null, "No exposures in the demo organisation match the filters."),
-                estateDemo.length > 0 && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: styles.sectionHead },
-                        React.createElement(Subtitle2, { as: "h3" }, model.showingDemo ? 'Demo organisation' : 'Test fixtures'),
-                        React.createElement(Badge, { appearance: "filled", color: "warning" }, "Not your estate")),
-                    React.createElement(Caption1, { className: styles.muted }, model.showingDemo
-                        ? 'The synthetic demo organisation: every count and chart on this page is its estate while demo data is on.'
-                        : 'Test assets, kept apart from your estate and never counted in its ratings.'),
-                    estateBySolution ? renderEstateBySolution(estateDemo, false) : renderEstate(estateDemo, true)))),
-            React.createElement(Section, { id: "regulatory", title: 'Regulatory change (' + regulatoryItems.length + ')', collapsed: !!collapsed.regulatory, onToggle: function () { return toggleSection('regulatory'); }, summary: model.regulatory.length === 0 ? 'No regulatory feeds collected' : regulatoryItems.length + ' items from official sources; not rated', actions: React.createElement(Switch, { label: "Show older items", checked: regulatoryShowOlder, onChange: function (_, d) { return setRegulatoryShowOlder(!!d.checked); } }) },
-                React.createElement(MessageBar, { intent: "info" },
-                    React.createElement(MessageBarBody, null, CLAIM_LIMITS)),
-                model.regulatory.length === 0 ? (React.createElement(Text, null, "No regulatory signals yet. Regulatory feeds ship switched off: an admin chooses the jurisdictions under Operations, Feeds.")) : (React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: styles.sectionHead },
-                        React.createElement(Label, { htmlFor: "reg-jurisdiction" }, "Jurisdiction"),
-                        React.createElement(Select, { id: "reg-jurisdiction", value: regulatoryJurisdiction, onChange: function (_, d) { return setRegulatoryJurisdiction(d.value); } },
-                            React.createElement("option", { value: "" }, "All"),
-                            model.jurisdictions.map(function (j) { return React.createElement("option", { key: j, value: j }, j); })),
-                        React.createElement(Label, { htmlFor: "reg-time-frame" }, "Time frame"),
-                        React.createElement(Select, { id: "reg-time-frame", value: regulatoryTimeFrame, onChange: function (_, d) { return setRegulatoryTimeFrame(d.value); } }, REG_TIME_FRAME_OPTIONS.map(function (o) { return React.createElement("option", { key: o.value, value: o.value }, o.label); }))),
-                    React.createElement(Caption1, { className: styles.muted }, regulatoryTimeFrame
-                        ? regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items dated ' + regTimeFrameText(regulatoryTimeFrame) +
-                            (regulatoryTimeFrame === 'past' && !regulatoryShowOlder ? ' (from ' + PATTERN_WINDOW_DAYS + ' days ago)' : '') +
-                            ', newest first. Items without a date are left out. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
-                        : regulatoryShowOlder
-                            ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
-                            : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'),
-                    regulatoryItems.length === 0 ? (React.createElement(Text, null, "No regulatory items in this window.")) : (React.createElement("div", { className: styles.scrollX },
-                        React.createElement(Table, { className: styles.table, "aria-label": "Regulatory change", size: "small" },
-                            React.createElement(TableHeader, null,
-                                React.createElement(TableRow, null,
-                                    React.createElement(TableHeaderCell, { style: { width: '12%' } }, "Date"),
-                                    React.createElement(TableHeaderCell, { style: { width: '10%' } }, "Jurisdiction"),
-                                    React.createElement(TableHeaderCell, { style: { width: '43%' } }, "Item"),
-                                    React.createElement(TableHeaderCell, { style: { width: '20%' } }, "Source"),
-                                    React.createElement(TableHeaderCell, { style: { width: '15%' } }, "Primary source"))),
-                            React.createElement(TableBody, null, (expanded['regulatory'] ? regulatoryItems : regulatoryItems.slice(0, TABLE_LIMIT)).map(function (i) {
-                                var feed = i.feedId ? model.feedInfo[i.feedId] : undefined;
-                                return (React.createElement(TableRow, { key: i.id },
-                                    React.createElement(TableCell, null,
-                                        React.createElement("div", { className: styles.cellText },
-                                            React.createElement(Text, { weight: "semibold" }, formatDisplayDate(i.keyDate)),
-                                            React.createElement(Caption1, { className: styles.muted }, i.dateLabel))),
-                                    React.createElement(TableCell, null,
-                                        React.createElement(Badge, { appearance: "tint", color: "informative" }, i.jurisdiction || 'Not stated')),
-                                    React.createElement(TableCell, null,
-                                        React.createElement("div", { className: styles.cellText },
-                                            React.createElement("button", { type: "button", className: styles.linkButton, onClick: function () { return open(i.id); }, "aria-label": i.title + '. Opens the signal.' }, i.title),
-                                            React.createElement(Caption1, { className: styles.muted }, cut(i.summary, 300)))),
-                                    React.createElement(TableCell, null,
-                                        React.createElement("div", { className: styles.cellText },
-                                            React.createElement(Text, { size: 200 }, feed ? feed.label || feed.name : i.ref.indexOf('REG-') === 0 ? 'EYW Regulatory Register' : 'Feed not known'),
-                                            feed && feed.attribution && React.createElement(Caption1, { className: styles.muted }, feed.attribution),
-                                            !feed && i.ref.indexOf('REG-') === 0 && React.createElement(Caption1, { className: styles.muted }, "Checked against the primary source linked; see the entry's as-at date."))),
-                                    React.createElement(TableCell, null,
-                                        React.createElement("div", { className: styles.cellText }, i.url ? (React.createElement(Link, { href: i.url, target: "_blank", rel: "noopener noreferrer", "aria-label": i.ref + ' (opens the primary source in a new tab)' },
-                                            i.ref,
-                                            " ",
-                                            React.createElement(OpenRegular, { "aria-hidden": "true" }))) : (React.createElement(Text, { size: 200 }, i.ref))))));
-                            }))))),
-                    regulatoryItems.length > TABLE_LIMIT && (React.createElement(Button, { appearance: "secondary", onClick: function () { return toggleCell('regulatory'); } }, expanded['regulatory'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + regulatoryItems.length + ' regulatory items')))))))));
+        !loading && bundle && outcomeModel && shownModel && (React.createElement("div", { className: o.shell },
+            React.createElement(OutcomeRail, { persona: persona, view: view, onView: setView }),
+            React.createElement("div", { className: o.main },
+                React.createElement("div", { className: o.topBar },
+                    React.createElement("div", { className: o.field },
+                        React.createElement(Label, { htmlFor: "viewing-as" }, "Viewing as"),
+                        React.createElement(Select, { id: "viewing-as", value: persona, onChange: function (_e, d) { return choosePersona(d.value); } }, Object.keys(PERSONAS).map(function (p) { return React.createElement("option", { key: p, value: p }, PERSONA_NAMES[p]); }))),
+                    React.createElement("div", { className: o.field, role: "group", "aria-label": "Time range" },
+                        React.createElement(Label, null, "Time range"),
+                        React.createElement("div", null, TIME_RANGES.map(function (r) { return (React.createElement(ToggleButton, { key: r.key, size: "small", checked: range === r.key, "aria-pressed": range === r.key, onClick: function () { return setRange(r.key); } }, r.label)); }))),
+                    React.createElement("div", { className: o.field, role: "group", "aria-label": "Lists" },
+                        React.createElement(Label, null, "Lists"),
+                        React.createElement("div", null,
+                            React.createElement(ToggleButton, { size: "small", checked: listMode === 'cards', "aria-pressed": listMode === 'cards', onClick: function () { return chooseListMode('cards'); } }, "Cards"),
+                            React.createElement(ToggleButton, { size: "small", checked: listMode === 'table', "aria-pressed": listMode === 'table', onClick: function () { return chooseListMode('table'); } }, "Table")))),
+                filterBar,
+                !outcomeModel.hasRules && (React.createElement(MessageBar, { intent: "warning" },
+                    React.createElement(MessageBarBody, null, "No outcome rules are loaded, so the outcome views are empty. Run setup/Import-Config.ps1 -Apply to load seed/outcome-rules.csv and seed/capability-map.csv."))),
+                outcomeModel.problems.length > 0 && (React.createElement(MessageBar, { intent: "warning" },
+                    React.createElement(MessageBarBody, null, outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map(function (p) { return p.key; }).join(', ') + '. Fix them in Settings.'))),
+                React.createElement(ListModeContext.Provider, { value: listMode },
+                    view === 'overview' && React.createElement(OverviewView, { model: shownModel, persona: persona, todayMs: todayMs, onView: setView, onOpen: open }),
+                    view === 'home' && React.createElement(HomeView, { model: shownModel, persona: persona, range: range, todayMs: todayMs, onView: setView, onOpen: open }),
+                    isOutcomeView && React.createElement(OutcomeHead, { id: view }),
+                    view === 'run' && React.createElement(KeepRunningView, { model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open }),
+                    view === 'obl' && React.createElement(ObligationsView, { jurisdictions: model.jurisdictions, sectors: model.sectors, model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open }),
+                    view === 'est' && React.createElement(EstateView, { model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open }),
+                    view === 'val' && React.createElement(ValueView, { model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open, costFirst: getPersonaDefaults(persona).costFirst }),
+                    view === 'cap' && React.createElement(CapabilityView, { model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open }),
+                    view === 'ado' && React.createElement(AdoptionView, { model: shownModel, range: range, todayMs: todayMs, solutionLabel: solutionNames, onOpen: open })))))));
 }
 var GeneratedComponent = function (props) { return (React.createElement(PageErrorBoundary, null,
     React.createElement(PageBody, __assign({}, props)))); };

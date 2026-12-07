@@ -16,7 +16,8 @@
       signals      signals and accepted fingerprints exist
       reader       the reader's application user exists, is enabled and holds only Change Radar Reader; that role
                    reads every Change Radar table and has no unmanaged layer over it (install test finding 6)
-      roles        Change Radar User and Change Radar Admin exist
+      roles        Change Radar User, Change Radar Admin and Change Radar Viewer exist; Viewer reads every table and
+                   changes none (ADR 0033)
       alerts       no run of a handler that's on failed in the last 7 days since the alert settings were last changed
       status       demo data and catch-up, for information
     Exit code 1 if anything FAILs. Runs as the signed-in user (Connect-AzAccount) with System Administrator or
@@ -174,8 +175,17 @@ else {
         else { Add-Check 'reader' 'application user' 'PASS' "$($u.fullname): enabled, Reader role only" }
     }
 }
-foreach ($n in 'Change Radar User', 'Change Radar Admin') {
+foreach ($n in 'Change Radar User', 'Change Radar Admin', 'Change Radar Viewer') {
     if ($roleRows | Where-Object name -eq $n) { Add-Check 'roles' $n 'PASS' 'present' } else { Add-Check 'roles' $n 'FAIL' 'missing' 'It ships in ChangeRadarCore: re-import the solution.' }
+}
+# Change Radar Viewer (ADR 0033) reads every table and changes nothing.
+$viewer = $roleRows | Where-Object name -eq 'Change Radar Viewer' | Select-Object -First 1
+if ($viewer) {
+    $vp = @((Get-All "roles($($viewer.roleid))/roleprivileges_association?`$select=name") | ForEach-Object name)
+    $noRead = @($tables | Where-Object { $vp -notcontains "prvRead$_" })   # -notcontains ignores case
+    $writes = @($vp | Where-Object { $_ -match '^prv(Write|Create|Delete|Append|AppendTo|Assign|Share)crdr_' })
+    if ($noRead -or $writes) { Add-Check 'roles' 'Viewer is read only' 'FAIL' "$(if ($noRead) { "no read on $($noRead -join ', ')" }) $(if ($writes) { "holds $($writes -join ', ')" })".Trim() 'Re-import the solution; the Viewer role must read every table and change none.' }
+    else { Add-Check 'roles' 'Viewer is read only' 'PASS' "reads $($tables.Count) tables, changes none" }
 }
 
 # Alert handlers

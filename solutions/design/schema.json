@@ -67,7 +67,8 @@
         { "name": "watched", "type": "bool", "description": "On the watch list: changes to it raise watch.updated. Set by a matching watch, or by hand (ADR 0015)" },
         { "name": "watch", "type": "lookup", "target": "watch", "cascade": "referential", "description": "The watch topic that put it on the watch list; empty when watched by hand (ADR 0015)" },
         { "name": "watchedon", "type": "datetime", "description": "When a watch topic put it on the watch list (ADR 0015)" },
-        { "name": "jurisdiction", "type": "string", "maxLength": 20, "description": "EU, UK or US for regulatory signals, from the feed profile (ADR 0028); empty for other signals" }
+        { "name": "jurisdiction", "type": "string", "maxLength": 20, "description": "EU, UK or US for regulatory signals, from the feed profile (ADR 0028); empty for other signals" },
+        { "name": "sectors", "type": "string", "maxLength": 400, "description": "Register sector codes, comma-separated (for example energy,financial-services); empty when the item applies to every sector (ADR 0028, Sector filter)" }
       ],
       "alternateKeys": [ { "name": "source_externalid", "columns": ["source", "externalid"] } ]
     },

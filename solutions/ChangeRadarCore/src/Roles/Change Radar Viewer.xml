@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{ec80afea-17f2-f111-a5eb-002248db12b4}" name="Change Radar Viewer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <Description>Reads Change Radar and changes nothing: every Change Radar table, read only (ADR 0033). For the people who follow the outcome views without triaging: the CoE Lead, governance and compliance, architects, business sponsors and FinOps. Not the reader app's role (Change Radar Reader).</Description>
+  <RolePrivileges>
+    <RolePrivilege name="prvCreateSharePointData" level="Global" />
+    <RolePrivilege name="prvReadcrdr_alertlog" level="Global" />
+    <RolePrivilege name="prvReadcrdr_assessment" level="Global" />
+    <RolePrivilege name="prvReadcrdr_asset" level="Global" />
+    <RolePrivilege name="prvReadcrdr_assetfingerprint" level="Global" />
+    <RolePrivilege name="prvReadcrdr_collectionrun" level="Global" />
+    <RolePrivilege name="prvReadcrdr_config" level="Global" />
+    <RolePrivilege name="prvReadcrdr_event" level="Global" />
+    <RolePrivilege name="prvReadcrdr_exposure" level="Global" />
+    <RolePrivilege name="prvReadcrdr_facetvalue" level="Global" />
+    <RolePrivilege name="prvReadcrdr_feed" level="Global" />
+    <RolePrivilege name="prvReadcrdr_handlerrun" level="Global" />
+    <RolePrivilege name="prvReadcrdr_rule" level="Global" />
+    <RolePrivilege name="prvReadcrdr_signal" level="Global" />
+    <RolePrivilege name="prvReadcrdr_signalfingerprint" level="Global" />
+    <RolePrivilege name="prvReadcrdr_signalversion" level="Global" />
+    <RolePrivilege name="prvReadcrdr_solution" level="Global" />
+    <RolePrivilege name="prvReadcrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvReadcrdr_subscription" level="Global" />
+    <RolePrivilege name="prvReadcrdr_tenantsetting" level="Global" />
+    <RolePrivilege name="prvReadcrdr_watch" level="Global" />
+    <RolePrivilege name="prvReadPluginAssembly" level="Global" />
+    <RolePrivilege name="prvReadPluginType" level="Global" />
+    <RolePrivilege name="prvReadSdkMessage" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStep" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStepImage" level="Global" />
+    <RolePrivilege name="prvReadSharePointData" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvWriteSharePointData" level="Global" />
+  </RolePrivileges>
+</Role>

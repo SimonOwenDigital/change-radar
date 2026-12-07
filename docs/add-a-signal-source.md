@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---

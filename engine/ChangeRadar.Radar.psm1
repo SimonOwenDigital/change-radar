@@ -93,16 +93,57 @@ function Test-InRegulatoryTimeFrame {
     $d -ge 0 -and $d -le $days[$TimeFrame]
 }
 
+function Test-InRegulatorySector {
+    <# Sector filter on the Regulatory change section (Simon, 2026-12-02): a signal tagged with the sector, or with no
+       sector at all (a horizontal row, or a feed item), which applies to every sector. Empty filters nothing. #>
+    param([string]$Sectors, [string]$Sector = '')
+    if (-not $Sector) { return $true }
+    $codes = @("$Sectors" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $codes.Count -eq 0 -or $codes -ccontains $Sector
+}
+
+function Format-SectorLabel {
+    <# A register sector code as a label: 'life-sciences' reads 'Life sciences'. Made from the code, so a new register
+       sector needs no change here. #>
+    param([string]$Code)
+    $s = "$Code".Trim() -replace '-', ' '
+    if (-not $s) { return '' }
+    $s.Substring(0, 1).ToUpperInvariant() + $s.Substring(1)
+}
+
 function Get-RegulatoryItems {
     <# The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with -ShowOlder), one
-       jurisdiction when given, and the time frame when given; newest key date first, then title, no date last. #>
-    param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date, [switch]$ShowOlder, [string]$Jurisdiction = '', [string]$TimeFrame = '')
+       jurisdiction when given, the time frame when given, and the sector when given; newest key date first, then title,
+       no date last. #>
+    param([object[]]$Signals = @(), [datetime]$Today = [datetime]::UtcNow.Date, [switch]$ShowOlder, [string]$Jurisdiction = '', [string]$TimeFrame = '', [string]$Sector = '')
     $list = @($Signals | Where-Object {
             (Test-RegulatorySignal $_) -and (Test-InPatternWindow (Get-Prop $_ 'keyDate') $Today -ShowOlder:$ShowOlder) -and
-            (-not $Jurisdiction -or "$(Get-Prop $_ 'jurisdiction')" -ceq $Jurisdiction) -and (Test-InRegulatoryTimeFrame (Get-Prop $_ 'keyDate') $Today $TimeFrame) })
+            (-not $Jurisdiction -or "$(Get-Prop $_ 'jurisdiction')" -ceq $Jurisdiction) -and (Test-InRegulatoryTimeFrame (Get-Prop $_ 'keyDate') $Today $TimeFrame) -and
+            (Test-InRegulatorySector "$(Get-Prop $_ 'sectors')" $Sector) })
     $dated = @($list | Where-Object { Get-Prop $_ 'keyDate' } | Sort-Object @{ Expression = { ConvertTo-UtcDay (Get-Prop $_ 'keyDate') }; Descending = $true }, @{ Expression = { "$(Get-Prop $_ 'title')" } })
     $undated = @($list | Where-Object { -not (Get-Prop $_ 'keyDate') } | Sort-Object { "$(Get-Prop $_ 'title')" })
     @($dated + $undated | ForEach-Object { Get-Prop $_ 'id' })
 }
 
-Export-ModuleMember -Function Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Test-InRegulatoryTimeFrame, Get-RegulatoryItems
+# The same document from a feed and from the EYW register (ADR 0029 M2, backlog B4; Simon 2026-12-01: keep both, and make
+# clear they're the same item from different sources): their links name the same CELEX number, and the register row
+# (id starting REG-) is a whole document (id ending -DOC). Returns a hashtable: signal id -> partner ids, sorted.
+function Get-SameDocument($Signals) {
+    $celex = { param($u) $m = [regex]::Match("$u", '(?i)CELEX(?::|%3A)([0-9A-Z()]+)'); if ($m.Success) { $m.Groups[1].Value.ToUpperInvariant() } else { $null } }
+    $docs = @{}
+    foreach ($s in $Signals) { $id = "$($s.id)"; if ($id.StartsWith('REG-') -and $id.EndsWith('-DOC')) { $c = & $celex $s.url; if ($c) { $docs[$c] = @($docs[$c]) + $id | Where-Object { $_ } } } }
+    $out = @{}
+    foreach ($s in $Signals) {
+        $id = "$($s.id)"
+        if ($id.StartsWith('REG-')) { continue }
+        $c = & $celex $s.url
+        if (-not $c -or -not $docs.ContainsKey($c)) { continue }
+        foreach ($r in $docs[$c]) {
+            $out[$id] = @(@($out[$id]) + $r | Where-Object { $_ } | Sort-Object -Unique)
+            $out[$r] = @(@($out[$r]) + $id | Where-Object { $_ } | Sort-Object -Unique)
+        }
+    }
+    $out
+}
+
+Export-ModuleMember -Function Get-SameDocument, Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Test-InRegulatoryTimeFrame, Test-InRegulatorySector, Format-SectorLabel, Get-RegulatoryItems

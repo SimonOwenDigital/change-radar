@@ -66,6 +66,7 @@ type EngineSignal = {
   genericImpact?: string | null;
   nature?: string | null;
   jurisdiction?: string | null;
+  sectors?: string | null;
   live?: EngineLive;
 };
 type ItemImpact = { impact: string; basis: string };
@@ -245,12 +246,26 @@ function inRegulatoryTimeFrame(keyDate: string | null | undefined, todayMs: numb
   if (timeFrame === 'past') return d < 0;
   return d >= 0 && d <= REG_TIME_FRAME_DAYS[timeFrame];
 }
+// Sector filter on the Regulatory change section (Simon, 2026-12-02): a signal tagged with the sector (register codes,
+// comma-separated), or with no sector at all (a horizontal row, or a feed item), which applies to every sector.
+// '' filters nothing.
+function inRegulatorySector(sectors: string | null | undefined, sector: string): boolean {
+  if (!sector) return true;
+  const codes = String(sectors || '').split(',').map((c) => c.trim()).filter((c) => !!c);
+  return codes.length === 0 || codes.indexOf(sector) >= 0;
+}
+// A register sector code as a label: 'life-sciences' reads 'Life sciences'. Made from the code, so a new sector needs
+// no change here.
+function sectorLabel(code: string): string {
+  const s = String(code || '').trim().replace(/-/g, ' ');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
 // The Regulatory change section (ADR 0028): regulatory signals in the patterns window (or all with showOlder), one
-// jurisdiction when given ('' = all), and the time frame when given ('' = any date); newest key date first, then
-// title, no date last.
-function getRegulatoryItems<T extends EngineSignal>(signals: T[], todayMs: number, showOlder: boolean, jurisdiction: string, timeFrame: string = ''): T[] {
+// jurisdiction when given ('' = all), the time frame when given ('' = any date) and the sector when given ('' = all);
+// newest key date first, then title, no date last.
+function getRegulatoryItems<T extends EngineSignal>(signals: T[], todayMs: number, showOlder: boolean, jurisdiction: string, timeFrame: string = '', sector: string = ''): T[] {
   return signals
-    .filter((s) => isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame))
+    .filter((s) => isRegulatory(s) && inPatternWindow(s.keyDate, todayMs, showOlder) && (!jurisdiction || (s.jurisdiction || '') === jurisdiction) && inRegulatoryTimeFrame(s.keyDate, todayMs, timeFrame) && inRegulatorySector(s.sectors, sector))
     .sort((a, b) => {
       const da = toUtcDayMs(a.keyDate);
       const db = toUtcDayMs(b.keyDate);
@@ -357,6 +372,200 @@ function getRelatedSignals(
     (links[f.signal] = links[f.signal] || {})[k.replace('|', ': ')] = true;
   });
   return Object.keys(links).sort().map((s) => ({ signal: s, links: Object.keys(links[s]).sort() }));
+}
+
+// Outcome views (ADR 0031, release plan 0.5.0). Mirrors engine/ChangeRadar.Outcomes.psm1 and must reproduce
+// tests/outcomes/outcomes.json. Rules come from crdr_config rows outcome_rule.<id> and capability_map.<id>
+// (seed/outcome-rules.csv and seed/capability-map.csv, loaded by setup/Import-Config.ps1).
+type OutcomeId = 'run' | 'obl' | 'val' | 'cap' | 'ado' | 'est';
+type OutcomeSignal = {
+  id?: string;
+  title?: string | null;
+  nature?: string | null;
+  impactType?: string | null;
+  theme?: string | null;
+  audience?: string | null;
+  products?: string | null;
+  actionRequired?: boolean | null;
+  keyDate?: string | null;
+  liveExposures?: number | null;
+};
+type OutcomeRule = { id: string; outcome: string; use: string; theme: string; nature: string; impacttype: string; audience: string; flag: string; description: string };
+type CapabilityRow = { id: string; capability: string; kind: string; theme: string; nature: string; audience: string; module: string; description: string };
+type TriageExposure = { status: string; source: string; createdOn: string; rating?: string | null };
+type PersonaDefaults = { lead: OutcomeId[]; part: OutcomeId[]; lands: string; time: string; rail: OutcomeId[]; costFirst: boolean };
+
+const OUTCOME_IDS: OutcomeId[] = ['run', 'obl', 'val', 'cap', 'ado', 'est'];
+const PLACE_ORDER: OutcomeId[] = ['est', 'run', 'obl', 'cap', 'ado', 'val'];
+const OUTCOME_SPANS: Record<string, number> = { now: 14, '90': 90, '12': 365 };
+const PERSONAS: Record<string, { lead: OutcomeId[]; part: OutcomeId[]; lands: string; time: string; costFirst: boolean }> = {
+  admin: { lead: ['run'], part: ['obl', 'est'], lands: 'run', time: 'now', costFirst: false },
+  coe: { lead: ['val', 'cap', 'ado'], part: ['run', 'est'], lands: 'home', time: '90', costFirst: false },
+  gov: { lead: ['obl'], part: ['run'], lands: 'obl', time: '90', costFirst: false },
+  arch: { lead: ['cap', 'est'], part: ['obl', 'val'], lands: 'home', time: '12', costFirst: false },
+  spon: { lead: ['val', 'ado'], part: ['cap'], lands: 'val', time: '12', costFirst: false },
+  fin: { lead: ['val'], part: ['cap', 'est'], lands: 'val', time: '12', costFirst: true },
+};
+
+function isIncidentSignal(s: OutcomeSignal): boolean {
+  return s.nature === 'incident' || s.theme === 'Service incidents';
+}
+// One cell: alternatives separated by |; a leading ! means none of them. Exact, or a case-insensitive substring.
+function testRuleCell(cell: string | null | undefined, value: string | null | undefined, substring: boolean): boolean {
+  const c = String(cell || '').trim();
+  if (!c) return true;
+  const negate = c.charAt(0) === '!';
+  const alts = c.replace(/^!+/, '').split('|').map((x) => x.trim()).filter((x) => x);
+  const v = String(value == null ? '' : value);
+  const hit = alts.some((a) => (substring ? v.toLowerCase().indexOf(a.toLowerCase()) >= 0 : v === a));
+  return negate ? !hit : hit;
+}
+function testRuleFlag(flag: string | null | undefined, s: OutcomeSignal): boolean {
+  switch (String(flag || '').trim()) {
+    case '': return true;
+    case 'incident': return isIncidentSignal(s);
+    case 'action': return !!s.actionRequired;
+    case 'exposure': return (s.liveExposures || 0) > 0;
+    default: return false;
+  }
+}
+function testRuleRow(r: { theme?: string; nature?: string; impacttype?: string; audience?: string; flag?: string }, s: OutcomeSignal): boolean {
+  return testRuleCell(r.theme, s.theme, false) && testRuleCell(r.nature, s.nature, false) && testRuleCell(r.impacttype, s.impactType, false)
+    && testRuleCell(r.audience, s.audience, true) && testRuleFlag(r.flag, s);
+}
+function getCapabilityNeeds(s: OutcomeSignal, map: CapabilityRow[]): string[] {
+  const seen: string[] = [];
+  map.forEach((r) => { if (seen.indexOf(r.capability) < 0 && testRuleRow(r, s)) seen.push(r.capability); });
+  return seen;
+}
+function getSignalOutcomes(s: OutcomeSignal, rules: OutcomeRule[], map: CapabilityRow[]): OutcomeId[] {
+  return OUTCOME_IDS.filter((o) => (o === 'cap' ? getCapabilityNeeds(s, map).length > 0
+    : rules.some((r) => r.outcome === o && r.use === 'both' && testRuleRow(r, s)))).sort();
+}
+function getOverviewSector(s: OutcomeSignal, rules: OutcomeRule[]): OutcomeId | null {
+  for (const o of PLACE_ORDER) if (rules.some((r) => r.outcome === o && testRuleRow(r, s))) return o;
+  return null;
+}
+function getSignalForce(s: OutcomeSignal): 'push' | 'pull' {
+  const n = s.nature || '', it = s.impactType || '';
+  if (it === 'risk' || s.actionRequired || ['breaking', 'deprecation', 'incident', 'regulatory', 'licensing'].indexOf(n) >= 0) return 'push';
+  if (it === 'opportunity' || it === 'risk_and_opportunity' || n === 'new_capability') return 'pull';
+  return 'push';
+}
+function getRiskArea(s: OutcomeSignal): string {
+  const aud = s.audience || '', theme = s.theme || '', title = s.title || '', prod = s.products || '';
+  if (/security/i.test(aud)) return 'Security';
+  if (/privacy|compliance|data protection/i.test(aud) || /\b(data|privacy|retention|residency)\b/i.test(title)) return 'Data and privacy';
+  if (/AI models|Agents|Copilot/.test(theme) || /Copilot|AI Builder/.test(prod)) return 'AI';
+  if (theme === 'Governance and controls') return 'Governance controls';
+  return 'Other';
+}
+function getAudienceGroup(s: OutcomeSignal): string {
+  const aud = s.audience || '', theme = s.theme || '';
+  if (/end users/i.test(aud) || theme === 'Copilot for end users') return 'End users';
+  if (/maker|builder/i.test(aud) || theme === 'Maker experience') return 'Makers';
+  return 'Admins and others';
+}
+function inOutcomeWindow(s: OutcomeSignal, range: string, todayMs: number): boolean {
+  const day = toUtcDayMs(s.keyDate);
+  if (day === null) return false;
+  const n = Math.round((day - todayMs) / DAY_MS);
+  if (isIncidentSignal(s)) return n >= -14;
+  return n >= 0 && n <= (OUTCOME_SPANS[range] || 0);
+}
+// Monday to Friday after the given day, up to and including today.
+function getWorkingDays(fromMs: number, todayMs: number): number {
+  let n = 0;
+  for (let d = fromMs + DAY_MS; d <= todayMs; d += DAY_MS) { const w = new Date(d).getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  return n;
+}
+function getTriageStatus(exposures: TriageExposure[], targets: { days: number; critical: number }, todayMs: number) {
+  const open = exposures.filter((e) => e.status === 'new' && e.source === 'live');
+  const oldest = (set: TriageExposure[]): number | null => {
+    const days = set.map((e) => toUtcDayMs(e.createdOn)).filter((d): d is number => d !== null).sort((a, b) => a - b);
+    return days.length ? getWorkingDays(days[0], todayMs) : null;
+  };
+  const all = oldest(open), crit = oldest(open.filter((e) => e.rating === 'critical'));
+  return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical };
+}
+function getKeepRunningItems<T extends OutcomeSignal>(signals: T[], todayMs: number): { actionDue: T[]; incidents: T[] } {
+  return {
+    actionDue: signals.filter((s) => s.actionRequired && !isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs)),
+    incidents: signals.filter((s) => isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs)),
+  };
+}
+function getPersonaDefaults(persona: string | null | undefined): PersonaDefaults {
+  const p = (persona && PERSONAS[persona]) || PERSONAS.admin;
+  const rest = OUTCOME_IDS.filter((o) => p.lead.indexOf(o) < 0 && p.part.indexOf(o) < 0);
+  return { lead: p.lead, part: p.part, lands: p.lands, time: p.time, rail: p.lead.concat(p.part, rest), costFirst: p.costFirst };
+}
+// The rules back from crdr_config: sorted by id; other settings ignored; a broken row skipped and reported.
+function outcomeConfigFromRows(rows: Array<{ key: string; value: string | null; description?: string | null }>) {
+  const shapes: Record<string, { fields: string[]; required: string[] }> = {
+    'outcome_rule.': { fields: ['outcome', 'use', 'theme', 'nature', 'impacttype', 'audience', 'flag'], required: ['outcome', 'use'] },
+    'capability_map.': { fields: ['capability', 'kind', 'theme', 'nature', 'audience', 'module'], required: ['capability', 'kind'] },
+  };
+  const rules: OutcomeRule[] = [], map: CapabilityRow[] = [], problems: Array<{ key: string; problem: string }> = [];
+  rows.slice().sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).forEach((r) => {
+    const prefix = Object.keys(shapes).filter((p) => r.key.indexOf(p) === 0)[0];
+    if (!prefix) return;
+    let v: Record<string, unknown> | null = null;
+    try { const parsed = JSON.parse(r.value || ''); v = parsed && typeof parsed === 'object' ? parsed : null; } catch (_e) { v = null; }
+    if (!v || shapes[prefix].required.some((f) => !String(v![f] == null ? '' : v![f]).trim())) { problems.push({ key: r.key, problem: 'not a valid rule' }); return; }
+    const o: Record<string, string> = { id: r.key.substring(prefix.length) };
+    shapes[prefix].fields.forEach((f) => { o[f] = String(v![f] == null ? '' : v![f]); });
+    o.description = String(r.description || '');
+    if (prefix === 'outcome_rule.') rules.push(o as unknown as OutcomeRule); else map.push(o as unknown as CapabilityRow);
+  });
+  return { rules, map, problems };
+}
+// Chart + agenda (ADR 0029 M3): Now and 90 days in weeks, 12 months in months, from today's bin to the bin of the range's
+// last day (getTimelineBin, cases bins in tests/radar/radar.json). An item dated before today goes in the first bin.
+function getAgendaBins(range: string, todayMs: number): { granularity: TimelineGranularity; bins: number[] } {
+  const g: TimelineGranularity = range === '12' ? 'month' : 'week';
+  const first = getTimelineBin(todayMs, g), last = getTimelineBin(todayMs + (OUTCOME_SPANS[range] || 0) * DAY_MS, g);
+  const bins: number[] = [];
+  for (let b = first; b <= last;) {
+    bins.push(b);
+    const d = new Date(b);
+    b = g === 'month' ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) : b + 7 * DAY_MS;
+  }
+  return { granularity: g, bins };
+}
+function getAgendaItemBin(keyDayMs: number, range: string, todayMs: number): number {
+  const g: TimelineGranularity = range === '12' ? 'month' : 'week';
+  const first = getTimelineBin(todayMs, g), b = getTimelineBin(keyDayMs, g);
+  return b < first ? first : b;
+}
+// triage_target_days (default 2) and triage_target_days_critical (default 1): a whole number, 0 or more.
+function getTriageTargets(config: Record<string, string | null | undefined>): { days: number; critical: number } {
+  const read = (name: string, def: number) => { const s = String(config[name] == null ? '' : config[name]).trim(); return /^\d+$/.test(s) ? parseInt(s, 10) : def; };
+  return { days: read('triage_target_days', 2), critical: read('triage_target_days_critical', 1) };
+}
+
+// The same document from a feed and from the EYW register (ADR 0029 M2, backlog B4): mirrors engine Get-SameDocument.
+function celexOf(url: string | null | undefined): string | null {
+  const m = /CELEX(?::|%3A)([0-9A-Z()]+)/i.exec(String(url || ''));
+  return m ? m[1].toUpperCase() : null;
+}
+function getSameDocument(signals: Array<{ id: string; url?: string | null }>): Record<string, string[]> {
+  const docs: Record<string, string[]> = {};
+  signals.forEach((s) => {
+    if (s.id.indexOf('REG-') !== 0 || !/-DOC$/.test(s.id)) return;
+    const c = celexOf(s.url);
+    if (c) (docs[c] = docs[c] || []).push(s.id);
+  });
+  const out: Record<string, string[]> = {};
+  const add = (a: string, b: string) => { const l = (out[a] = out[a] || []); if (l.indexOf(b) < 0) l.push(b); l.sort(); };
+  signals.forEach((s) => {
+    if (s.id.indexOf('REG-') === 0) return;
+    const c = celexOf(s.url);
+    if (!c || !docs[c]) return;
+    docs[c].forEach((r) => { add(s.id, r); add(r, s.id); });
+  });
+  const sorted: Record<string, string[]> = {};
+  Object.keys(out).sort().forEach((k) => { sorted[k] = out[k]; });
+  return sorted;
 }
 // ENGINE:END
 
@@ -634,6 +843,7 @@ type RawBundle = {
   demoData: string | null;
   demoConfigId: string | null; // the demo_data row, so the header switch can change it (null: no row, demo data on)
   feeds: FeedRow[];
+  outcomeConfig: ConfigRow[]; // outcome_rule.*, capability_map.* and triage_target_* settings (release plan 0.5.0)
 };
 
 // A solution as the page shows it: one per source and unique name (a solution deployed to several environments is one
@@ -664,6 +874,7 @@ type Item = {
   genericImpact: string | null;
   nature: string | null;
   jurisdiction: string;
+  sectors: string;
   feedId: string | null;
   impactType: string | null;
   risk: string;
@@ -883,9 +1094,9 @@ function openSignalForm(id: string, onError: (view: PageErrorView) => void): voi
 // Data loading: one cached bundle, de-duplicated across the host double-mount (data-caching.md).
 
 const winAny = window as any;
-// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) and feeds with signal jurisdiction (v6, ADR 0028); a bundle cached by an earlier version must not be reused.
-const CACHE_KEY = '__ppRadarHome_bundleCache_v6';
-const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v6';
+// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) feeds with signal jurisdiction (v6, ADR 0028) and signal sectors (v7) and the outcome rules with exposure dates (v8, release plan 0.5.0); a bundle cached by an earlier version must not be reused.
+const CACHE_KEY = '__ppRadarHome_bundleCache_v8';
+const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v8';
 
 async function readAllRows<T>(first: DataTable<T>): Promise<T[]> {
   let page = first;
@@ -904,7 +1115,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
         select: [
           'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate',
           'crdr_datelabel', 'crdr_actionrequired', 'crdr_url', 'crdr_genericimpact', 'crdr_nature', 'crdr_impacttype', 'crdr_risk',
-          'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', '_crdr_feed_value',
+          'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', 'crdr_sectors', '_crdr_feed_value',
         ],
         filter: 'statecode eq 0',
         pageSize: 500,
@@ -918,7 +1129,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
       .then((t) => readAllRows(t)),
     dataApi
       .queryTable('crdr_exposure', {
-        select: ['crdr_exposureid', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status'],
+        select: ['crdr_exposureid', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status', 'createdon'],
         filter: 'crdr_status eq 169890000 or crdr_status eq 169890001',
         pageSize: 500,
       })
@@ -943,8 +1154,15 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
       .queryTable('crdr_assetfingerprint', { select: ['crdr_assetfingerprintid', '_crdr_asset_value', 'crdr_facet', 'crdr_value'], filter: RELATED_FACET_FILTER, pageSize: 500 })
       .then((t) => readAllRows(t)),
     dataApi.queryTable('crdr_feed', { select: ['crdr_feedid', 'crdr_name', 'crdr_profile'], pageSize: 500 }).then((t) => readAllRows(t)),
+    dataApi
+      .queryTable('crdr_config', {
+        select: ['crdr_configid', 'crdr_key', 'crdr_value', 'crdr_description'],
+        filter: "startswith(crdr_key,'outcome_rule.') or startswith(crdr_key,'capability_map.') or startswith(crdr_key,'triage_target')",
+        pageSize: 500,
+      })
+      .then((t) => readAllRows(t)),
   ]);
-  const operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds'];
+  const operations = ['loadSignals', 'loadAssessments', 'loadExposures', 'loadDemoBadge', 'loadCollectionRuns', 'loadSolutions', 'loadSolutionMembers', 'loadSignalFingerprints', 'loadDemoSwitch', 'loadAssetFingerprints', 'loadFeeds', 'loadOutcomeRules'];
   let firstFailure: { operation: string; reason: unknown } | null = null;
   results.forEach((r, i) => {
     if (r.status === 'rejected' && !firstFailure) firstFailure = { operation: operations[i], reason: r.reason };
@@ -961,6 +1179,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
   const demoRows = (results[8] as PromiseFulfilledResult<DataTable<ConfigRow>>).value.rows;
   const assetFps = (results[9] as PromiseFulfilledResult<AssetFpRow[]>).value;
   const feeds = (results[10] as PromiseFulfilledResult<FeedRow[]>).value;
+  const outcomeConfig = (results[11] as PromiseFulfilledResult<ConfigRow[]>).value;
   const demoData = demoRows.length > 0 ? textOf((demoRows[0] as unknown as Record<string, unknown>).crdr_value) : null;
   const demoConfigId = demoRows.length > 0 ? textOf((demoRows[0] as unknown as Record<string, unknown>).crdr_configid) || null : null;
 
@@ -980,7 +1199,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
       throw { operation: 'loadAssets', reason };
     }
   }
-  return { signals, assessments, exposures, assets, hasDemoData: demo.rows.length > 0, runs, solutions, members, signalFps, assetFps, demoData, demoConfigId, feeds };
+  return { signals, assessments, exposures, assets, hasDemoData: demo.rows.length > 0, runs, solutions, members, signalFps, assetFps, demoData, demoConfigId, feeds, outcomeConfig };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1388,6 +1607,855 @@ function Section(props: { id: string; title: string; summary?: string; collapsed
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Outcome views (ADR 0031, release plan 0.5.0): the rail, Viewing as, the time control, the Overview radar and Home.
+// The outcome pages themselves follow in step 3c; until then an outcome shows the sections below.
+
+const OUTCOME_INFO: Record<OutcomeId, { name: string; short: string; question: string }> = {
+  run: { name: 'Keep running and safe', short: 'Keep running', question: 'What will break or weaken what we run, and have we dealt with it?' },
+  obl: { name: 'Stay within our obligations', short: 'Obligations', question: 'What changes our security, privacy or AI risk, or our obligations, and can we show we responded?' },
+  val: { name: 'Capture value', short: 'Value', question: 'What opportunities are coming, and what might change our costs?' },
+  cap: { name: 'Build the capabilities we need', short: 'Capability', question: 'What capabilities should we build, to benefit from what’s coming or to cope with it?' },
+  ado: { name: 'Adoption and enablement', short: 'Adoption', question: 'Which new capabilities reach our people, and are they ready to use them?' },
+  est: { name: 'Shape the estate', short: 'Estate', question: 'What in our estate is on a retirement path, or about to break?' },
+};
+const PERSONA_NAMES: Record<string, string> = { admin: 'Platform Admin', coe: 'CoE Lead', gov: 'Governance and compliance', arch: 'Architect', spon: 'Business sponsor', fin: 'FinOps' };
+const TIME_RANGES: Array<{ key: string; label: string }> = [{ key: 'now', label: 'Now' }, { key: '90', label: '90 days' }, { key: '12', label: '12 months' }];
+const PERSONA_STORE = 'crdr.radarHome.persona';
+const EXPOSURE_NEW = 169890000;
+
+function readPersona(): string {
+  try { const v = window.localStorage.getItem(PERSONA_STORE); return v && PERSONAS[v] ? v : 'admin'; } catch (_e) { return 'admin'; }
+}
+function writePersona(value: string) {
+  try { window.localStorage.setItem(PERSONA_STORE, value); } catch (_e) { /* storage unavailable: the choice lasts this visit only */ }
+}
+
+type OutcomeItem = OutcomeSignal & {
+  id: string;
+  title: string;
+  item: Item;
+  outcomes: OutcomeId[];
+  sector: OutcomeId | null;
+  force: 'push' | 'pull';
+  openExposures: number;
+  newExposures: number;
+  exposures: TriageExposure[];
+  sameAs: string[]; // ADR 0029 M2: the same document from another source, as a line to show
+};
+type OutcomeModel = {
+  items: OutcomeItem[];
+  map: CapabilityRow[];
+  problems: Array<{ key: string; problem: string }>;
+  targets: { days: number; critical: number };
+  triage: ReturnType<typeof getTriageStatus>;
+  hasRules: boolean;
+};
+
+// Keep running's "Needs you": incidents, then action items, then changes with exposures to review (whatever their date),
+// by rating and date.
+const RATING_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, none: 4, unrated: 5 };
+function outcomeNeeds(m: OutcomeModel, range: string, todayMs: number): OutcomeItem[] {
+  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
+  return m.items.filter((s) => s.newExposures > 0 || (inOutcomeWindow(s, range, todayMs) && (isIncidentSignal(s) || !!s.actionRequired)))
+    .sort((a, b) => Number(isIncidentSignal(b)) - Number(isIncidentSignal(a)) || Number(!!b.actionRequired) - Number(!!a.actionRequired)
+      || Number(b.newExposures > 0) - Number(a.newExposures > 0) || (RATING_RANK[a.item.impact.impact] ?? 9) - (RATING_RANK[b.item.impact.impact] ?? 9) || day(a) - day(b));
+}
+function outcomeNumbers(o: OutcomeId, m: OutcomeModel, range: string, todayMs: number): { nums: Array<[number, string]>; top: OutcomeItem[] } {
+  const inRange = m.items.filter((s) => s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs));
+  const soon = (a: OutcomeItem, b: OutcomeItem) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0);
+  if (o === 'run') {
+    const kr = getKeepRunningItems(m.items, todayMs);
+    const needs = outcomeNeeds(m, range, todayMs);
+    return { nums: [[m.triage.toReview, 'to review'], [kr.actionDue.length, 'action in 14 days'], [kr.incidents.length, 'incidents']], top: needs.slice(0, 3) };
+  }
+  if (o === 'obl') {
+    const reg = inRange.filter((s) => s.nature === 'regulatory');
+    return { nums: [[inRange.length - reg.length, 'risk posture changes'], [reg.length, 'regulatory, for awareness']], top: inRange.filter((s) => s.nature !== 'regulatory').sort(soon).slice(0, 3) };
+  }
+  if (o === 'val') {
+    const opp = inRange.filter((s) => s.nature === 'new_capability'), cost = inRange.filter((s) => s.nature === 'licensing' || s.theme === 'Copilot Credits and consumption');
+    return { nums: [[opp.length, 'opportunities'], [cost.length, 'cost changes']], top: opp.sort(soon).slice(0, 3) };
+  }
+  if (o === 'cap') {
+    const needs: Record<string, number> = {};
+    inRange.forEach((s) => getCapabilityNeeds(s, m.map).forEach((c) => { needs[c] = (needs[c] || 0) + 1; }));
+    return { nums: [[Object.keys(needs).length, 'capability needs'], [inRange.length, 'changes behind them']], top: inRange.sort(soon).slice(0, 3) };
+  }
+  if (o === 'ado') {
+    return { nums: [[inRange.length, 'reaching people'], [inRange.filter((s) => getAudienceGroup(s) === 'End users').length, 'for end users']], top: inRange.sort(soon).slice(0, 3) };
+  }
+  const debt = m.items.filter((s) => s.outcomes.indexOf('est') >= 0 && s.openExposures > 0);
+  return { nums: [[debt.reduce((a, s) => a + s.openExposures, 0), 'exposures on a retirement path'], [inRange.length, 'breaking or retiring']], top: inRange.sort(soon).slice(0, 3) };
+}
+
+const useOutcomeStyles = makeStyles({
+  shell: { display: 'grid', gridTemplateColumns: 'minmax(0, 210px) minmax(0, 1fr)', gap: tokens.spacingHorizontalL, alignItems: 'start', '@media (max-width: 760px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+  rail: { display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2 },
+  railHead: { paddingTop: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, fontSize: tokens.fontSizeBase100, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.colorNeutralForeground3 },
+  railItem: {
+    display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '1px', textAlign: 'left', cursor: 'pointer',
+    paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM,
+    borderTopWidth: '0', borderRightWidth: '0', borderBottomWidth: '0', borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: 'transparent',
+    backgroundColor: 'transparent', color: tokens.colorNeutralForeground1, fontFamily: tokens.fontFamilyBase, fontSize: tokens.fontSizeBase300,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    ':focus-visible': { outlineWidth: '2px', outlineStyle: 'solid', outlineColor: tokens.colorStrokeFocus2 },
+  },
+  railItemOn: { backgroundColor: tokens.colorBrandBackground2, borderLeftColor: tokens.colorBrandStroke1 },
+  railName: { fontWeight: tokens.fontWeightSemibold },
+  railRole: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3 },
+  railLead: { fontSize: tokens.fontSizeBase100, color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold },
+  main: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, minWidth: '0' },
+  topBar: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: tokens.spacingHorizontalL },
+  field: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  head: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
+  question: { color: tokens.colorNeutralForeground2, maxWidth: '80ch' },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, alignItems: 'center', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  overview: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: tokens.spacingHorizontalL, alignItems: 'start' },
+  radarSvg: { width: '100%', maxWidth: '640px', height: 'auto', display: 'block', marginLeft: 'auto', marginRight: 'auto' },
+  legend: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM, color: tokens.colorNeutralForeground2, fontSize: tokens.fontSizeBase200, alignItems: 'center' },
+  swatch: { display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', marginRight: tokens.spacingHorizontalXS },
+  steps: { margin: '0', paddingLeft: tokens.spacingHorizontalL, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+  home: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: tokens.spacingHorizontalM },
+  card: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  cardLead: { borderTopWidth: '3px', borderTopStyle: 'solid', borderTopColor: tokens.colorBrandStroke1 },
+  nums: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXL },
+  numBlock: { display: 'flex', flexDirection: 'column' },
+  big: { fontSize: tokens.fontSizeHero700, lineHeight: tokens.lineHeightHero700, fontWeight: tokens.fontWeightSemibold, fontVariantNumeric: 'tabular-nums' },
+  topLink: { display: 'inline', textAlign: 'left' },
+  top: { margin: '0', paddingLeft: tokens.spacingHorizontalL, display: 'flex', flexDirection: 'column', gap: '2px', color: tokens.colorNeutralForeground2, fontSize: tokens.fontSizeBase200 },
+});
+
+function OutcomeRail(props: { persona: string; view: string; onView: (v: string) => void }) {
+  const o = useOutcomeStyles();
+  const d = getPersonaDefaults(props.persona);
+  const item = (key: string, name: string, roleText: string, lead: boolean) => (
+    <button key={key} type="button" className={o.railItem + (props.view === key ? ' ' + o.railItemOn : '')} aria-current={props.view === key ? 'page' : undefined} onClick={() => props.onView(key)}>
+      <span className={o.railName}>{name}</span>
+      {roleText && <span className={lead ? o.railLead : o.railRole}>{roleText}</span>}
+    </button>
+  );
+  return (
+    <nav aria-label="Outcomes" className={o.rail}>
+      {item('overview', 'Overview', 'the whole picture', false)}
+      {item('home', 'Home', 'for ' + PERSONA_NAMES[props.persona], false)}
+      <span className={o.railHead}>Outcomes, ordered for {PERSONA_NAMES[props.persona]}</span>
+      {d.rail.map((id) => {
+        const lead = d.lead.indexOf(id) >= 0, part = d.part.indexOf(id) >= 0;
+        return item(id, OUTCOME_INFO[id].short, lead ? 'you lead' : part ? 'you take part' : '', lead);
+      })}
+    </nav>
+  );
+}
+
+function OutcomeHead(props: { id: OutcomeId }) {
+  const o = useOutcomeStyles();
+  const leads = Object.keys(PERSONAS).filter((p) => PERSONAS[p].lead.indexOf(props.id) >= 0);
+  const parts = Object.keys(PERSONAS).filter((p) => PERSONAS[p].part.indexOf(props.id) >= 0);
+  return (
+    <div className={o.head}>
+      <Title2 as="h2">{OUTCOME_INFO[props.id].name}</Title2>
+      <Text className={o.question}>{OUTCOME_INFO[props.id].question}</Text>
+      <div className={o.chips}>
+        <span>Led by</span>
+        {leads.map((p) => <Badge key={p} appearance="tint" color="brand">{PERSONA_NAMES[p]}</Badge>)}
+        {parts.length > 0 && <span>with</span>}
+        {parts.map((p) => <Badge key={p} appearance="outline" color="informative">{PERSONA_NAMES[p]}</Badge>)}
+      </div>
+    </div>
+  );
+}
+
+const RADAR_SECTORS: OutcomeId[] = ['run', 'obl', 'est', 'cap', 'ado', 'val'];
+function OverviewView(props: { model: OutcomeModel; persona: string; todayMs: number; onView: (v: string) => void; onOpen: (id: string) => void }) {
+  const o = useOutcomeStyles();
+  const d = getPersonaDefaults(props.persona);
+  const role = (id: OutcomeId) => (d.lead.indexOf(id) >= 0 ? 'lead' : d.part.indexOf(id) >= 0 ? 'part' : '');
+  const all = props.model.items.filter((s) => inOutcomeWindow(s, '12', props.todayMs));
+  const buckets: Record<string, OutcomeItem[]> = {};
+  RADAR_SECTORS.forEach((id) => { buckets[id] = []; });
+  all.forEach((s) => { if (s.sector) buckets[s.sector].push(s); });
+  const R = [0, 70, 135, 195], cx = 320, cy = 240;
+  const ringOf = (n: number) => (n <= 14 ? 0 : n <= 90 ? 1 : 2);
+  const rad = (n: number) => { const r = ringOf(n), lo = [0, 14, 90][r], hi = [14, 90, 365][r]; return R[r] + 14 + (R[r + 1] - R[r] - 22) * Math.min(1, (n - lo) / (hi - lo)); };
+  const pt = (a: number, r: number): [number, number] => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const angA = (i: number) => -Math.PI / 2 + (i * Math.PI) / 3;
+  const hash = (s: string) => { let x = 0; for (let k = 0; k < s.length; k++) x = (x * 31 + s.charCodeAt(k)) % 9973; return x / 9973; };
+  const days = (s: OutcomeItem) => Math.max(0, Math.round(((toUtcDayMs(s.keyDate) || props.todayMs) - props.todayMs) / DAY_MS));
+  const colour = (f: 'push' | 'pull') => (f === 'push' ? tokens.colorPaletteDarkOrangeBorderActive : tokens.colorPaletteBlueBorderActive);
+  const rows = RADAR_SECTORS.map((id) => {
+    const its = buckets[id], push = its.filter((s) => s.force === 'push').length;
+    return { id, push, pull: its.length - push, now: its.filter((s) => days(s) <= 14).length, any: all.filter((s) => s.outcomes.indexOf(id) >= 0).length };
+  });
+  return (
+    <>
+      <div className={o.head}>
+        <Title2 as="h2">Overview: the forces on your platform</Title2>
+        <Text className={o.question}>
+          Everything keyed in the next 12 months, by the outcome it affects and how soon. The nearer the centre, the sooner. Orange pushes on you (a risk or a must-do); blue pulls you forward (an opportunity). Each change sits in one sector: the first outcome its rules match, in the order Estate, Keep running, Obligations, Capability, Adoption, Value.
+        </Text>
+      </div>
+      <div className={o.overview}>
+        <Card>
+          <svg className={o.radarSvg} viewBox="0 0 640 480" role="img" aria-label={'Forcefield radar: six outcomes as sectors, time as rings from now at the centre to 12 months at the edge, ' + all.length + ' changes. The table beside it gives the same numbers.'}>
+            {RADAR_SECTORS.map((id, i) => {
+              const [x0, y0] = pt(angA(i), R[3]), [x1, y1] = pt(angA(i + 1), R[3]), r = role(id);
+              return (
+                <path key={'s' + id} d={'M' + cx + ',' + cy + ' L' + x0 + ',' + y0 + ' A' + R[3] + ',' + R[3] + ' 0 0 1 ' + x1 + ',' + y1 + ' Z'}
+                  fill={r === 'lead' ? tokens.colorBrandBackground2 : r === 'part' ? tokens.colorNeutralBackground3 : tokens.colorNeutralBackground1}
+                  stroke={tokens.colorNeutralStroke2} strokeWidth={1} style={{ cursor: 'pointer' }} tabIndex={0} role="button"
+                  aria-label={'Open ' + OUTCOME_INFO[id].name}
+                  onClick={() => props.onView(id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); props.onView(id); } }} />
+              );
+            })}
+            {[1, 2, 3].map((k) => <circle key={'r' + k} cx={cx} cy={cy} r={R[k]} fill="none" stroke={tokens.colorNeutralStroke2} strokeDasharray="3 4" />)}
+            {[['now', R[1]], ['90 days', R[2]], ['12 months', R[3]]].map(([l, r]) => (
+              <text key={'l' + l} x={cx + 4} y={cy - (r as number) + 12} fontSize={10.5} fill={tokens.colorNeutralForeground3} style={{ pointerEvents: 'none' }}>{l}</text>
+            ))}
+            {RADAR_SECTORS.map((id, i) => buckets[id].map((s) => {
+              const [x, y] = pt(angA(i) + (Math.PI / 3) * (0.12 + 0.76 * hash(s.id)), rad(days(s)));
+              const big = !!s.actionRequired || isIncidentSignal(s) || s.newExposures > 0;
+              return (
+                <circle key={'d' + s.id} cx={x.toFixed(1)} cy={y.toFixed(1)} r={big ? 6 : 4.5} fill={colour(s.force)} stroke={tokens.colorNeutralBackground1} strokeWidth={1.5}
+                  style={{ cursor: 'pointer' }} onClick={() => props.onOpen(s.id)}>
+                  <title>{s.title + ' · ' + formatDisplayDate(s.keyDate || null)}</title>
+                </circle>
+              );
+            }))}
+            {RADAR_SECTORS.map((id, i) => {
+              const [lx, ly] = pt(angA(i) + Math.PI / 6, R[3] + 26), anchor = Math.abs(lx - cx) < 20 ? 'middle' : lx > cx ? 'start' : 'end';
+              const push = buckets[id].filter((s) => s.force === 'push').length;
+              return (
+                <g key={'t' + id} style={{ pointerEvents: 'none' }}>
+                  <text x={lx} y={ly} textAnchor={anchor} fontSize={13} fontWeight={role(id) ? 600 : 400} fill={role(id) ? tokens.colorNeutralForeground1 : tokens.colorNeutralForeground3}>{OUTCOME_INFO[id].short + (role(id) === 'lead' ? ' ★' : '')}</text>
+                  <text x={lx} y={ly + 14} textAnchor={anchor} fontSize={12} fill={tokens.colorNeutralForeground2}>{buckets[id].length + ' · ' + push + ' push'}</text>
+                </g>
+              );
+            })}
+            <circle cx={cx} cy={cy} r={4} fill={tokens.colorNeutralForeground1} />
+          </svg>
+          <div className={o.legend}>
+            <span><span className={o.swatch} style={{ backgroundColor: colour('push') }} />Push: a risk or a must-do</span>
+            <span><span className={o.swatch} style={{ backgroundColor: colour('pull') }} />Pull: an opportunity</span>
+            <span><span className={o.swatch} style={{ backgroundColor: tokens.colorBrandBackground2, borderRadius: '2px' }} />Outcomes you lead ★</span>
+            <span>Larger dot: needs action or review. Select a sector to open it, or a dot to open the change.</span>
+          </div>
+        </Card>
+        <div className={o.main}>
+          <Card>
+            <Subtitle2 as="h3">How this works</Subtitle2>
+            <ol className={o.steps}>
+              <li><Text><strong>Choose who you are.</strong> Viewing as, above, sets your persona: you're viewing as <strong>{PERSONA_NAMES[props.persona]}</strong>.</Text></li>
+              <li><Text><strong>Your outcomes come first.</strong> The outcomes on the left are ordered for you: the ones you lead, then those you take part in. Every outcome stays open to everyone.</Text></li>
+              <li><Text><strong>Pick a time range.</strong> Now, 90 days or 12 months. <strong>Home</strong> brings your outcomes together on one page.</Text></li>
+            </ol>
+          </Card>
+          <Card>
+            <Subtitle2 as="h3">{'By outcome, 12 months: ' + all.length + ' changes'}</Subtitle2>
+            <Table size="small" aria-label="The radar in numbers">
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Outcome</TableHeaderCell>
+                  <TableHeaderCell>Your role</TableHeaderCell>
+                  <TableHeaderCell className={o.num}>Push</TableHeaderCell>
+                  <TableHeaderCell className={o.num}>Pull</TableHeaderCell>
+                  <TableHeaderCell className={o.num}>In 14 days</TableHeaderCell>
+                  <TableHeaderCell className={o.num}>In it at all</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell><Link as="button" onClick={() => props.onView(r.id)}>{OUTCOME_INFO[r.id].name}</Link></TableCell>
+                    <TableCell>{role(r.id) === 'lead' ? <Badge appearance="tint" color="brand">lead</Badge> : role(r.id) === 'part' ? <Badge appearance="outline" color="informative">take part</Badge> : null}</TableCell>
+                    <TableCell className={o.num}>{r.push}</TableCell>
+                    <TableCell className={o.num}>{r.pull}</TableCell>
+                    <TableCell className={o.num}>{r.now}</TableCell>
+                    <TableCell className={o.num}>{r.any}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <Caption1>"In it at all" counts every change an outcome's rules match, so a change can count in several.</Caption1>
+          </Card>
+          <div><Button appearance="primary" onClick={() => props.onView(d.lands)}>{d.lands === 'home' ? 'Go to your Home' : 'Go to ' + OUTCOME_INFO[d.lands as OutcomeId].short}</Button></div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function HomeView(props: { model: OutcomeModel; persona: string; range: string; todayMs: number; onView: (v: string) => void; onOpen: (id: string) => void }) {
+  const o = useOutcomeStyles();
+  const d = getPersonaDefaults(props.persona);
+  const label = (TIME_RANGES.filter((t) => t.key === props.range)[0] || TIME_RANGES[0]).label.toLowerCase();
+  return (
+    <>
+      <div className={o.head}>
+        <Title2 as="h2">{'Home: ' + PERSONA_NAMES[props.persona]}</Title2>
+        <Text className={o.question}>{'Your outcomes, ' + label + '. The ones you lead first.'}</Text>
+      </div>
+      <div className={o.home}>
+        {d.lead.concat(d.part).map((id) => {
+          const lead = d.lead.indexOf(id) >= 0, v = outcomeNumbers(id, props.model, props.range, props.todayMs);
+          return (
+            <Card key={id} className={o.card + (lead ? ' ' + o.cardLead : '')}>
+              <Subtitle2 as="h3">{OUTCOME_INFO[id].name} <Caption1>{lead ? 'you lead' : 'you take part'}</Caption1></Subtitle2>
+              <div className={o.nums}>
+                {v.nums.map(([n, l]) => <div key={l} className={o.numBlock}><span className={o.big}>{n}</span><Caption1>{l}</Caption1></div>)}
+              </div>
+              {v.top.length ? (
+                <ul className={o.top}>{v.top.map((s) => <li key={s.id}><Link as="button" className={o.topLink} onClick={() => props.onOpen(s.id)}>{cut(s.title, 90)}</Link></li>)}</ul>
+              ) : (
+                <Caption1>{'Nothing in ' + label + '. Try a longer range.'}</Caption1>
+              )}
+              <div><Button size="small" onClick={() => props.onView(id)}>{'Open ' + OUTCOME_INFO[id].short}</Button></div>
+            </Card>
+          );
+        })}
+      </div>
+      <PatternsSection model={props.model} range={props.range} todayMs={props.todayMs} onOpen={props.onOpen} />
+      <Caption1>Other outcomes are one click away on the left. Nothing is hidden by persona; it only sets the order and the defaults.</Caption1>
+    </>
+  );
+}
+
+// Patterns across the items (ADR 0012), on Home: the seed themes with their counts in the range; select one to list it.
+function PatternsSection(props: { model: OutcomeModel; range: string; todayMs: number; onOpen: (id: string) => void }) {
+  const [theme, setTheme] = React.useState<string | null>(null);
+  const its = props.model.items.filter((s) => s.nature !== 'regulatory' && !isIncidentSignal(s) && inOutcomeWindow(s, props.range, props.todayMs));
+  const groups = THEMES.filter((th) => th !== 'Service incidents').map((th) => ({ th, items: its.filter((s) => themeKey(s.item) === th) }))
+    .concat([{ th: NOT_THEMED, items: its.filter((s) => themeKey(s.item) === NOT_THEMED) }]);
+  const label = (th: string) => (th === NOT_THEMED ? 'Not yet themed' : th);
+  const shown = theme === null ? [] : (groups.filter((g) => g.th === theme)[0] || { items: [] as OutcomeItem[] }).items;
+  return (
+    <ViewSection title={'Patterns across the items (' + its.length + ')'} note={'Themes building up ' + rangeLabel(props.range) + '. Select a theme to list its changes.'}>
+      <div role="group" aria-label="Themes" style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS }}>
+        {groups.map((g) => (
+          <ToggleButton key={g.th} size="small" checked={theme === g.th} aria-pressed={theme === g.th} onClick={() => setTheme(theme === g.th ? null : g.th)}>{label(g.th) + ' (' + g.items.length + ')'}</ToggleButton>
+        ))}
+      </div>
+      {theme !== null && (
+        <OutcomeItemList items={shown} limit={8} todayMs={props.todayMs} solutionLabel={{}} onOpen={props.onOpen}
+          empty={<EmptyState title={'Nothing in ' + label(theme) + ' ' + rangeLabel(props.range) + '.'}>Try a longer range.</EmptyState>} />
+      )}
+    </ViewSection>
+  );
+}
+
+// Outcome views, step 3c: shared pieces (count tiles, item cards with a rating edge, empty states) and Keep running.
+
+// One warm hue, light to dark (ADR 0029, Simon 2026-11-30): Low to Critical. Every edge also has a text label.
+const RATING_EDGE: Record<string, string> = {
+  critical: tokens.colorPaletteDarkRedBorderActive,
+  high: tokens.colorPaletteDarkOrangeBorderActive,
+  medium: tokens.colorPaletteDarkOrangeBorder2,
+  low: tokens.colorPaletteDarkOrangeBorder1,
+};
+const RATING_LABEL: Record<string, string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', none: 'No impact', unrated: 'Not rated' };
+const BASIS_LABEL: Record<string, string> = { estate: 'your estate', override: 'overridden', generic: 'generic' };
+
+function dayCounter(keyDate: string | null | undefined, todayMs: number): { text: string; soon: boolean } {
+  const d = toUtcDayMs(keyDate || null);
+  if (d === null) return { text: 'no date', soon: false };
+  const n = Math.round((d - todayMs) / DAY_MS);
+  return { text: n === 0 ? 'today' : n === 1 ? 'in 1 day' : n > 1 ? 'in ' + n + ' days' : n === -1 ? '1 day ago' : -n + ' days ago', soon: n >= -1 && n <= 14 };
+}
+
+const useViewStyles = makeStyles({
+  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: tokens.spacingHorizontalM },
+  tile: { display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2 },
+  tileNum: { fontSize: tokens.fontSizeHero700, lineHeight: tokens.lineHeightHero700, fontWeight: tokens.fontWeightSemibold, fontVariantNumeric: 'tabular-nums' },
+  tileLabel: { fontWeight: tokens.fontWeightSemibold },
+  tileSub: { fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
+  tileWarn: { fontSize: tokens.fontSizeBase200, color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+  list: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  card: {
+    display: 'grid', gridTemplateColumns: 'minmax(0, 110px) minmax(0, 1fr) minmax(0, 150px)', gap: tokens.spacingHorizontalM, alignItems: 'start',
+    paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM,
+    backgroundColor: tokens.colorNeutralBackground1, borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow2,
+    borderLeftWidth: '4px', borderLeftStyle: 'solid', borderLeftColor: tokens.colorNeutralStroke1,
+    '@media (max-width: 640px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+  },
+  when: { display: 'flex', flexDirection: 'column', fontSize: tokens.fontSizeBase200, fontVariantNumeric: 'tabular-nums' },
+  soon: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+  later: { fontWeight: tokens.fontWeightSemibold },
+  body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' },
+  title: { display: 'inline', textAlign: 'left', fontWeight: tokens.fontWeightSemibold },
+  meta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, overflowWrap: 'anywhere' },
+  right: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, alignItems: 'flex-start', fontSize: tokens.fontSizeBase200 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
+  empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
+  sectionHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalM },
+});
+
+function CountTiles(props: { tiles: Array<{ label: string; value: number | string; sub: string; warn?: boolean }> }) {
+  const v = useViewStyles();
+  return (
+    <div className={v.tiles}>
+      {props.tiles.map((t) => (
+        <div key={t.label} role="group" aria-label={t.label} className={v.tile}>
+          <span className={v.tileNum}>{t.value}</span>
+          <span className={v.tileLabel}>{t.label}</span>
+          <span className={t.warn ? v.tileWarn : v.tileSub}>{t.sub}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyState(props: { title: string; children: React.ReactNode }) {
+  const v = useViewStyles();
+  return <div className={v.empty}><Text weight="semibold">{props.title}</Text><Text>{props.children}</Text></div>;
+}
+
+function ItemCard(props: { s: OutcomeItem; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void; extra?: React.ReactNode }) {
+  const v = useViewStyles();
+  const s = props.s, i = s.item, regulatory = s.nature === 'regulatory';
+  const rating = regulatory ? '' : i.impact.impact;
+  const when = dayCounter(s.keyDate, props.todayMs);
+  const sols = i.solutionKeys.map((k) => props.solutionLabel[k]).filter((x) => !!x);
+  return (
+    <div className={v.card} style={{ borderLeftColor: RATING_EDGE[rating] || tokens.colorNeutralStroke1 }}>
+      <div className={v.when}>
+        <span>{isIncidentSignal(s) ? 'Incident' : s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'}</span>
+        <span className={when.soon ? v.soon : v.later}>{when.text}</span>
+      </div>
+      <div className={v.body}>
+        <Link as="button" className={v.title} onClick={() => props.onOpen(s.id)}>{cut(s.title, 160)}</Link>
+        <span className={v.meta}>{[i.ref, i.dateLabel, sols.slice(0, 3).join(', ') + (sols.length > 3 ? ' and ' + (sols.length - 3) + ' more' : '')].filter((x) => !!x).join(' · ')}</span>
+        {s.sameAs.map((line) => <span key={line} className={v.meta}>{'⧉ ' + line + '. The same document from another source; both are kept.'}</span>)}
+        {i.live && (i.live.rationale || i.live.action) && (
+          <span className={v.meta}>{'Why it matters here (AI assessment): ' + cut(i.live.rationale || '', 220) + (i.live.action ? ' Recommended: ' + cut(i.live.action, 160) : '')}</span>
+        )}
+      </div>
+      <div className={v.right}>
+        {regulatory ? <span>For awareness</span> : <span><strong>{RATING_LABEL[rating] || 'Not rated'}</strong>{BASIS_LABEL[i.impact.basis] ? ' · ' + BASIS_LABEL[i.impact.basis] : ''}</span>}
+        <div className={v.chips}>
+          {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
+          {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
+          {props.extra}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OutcomeItemList(props: { items: OutcomeItem[]; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void; limit?: number; extra?: (s: OutcomeItem) => React.ReactNode; empty: React.ReactNode }) {
+  const v = useViewStyles();
+  const [all, setAll] = React.useState(false);
+  const mode = React.useContext(ListModeContext);
+  const limit = props.limit || 12;
+  if (!props.items.length) return <>{props.empty}</>;
+  const shown = all ? props.items : props.items.slice(0, limit);
+  return (
+    <div className={v.list}>
+      {mode === 'table'
+        ? <ItemTable items={shown} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} extra={props.extra} />
+        : shown.map((s) => <ItemCard key={s.id} s={s} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} extra={props.extra ? props.extra(s) : undefined} />)}
+      {props.items.length > limit && (
+        <div><Button size="small" onClick={() => setAll(!all)}>{all ? 'Show the first ' + limit : 'Show all ' + props.items.length}</Button></div>
+      )}
+    </div>
+  );
+}
+
+function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void }) {
+  const v = useViewStyles();
+  const m = props.model, t = m.triage, kr = getKeepRunningItems(m.items, props.todayMs);
+  const needs = outcomeNeeds(m, props.range, props.todayMs);
+  const waitText = t.oldestWaiting === null ? 'none waiting' : 'oldest waiting ' + t.oldestWaiting + ' working day' + (t.oldestWaiting === 1 ? '' : 's') + ' · target ' + m.targets.days;
+  return (
+    <>
+      <CountTiles tiles={[
+        { label: 'To review', value: t.toReview, sub: waitText, warn: t.breach },
+        { label: 'Critical waiting', value: t.criticalWaiting === null ? 0 : t.criticalWaiting, sub: t.criticalWaiting === null ? 'no Critical exposure waiting' : 'working days · target ' + m.targets.critical, warn: t.criticalBreach },
+        { label: 'Action due in 14 days', value: kr.actionDue.length, sub: kr.actionDue.length ? 'needs someone to act' : 'none due' },
+        { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none in the last 14 days' },
+      ]} />
+      <Card>
+        <div className={v.sectionHead}>
+          <Subtitle2 as="h3">{'Needs you (' + needs.length + ')'}</Subtitle2>
+          <Caption1>Incidents first, then action items, then changes with exposures to review, by rating and date. A change with an exposure waiting shows whatever its date: it waits until someone decides. Open one to confirm or dismiss its exposures on the form.</Caption1>
+        </div>
+        <OutcomeItemList items={needs} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          empty={<EmptyState title="Nothing needs you.">{'No exposures are waiting for review, and no action or incident is due in this range. Change Radar matches the estate again tonight.'}</EmptyState>} />
+      </Card>
+      <ChartAgenda items={inRangeFor(m, 'run', props.range, props.todayMs)} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-run" />
+    </>
+  );
+}
+
+// Outcome views, step 3c: Obligations, Estate, Value, Capability and Adoption. Each list's heading carries its count, which
+// the browser kit checks against the oracle (spikes/browser-tests).
+
+function inRangeFor(m: OutcomeModel, o: OutcomeId, range: string, todayMs: number): OutcomeItem[] {
+  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
+  return m.items.filter((s) => s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs)).sort((a, b) => day(a) - day(b));
+}
+function rangeLabel(range: string): string {
+  return (TIME_RANGES.filter((t) => t.key === range)[0] || TIME_RANGES[0]).label.toLowerCase();
+}
+
+type ViewProps = { model: OutcomeModel; range: string; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void };
+
+function ViewSection(props: { title: string; note?: string; children: React.ReactNode }) {
+  const v = useViewStyles();
+  return (
+    <Card>
+      <div className={v.sectionHead}>
+        <Subtitle2 as="h3">{props.title}</Subtitle2>
+        {props.note && <Caption1>{props.note}</Caption1>}
+      </div>
+      {props.children}
+    </Card>
+  );
+}
+
+const RISK_AREAS = ['Security', 'Data and privacy', 'AI', 'Governance controls'];
+function ObligationsView(props: ViewProps & { jurisdictions: string[]; sectors: string[] }) {
+  const v = useViewStyles();
+  const all = inRangeFor(props.model, 'obl', props.range, props.todayMs);
+  const posture = all.filter((s) => s.nature !== 'regulatory');
+  // Regulatory change keeps its own filters (ADR 0028): jurisdiction, sector (only when a row has one) and time, where
+  // This range follows the page's range and Past dates or Any date reach what the range leaves out.
+  const [jur, setJur] = React.useState('');
+  const [sector, setSector] = React.useState('');
+  const [when, setWhen] = React.useState('range');
+  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate);
+  const reg = props.model.items.filter((s) => s.nature === 'regulatory'
+    && (when === 'any' || (when === 'past' ? day(s) !== null && (day(s) as number) < props.todayMs : inOutcomeWindow(s, props.range, props.todayMs)))
+    && (!jur || s.item.jurisdiction === jur) && (!sector || inRegulatorySector(s.item.sectors, sector)))
+    .sort((a, b) => (when === 'past' ? (day(b) || 0) - (day(a) || 0) : (day(a) || 0) - (day(b) || 0)));
+  const label = rangeLabel(props.range);
+  return (
+    <>
+      <CountTiles tiles={RISK_AREAS.map((a) => ({ label: a, value: posture.filter((s) => getRiskArea(s) === a).length, sub: label }))} />
+      <ViewSection title={'Changes to your risk posture (' + posture.length + ')'} note="Security, data and privacy, AI and governance changes, worked out from each change's theme and audience.">
+        <OutcomeItemList items={posture} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          extra={(s) => <Badge appearance="outline" color="informative">{getRiskArea(s)}</Badge>}
+          empty={<EmptyState title={'No risk posture changes in ' + label + '.'}>Try a longer range.</EmptyState>} />
+      </ViewSection>
+      <ViewSection title={'Regulatory change (' + reg.length + ')'} note="Regulatory change, for awareness. This is not legal advice and does not say whether a law applies to you.">
+        <div className={v.chips} role="group" aria-label="Regulatory change filters">
+          <Select aria-label="Jurisdiction" value={jur} onChange={(_e, d) => setJur(d.value)}>
+            <option value="">Every jurisdiction</option>
+            {props.jurisdictions.map((j) => <option key={j} value={j}>{j}</option>)}
+          </Select>
+          {props.sectors.length > 0 && (
+            <Select aria-label="Sector" value={sector} onChange={(_e, d) => setSector(d.value)}>
+              <option value="">Every sector</option>
+              {props.sectors.map((c) => <option key={c} value={c}>{sectorLabel(c)}</option>)}
+            </Select>
+          )}
+          <Select aria-label="Regulatory dates" value={when} onChange={(_e, d) => setWhen(d.value)}>
+            <option value="range">{'This range (' + rangeLabel(props.range) + ')'}</option>
+            <option value="past">Past dates</option>
+            <option value="any">Any date</option>
+          </Select>
+        </div>
+        {sector && <Caption1>A sector keeps its own items and the items with no sector, which apply to every sector.</Caption1>}
+        <OutcomeItemList items={reg} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          extra={(s) => (s.item.jurisdiction ? <Badge appearance="outline">{s.item.jurisdiction}</Badge> : null)}
+          empty={<EmptyState title={'No regulatory change dated in ' + label + '.'}>Choose Past dates or Any date above to see the rest.</EmptyState>} />
+      </ViewSection>
+      <ChartAgenda items={all} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-obl" />
+      <ViewSection title="Evidence of response">
+        <EmptyState title="The decision log starts in 0.6.">Every confirm, dismiss and override will be listed here with who decided, when and why, and exported from the Decisions view for an audit pack (ADR 0033). Today, Dataverse auditing records override changes, but not dismissals or reasons.</EmptyState>
+      </ViewSection>
+    </>
+  );
+}
+
+function EstateView(props: ViewProps) {
+  const m = props.model, label = rangeLabel(props.range);
+  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
+  const debt = m.items.filter((s) => s.outcomes.indexOf('est') >= 0 && s.openExposures > 0).sort((a, b) => day(a) - day(b));
+  const coming = inRangeFor(m, 'est', props.range, props.todayMs);
+  const bySol: Record<string, { name: string; changes: number; exposures: number; review: number }> = {};
+  m.items.filter((s) => s.openExposures > 0).forEach((s) => s.item.solutionKeys.forEach((k) => {
+    const name = props.solutionLabel[k];
+    if (!name) return;
+    const r = bySol[k] || (bySol[k] = { name, changes: 0, exposures: 0, review: 0 });
+    r.changes += 1; r.exposures += s.openExposures; r.review += s.newExposures > 0 ? 1 : 0;
+  }));
+  const sols = Object.keys(bySol).map((k) => bySol[k]).sort((a, b) => b.review - a.review || b.changes - a.changes || a.name.localeCompare(b.name));
+  return (
+    <>
+      <CountTiles tiles={[
+        { label: 'Exposures on a retirement path', value: debt.reduce((a, s) => a + s.openExposures, 0), sub: 'open, whatever the date' },
+        { label: 'Breaking or retiring', value: coming.length, sub: label },
+        { label: 'Solutions touched', value: sols.length, sub: 'by changes with open exposures' },
+      ]} />
+      <ViewSection title={'Technical debt (' + debt.length + ')'} note="Breaking and retiring changes that touch your estate, shown while their exposures are open. Retiring, updating or merging a solution waits for the tenant registry (ADR 0032).">
+        <OutcomeItemList items={debt} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          extra={(s) => <Badge appearance="outline">{s.openExposures + ' exposure' + (s.openExposures === 1 ? '' : 's')}</Badge>}
+          empty={<EmptyState title="Nothing on a retirement path touches your estate.">Change Radar matches the estate again tonight.</EmptyState>} />
+      </ViewSection>
+      <ViewSection title={'Breaking or retiring (' + coming.length + ')'}>
+        <OutcomeItemList items={coming} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          empty={<EmptyState title={'Nothing breaking or retiring in ' + label + '.'}>Try a longer range.</EmptyState>} />
+      </ViewSection>
+      <ChartAgenda items={coming} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-est" />
+      <ViewSection title={'By solution (' + sols.length + ')'}>
+        {sols.length ? (
+          <Table size="small" aria-label="Solutions touched by changes with open exposures">
+            <TableHeader><TableRow><TableHeaderCell>Solution</TableHeaderCell><TableHeaderCell>Changes</TableHeaderCell><TableHeaderCell>Open exposures</TableHeaderCell><TableHeaderCell>Changes with exposures to review</TableHeaderCell></TableRow></TableHeader>
+            <TableBody>{sols.map((r) => <TableRow key={r.name}><TableCell>{r.name}</TableCell><TableCell>{r.changes}</TableCell><TableCell>{r.exposures}</TableCell><TableCell>{r.review}</TableCell></TableRow>)}</TableBody>
+          </Table>
+        ) : <EmptyState title="No open exposure is in a named solution.">Assets outside a solution count in the lists above.</EmptyState>}
+      </ViewSection>
+    </>
+  );
+}
+
+function ValueView(props: ViewProps & { costFirst: boolean }) {
+  const v = useViewStyles();
+  const all = inRangeFor(props.model, 'val', props.range, props.todayMs), label = rangeLabel(props.range);
+  const opp = all.filter((s) => s.nature === 'new_capability');
+  const cost = props.model.items.filter((s) => (s.nature === 'licensing' || s.theme === 'Copilot Credits and consumption') && inOutcomeWindow(s, props.range, props.todayMs))
+    .sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+  const themes: Record<string, OutcomeItem[]> = {};
+  opp.forEach((s) => { const k = s.theme || 'Not themed'; (themes[k] = themes[k] || []).push(s); });
+  const order = Object.keys(themes).sort((a, b) => themes[b].length - themes[a].length || a.localeCompare(b));
+  const oppBlock = (
+    <ViewSection key="opp" title={'Opportunities (' + opp.length + ')'} note="New capabilities rated as an opportunity, grouped by theme. The opportunity text on each change is an AI assessment, not fact. Figures belong to the value and FinOps modules, not to Change Radar.">
+      {order.length ? order.map((th) => (
+        <div key={th} className={v.list}>
+          <Text weight="semibold">{th + ' (' + themes[th].length + ')'}</Text>
+          <OutcomeItemList items={themes[th]} limit={4} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} empty={null} />
+        </div>
+      )) : <EmptyState title={'No opportunities in ' + label + '.'}>Try 12 months.</EmptyState>}
+    </ViewSection>
+  );
+  const costBlock = (
+    <ViewSection key="cost" title={'Cost watch (' + cost.length + ')'} note="Licensing, credits and capacity changes. Whether a cost rises or falls needs a rating change, planned for later.">
+      <OutcomeItemList items={cost} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+        empty={<EmptyState title={'No licensing or credit changes in ' + label + '.'}>Try 12 months.</EmptyState>} />
+    </ViewSection>
+  );
+  return <>{props.costFirst ? [costBlock, oppBlock] : [oppBlock, costBlock]}<ChartAgenda items={all} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-val" /></>;
+}
+
+const RESOURCING: Array<[string, string]> = [['Build', 'grow our own people'], ['Buy', 'hire, or buy a product'], ['Borrow', 'a partner or contractor'], ['Bot', 'automate it'], ['Defer', 'accept the risk for now']];
+function CapabilityView(props: ViewProps) {
+  const v = useViewStyles();
+  const m = props.model, label = rangeLabel(props.range);
+  const inRange = m.items.filter((s) => inOutcomeWindow(s, props.range, props.todayMs));
+  const names: string[] = [];
+  m.map.forEach((r) => { if (names.indexOf(r.capability) < 0) names.push(r.capability); });
+  const needs = names.map((c) => {
+    const rows = m.map.filter((r) => r.capability === c);
+    const its = inRange.filter((s) => getCapabilityNeeds(s, rows).length > 0).sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+    return { c, kind: rows[0].kind, why: rows.map((r) => r.description).filter((x) => !!x)[0] || '', its };
+  }).filter((n) => n.its.length > 0).sort((a, b) => b.its.length - a.its.length);
+  const capItems = inRange.filter((s) => getCapabilityNeeds(s, m.map).length > 0).sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+  return (
+    <>
+    <ViewSection title={'Capability needs (' + needs.length + ')'} note={'Suggested by the changes coming in ' + label + ', from the capability map (an editable setting): which changes point at a capability, not a finding that you lack it.'}>
+      {needs.length ? needs.map((n) => (
+        <Card key={n.c} appearance="outline">
+          <div className={v.sectionHead}>
+            <Text weight="semibold">{n.c}</Text>
+            <Badge appearance="outline" color={n.kind === 'benefit' ? 'success' : 'warning'}>{n.kind === 'benefit' ? 'To benefit' : 'To cope'}</Badge>
+            <Caption1>{n.its.length + ' change' + (n.its.length === 1 ? '' : 's') + ' point here · next ' + dayCounter(n.its[0].keyDate, props.todayMs).text}</Caption1>
+          </div>
+          {n.why && <Caption1>{n.why}</Caption1>}
+          <ul className={v.list} style={{ margin: 0, paddingLeft: tokens.spacingHorizontalL }}>
+            {n.its.slice(0, 3).map((s) => <li key={s.id}><Link as="button" className={v.title} onClick={() => props.onOpen(s.id)}>{cut(s.title, 120)}</Link></li>)}
+          </ul>
+          <div className={v.chips} role="group" aria-label={'Resourcing for ' + n.c + ', recorded from 0.6'}>
+            <Caption1>Resourcing:</Caption1>
+            {RESOURCING.map(([r, why]) => <Button key={r} size="small" disabled title={why}>{r}</Button>)}
+            <Caption1>recorded from 0.6</Caption1>
+          </div>
+        </Card>
+      )) : <EmptyState title={'No capability needs in ' + label + '.'}>Try 12 months.</EmptyState>}
+    </ViewSection>
+    <ChartAgenda items={capItems} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-cap" />
+    </>
+  );
+}
+
+const AUDIENCE_GROUPS = ['End users', 'Makers', 'Admins and others'];
+function AdoptionView(props: ViewProps) {
+  const all = inRangeFor(props.model, 'ado', props.range, props.todayMs), label = rangeLabel(props.range);
+  return (
+    <>
+      <CountTiles tiles={AUDIENCE_GROUPS.map((g) => ({ label: g, value: all.filter((s) => getAudienceGroup(s) === g).length, sub: label }))} />
+      <ViewSection title={'New capabilities reaching people (' + all.length + ')'} note="Enablement (comms, training, champions) is owned by people. Its status is recorded from 0.6.">
+        <OutcomeItemList items={all} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+          extra={(s) => <Badge appearance="outline" color="informative">{getAudienceGroup(s)}</Badge>}
+          empty={<EmptyState title={'Nothing new reaches people in ' + label + '.'}>Try a longer range.</EmptyState>} />
+      </ViewSection>
+      <ChartAgenda items={all} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-ado" />
+      <ViewSection title="Are people using it?">
+        <EmptyState title="Needs usage data.">Adoption after release needs telemetry Change Radar doesn't read today, such as maker and agent usage from the admin centre. Once connected, each capability can show its use 30 and 90 days after release.</EmptyState>
+      </ViewSection>
+    </>
+  );
+}
+
+// ADR 0029 patterns in the outcome views: M1 (cards or a table, one switch for every list, remembered per browser) and M3
+// (Chart + agenda: a column per week or month, stacked by rating, selecting a column lists its changes).
+
+const LIST_MODE_STORE = 'crdr.radarHome.listMode';
+const ListModeContext = React.createContext<'cards' | 'table'>('cards');
+function readListMode(): 'cards' | 'table' {
+  try { return window.localStorage.getItem(LIST_MODE_STORE) === 'table' ? 'table' : 'cards'; } catch (_e) { return 'cards'; }
+}
+function writeListMode(value: 'cards' | 'table') {
+  try { window.localStorage.setItem(LIST_MODE_STORE, value); } catch (_e) { /* storage unavailable: the choice lasts this visit only */ }
+}
+
+function ItemTable(props: { items: OutcomeItem[]; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void; extra?: (s: OutcomeItem) => React.ReactNode }) {
+  const v = useViewStyles();
+  return (
+    <Table size="small" aria-label="Changes">
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell>When</TableHeaderCell>
+          <TableHeaderCell>Change</TableHeaderCell>
+          <TableHeaderCell>Rating</TableHeaderCell>
+          <TableHeaderCell>Notes</TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {props.items.map((s) => {
+          const regulatory = s.nature === 'regulatory', rating = regulatory ? '' : s.item.impact.impact, when = dayCounter(s.keyDate, props.todayMs);
+          const sols = s.item.solutionKeys.map((k) => props.solutionLabel[k]).filter((x) => !!x);
+          return (
+            <TableRow key={s.id}>
+              <TableCell style={{ borderLeft: '4px solid ' + (RATING_EDGE[rating] || tokens.colorNeutralStroke1) }}>
+                <div className={v.when}><span>{s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'}</span><span className={when.soon ? v.soon : v.later}>{when.text}</span></div>
+              </TableCell>
+              <TableCell>
+                <div className={v.body}>
+                  <Link as="button" className={v.title} onClick={() => props.onOpen(s.id)}>{cut(s.title, 160)}</Link>
+                  <span className={v.meta}>{[s.item.ref, sols.slice(0, 3).join(', ')].filter((x) => !!x).join(' · ')}</span>
+                  {s.sameAs.map((line) => <span key={line} className={v.meta}>{'⧉ ' + line}</span>)}
+                </div>
+              </TableCell>
+              <TableCell>{regulatory ? 'For awareness' : (RATING_LABEL[rating] || 'Not rated') + (BASIS_LABEL[s.item.impact.basis] ? ' · ' + BASIS_LABEL[s.item.impact.basis] : '')}</TableCell>
+              <TableCell>
+                <div className={v.chips}>
+                  {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
+                  {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
+                  {props.extra ? props.extra(s) : null}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
+
+const AGENDA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function agendaLabel(binMs: number, granularity: TimelineGranularity, long: boolean): string {
+  const d = new Date(binMs);
+  if (granularity === 'month') return (long ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()] : AGENDA_MONTHS[d.getUTCMonth()]) + ' ' + d.getUTCFullYear();
+  return (long ? 'Week of ' : '') + d.getUTCDate() + ' ' + AGENDA_MONTHS[d.getUTCMonth()];
+}
+const STACK_ORDER = ['critical', 'high', 'medium', 'low', 'other'];
+const STACK_LABEL: Record<string, string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', other: 'No impact, not rated or for awareness' };
+function stackKey(s: OutcomeItem): string {
+  const r = s.nature === 'regulatory' ? '' : s.item.impact.impact;
+  return RATING_EDGE[r] ? r : 'other';
+}
+
+function ChartAgenda(props: { items: OutcomeItem[]; range: string; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void; idPrefix: string }) {
+  const v = useViewStyles();
+  const [selected, setSelected] = React.useState<number | null>(null);
+  const [all, setAll] = React.useState(false);
+  const [asMatrix, setAsMatrix] = React.useState(false);
+  const [cell, setCell] = React.useState<MatrixCell | null>(null);
+  const { granularity, bins } = getAgendaBins(props.range, props.todayMs);
+  // The priority matrix (ADR 0030: kept as an option under Chart + agenda): rating by time to land, the classic grid.
+  const matrixCells: Record<string, Item[]> = {};
+  const byId: Record<string, OutcomeItem> = {};
+  props.items.forEach((s) => {
+    byId[s.id] = s;
+    const key = impactRow(s.item.impact.impact) + '|' + getTimeBucket(s.keyDate || null, props.todayMs);
+    (matrixCells[key] = matrixCells[key] || []).push(s.item);
+  });
+  const cellItems = cell ? (matrixCells[cell.row + '|' + cell.col] || []).map((i) => byId[i.id]).filter((s) => !!s) : [];
+  const groups: Record<number, OutcomeItem[]> = {};
+  bins.forEach((b) => { groups[b] = []; });
+  props.items.forEach((s) => {
+    const d = toUtcDayMs(s.keyDate);
+    if (d === null) return;
+    const b = getAgendaItemBin(d, props.range, props.todayMs);
+    if (groups[b]) groups[b].push(s);
+  });
+  const max = Math.max(1, ...bins.map((b) => groups[b].length));
+  const W = 640, H = 150, top = 16, bottom = 22, gap = 4, colW = (W - gap * (bins.length - 1)) / bins.length;
+  const colour = (k: string) => RATING_EDGE[k] || tokens.colorNeutralStroke1;
+  const mix = (its: OutcomeItem[]) => STACK_ORDER.map((k) => [k, its.filter((s) => stackKey(s) === k).length] as [string, number]).filter(([, n]) => n > 0)
+    .map(([k, n]) => n + ' ' + (k === 'other' ? 'other' : STACK_LABEL[k])).join(' · ');
+  const shown = all ? bins.filter((b) => groups[b].length) : selected !== null ? [selected] : [];
+  return (
+    <ViewSection title={'What lands when (' + props.items.length + ')'} note={'This outcome’s changes ' + rangeLabel(props.range) + (asMatrix ? ', by rating and time to land. Select a count to list its changes.' : ', by ' + granularity + ', stacked by rating. Select a column to list its changes.')}>
+      <div className={v.chips} role="group" aria-label="Show what lands when as">
+        <ToggleButton size="small" checked={!asMatrix} aria-pressed={!asMatrix} onClick={() => { setAsMatrix(false); setCell(null); }}>Chart</ToggleButton>
+        <ToggleButton size="small" checked={asMatrix} aria-pressed={asMatrix} onClick={() => { setAsMatrix(true); setSelected(null); setAll(false); }}>Matrix</ToggleButton>
+      </div>
+      {asMatrix && (
+        <>
+          <MatrixGrid cells={matrixCells} selected={cell} onSelect={setCell} />
+          {cell && (
+            <div className={v.list}>
+              <Text weight="semibold">{(MATRIX_ROWS.filter((r) => r.key === cell.row)[0] || { label: cell.row }).label + ', ' + (BUCKETS.filter((b) => b.key === cell.col)[0] || { label: cell.col }).label.toLowerCase() + ' (' + cellItems.length + ')'}</Text>
+              <OutcomeItemList items={cellItems} limit={8} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} empty={<EmptyState title="Nothing in this cell.">Select another count.</EmptyState>} />
+            </div>
+          )}
+        </>
+      )}
+      {!asMatrix && <>
+      <svg viewBox={'0 0 ' + W + ' ' + H} style={{ width: '100%', height: 'auto', display: 'block' }} role="group" aria-label={'Changes by ' + granularity}>
+        {bins.map((b, i) => {
+          const x = i * (colW + gap), its = groups[b];
+          let y = H - bottom;
+          const label = agendaLabel(b, granularity, true) + ': ' + its.length + ' change' + (its.length === 1 ? '' : 's') + (its.length ? ' (' + mix(its) + ')' : '');
+          return (
+            <g key={b} role="button" tabIndex={0} aria-label={label} aria-pressed={selected === b} style={{ cursor: 'pointer' }}
+              onClick={() => { setAll(false); setSelected(selected === b ? null : b); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAll(false); setSelected(selected === b ? null : b); } }}>
+              <title>{label}</title>
+              <rect x={x} y={top} width={colW} height={H - top - bottom} fill={selected === b ? tokens.colorBrandBackground2 : 'transparent'} />
+              {STACK_ORDER.map((k) => {
+                const n = its.filter((s) => stackKey(s) === k).length;
+                if (!n) return null;
+                const h = ((H - top - bottom) * n) / max;
+                y -= h;
+                return <rect key={k} x={x + 2} y={y} width={Math.max(1, colW - 4)} height={Math.max(1, h - 1)} rx={2} fill={colour(k)} />;
+              })}
+              {its.length > 0 && <text x={x + colW / 2} y={y - 3} textAnchor="middle" fontSize={11} fontWeight={600} fill={tokens.colorNeutralForeground1}>{its.length}</text>}
+              {(bins.length <= 14 || i % 2 === 0) && <text x={x + colW / 2} y={H - 6} textAnchor="middle" fontSize={10.5} fill={tokens.colorNeutralForeground3}>{agendaLabel(b, granularity, false)}</text>}
+            </g>
+          );
+        })}
+      </svg>
+      <div className={v.chips}>
+        {STACK_ORDER.map((k) => <Caption1 key={k}><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, marginRight: 4, backgroundColor: colour(k) }} />{STACK_LABEL[k]}</Caption1>)}
+        <Button size="small" appearance="subtle" onClick={() => { setSelected(null); setAll(!all); }}>{all ? 'Hide the list' : 'Show every ' + granularity}</Button>
+      </div>
+      </>}
+      {!asMatrix && shown.map((b) => (
+        <div key={b} id={props.idPrefix + '-' + b} className={v.list}>
+          <Text weight="semibold">{agendaLabel(b, granularity, true) + ' (' + groups[b].length + ')'}</Text>
+          {groups[b].length > 0 && <Caption1>{mix(groups[b])}</Caption1>}
+          <OutcomeItemList items={groups[b]} limit={5} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
+            empty={<EmptyState title={'Nothing lands in this ' + granularity + '.'}>Select another column.</EmptyState>} />
+        </div>
+      ))}
+    </ViewSection>
+  );
+}
+
 function PageBody(props: GeneratedComponentProps) {
   const { dataApi } = props;
   const styles = useStyles();
@@ -1406,6 +2474,7 @@ function PageBody(props: GeneratedComponentProps) {
   const [regulatoryShowOlder, setRegulatoryShowOlder] = React.useState(false);
   const [regulatoryJurisdiction, setRegulatoryJurisdiction] = React.useState('');
   const [regulatoryTimeFrame, setRegulatoryTimeFrame] = React.useState('');
+  const [regulatorySector, setRegulatorySector] = React.useState('');
   const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>(() => readCollapsed());
   const toggleSection = (id: string) => setCollapsed((prev) => { const next = { ...prev, [id]: !prev[id] }; writeCollapsed(next); return next; });
   const setAllSections = (value: boolean) => {
@@ -1432,6 +2501,14 @@ function PageBody(props: GeneratedComponentProps) {
   const [demoAsk, setDemoAsk] = React.useState<boolean | null>(null); // the state the person asked for, awaiting confirmation
   const [demoSaving, setDemoSaving] = React.useState(false);
   const [demoNote, setDemoNote] = React.useState<{ intent: 'success' | 'warning' | 'error'; text: string } | null>(null);
+  // Outcome views (release plan 0.5.0): the persona is remembered per browser and sets the landing view and time range.
+  const [persona, setPersona] = React.useState<string>(() => readPersona());
+  const [view, setView] = React.useState<string>(() => getPersonaDefaults(readPersona()).lands);
+  const [range, setRange] = React.useState<string>(() => getPersonaDefaults(readPersona()).time);
+  const choosePersona = (p: string) => { const d = getPersonaDefaults(p); writePersona(p); setPersona(p); setRange(d.time); setView(d.lands); };
+  const o = useOutcomeStyles();
+  const [listMode, setListMode] = React.useState<'cards' | 'table'>(() => readListMode());
+  const chooseListMode = (m: 'cards' | 'table') => { writeListMode(m); setListMode(m); };
   async function saveDemo(on: boolean) {
     if (!bundle) return;
     const value = demoDataValue(on);
@@ -1498,7 +2575,7 @@ function PageBody(props: GeneratedComponentProps) {
 
   // Signals with their live assessment and effective impact.
   const model = React.useMemo(() => {
-    const empty = { items: [] as Item[], regulatory: [] as Item[], jurisdictions: [] as string[], feedInfo: {} as Record<string, FeedInfo>, incidents: [] as Item[], all: [] as Item[], estateLive: [] as EstateEntry[], estateDemo: [] as EstateEntry[], tier: '', tierNote: '', products: [] as string[], solutionOptions: [] as SolutionOption[], assetGroups: {} as Record<string, string[]>, demoOn: true, showingDemo: false };
+    const empty = { items: [] as Item[], regulatory: [] as Item[], jurisdictions: [] as string[], sectors: [] as string[], feedInfo: {} as Record<string, FeedInfo>, incidents: [] as Item[], all: [] as Item[], estateLive: [] as EstateEntry[], estateDemo: [] as EstateEntry[], tier: '', tierNote: '', products: [] as string[], solutionOptions: [] as SolutionOption[], assetGroups: {} as Record<string, string[]>, demoOn: true, showingDemo: false };
     if (!bundle) return empty;
     const assessmentsBySignal: Record<string, AssessmentView[]> = {};
     bundle.assessments.forEach((row) => {
@@ -1617,6 +2694,7 @@ function PageBody(props: GeneratedComponentProps) {
         genericImpact: codeOf(r.crdr_genericimpact, IMPACT_CODES),
         nature: codeOf(r.crdr_nature, NATURE_CODES),
         jurisdiction: textOf(r.crdr_jurisdiction),
+        sectors: textOf(r.crdr_sectors),
         feedId: lookupId(row, '_crdr_feed_value', 'crdr_feed'),
         impactType: codeOf(r.crdr_impacttype, IMPACT_TYPE_CODES),
         risk: textOf(r.crdr_risk),
@@ -1634,6 +2712,8 @@ function PageBody(props: GeneratedComponentProps) {
     const items = all.filter((i) => i.source !== 'graph_health' && !isRegulatory(i));
     const regulatory = all.filter((i) => isRegulatory(i));
     const jurisdictions = Array.from(new Set(regulatory.map((i) => i.jurisdiction).filter((j) => !!j))).sort((a, b) => a.localeCompare(b));
+    // Sector options come from the data, so a new register sector shows up without a page change.
+    const sectors = Array.from(new Set(regulatory.flatMap((i) => i.sectors.split(',').map((c) => c.trim())).filter((c) => !!c))).sort((a, b) => sectorLabel(a).localeCompare(sectorLabel(b)));
     const feedInfo: Record<string, FeedInfo> = {};
     bundle.feeds.forEach((f) => {
       const r = f as unknown as Record<string, unknown>;
@@ -1719,7 +2799,7 @@ function PageBody(props: GeneratedComponentProps) {
       }
     }
     const products = Array.from(new Set(items.reduce((acc: string[], i) => acc.concat(i.products), []))).sort((a, b) => a.localeCompare(b));
-    return { items, regulatory, jurisdictions, feedInfo, incidents, all, estateLive, estateDemo, tier, tierNote, products, solutionOptions, assetGroups, demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
+    return { items, regulatory, jurisdictions, sectors, feedInfo, incidents, all, estateLive, estateDemo, tier, tierNote, products, solutionOptions, assetGroups, demoOn, showingDemo: shownSource === ASSET_SOURCE_SYNTHETIC };
   }, [bundle]);
 
   const summary = React.useMemo(() => getRadarSummary(model.all, todayMs), [model, todayMs]);
@@ -1801,12 +2881,13 @@ function PageBody(props: GeneratedComponentProps) {
   const imminent = React.useMemo(() => filtered.filter((i) => i.horizon === 'now' || i.horizon === 'imminent'), [filtered]);
   // Regulatory change (ADR 0028): its own window and jurisdiction; the filter bar and tiles are about Microsoft's changes.
   const regulatoryItems = React.useMemo(
-    () => getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame),
-    [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame],
+    () => getRegulatoryItems(model.regulatory, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame, regulatorySector),
+    [model, todayMs, regulatoryShowOlder, regulatoryJurisdiction, regulatoryTimeFrame, regulatorySector],
   );
+  // The count the caption reads "N of" against: the jurisdiction and sector chosen, before the window and time frame.
   const regulatoryInJurisdiction = React.useMemo(
-    () => model.regulatory.filter((i) => !regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction).length,
-    [model, regulatoryJurisdiction],
+    () => model.regulatory.filter((i) => (!regulatoryJurisdiction || i.jurisdiction === regulatoryJurisdiction) && inRegulatorySector(i.sectors, regulatorySector)).length,
+    [model, regulatoryJurisdiction, regulatorySector],
   );
   const estateLive = React.useMemo(() => model.estateLive.filter((e) => filteredIds[e.item.id]), [model, filteredIds]);
   const estateDemo = React.useMemo(() => model.estateDemo.filter((e) => filteredIds[e.item.id]), [model, filteredIds]);
@@ -1968,6 +3049,132 @@ function PageBody(props: GeneratedComponentProps) {
     </div>
   );
 
+  // The shown estate only (live, or the demo organisation when demo data is on), so the two are never mixed.
+  const outcomeModel = React.useMemo<OutcomeModel | null>(() => {
+    if (!bundle) return null;
+    const rows = (bundle.outcomeConfig || []).map((r) => {
+      const x = r as unknown as Record<string, unknown>;
+      return { key: textOf(x.crdr_key), value: textOf(x.crdr_value), description: textOf(x.crdr_description) };
+    });
+    const cfg = outcomeConfigFromRows(rows);
+    const settings: Record<string, string> = {};
+    rows.forEach((r) => { settings[r.key] = r.value; });
+    const targets = getTriageTargets(settings);
+    const shown = model.showingDemo ? ASSET_SOURCE_SYNTHETIC : ASSET_SOURCE_LIVE;
+    const bySignal: Record<string, TriageExposure[]> = {};
+    bundle.exposures.forEach((e) => {
+      const x = e as unknown as Record<string, unknown>;
+      if (Number(x.crdr_source) !== shown) return;
+      const sid = lookupId(e, '_crdr_signal_value', 'crdr_signal');
+      if (!sid) return;
+      (bySignal[sid] = bySignal[sid] || []).push({ status: Number(x.crdr_status) === EXPOSURE_NEW ? 'new' : 'confirmed', source: 'live', createdOn: toDayString(x.createdon) || '' });
+    });
+    const triageAll: TriageExposure[] = [];
+    // The same document from a feed and from the EYW register (backlog B4): both stay, each says where else it comes from.
+    const byRef: Record<string, Item> = {};
+    model.all.forEach((i) => { if (i.ref) byRef[i.ref] = i; });
+    const same = getSameDocument(model.all.filter((i) => !!i.ref).map((i) => ({ id: i.ref, url: i.url })));
+    const sameLine = (ref: string) => {
+      if (ref.indexOf('REG-') === 0) return 'Also in the EYW register (' + ref + ')';
+      const p = byRef[ref], feed = p && p.feedId ? model.feedInfo[p.feedId] : undefined;
+      return 'Also from ' + (feed && (feed.label || feed.name) ? 'the ' + (feed.label || feed.name) + ' feed' : 'a feed') + ' (' + ref + ')';
+    };
+    const items: OutcomeItem[] = model.all.map((i) => {
+      const ex = bySignal[i.id] || [];
+      const rating = i.live ? i.live.overrideImpact || i.live.estateImpact : null;
+      ex.forEach((x) => { x.rating = rating; triageAll.push(x); });
+      const s: OutcomeSignal = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, liveExposures: ex.length };
+      return { ...s, id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter((x) => x.status === 'new').length, exposures: ex, sameAs: (same[i.ref] || []).map(sameLine) };
+    });
+    return { items, map: cfg.map, problems: cfg.problems, targets, triage: getTriageStatus(triageAll, targets, todayMs), hasRules: cfg.rules.length > 0 };
+  }, [bundle, model, todayMs]);
+  const isOutcomeView = OUTCOME_IDS.indexOf(view as OutcomeId) >= 0;
+  // The filters and the Solution lens apply to every view (ADR 0030); the review queue follows them.
+  const shownModel = React.useMemo<OutcomeModel | null>(() => {
+    if (!outcomeModel) return null;
+    const items = outcomeModel.items.filter((s) => passesBar(s.item, filters));
+    const ex: TriageExposure[] = [];
+    items.forEach((s) => s.exposures.forEach((x) => ex.push(x)));
+    return { ...outcomeModel, items, triage: getTriageStatus(ex, outcomeModel.targets, todayMs) };
+  }, [outcomeModel, filters, todayMs]);
+  const filterStatus = shownModel && outcomeModel ? (shownModel.items.length === outcomeModel.items.length ? 'No filters: every change is shown.' : shownModel.items.length + ' of ' + outcomeModel.items.length + ' changes match the filters.') : '';
+  const filterBar = (
+    <section aria-label="Filters" className={styles.filters}>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-horizon">Horizon</Label>
+        <Select id="flt-horizon" value={filters.horizon} onChange={(_, d) => setFilter('horizon', d.value)}>
+          <option value="">All horizons</option>
+          {HORIZON_OPTIONS.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-source">Source</Label>
+        <Select id="flt-source" value={filters.source} onChange={(_, d) => setFilter('source', d.value)}>
+          <option value="">All sources</option>
+          {SOURCE_ORDER.filter((s) => s !== 'graph_health' && model.items.some((i) => i.source === s)).map((s) => <option key={s} value={s}>{SOURCE_LABELS[s]}</option>)}
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-product">Product</Label>
+        <Select id="flt-product" value={filters.product} onChange={(_, d) => setFilter('product', d.value)}>
+          <option value="">All products</option>
+          {model.products.map((p) => <option key={p} value={p}>{p}</option>)}
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-theme">Theme</Label>
+        <Select id="flt-theme" value={filters.theme} onChange={(_, d) => setFilter('theme', d.value)}>
+          <option value="">All themes</option>
+          {THEMES.map((t) => <option key={t} value={t}>{t}</option>)}
+          <option value={NOT_THEMED}>Not yet themed</option>
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-type">Impact type</Label>
+        <Select id="flt-type" value={filters.impactType} onChange={(_, d) => setFilter('impactType', d.value)}>
+          <option value="">All types</option>
+          <option value="risk">Risk</option>
+          <option value="opportunity">Opportunity</option>
+          <option value="risk_and_opportunity">Risk and opportunity</option>
+          <option value={NOT_RATED}>Not rated</option>
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-watched">Watch list</Label>
+        <Select id="flt-watched" value={filters.watched} onChange={(_, d) => setFilter('watched', d.value)}>
+          <option value="">All items</option>
+          <option value="watched">{'Watched only (' + model.items.filter((i) => i.watched).length + ')'}</option>
+        </Select>
+      </div>
+      <div className={styles.filter}>
+        <Label htmlFor="flt-solution">Solution</Label>
+        <Select id="flt-solution" value={filters.solution} onChange={(_, d) => setFilter('solution', d.value)}>
+          <option value="">All solutions</option>
+          {!model.showingDemo && (
+            <optgroup label="Your estate">
+              {model.solutionOptions.filter((o) => o.source === ASSET_SOURCE_LIVE).map((o) => <option key={o.key} value={o.key}>{o.label + (o.microsoft ? ' (Microsoft)' : '')}</option>)}
+            </optgroup>
+          )}
+          {model.solutionOptions.some((o) => o.source !== ASSET_SOURCE_LIVE) && (
+            <optgroup label={model.showingDemo ? 'Demo organisation' : 'Test fixtures'}>
+              {model.solutionOptions.filter((o) => o.source !== ASSET_SOURCE_LIVE).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </optgroup>
+          )}
+        </Select>
+      </div>
+      <Button appearance="secondary" disabled={!filtersActive} onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</Button>
+      <Text role="status" aria-live="polite">{filterStatus}</Text>
+    </section>
+  );
+  // Outcome views built so far (release plan 0.5.0, step 3c); the others still show the full Radar page below their heading.
+  const builtViews = ['run', 'obl', 'est', 'val', 'cap', 'ado'];
+  const isBuiltView = builtViews.indexOf(view) >= 0;
+  const solutionNames = React.useMemo(() => {
+    const out: Record<string, string> = {};
+    model.solutionOptions.forEach((o) => { out[o.key] = o.label; });
+    return out;
+  }, [model]);
+
   return (
     <div className={styles.root}>
       <header className={styles.header}>
@@ -2024,508 +3231,53 @@ function PageBody(props: GeneratedComponentProps) {
         </MessageBar>
       )}
       {loading && <Spinner label="Loading the radar" />}
-      {!loading && bundle && (
-        <>
-          <p className={styles.headline}>{summary.headline}</p>
-
-          <nav aria-label="Radar tiles" className={styles.tiles}>
-            {tiles.map((t) => (
-              <ToggleButton
-                key={t.key}
-                className={styles.tile}
-                checked={filters.tile === t.key}
-                aria-pressed={filters.tile === t.key}
-                aria-label={t.label + ': ' + t.count + '. ' + t.hint + '. ' + (filters.tile === t.key ? 'Filter on; press to clear.' : 'Press to filter the sections below.')}
-                onClick={() => toggleTile(t.key)}
-              >
-                <span className={styles.tileCount}>{t.count}</span>
-                <span>{t.label}</span>
-                <Caption1>{t.hint}</Caption1>
-              </ToggleButton>
-            ))}
-          </nav>
-
-          {filters.tile === 'now' && (
-            <Card className={styles.card} aria-labelledby="incidents-title">
-              <Subtitle2 as="h2" id="incidents-title">Active incidents</Subtitle2>
-              {model.incidents.length === 0 ? (
-                <Text>No active incidents.</Text>
-              ) : (
-                <div className={styles.incidentList}>
-                  {model.incidents.map((i) => (
-                    <div key={i.id}>
-                      <button type="button" className={styles.linkButton} onClick={() => open(i.id)}>{i.title}</button>
-                      <Caption1 className={styles.muted}>{' · ' + (i.productsText || 'No product') + ' · ' + i.dateLabel + ' · ' + i.ref}</Caption1>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Card>
-          )}
-
-          <section aria-label="Filters" className={styles.filters}>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-horizon">Horizon</Label>
-              <Select id="flt-horizon" value={filters.horizon} onChange={(_, d) => setFilter('horizon', d.value)}>
-                <option value="">All horizons</option>
-                {HORIZON_OPTIONS.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+      {!loading && bundle && outcomeModel && shownModel && (
+      <div className={o.shell}>
+        <OutcomeRail persona={persona} view={view} onView={setView} />
+        <div className={o.main}>
+          <div className={o.topBar}>
+            <div className={o.field}>
+              <Label htmlFor="viewing-as">Viewing as</Label>
+              <Select id="viewing-as" value={persona} onChange={(_e, d) => choosePersona(d.value)}>
+                {Object.keys(PERSONAS).map((p) => <option key={p} value={p}>{PERSONA_NAMES[p]}</option>)}
               </Select>
             </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-source">Source</Label>
-              <Select id="flt-source" value={filters.source} onChange={(_, d) => setFilter('source', d.value)}>
-                <option value="">All sources</option>
-                {SOURCE_ORDER.filter((s) => s !== 'graph_health' && model.items.some((i) => i.source === s)).map((s) => <option key={s} value={s}>{SOURCE_LABELS[s]}</option>)}
-              </Select>
-            </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-product">Product</Label>
-              <Select id="flt-product" value={filters.product} onChange={(_, d) => setFilter('product', d.value)}>
-                <option value="">All products</option>
-                {model.products.map((p) => <option key={p} value={p}>{p}</option>)}
-              </Select>
-            </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-theme">Theme</Label>
-              <Select id="flt-theme" value={filters.theme} onChange={(_, d) => setFilter('theme', d.value)}>
-                <option value="">All themes</option>
-                {THEMES.map((t) => <option key={t} value={t}>{t}</option>)}
-                <option value={NOT_THEMED}>Not yet themed</option>
-              </Select>
-            </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-type">Impact type</Label>
-              <Select id="flt-type" value={filters.impactType} onChange={(_, d) => setFilter('impactType', d.value)}>
-                <option value="">All types</option>
-                <option value="risk">Risk</option>
-                <option value="opportunity">Opportunity</option>
-                <option value="risk_and_opportunity">Risk and opportunity</option>
-                <option value={NOT_RATED}>Not rated</option>
-              </Select>
-            </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-watched">Watch list</Label>
-              <Select id="flt-watched" value={filters.watched} onChange={(_, d) => setFilter('watched', d.value)}>
-                <option value="">All items</option>
-                <option value="watched">{'Watched only (' + model.items.filter((i) => i.watched).length + ')'}</option>
-              </Select>
-            </div>
-            <div className={styles.filter}>
-              <Label htmlFor="flt-solution">Solution</Label>
-              <Select id="flt-solution" value={filters.solution} onChange={(_, d) => setFilter('solution', d.value)}>
-                <option value="">All solutions</option>
-                {!model.showingDemo && (
-                  <optgroup label="Your estate">
-                    {model.solutionOptions.filter((o) => o.source === ASSET_SOURCE_LIVE).map((o) => <option key={o.key} value={o.key}>{o.label + (o.microsoft ? ' (Microsoft)' : '')}</option>)}
-                  </optgroup>
-                )}
-                {model.solutionOptions.some((o) => o.source !== ASSET_SOURCE_LIVE) && (
-                  <optgroup label={model.showingDemo ? 'Demo organisation' : 'Test fixtures'}>
-                    {model.solutionOptions.filter((o) => o.source !== ASSET_SOURCE_LIVE).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-                  </optgroup>
-                )}
-              </Select>
-            </div>
-            <Button appearance="secondary" disabled={!filtersActive} onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</Button>
-            <Text role="status" aria-live="polite">{resultText}</Text>
-          </section>
-          {filters.solution && solutionScope && (
-            <div className={styles.scopeBar} role="group" aria-label="Solution scope">
-              <Text>
-                <strong>{solutionLabel(filters.solution)}</strong>
-                {': ' + solutionScope.affects + (solutionScope.affects === 1 ? ' signal affects it' : ' signals affect it') + ' (an exposure on one of its components)'}
-                {filters.solution.indexOf('(') < 0 ? ', ' + solutionScope.related + ' related (they share a connector, capability, model, setting, harness or authentication mode with a component).' : '.'}
-              </Text>
-              {filters.solution.indexOf('(') < 0 && (
-                <Switch label="Include related signals" checked={filters.solutionScope !== 'affects'} onChange={(_, d) => setFilter('solutionScope', d.checked ? '' : 'affects')} />
-              )}
-            </div>
-          )}
-
-          <div className={styles.sectionTools} role="group" aria-label="Show or hide sections">
-            <Button size="small" appearance="subtle" icon={<ChevronDownRegular />} onClick={() => setAllSections(false)}>Expand all</Button>
-            <Button size="small" appearance="subtle" icon={<ChevronRightRegular />} onClick={() => setAllSections(true)}>Collapse all</Button>
-          </div>
-
-          <Section
-            id="matrix"
-            title="Priority matrix: impact against time to land"
-            collapsed={!!collapsed.matrix}
-            onToggle={() => toggleSection('matrix')}
-            summary={filtered.length + ' items'}
-          >
-            <div className={styles.legend}>
-              <span>Each count is the items at that impact landing in that window; a red outline and "action" mean some need action. Select a count to list its items.</span>
-              {matrixUndated > 0 && <span>{matrixUndated + ' without a date are not shown.'}</span>}
-            </div>
-            <MatrixGrid cells={matrix} selected={matrixSelection ? matrixCell : null} onSelect={setMatrixCell} />
-            {matrixSelection && (
-              <section className={styles.tlPanel} aria-label={'Items: ' + matrixSelection.label}>
-                <div className={styles.sectionHead}>
-                  <Text weight="semibold" className={styles.sectionTitle}>{matrixSelection.label + ' (' + matrixSelection.list.length + ')'}</Text>
-                  <Button size="small" appearance="subtle" icon={<DismissRegular />} onClick={() => setMatrixCell(null)}>Close</Button>
-                </div>
-                <ul className={styles.list}>
-                  {matrixSelection.list.map((i) => (
-                    <li key={i.id} className={styles.tlPanelItem}>
-                      <button type="button" className={styles.linkButton} onClick={() => open(i.id)}>{i.title}</button>
-                      <Caption1 className={styles.muted}>{i.ref + ' · ' + formatDisplayDate(i.keyDate)}</Caption1>
-                      <ImpactBadge impact={i.impact.impact} />
-                      {i.actionRequired && <span className={styles.actionMark}>Action required</span>}
-                      {relationOf(i)}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </Section>
-
-
-          <Section
-            id="timeline"
-            title="What lands when"
-            collapsed={!!collapsed.timeline}
-            onToggle={() => toggleSection('timeline')}
-            summary={(TIMELINE_PRESETS.find((p) => p.key === timelinePreset) || TIMELINE_PRESETS[0]).label + ': ' + timeline.points.length + ' items'}
-            actions={
-              <ToggleButton icon={<ListRegular />} checked={timelineAsList} aria-pressed={timelineAsList} onClick={() => setTimelineAsList(!timelineAsList)}>
-                Show as a list
-              </ToggleButton>
-            }
-          >
-            <div className={styles.tlControls} role="group" aria-label="Timeline range">
-              {TIMELINE_PRESETS.map((p) => (
-                <ToggleButton key={p.key} size="small" checked={timelinePreset === p.key} aria-pressed={timelinePreset === p.key} onClick={() => { setTimelinePreset(p.key); setTimelineCell(null); }}>
-                  {p.label}
-                </ToggleButton>
-              ))}
-            </div>
-            <div className={styles.legend}>
-              <span>{'Each count is the items landing that ' + (timeline.granularity === 'month' ? 'month' : 'week') + '; a red outline and "action" mean some need action. Select a count to list its items.'}</span>
-              {timelinePreset !== 'past90' && (
-                <span>
-                  {timeline.shipped90 + ' shipped in the last 90 days: '}
-                  <button type="button" className={styles.linkButton} onClick={() => { setTimelinePreset('past90'); setTimelineCell(null); }}>show Past 90 days</button>
-                </span>
-              )}
-              <span>{'Outside this range: ' + timeline.earlier + ' earlier, ' + timeline.later + ' later' + (timeline.undated ? ', ' + timeline.undated + ' without a date' : '') + '.'}</span>
-            </div>
-            {timelineAsList ? (
-              timeline.rows.map((r) => {
-                const pts = timeline.points.filter((p) => p.row === r.key).sort((a, b) => a.day - b.day);
-                return (
-                  <div key={r.key}>
-                    <Text weight="semibold">{r.label + ' (' + pts.length + ')'}</Text>
-                    <ul className={styles.list}>
-                      {pts.map((p) => (
-                        <li key={p.id}>
-                          <button type="button" className={styles.linkButton} onClick={() => open(p.id)}>{p.title}</button>
-                          <Caption1 className={styles.muted}>{' · ' + formatDisplayDate(formatUtcDay(p.day)) + ' · ' + p.ref + (p.action ? ' · Action required' : '')}</Caption1>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })
-            ) : (
-              <>
-                <TimelineGrid
-                  points={timeline.points}
-                  bins={timeline.bins}
-                  granularity={timeline.granularity}
-                  rows={timeline.rows}
-                  todayMs={todayMs}
-                  selected={timelineSelection ? timelineCell : null}
-                  onSelect={setTimelineCell}
-                />
-                {timelineSelection && (
-                  <section className={styles.tlPanel} aria-label={'Items: ' + timelineSelection.label}>
-                    <div className={styles.sectionHead}>
-                      <Text weight="semibold" className={styles.sectionTitle}>{timelineSelection.label + ' (' + timelineSelection.list.length + ')'}</Text>
-                      <Button size="small" appearance="subtle" icon={<DismissRegular />} onClick={() => setTimelineCell(null)}>Close</Button>
-                    </div>
-                    <ul className={styles.list}>
-                      {timelineSelection.list.map((p) => (
-                        <li key={p.id} className={styles.tlPanelItem}>
-                          <button type="button" className={styles.linkButton} onClick={() => open(p.id)}>{p.title}</button>
-                          <Caption1 className={styles.muted}>{p.ref + ' · ' + formatDisplayDate(formatUtcDay(p.day))}</Caption1>
-                          <ImpactBadge impact={p.impact} />
-                          {p.action && <span className={styles.actionMark}>Action required</span>}
-                          {relationOf(itemById[p.id])}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </>
-            )}
-          </Section>
-
-          <Section
-            id="solutions"
-            title="By solution"
-            collapsed={!!collapsed.solutions}
-            onToggle={() => toggleSection('solutions')}
-            summary={model.showingDemo
-              ? solutionView.demo.filter((r) => r.items > 0).length + ' solutions with exposures in the demo organisation'
-              : solutionView.live.filter((r) => r.items > 0).length + ' solutions with live exposures' + (solutionView.demo.some((r) => r.items > 0) ? ', ' + solutionView.demo.filter((r) => r.items > 0).length + ' in test fixtures' : '')}
-          >
-            <Caption1 className={styles.muted}>
-              Affects: signals with an open exposure on one of the solution's components. Related: signals that share a connector, capability, model, setting, harness or authentication mode with a component, without an exposure. A solution deployed to several environments is one row. Select a solution to show only it in every section; select it again to clear.
-            </Caption1>
-            {!model.showingDemo && renderSolutionTable(solutionView.live, 'Solutions in your estate')}
-            {solutionView.demo.length > 0 && (
-              <>
-                <div className={styles.sectionHead}>
-                  <Subtitle2 as="h3">{model.showingDemo ? 'Demo organisation' : 'Test fixtures'}</Subtitle2>
-                  <Badge appearance="filled" color="warning">Not your estate</Badge>
-                </div>
-                {renderSolutionTable(solutionView.demo, model.showingDemo ? 'Solutions in the demo organisation' : 'Solutions in test fixtures')}
-              </>
-            )}
-            {filters.solution && <Caption1>{'Showing only: ' + solutionLabel(filters.solution) + '.'}</Caption1>}
-          </Section>
-          <Section
-            id="patterns"
-            title="Patterns across the items"
-            collapsed={!!collapsed.patterns}
-            onToggle={() => toggleSection('patterns')}
-            summary={patternItems.length + ' items in ' + patterns.filter((p) => p.items.length > 0).length + ' themes'}
-            actions={<Switch label="Show older items" checked={patternsShowOlder} onChange={(_, d) => setPatternsShowOlder(!!d.checked)} />}
-          >
-            <Caption1 className={styles.muted}>
-              {patternsShowOlder
-                ? 'All ' + filtered.length + ' items, whenever they landed.'
-                : patternItems.length + ' of ' + filtered.length + ' items: those landing from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, and those with no date. ' + (filtered.length - patternItems.length) + ' older items are hidden.'}
-            </Caption1>
-            <div className={styles.themes}>
-              {patterns.map((p) => (
-                <section key={p.key} className={styles.theme} aria-label={p.label + ': ' + p.items.length + ' items'}>
-                  <div className={styles.themeHead}>
-                    <Text weight="semibold">{p.label}</Text>
-                    <Badge appearance="tint" color="informative">{p.items.length}</Badge>
-                  </div>
-                  {p.items.length === 0 ? <Caption1 className={styles.muted}>No items.</Caption1> : <ItemList cellKey={'p|' + p.key} items={p.items} expanded={expanded} onToggle={toggleCell} onOpen={open} />}
-                </section>
-              ))}
-            </div>
-          </Section>
-
-          <Section
-            id="imminent"
-            title={'Imminent (' + imminent.length + ')'}
-            collapsed={!!collapsed.imminent}
-            onToggle={() => toggleSection('imminent')}
-          >
-            <Caption1 className={styles.muted}>Now and Imminent items, soonest first.</Caption1>
-            {imminent.length === 0 ? (
-              <Text>No imminent items match the filters.</Text>
-            ) : (
-              <div className={styles.scrollX}>
-                <Table className={styles.table} aria-labelledby="imminent-title" size="small">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHeaderCell style={{ width: '12%' }}>When</TableHeaderCell>
-                      <TableHeaderCell style={{ width: '13%' }}>Product</TableHeaderCell>
-                      <TableHeaderCell style={{ width: '30%' }}>Item</TableHeaderCell>
-                      <TableHeaderCell style={{ width: '15%' }}>Impact</TableHeaderCell>
-                      <TableHeaderCell style={{ width: '22%' }}>Risk and opportunity (LLM assessment)</TableHeaderCell>
-                      <TableHeaderCell style={{ width: '8%' }}>Ref</TableHeaderCell>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {(expanded['imminent'] ? imminent : imminent.slice(0, TABLE_LIMIT)).map((i) => (
-                      <TableRow key={i.id}>
-                        <TableCell>
-                          <div className={styles.cellText}>
-                            <Text weight="semibold">{formatDisplayDate(i.keyDate)}</Text>
-                            <Caption1 className={styles.muted}>{i.dateLabel}</Caption1>
-                            {i.actionRequired && <Badge appearance="filled" color="danger" icon={<WarningRegular />}>Action</Badge>}
-                          </div>
-                        </TableCell>
-                        <TableCell><div className={styles.cellText}><Text size={200}>{i.productsText || 'Not stated'}</Text></div></TableCell>
-                        <TableCell>
-                          <div className={styles.cellText}>
-                            <button type="button" className={styles.linkButton} onClick={() => open(i.id)} aria-label={i.title + '. Opens the signal.'}>{i.title}</button>
-                            {i.watched && <Badge appearance="tint" color="brand" icon={<EyeRegular />}>Watched</Badge>}
-                            <Caption1 className={styles.muted}>{cut(i.summary, 300)}</Caption1>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className={styles.cellText}>
-                            <div className={styles.badges}>
-                              <ImpactBadge impact={i.impact.impact} />
-                              {i.impact.basis !== 'generic' && i.genericImpact && <ImpactBadge impact={i.genericImpact} prefix="Generic" />}
-                            </div>
-                            <Caption1 className={styles.muted}>{'Basis: ' + basisLabel(i.impact.basis)}</Caption1>
-                            {i.impactType && <Caption1>{IMPACT_TYPE_LABELS[i.impactType]}</Caption1>}
-                            {i.audience && <Caption1 className={styles.muted}>{i.audience}</Caption1>}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className={styles.cellText}>
-                            {i.risk && <Text size={200}><strong>Risk: </strong>{i.risk}</Text>}
-                            {i.opportunity && <Text size={200}><strong>Opportunity: </strong>{i.opportunity}</Text>}
-                            {!i.risk && !i.opportunity && <Caption1 className={styles.muted}>Not yet rated</Caption1>}
-                            {i.confidence && <Caption1 className={styles.muted}>{'Confidence: ' + i.confidence}</Caption1>}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className={styles.cellText}>
-                            {i.url ? (
-                              <Link href={i.url} target="_blank" rel="noopener noreferrer" aria-label={i.ref + ' (opens the source in a new tab)'}>
-                                {i.ref} <OpenRegular aria-hidden="true" />
-                              </Link>
-                            ) : (
-                              <Text size={200}>{i.ref}</Text>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+            <div className={o.field} role="group" aria-label="Time range">
+              <Label>Time range</Label>
+              <div>
+                {TIME_RANGES.map((r) => (
+                  <ToggleButton key={r.key} size="small" checked={range === r.key} aria-pressed={range === r.key} onClick={() => setRange(r.key)}>{r.label}</ToggleButton>
+                ))}
               </div>
-            )}
-            {imminent.length > TABLE_LIMIT && (
-              <Button appearance="secondary" onClick={() => toggleCell('imminent')}>
-                {expanded['imminent'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + imminent.length + ' imminent items'}
-              </Button>
-            )}
-          </Section>
-
-          <Section
-            id="estate"
-            title={model.showingDemo ? 'The demo organisation\'s estate' : 'Your estate'}
-            collapsed={!!collapsed.estate}
-            onToggle={() => toggleSection('estate')}
-            summary={model.showingDemo
-              ? estateDemo.length + ' signals with exposures in the demo organisation'
-              : estateLive.length + ' signals with live exposures' + (estateDemo.length ? ', ' + estateDemo.length + ' in test fixtures' : '')}
-            actions={<Switch label="Group by solution" checked={estateBySolution} onChange={(_, d) => setEstateBySolution(!!d.checked)} />}
-          >
-            <Caption1 className={styles.muted}>
-              {estateBySolution
-                ? 'Signals with open exposures, under each solution that holds an exposed asset. An asset in two solutions appears under both.'
-                : 'Signals with open exposures (new or confirmed), and the affected assets.'}
-            </Caption1>
-            {!model.showingDemo && (estateLive.length === 0 ? <Text>No live exposures match the filters.</Text> : estateBySolution ? renderEstateBySolution(estateLive, true) : renderEstate(estateLive, false))}
-            {model.showingDemo && estateDemo.length === 0 && <Text>No exposures in the demo organisation match the filters.</Text>}
-            {estateDemo.length > 0 && (
-              <>
-                <div className={styles.sectionHead}>
-                  <Subtitle2 as="h3">{model.showingDemo ? 'Demo organisation' : 'Test fixtures'}</Subtitle2>
-                  <Badge appearance="filled" color="warning">Not your estate</Badge>
-                </div>
-                <Caption1 className={styles.muted}>{model.showingDemo
-                  ? 'The synthetic demo organisation: every count and chart on this page is its estate while demo data is on.'
-                  : 'Test assets, kept apart from your estate and never counted in its ratings.'}</Caption1>
-                {estateBySolution ? renderEstateBySolution(estateDemo, false) : renderEstate(estateDemo, true)}
-              </>
-            )}
-          </Section>
-
-          <Section
-            id="regulatory"
-            title={'Regulatory change (' + regulatoryItems.length + ')'}
-            collapsed={!!collapsed.regulatory}
-            onToggle={() => toggleSection('regulatory')}
-            summary={model.regulatory.length === 0 ? 'No regulatory feeds collected' : regulatoryItems.length + ' items from official sources; not rated'}
-            actions={<Switch label="Show older items" checked={regulatoryShowOlder} onChange={(_, d) => setRegulatoryShowOlder(!!d.checked)} />}
-          >
-            <MessageBar intent="info">
-              <MessageBarBody>{CLAIM_LIMITS}</MessageBarBody>
-            </MessageBar>
-            {model.regulatory.length === 0 ? (
-              <Text>No regulatory signals yet. Regulatory feeds ship switched off: an admin chooses the jurisdictions under Operations, Feeds.</Text>
-            ) : (
-              <>
-                <div className={styles.sectionHead}>
-                  <Label htmlFor="reg-jurisdiction">Jurisdiction</Label>
-                  <Select id="reg-jurisdiction" value={regulatoryJurisdiction} onChange={(_, d) => setRegulatoryJurisdiction(d.value)}>
-                    <option value="">All</option>
-                    {model.jurisdictions.map((j) => <option key={j} value={j}>{j}</option>)}
-                  </Select>
-                  <Label htmlFor="reg-time-frame">Time frame</Label>
-                  <Select id="reg-time-frame" value={regulatoryTimeFrame} onChange={(_, d) => setRegulatoryTimeFrame(d.value)}>
-                    {REG_TIME_FRAME_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </Select>
-                </div>
-                <Caption1 className={styles.muted}>
-                  {regulatoryTimeFrame
-                    ? regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items dated ' + regTimeFrameText(regulatoryTimeFrame) +
-                      (regulatoryTimeFrame === 'past' && !regulatoryShowOlder ? ' (from ' + PATTERN_WINDOW_DAYS + ' days ago)' : '') +
-                      ', newest first. Items without a date are left out. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
-                    : regulatoryShowOlder
-                    ? 'All ' + regulatoryInJurisdiction + ' items, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'
-                    : regulatoryItems.length + ' of ' + regulatoryInJurisdiction + ' items: those dated from ' + PATTERN_WINDOW_DAYS + ' days ago onwards, newest first. Not counted in the tiles, matrix or timeline: they are not rated against your estate.'}
-                </Caption1>
-                {regulatoryItems.length === 0 ? (
-                  <Text>No regulatory items in this window.</Text>
-                ) : (
-                  <div className={styles.scrollX}>
-                    <Table className={styles.table} aria-label="Regulatory change" size="small">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHeaderCell style={{ width: '12%' }}>Date</TableHeaderCell>
-                          <TableHeaderCell style={{ width: '10%' }}>Jurisdiction</TableHeaderCell>
-                          <TableHeaderCell style={{ width: '43%' }}>Item</TableHeaderCell>
-                          <TableHeaderCell style={{ width: '20%' }}>Source</TableHeaderCell>
-                          <TableHeaderCell style={{ width: '15%' }}>Primary source</TableHeaderCell>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {(expanded['regulatory'] ? regulatoryItems : regulatoryItems.slice(0, TABLE_LIMIT)).map((i) => {
-                          const feed = i.feedId ? model.feedInfo[i.feedId] : undefined;
-                          return (
-                            <TableRow key={i.id}>
-                              <TableCell>
-                                <div className={styles.cellText}>
-                                  <Text weight="semibold">{formatDisplayDate(i.keyDate)}</Text>
-                                  <Caption1 className={styles.muted}>{i.dateLabel}</Caption1>
-                                </div>
-                              </TableCell>
-                              <TableCell><Badge appearance="tint" color="informative">{i.jurisdiction || 'Not stated'}</Badge></TableCell>
-                              <TableCell>
-                                <div className={styles.cellText}>
-                                  <button type="button" className={styles.linkButton} onClick={() => open(i.id)} aria-label={i.title + '. Opens the signal.'}>{i.title}</button>
-                                  <Caption1 className={styles.muted}>{cut(i.summary, 300)}</Caption1>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className={styles.cellText}>
-                                  <Text size={200}>{feed ? feed.label || feed.name : i.ref.indexOf('REG-') === 0 ? 'EYW Regulatory Register' : 'Feed not known'}</Text>
-                                  {feed && feed.attribution && <Caption1 className={styles.muted}>{feed.attribution}</Caption1>}
-                                  {!feed && i.ref.indexOf('REG-') === 0 && <Caption1 className={styles.muted}>Checked against the primary source linked; see the entry's as-at date.</Caption1>}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className={styles.cellText}>
-                                  {i.url ? (
-                                    <Link href={i.url} target="_blank" rel="noopener noreferrer" aria-label={i.ref + ' (opens the primary source in a new tab)'}>
-                                      {i.ref} <OpenRegular aria-hidden="true" />
-                                    </Link>
-                                  ) : (
-                                    <Text size={200}>{i.ref}</Text>
-                                  )}
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-                {regulatoryItems.length > TABLE_LIMIT && (
-                  <Button appearance="secondary" onClick={() => toggleCell('regulatory')}>
-                    {expanded['regulatory'] ? 'Show the first ' + TABLE_LIMIT : 'Show all ' + regulatoryItems.length + ' regulatory items'}
-                  </Button>
-                )}
-              </>
-            )}
-          </Section>
-        </>
+            </div>
+            <div className={o.field} role="group" aria-label="Lists">
+              <Label>Lists</Label>
+              <div>
+                <ToggleButton size="small" checked={listMode === 'cards'} aria-pressed={listMode === 'cards'} onClick={() => chooseListMode('cards')}>Cards</ToggleButton>
+                <ToggleButton size="small" checked={listMode === 'table'} aria-pressed={listMode === 'table'} onClick={() => chooseListMode('table')}>Table</ToggleButton>
+              </div>
+            </div>
+          </div>
+          {filterBar}
+          {!outcomeModel.hasRules && (
+            <MessageBar intent="warning"><MessageBarBody>No outcome rules are loaded, so the outcome views are empty. Run setup/Import-Config.ps1 -Apply to load seed/outcome-rules.csv and seed/capability-map.csv.</MessageBarBody></MessageBar>
+          )}
+          {outcomeModel.problems.length > 0 && (
+            <MessageBar intent="warning"><MessageBarBody>{outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map((p) => p.key).join(', ') + '. Fix them in Settings.'}</MessageBarBody></MessageBar>
+          )}
+          <ListModeContext.Provider value={listMode}>
+          {view === 'overview' && <OverviewView model={shownModel} persona={persona} todayMs={todayMs} onView={setView} onOpen={open} />}
+          {view === 'home' && <HomeView model={shownModel} persona={persona} range={range} todayMs={todayMs} onView={setView} onOpen={open} />}
+          {isOutcomeView && <OutcomeHead id={view as OutcomeId} />}
+          {view === 'run' && <KeepRunningView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          {view === 'obl' && <ObligationsView jurisdictions={model.jurisdictions} sectors={model.sectors} model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          {view === 'est' && <EstateView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          {view === 'val' && <ValueView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} costFirst={getPersonaDefaults(persona).costFirst} />}
+          {view === 'cap' && <CapabilityView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          {view === 'ado' && <AdoptionView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          </ListModeContext.Provider>
+        </div>
+      </div>
       )}
     </div>
   );

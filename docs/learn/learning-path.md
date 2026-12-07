@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -65,7 +65,7 @@ Follow one made-up change from start to finish.
 3. **Overnight, the estate is refreshed.** Change Radar knows the demo organisation has a prompt that summarises expense claims and uses that model, and a flow that calls the prompt.
 4. **Matching links them.** The signal's fingerprint meets the prompt's model, so there is an **exposure** for the prompt, and one for the flow that calls it. Each shows the evidence: "model matches".
 5. **It is rated.** The AI proposes a generic impact, Medium, because Microsoft moves prompts to a replacement model automatically. Rules add one because the flow runs in production. The estate rating is High.
-6. **The platform owner sees it** in the priority matrix and receives a Teams card for the High rating. They **confirm** the exposures and ask the prompt's owner to test the prompt on the replacement model.
+6. **The platform owner sees it** on Keep running and receives a Teams card for the High rating. They **confirm** the exposures and ask the prompt's owner to test the prompt on the replacement model.
 7. **Fourteen days before the date,** a deadline card arrives as a reminder.
 8. **The owner moves the prompt to a supported model.** At the next nightly match, the prompt no longer matches, and its exposure closes as **No longer matches**. Nobody had to close it by hand.
 
@@ -82,16 +82,14 @@ Open the Change Radar app. The **Radar** page is the first entry in the menu. Co
 Find each part, top to bottom:
 
 1. **The header:** the title, a line saying which sources were read and when, and **Refresh**.
-2. **The headline:** one sentence with three numbers: changes needing action, high-impact changes, the next deadline.
-3. **Five tiles:** Active incidents, Action required, High impact, Retiring, Future. Click **Retiring**: the page filters. Click it again, or **Clear filters**, to undo.
-4. **The priority matrix:** rows are impact (High, Medium, Low); columns are time (next 30 days, 1 to 3 months, 3 to 6 months, later or landed).
-5. **Patterns across the items:** themes with counts, for the last 90 days.
-6. **What lands when:** a timeline with a Today line. Try **Next 90 days**, **Next 12 months** and **Past 90 days**.
-7. **Imminent:** a table; the "Risk and opportunity" column is the AI's assessment, labelled as such.
-8. **Your estate** and **By solution:** the changes that touch the demo organisation's assets and solutions.
-9. **Regulatory change** (at the foot, if your admin has switched a regulatory feed on or loaded the register): what's changing in law, newest first. Read the line at the top: it's for awareness, not legal advice. Set **Time frame** to **Next 12 months**, pick an item, and open its official text from the **Primary source** column. Notice it has no rating: Change Radar never says whether a law applies to you.
-
-Section headings collapse and expand; **Expand all** and **Collapse all** sit above the matrix.
+2. **Viewing as:** choose **Platform Admin**. You land on **Keep running**, for **Now**. Read the tiles: exposures to review and the oldest waiting against its target, Critical waiting, actions due, incidents.
+3. **Needs you:** the list below the tiles. Open one card's change; notice **Why it matters here**, the AI's assessment, labelled as such.
+4. **Overview:** select it on the left. Each dot is a change: the nearer the centre, the sooner; orange pushes, blue pulls. Select a sector to open that outcome.
+5. **Viewing as CoE Lead:** you land on **Home**, for **90 days**, with a card for each outcome you lead. Scroll to **Patterns across the items** and select a theme.
+6. **What lands when:** at the foot of any outcome. Select a column to list its changes, then switch to **Matrix**.
+7. **Filters:** set **Solution** to one of the demo organisation's solutions; every view and count narrows to it. **Clear filters** undoes it.
+8. **Lists:** switch to **Table** and back to **Cards**.
+9. **Regulatory change** (in **Obligations**, if your admin has switched a regulatory feed on or loaded the register): what's changing in law. Read the line at the top: it's for awareness, not legal advice. Set the dates to **Past dates**, pick an item, and open its official text. Notice it has no rating: Change Radar never says whether a law applies to you.
 
 **Check your understanding**
 
@@ -181,8 +179,8 @@ Section headings collapse and expand; **Expand all** and **Collapse all** sit ab
 | 1 | Fingerprinting was by rule here (a retirement table); matching was by rules; only the generic rating and its text came from the AI |
 | 2 | Rules added weight because an affected asset was in production |
 | 3 | Change Radar, at the next nightly match, after the owner fixed the prompt |
-| 4 | The priority matrix, top left: high impact, next 30 days. Or the **Action required** tile |
-| 5 | It is labelled: "Risk and opportunity (LLM assessment)" in the Imminent table, and assessments are labelled as AI assessments |
+| 4 | **Keep running**, as Platform Admin: the review queue and **Needs you**, oldest and most serious first |
+| 5 | It is labelled: "Why it matters here (AI assessment)" on each card, and assessments are labelled as AI assessments |
 | 6 | It closes as **No longer matches** at the next match |
 | 7 | No. It is kept, with its status |
 | 8 | No. Change Radar never overwrites an override |

@@ -1,1 +1,1 @@
-{"dataSources":["crdr_assessment","crdr_asset","crdr_assetfingerprint","crdr_collectionrun","crdr_config","crdr_exposure","crdr_feed","crdr_signal","crdr_signalfingerprint","crdr_solution","crdr_solutionmember"],"model":"claude-opus-5-5"}
+{"dataSources":["crdr_signal","crdr_assessment","crdr_exposure","crdr_asset","crdr_collectionrun","crdr_solution","crdr_solutionmember","crdr_signalfingerprint","crdr_config","crdr_assetfingerprint","crdr_feed"],"model":"claude-opus-5-5"}

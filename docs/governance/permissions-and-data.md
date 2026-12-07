@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Security reviewers, the Centre of Excellence, data protection and IT risk
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -43,7 +43,7 @@ breaks: none
 | **Connection owner** (a named admin or service account) | Query Power Platform resources, delegated; the account is a **Global Reader** (or a Power Platform administrator) | Power Platform inventory, tenant-wide | The estate inventory. The inventory API accepts only a signed-in user, not a service principal | Delete the connection |
 | | Write Change Radar's own tables (System Administrator in the Change Radar environment today) | The Change Radar environment | The flows record signals, exposures, ratings and events | Delete the connection; the flows stop |
 | | Post cards to Teams; send email (Office 365 Outlook) | The destinations in `alert_destinations` | Alerts, only from handlers that are switched on | Switch the handler off (`Set-Handlers.ps1 -Off`), or delete the connection |
-| **People** | **Change Radar User**: read every table; set an exposure's status, an override, a signal's Watched flag and a fingerprint's review status. **Change Radar Admin**: configure settings, rules, vocabulary, feeds and subscriptions | Change Radar's tables | Using and running it | Remove the role |
+| **People** | **Change Radar User**: read every table; set an exposure's status, an override, a signal's Watched flag and a fingerprint's review status. **Change Radar Admin**: configure settings, rules, vocabulary, feeds and subscriptions. **Change Radar Viewer** (from 0.5.0, ADR 0033): read every table and change nothing, for people who follow the outcome views without triaging | Change Radar's tables | Using and running it | Remove the role |
 | **People asking Ask Change Radar** (optional) | Read, **as themselves**, through the Dataverse MCP tool with only `read_query` and `describe` switched on | Change Radar's tables | Questions in Teams and Microsoft 365 Copilot. Without a Change Radar role, they get no data (tested) | Stop sharing the agent |
 | **Dataverse service principal** | Key Vault Secrets User | The reader's Key Vault only | Dataverse reads the reader's certificate through a secret environment variable | Remove the role assignment |
 

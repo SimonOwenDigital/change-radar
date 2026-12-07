@@ -1,6 +1,6 @@
 # Change Radar for Power Platform & Copilot
 
-> **Status: release 0.3.0, the first public release, proven by two clean installs.**
+> **Status: release 0.5.0.** The first public release was 0.3.0, proven by two clean installs; each release since is proven by an upgrade of an install test environment ([release notes](docs/releases.md)).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme)
 
@@ -10,6 +10,7 @@ Microsoft changes Power Platform, Copilot Studio and Microsoft 365 Copilot every
 - **Imminent:** Message Center changes, retirements and deadlines
 - **Future:** the roadmap, release notes and licensing changes
 - **So what:** which of your apps, flows, agents and prompts each change touches, with the evidence, an impact rating and a recommended action
+- **What it means for you (from 0.5.0):** the changes arranged by outcome (keeping things running, obligations, value, the capabilities you need, adoption and your estate) and by role, from the Platform Admin to FinOps. Deciding what to act on stays with people.
 - **Regulatory change (optional, from 0.4.0):** new acts, guidance and applies-from dates from official EU, UK and US federal sources, such as the EU AI Act. For awareness only: it isn't legal advice, and it never says whether a law applies to you.
 
 It reads; it never changes your tenant. Alerts are optional handlers that ship switched off.
@@ -20,7 +21,7 @@ It reads; it never changes your tenant. Alerts are optional handlers that ship s
 2. **Fingerprint** each change in a shared vocabulary: products, connectors, capabilities, models.
 3. **Match** changes to your assets with deterministic rules, recording the evidence.
 4. **Rate** the impact for your estate, with a rationale you can override.
-5. **Show and alert:** a Radar page in a model-driven app, Teams cards, a weekly digest, and an optional agent you can ask questions.
+5. **Show and alert:** a Radar page in a model-driven app, arranged by outcome and role, Teams cards, a weekly digest, and an optional agent you can ask questions.
 
 Everything runs in your own tenant: a Dataverse environment, Power Automate flows and AI Builder prompts. Nothing is sent outside Microsoft's cloud, and there is no telemetry.
 

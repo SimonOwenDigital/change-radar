@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Data protection officers and privacy teams
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---

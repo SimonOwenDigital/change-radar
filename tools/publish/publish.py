@@ -9,6 +9,7 @@ Text inside images can't be checked. Exit code 1 if anything is refused.
 import argparse
 import importlib.util
 import io
+import json
 import os
 import posixpath
 import re
@@ -135,6 +136,25 @@ def link_problems(name, text, chosen):
     return out
 
 
+def register_problems(name, data):
+    """A public register snapshot must be the cross-sector edition with no sector rows (Simon, 2026-12-06, J15 option b):
+    the sector packs come only with EYW's live register subscription. Any JSON file that is an eyw-regulatory-register
+    snapshot is checked, whatever it is called."""
+    if not name.endswith(".json") or b"eyw-regulatory-register" not in data:
+        return []
+    try:
+        doc = json.loads(data.decode("utf-8-sig"))
+    except ValueError:
+        return []
+    if not isinstance(doc, dict) or doc.get("register") != "eyw-regulatory-register":
+        return []
+    edition = doc.get("edition", "full")
+    if edition != "cross-sector":
+        return [f"{name}: a public register snapshot must be the cross-sector edition, not '{edition}'"]
+    return [f"{name}: {r.get('provision_id', '?')} has sectors; sector packs aren't public"
+            for r in doc.get("rows", []) if isinstance(r, dict) and any(str(s).strip() for s in (r.get("sectors") or []))]
+
+
 def target_problems(repo, target):
     r, t = os.path.normcase(os.path.realpath(repo)), os.path.normcase(os.path.realpath(target))
     if r == t or t.startswith(r + os.sep) or r.startswith(t + os.sep):
@@ -202,6 +222,7 @@ def main(argv=None):
         data = subprocess.run(["git", "-C", a.repo, "cat-file", "blob", f"HEAD:{p}"], capture_output=True, check=True).stdout
         contents[p] = data
         problems += scan(p, data, forbid)
+        problems += register_problems(p, data)
         if a.require_link and p.endswith(".md") and p not in GENERATED and a.require_link.encode() not in data:
             problems.append(f"{p}: no {a.require_link} link")
         if p.endswith(".md"):

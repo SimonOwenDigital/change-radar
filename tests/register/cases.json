@@ -492,6 +492,139 @@
       "expected": {
         "datelabel": "Applies since · EYW register"
       }
+    },
+    {
+      "id": "reg-row-22",
+      "note": "Pending guidance with no date (EU-EBATPR-DOC, snapshot-2026-12-02.3): final and published, but its start date is not yet set. \"Publication expected\" would misdescribe it, and a guidance label never says \"applies\" (claim limit 2). Simon, 2026-12-02.",
+      "row": {
+        "provision_id": "EU-EBATPR-DOC",
+        "instrument": "EBA/GL/2026/09",
+        "article": "Whole document",
+        "jurisdiction": "EU",
+        "title": "Guidance (non-binding): T",
+        "status": "pending",
+        "applies_from": "",
+        "source_url": "https://example.org/g",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "datelabel": "Published; start date not yet set · EYW register",
+        "keydate": "",
+        "horizon": "future"
+      }
+    },
+    {
+      "id": "reg-row-23",
+      "note": "Pending guidance with a date keeps \"Publication expected\" (as reg-row-12): the date is when it is expected to be published.",
+      "row": {
+        "provision_id": "EU-X-DOC",
+        "instrument": "EBA/GL/2026/09",
+        "article": "Whole document",
+        "jurisdiction": "EU",
+        "title": "Guidance (non-binding): T",
+        "status": "pending",
+        "applies_from": "2027-06-01",
+        "source_url": "https://example.org/g",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "datelabel": "Publication expected · EYW register",
+        "keydate": "2027-06-01"
+      }
+    },
+    {
+      "id": "reg-row-24",
+      "note": "Sector codes are carried across, sorted and comma-separated, for the Sector filter (Simon, 2026-12-02).",
+      "row": {
+        "provision_id": "EU-X-ART1",
+        "instrument": "Reg X",
+        "article": "Art. 1",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "in_force",
+        "applies_from": "2025-01-01",
+        "source_url": "https://example.org/x",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry.",
+        "sectors": [
+          "financial-services",
+          "energy"
+        ]
+      },
+      "expected": {
+        "sectors": "energy,financial-services"
+      }
+    },
+    {
+      "id": "reg-row-25",
+      "note": "No sectors key: a horizontal row, which applies to every sector. sectors is empty.",
+      "row": {
+        "provision_id": "EU-X-ART2",
+        "instrument": "Reg X",
+        "article": "Art. 1",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "in_force",
+        "applies_from": "2025-01-01",
+        "source_url": "https://example.org/x",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry."
+      },
+      "expected": {
+        "sectors": ""
+      }
+    },
+    {
+      "id": "reg-row-26",
+      "note": "Duplicates and surrounding spaces are dropped.",
+      "row": {
+        "provision_id": "EU-X-ART3",
+        "instrument": "Reg X",
+        "article": "Art. 1",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "in_force",
+        "applies_from": "2025-01-01",
+        "source_url": "https://example.org/x",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry.",
+        "sectors": [
+          "life-sciences",
+          " energy",
+          "life-sciences"
+        ]
+      },
+      "expected": {
+        "sectors": "energy,life-sciences"
+      }
+    },
+    {
+      "id": "reg-row-27",
+      "note": "A value that is not a register sector code (lower case words joined by hyphens) is refused, so the filter never shows a broken option.",
+      "row": {
+        "provision_id": "EU-X-ART4",
+        "instrument": "Reg X",
+        "article": "Art. 1",
+        "jurisdiction": "EU",
+        "title": "T",
+        "status": "in_force",
+        "applies_from": "2025-01-01",
+        "source_url": "https://example.org/x",
+        "as_at": "2026-12-02",
+        "last_changed": "2026-12-02",
+        "change_note": "Initial entry.",
+        "sectors": [
+          "Life Sciences"
+        ]
+      },
+      "expectError": "EU-X-ART4: sector 'Life Sciences' isn't a register sector code (lower-case words joined by hyphens)"
     }
   ],
   "snapshots": [
@@ -522,6 +655,95 @@
       "note": "A snapshot with no rows is refused.",
       "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-11-30\",\"cut_on\":\"2026-11-30\",\"rows\":[]}",
       "expectError": "The snapshot has no rows"
+    },
+    {
+      "id": "snap-05",
+      "note": "UTF-8 read through the console code page 850 (how snapshot-2026-12-01.3 broke): \"\u00a7 11.10\" became \"\u252c\u00ba 11.10\". Refused, so pp-lab never stores it.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"US-X-S1\",\"article\":\"\u252c\u00ba 11.10\"}]}",
+      "expectError": "US-X-S1: article looks garbled (UTF-8 text read with the wrong code page): '\u252c\u00ba 11.10'"
+    },
+    {
+      "id": "snap-06",
+      "note": "An en dash read through code page 850 (EN 18286 title in snapshot-2026-12-01.2) is refused.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-DOC\",\"title\":\"EN 18286:2026 AI \u00d4\u00c7\u00f4 QMS\"}]}",
+      "expectError": "EU-X-DOC: title looks garbled (UTF-8 text read with the wrong code page): 'EN 18286:2026 AI \u00d4\u00c7\u00f4 QMS'"
+    },
+    {
+      "id": "snap-07",
+      "note": "The same fault through Windows-1252 (\"\u00e2\u20ac\u201c\" for an en dash) is refused.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-DOC\",\"title\":\"Art. 5 \u00e2\u20ac\u201c scope\"}]}",
+      "expectError": "EU-X-DOC: title looks garbled (UTF-8 text read with the wrong code page): 'Art. 5 \u00e2\u20ac\u201c scope'"
+    },
+    {
+      "id": "snap-08",
+      "note": "A garbled value in any string column is refused, including change_note and array values.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\",\"change_note\":\"ok\",\"sectors\":[\"life-sciences\",\"caf\u00c3\u00a9\"]}]}",
+      "expectError": "EU-X-ART1: sectors looks garbled (UTF-8 text read with the wrong code page): 'caf\u00c3\u00a9'"
+    },
+    {
+      "id": "snap-09",
+      "note": "Correct non-ASCII text passes: section sign, en dash, accents, umlauts.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"US-X-S1\",\"article\":\"\u00a7 11.10\",\"title\":\"D\u00e9put\u00e9s \u2013 G\u00fcltigkeit, \u00c7a, S\u00e3o Paulo\",\"change_note\":\"Art. 5(1)(a) \u2013 (h); \u00a7 820.7\"}]}",
+      "expected": {
+        "tag": "snapshot-2026-12-02",
+        "cut_on": "2026-12-02",
+        "rows": 1
+      }
+    },
+    {
+      "id": "snap-10",
+      "note": "Plain ASCII passes (most rows).",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\",\"title\":\"Plain title (non-binding): A-Z 0-9\"}]}",
+      "expected": {
+        "tag": "snapshot-2026-12-02",
+        "cut_on": "2026-12-02",
+        "rows": 1
+      }
+    },
+    {
+      "id": "snap-11",
+      "note": "Editions (Simon, 2026-12-06, J15 option b): a snapshot without an edition key is the full register, as every snapshot before the key was.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"tag\":\"snapshot-2026-12-02.4\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"},{\"provision_id\":\"EU-X-ART2\",\"sectors\":[\"energy\"]}]}",
+      "expected": {
+        "tag": "snapshot-2026-12-02.4",
+        "cut_on": "2026-12-02",
+        "rows": 2,
+        "edition": "full"
+      }
+    },
+    {
+      "id": "snap-12",
+      "note": "edition 'full' may carry sector rows.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"edition\":\"full\",\"tag\":\"snapshot-2026-12-02.4\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"},{\"provision_id\":\"EU-X-ART2\",\"sectors\":[\"energy\",\"life-sciences\"]}]}",
+      "expected": {
+        "tag": "snapshot-2026-12-02.4",
+        "cut_on": "2026-12-02",
+        "rows": 2,
+        "edition": "full"
+      }
+    },
+    {
+      "id": "snap-13",
+      "note": "edition 'cross-sector' (what a public release ships): rows with no sectors key, or an empty list, pass.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"edition\":\"cross-sector\",\"tag\":\"snapshot-2026-12-02.4\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"},{\"provision_id\":\"EU-X-ART3\",\"sectors\":[]}]}",
+      "expected": {
+        "tag": "snapshot-2026-12-02.4",
+        "cut_on": "2026-12-02",
+        "rows": 2,
+        "edition": "cross-sector"
+      }
+    },
+    {
+      "id": "snap-14",
+      "note": "A cross-sector edition that carries a sector row is refused: sector packs come only with the live register subscription.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"edition\":\"cross-sector\",\"tag\":\"snapshot-2026-12-02.4\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"},{\"provision_id\":\"EU-X-ART2\",\"sectors\":[\"energy\"]}]}",
+      "expectError": "EU-X-ART2: a cross-sector edition carries no sector rows, but this row has sectors 'energy'"
+    },
+    {
+      "id": "snap-15",
+      "note": "An edition the reader doesn't know is refused.",
+      "json": "{\"register\":\"eyw-regulatory-register\",\"edition\":\"Cross-Sector\",\"tag\":\"snapshot-2026-12-02.4\",\"cut_on\":\"2026-12-02\",\"rows\":[{\"provision_id\":\"EU-X-ART1\"}]}",
+      "expectError": "Edition 'Cross-Sector' isn't full or cross-sector"
     }
   ]
 }

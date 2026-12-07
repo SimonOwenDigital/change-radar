@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, licensing and budget holders
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -34,7 +34,7 @@ breaks: none
 | Who | Licence | How many |
 |---|---|---|
 | The connection owner (the account the flows run as) | **Power Automate Premium**, or Process licences on the flows | One |
-| People who open the Change Radar app | A licence with **premium Power Apps** use rights: Power Apps Premium, Power Apps per app, or pay-as-you-go | One per person. Microsoft tightens enforcement for model-driven apps from February 2027 |
+| People who open the Change Radar app | A licence with **premium Power Apps** use rights: Power Apps Premium, Power Apps per app, or pay-as-you-go | One per person, whatever their role. From 0.5.0 the outcome views are written for more roles (CoE Lead, governance and compliance, architects, business sponsors, FinOps), usually with the read-only Change Radar Viewer role; each of them needs the licence too. Microsoft tightens enforcement for model-driven apps from February 2027 |
 | People who only receive Teams cards and the digest | A Teams account | No extra licence |
 | People who use Ask Change Radar (optional) | Nothing more with a **Microsoft 365 Copilot** licence; otherwise each question is billed in Copilot Credits | As used |
 

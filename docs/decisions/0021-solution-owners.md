@@ -27,3 +27,11 @@ The SG Sizer (pp-lab experiment `2026-11-sg-sizer`) already assesses **whole sol
 ## What would follow
 
 An ADR 0021 decision, then a spike on licensing and row-level security in pp-lab (cost measured), then the build. The SG Sizer link makes Change Radar and the sizer one story: size the solution, name its owner, then watch the changes that reach it.
+
+## Addendum 2026-12-01: the tenant registry (ADR 0032, accepted)
+
+ADR 0032 proposes where solution owners and sizes come from once the EYW tenant registry exists. Simon accepted it on 1 December 2026, so these answers stand, for when the registry exists.
+
+- **Question 1:** the owner comes from the registry when one is present. When there's none, option A (a mapping kept in Change Radar) is the fallback. Option B stays a hint only. Option C (the SG Sizer) now reaches Change Radar through the registry.
+- **Question 6:** the size comes from the registry, where the risk sizer writes it. Whether it feeds the rating is still open.
+- **Questions 2 to 5** are still open.

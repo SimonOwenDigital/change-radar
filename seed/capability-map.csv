@@ -1,0 +1,8 @@
+id,capability,kind,theme,nature,audience,module,description
+cm-01,Agent platform and orchestration,benefit,Agents and Work IQ platform,,,,"Work IQ, MCP, agent-to-agent and Copilot Studio features"
+cm-02,Moving work to Copilot-native routes,cope,Capability moving into Copilot,,,,"Features moving into Copilot, with the old route retiring"
+cm-03,Model evaluation and re-testing,cope,AI models and lifecycle,,,,"Models arriving, changing or retiring under agents and prompts"
+cm-04,Agent governance and controls,cope,Governance and controls,,,,"New admin controls to adopt before the defaults apply"
+cm-05,Maker enablement,benefit,Maker experience,new_capability,,,"New maker features worth teaching"
+cm-06,Capacity and credit management,cope,,licensing,,,"Licensing changes"
+cm-07,Capacity and credit management,cope,Copilot Credits and consumption,,,,"Credits, consumption and cost controls"

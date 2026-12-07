@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: AI governance boards, risk, and architecture review
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # AI use statement
 
 > **For:** AI governance boards, risk, and architecture review. **Kind:** explanation.
-> **Status:** describes release 0.4.1. The accuracy figures come from the test sets in the repository and the development build (November 2026).
+> **Status:** describes release 0.5.0. The accuracy figures come from the test sets in the repository and the development build (November 2026).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use)
 

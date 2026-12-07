@@ -11,6 +11,15 @@
       "appModules": ["crdr_ChangeRadar"]
     },
     {
+      "name": "Change Radar Viewer",
+      "description": "Reads Change Radar and changes nothing: every Change Radar table, read only (ADR 0033). For the people who follow the outcome views without triaging: the CoE Lead, governance and compliance, architects, business sponsors and FinOps. Not the reader app's role (Change Radar Reader).",
+      "read": "all",
+      "write": [],
+      "create": [],
+      "delete": [],
+      "appModules": ["crdr_ChangeRadar"]
+    },
+    {
       "name": "Change Radar Admin",
       "description": "Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write). The connection owner whose Dataverse connection the flows use can hold this role instead of System Administrator.",
       "read": "all",

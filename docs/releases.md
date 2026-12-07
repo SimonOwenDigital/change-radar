@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -18,6 +18,43 @@ breaks: none
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
 
+## 0.5.0 (7 December 2026)
+
+Built from commit `24aee67`. ChangeRadarCore: 20 tables, 20 flows, 4 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.5.0_managed.zip` | 375 KB | `3fb9690541dbff00264c9e2dcc425538c0d85d043931905f20446231ef52b196` | 2 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.5.0_managed.zip` | 28 KB | `2281cfc52936bd1e29ee4c5a19c999ce29a65c7e4f246ed9caef365a016cc544` | 35 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.5.0_managed.zip` | 36 KB | `70299edf0da2f012e036d87db35806496a1947e079350283c74cc33218054c0b` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+**What's new**:
+
+Until 0.4 Change Radar found what's changing and matched it to your estate. 0.5.0 arranges those changes by what they mean for you and for the role you play. Deciding what to act on, when and how stays with people: Change Radar shows the picture and never makes the decision.
+
+- **The Radar page is rebuilt around six outcomes** (ADR 0029 to 0031): **Keep running**, **Obligations**, **Value**, **Capability**, **Adoption** and **Estate**, with an **Overview** radar (outcomes as sectors, time as rings, risks and must-dos pushing, opportunities pulling) and a **Home** for each role.
+- **Viewing as:** Platform Admin, CoE Lead, Governance and compliance, Architect, Business sponsor or FinOps. It sets where you land, the time range (Now, 90 days or 12 months) and the order of the outcomes, and hides nothing. Your browser remembers it.
+- **Keep running** shows the review queue against a target: new exposures reviewed within 2 working days, Critical within 1 (ADR 0030), both settings. **Needs you** lists incidents, action items and changes with exposures waiting.
+- **Obligations** groups changes by risk area and carries Regulatory change, now with jurisdiction, sector and dates (This range, Past dates, Any date). **Estate** shows technical debt. **Value** shows opportunities and cost watch. **Capability** shows the capability needs the coming changes point at. **Adoption** shows what reaches end users and makers.
+- **What lands when,** at the foot of each outcome, is a column chart by week or month, stacked by rating; select a column to list it, or switch to the **Matrix**. Lists show as **Cards** or a **Table**.
+- **The same document from two sources says so** (backlog B4): a regulatory document from a feed and from the EYW register stays in both places, and each says where else it comes from.
+- **Ratings use one hue,** light to dark from Low to Critical, always with the rating in words, and cards show **Why it matters here**: the estate rating's reasons and recommended action, labelled as an AI assessment.
+- **The outcome rules and the capability map are settings** (`seed/outcome-rules.csv`, `seed/capability-map.csv`, one setting per row), so admins can tune them; `configure.md` explains the format. Their behaviour is described by `tests/outcomes/outcomes.json`.
+- **A Change Radar Viewer role** (ADR 0033): reads every Change Radar table and changes nothing, for the people who follow the outcomes without triaging. `Test-Install` checks it.
+- **The regulatory register snapshot** is `snapshot-2026-12-06`, the cross-sector edition: 140 rows (EU 100, UK 21, US federal 19), up from 41. Sector-specific rows come only with EYW's live register subscription.
+- **The documents** describe the routines by role and outcome (user guide section 2), the new page (section 3.1), the Viewer role, the settings and rules, and licensing for the new readers.
+
+**Solution checker review:** the same findings as 0.4.1, reviewed in 0.2.0 and 0.3.0.
+
+**Upgrading from 0.4.1:** upgrade ChangeRadarCore with `--stage-and-upgrade`, then import ChangeRadarHandlers and ChangeRadarAsk, all with `--async` ([`install.md`](install.md#upgrade)). No flow is added. Then:
+1. `setup/Import-Config.ps1 -Apply`: adds the two triage target settings and the outcome rules and capability map (24 settings). Settings you've changed are kept.
+2. `setup/Import-Register.ps1 -Apply`: loads the new snapshot, creating 99 signals and updating 41.
+3. Give the **Change Radar Viewer** role to anyone who should read the page without triaging. Each of them needs a licence with premium Power Apps use rights to open the app ([`costs-and-licensing.md`](costs-and-licensing.md)).
+
+Install test Run 5 upgraded a 0.4.1 environment this way: `Test-Install` 60 of 60, and the Radar page checked in a browser against an independent record.
+
 ## 0.4.1 (1 December 2026)
 
 Built from commit `8217917`. ChangeRadarCore: 20 tables, 20 flows, 3 security roles.

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform admin
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -48,6 +48,8 @@ breaks: none
 | `catchup_max_per_run` | `100` | Higher per-run cap for the first weeks of an install, while the backlog of Microsoft's existing changes is fingerprinted and rated. Used by fingerprint, rating and estate assessment until `catchup_until`; it never lowers a cap. 0 = no catch-up |
 | `catchup_until` | set at install | Date (yyyy-MM-dd) the catch-up ends; from that date the normal caps apply. `Import-Config.ps1` sets it to the install date + 14 days (`-CatchupDays`) when it first creates the setting on a fresh install, and never changes it after. Clear it to end catch-up early. Ignored unless it's a yyyy-MM-dd date within the next 120 days. Each fingerprint and assess run's summary shows the caps it used |
 | `fingerprint_max_per_run` | `25` | Most signals the fingerprint flow sends to the prompt in one run (0 = no cap). A credit safeguard: new installs start at 25 so the first night can't run up a large bill; raise it once the cost is known |
+| `triage_target_days` | `2` | Working days a new exposure should wait for review at most (ADR 0030). The Radar page's Keep running view shows the oldest waiting against it; nothing is sent when it's missed. A whole number, 0 or more |
+| `triage_target_days_critical` | `1` | The same, for an exposure on a change rated Critical for your estate |
 | `demo_data` | `off` | Synthetic demo data (ADR 0022): on or off. Off: the match and assess flows skip it (no credits spent on it) and the Radar page hides it; nothing is deleted. Load it with setup/Import-DemoData.ps1 and remove it with setup/Remove-DemoData.ps1. Never load it in production. |
 
 **Install values** (tenant data, never in the repo) are set with `Import-Config.ps1`: `alert_recipient`, `alert_destinations`, `detail_environments`; `app_url` is worked out from the environment.
@@ -78,9 +80,21 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | What | Where | Seeded from | Guide |
 |---|---|---|---|
 | Sources (feeds) | Operations, Feeds | `seed/feeds.csv`, `seed/feed-profiles/` | [`add-a-signal-source.md`](add-a-signal-source.md) |
-| Regulatory register | Signals (external ids starting `REG-`); not edited in the app | `seed/regulatory-register.json`, a snapshot of the EYW regulatory register, loaded by `setup/Import-Register.ps1` | ADR 0028 |
+| Regulatory register | Signals (external ids starting `REG-`); not edited in the app | `seed/regulatory-register.json`, the cross-sector edition of the EYW regulatory register, loaded by `setup/Import-Register.ps1`; a full edition with the sector rows loads with `-SnapshotPath` | ADR 0028 |
 | Vocabulary | Operations, Vocabulary | `seed/vocabulary.csv` | [`extend.md`](extend.md) |
 | Matching rules | Operations, Rules | `seed/rules.csv` | ADR 0009 |
 | Tenant settings Change Radar checks | Operations, Tenant settings | manual row | ADR 0009 |
 | Watch topics | Radar, Watch list | `seed/watches.csv` | ADR 0015 |
+| Outcome rules: which changes belong to which outcome on the Radar page | Operations, Config: one setting per rule, `outcome_rule.<id>` | `seed/outcome-rules.csv`, loaded by `setup/Import-Config.ps1` | Below |
+| Capability map: the capabilities the coming changes point at | Operations, Config: one setting per row, `capability_map.<id>` | `seed/capability-map.csv`, loaded by `setup/Import-Config.ps1` (`-CapabilityMapPath` loads another map) | Below |
 | Subscriptions (which events go to which handler) | Operations, Subscriptions; switch a handler's together with its flow using `setup/Set-Handlers.ps1` | `seed/subscriptions.csv` (all disabled) | ADR 0011, ADR 0023 |
+
+## Outcome rules and the capability map
+
+The Radar page sorts changes into six outcomes (Keep running, Obligations, Value, Capability, Adoption, Estate) by rules, so admins can tune them without a new release. Each rule is one setting whose value is a short JSON object; `setup/Import-Config.ps1` loads them from the seed files, creates a rule a release adds, and keeps any rule you've changed.
+
+- **A row matches** when every condition it sets holds: `theme` and `nature` match exactly, `impacttype` is a rating's impact type, `audience` matches as a case-insensitive part of the change's audience, and `flag` is `incident`, `action` or `exposure`. A cell can list alternatives separated by `|`, and a leading `!` means none of them.
+- **Outcome rules** (`outcome_rule.<id>`): `outcome` is `run`, `obl`, `val`, `cap`, `ado` or `est`; `use` is `both` (which outcomes a change belongs to, and where it sits on the Overview) or `place` (the Overview only). A change sits in one Overview sector: the first outcome that matches, in the order Estate, Keep running, Obligations, Capability, Adoption, Value.
+- **The capability map** (`capability_map.<id>`): a `capability` and its `kind` (`benefit` or `cope`). A capability can have several rows; any one matching counts. Membership of the Capability outcome comes from this map. The `module` column is empty in the shipped map; a delivery partner can load its own map with `-CapabilityMapPath`.
+- **A rule the page can't read** (not JSON, or missing its outcome or capability) is skipped, and the page says which one, so the rest still work.
+- **Tests:** `tests/outcomes/outcomes.json` describes every rule's behaviour, with a case for each and a near miss. Run `engine/Invoke-OutcomeTests.ps1` after changing a seed file.

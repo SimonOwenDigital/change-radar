@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Service owners writing Change Radar's entry in an internal service catalogue
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -67,7 +67,7 @@ breaks: none
 
 | Request | Who can ask | Fulfilled by | Target |
 |---|---|---|---|
-| Access (Change Radar User or Admin role, app licence) | Platform team members, solution owners | `<team>` | `<n> working days` |
+| Access (Change Radar Viewer, User or Admin role, app licence) | Platform team members, solution owners | `<team>` | `<n> working days` |
 | A new alert destination (a chat, channel or email) | Platform owner | `<team>`: `alert_destinations` | `<n> working days` |
 | A new source of changes | Anyone | `<team>`: Adding a Signal Source | `<n> working days` |
 | A new environment to read in detail | Platform owner | `<team>`: `detail_environments` and the reader's application user | `<n> working days` |

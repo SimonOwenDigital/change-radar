@@ -306,6 +306,7 @@ export type crdr_signal = TableRow<{
     crdr_ratedon: Date,
     crdr_ratingconfidence: string,
     crdr_risk: string,
+    crdr_sectors: string,
     crdr_source: crdr_signal_crdr_source,
     crdr_summary: string,
     crdr_summarytext: string,

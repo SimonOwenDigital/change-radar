@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Accessibility leads, procurement and the service owner
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Accessibility statement
 
 > **For:** accessibility leads, procurement and the service owner. **Kind:** reference.
-> **Status:** describes release 0.4.1. Change Radar has not had a formal accessibility audit. This statement says what was designed for, what was checked, and the known gaps.
+> **Status:** describes release 0.5.0. Change Radar has not had a formal accessibility audit. This statement says what was designed for, what was checked, and the known gaps.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility)
 
@@ -33,7 +33,7 @@ breaks: none
 
 On the two generative pages, in a walkthrough on 23 November 2026:
 
-- **Keyboard:** the tiles, filters and buttons can all be reached with Tab, without a mouse.
+- **Keyboard:** the outcome list, filters, buttons, the Overview's sectors and the chart's columns can all be reached with Tab and used with Enter or Space, without a mouse.
 - **Visible focus:** the keyboard focus is visible throughout.
 - **Reflow:** at about half the browser's width, nothing overlaps and the page doesn't scroll sideways.
 - **Plain language:** British English throughout; no jargon a colleague would need explained.
@@ -44,8 +44,8 @@ The pages were also built to these rules: accessible names (ARIA labels) on cont
 
 - **No formal audit** against WCAG 2.1 AA has been done.
 - **Screen reader testing** (NVDA, JAWS, VoiceOver, Narrator) has not been done.
-- **Colour:** the priority matrix and timeline use colour for risk, opportunity and horizon. Each item also has a text label or badge, but colour contrast has not been measured.
-- **Charts:** how the timeline and matrix read to a screen reader is **to verify**. The Imminent table and the lists hold the same items as text.
+- **Colour:** ratings use one hue, light to dark from Low to Critical, and the Overview uses orange (push) and blue (pull); every colour has a legend, and each item also has its rating or kind in words. Colour contrast has not been measured.
+- **Charts:** how the Overview radar, the What lands when chart and the matrix read to a screen reader is **to verify**. Each has the same numbers as text: the Overview's table, each column's label, and the lists (cards or a table).
 - **Zoom** beyond half width (for example 400%) has not been tested.
 
 ## 4. Reporting a problem

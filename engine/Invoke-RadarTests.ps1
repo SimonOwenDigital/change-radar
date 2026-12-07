@@ -20,7 +20,14 @@ $s = Get-RadarSummary @($t.summary.signals) $today; $e = $t.summary.expected
 foreach ($f in 'regulatory', 'incidentsActive','actionRequired', 'highImpact', 'retiring', 'futureRoadmap', 'headline') { Add-Row "summary-$f" ("$($s.$f)" -ceq "$($e.$f)") $s.$f '' }
 Add-Row 'summary-next' ($s.nextDeadline.id -eq $e.nextDeadline.id -and $s.nextDeadline.keyDate -eq $e.nextDeadline.keyDate) "$($s.nextDeadline.id) $($s.nextDeadline.keyDate)" ''
 foreach ($c in $t.patternWindow) { $g = Test-InPatternWindow $c.keyDate $today -ShowOlder:([bool]$c.showOlder); Add-Row $c.id ($g -eq $c.expected) $g (Note $c) }
-foreach ($c in $t.regulatory.cases) { $g = @(Get-RegulatoryItems @($t.regulatory.signals) $today -ShowOlder:([bool]$c.showOlder) -Jurisdiction $c.jurisdiction -TimeFrame "$($c.PSObject.Properties['timeFrame'] ? $c.timeFrame : '')") -join ','; Add-Row $c.id ($g -ceq (@($c.expected) -join ',')) $g (Note $c) }
+foreach ($c in $t.regulatory.cases) { $g = @(Get-RegulatoryItems @($t.regulatory.signals) $today -ShowOlder:([bool]$c.showOlder) -Jurisdiction $c.jurisdiction -TimeFrame "$($c.PSObject.Properties['timeFrame'] ? $c.timeFrame : '')" -Sector "$($c.PSObject.Properties['sector'] ? $c.sector : '')") -join ','; Add-Row $c.id ($g -ceq (@($c.expected) -join ',')) $g (Note $c) }
+foreach ($c in @($t.PSObject.Properties['sectorLabels'] ? $t.sectorLabels : @())) { $g = Format-SectorLabel $c.code; Add-Row $c.id ($g -ceq $c.expected) $g '' }
+foreach ($c in @($t.PSObject.Properties['sameDocument'] ? $t.sameDocument.cases : @())) {
+    $g = Get-SameDocument @($c.signals)
+    $got = (@($g.Keys | Sort-Object) | ForEach-Object { "$_=$(@($g[$_]) -join '+')" }) -join ';'
+    $want = (@($c.expected.PSObject.Properties | ForEach-Object Name | Sort-Object) | ForEach-Object { "$_=$(@($c.expected.$_) -join '+')" }) -join ';'
+    Add-Row $c.id ($got -ceq $want) $got (Note $c)
+}
 foreach ($c in $t.headlines) { $g = Format-RadarHeadline $c.counts.actionRequired $c.counts.highImpact $c.next; Add-Row $c.id ($g -ceq $c.expected) $g '' }
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 220
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count

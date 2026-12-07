@@ -54,6 +54,7 @@
   <AppModuleRoleMaps>
     <Role id="{b54f1008-01e8-f111-84ea-002248db5401}" />
     <Role id="{0056ef01-01e8-f111-84ea-002248db5401}" />
+    <Role id="{ec80afea-17f2-f111-a5eb-002248db12b4}" />
     <Role id="{627090ff-40a3-4053-8790-584edc5be201}" />
     <Role id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
   </AppModuleRoleMaps>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26112.144" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.144" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00144">
+<ImportExportXml version="9.2.26113.148" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.148" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00148">
   <SolutionManifest>
     <UniqueName>ChangeRadarCore</UniqueName>
     <LocalizedNames>
@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Tables, vocabulary, collectors, matching and assessment for Change Radar for Power Platform &amp; Copilot." languagecode="1033" />
     </Descriptions>
-    <Version>0.4.1.0</Version>
+    <Version>0.5.0.0</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ChangeRadar</UniqueName>
@@ -106,6 +106,7 @@
       <RootComponent type="20" id="{0056ef01-01e8-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="20" id="{a078d786-0fe4-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="20" id="{b54f1008-01e8-f111-84ea-002248db5401}" behavior="0" />
+      <RootComponent type="20" id="{ec80afea-17f2-f111-a5eb-002248db12b4}" behavior="0" />
       <RootComponent type="29" id="{072489ba-1ae4-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{07ae000d-8eec-f111-84e9-002248db12b4}" behavior="0" />
       <RootComponent type="29" id="{082f800a-c4e5-f111-84ea-002248db5401}" behavior="0" />

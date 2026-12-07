@@ -34,6 +34,7 @@ foreach ($c in @($spec.PSObject.Properties['snapshots'] ? $spec.snapshots : @())
         if ($s.tag -cne $c.expected.tag) { $problems.Add("tag '$($s.tag)'") }
         if ($s.cut_on -cne $c.expected.cut_on) { $problems.Add("cut_on '$($s.cut_on)'") }
         if (@($s.rows).Count -ne $c.expected.rows) { $problems.Add("rows $(@($s.rows).Count)") }
+        if ($c.expected.PSObject.Properties['edition'] -and $s.edition -cne $c.expected.edition) { $problems.Add("edition '$($s.edition)'") }
     }
     $rows.Add([pscustomobject]@{ Case = $c.id; Result = $(if ($problems.Count) { 'FAIL' } else { 'PASS' }); Detail = ($problems -join '; ') })
 }

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, third-party risk, architecture review, and the service owner
 owner: Simon Owen
-release: Change Radar 0.4.1
+release: Change Radar 0.5.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Open source and support
 
 > **For:** procurement, third-party risk, architecture review, and the service owner. **Kind:** reference.
-> **Status:** describes release 0.4.1 and the project as of 1 December 2026.
+> **Status:** describes release 0.5.0 and the project as of 1 December 2026.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support)
 
