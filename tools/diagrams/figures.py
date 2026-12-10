@@ -34,14 +34,6 @@ def figure(name):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-@figure("00-mark")
-def mark():
-    """The Change Radar name mark, for the document cover and header."""
-    f = Figure(240, 150, "Change Radar")
-    f.radar(120, 128, 104)
-    return f
-
-
 @figure("01-context")
 def context():
     f = Figure(1600, 900, "Change Radar in context")

@@ -202,9 +202,10 @@ function blocks(toks) {
 }
 
 // ----- cover and document control ---------------------------------------------------------------------------------------
-const mark = { svg: fs.readFileSync(path.join(repo, 'docs', 'diagrams', '00-mark.svg')), png: fs.readFileSync(path.join(repo, 'docs', 'diagrams', '00-mark.png')) };
-const markRun = (w) => new ImageRun({ type: 'svg', data: mark.svg, transformation: { width: w, height: Math.round(w * 150 / 240) }, fallback: { type: 'png', data: mark.png },
-  altText: { title: 'Change Radar', description: 'Change Radar name mark', name: 'mark' } });
+// The Change Radar logo (docs/brand, 9 December 2026): the same mark as the LinkedIn page. Square.
+const mark = { svg: fs.readFileSync(path.join(repo, 'docs', 'brand', 'change-radar-logo.svg')), png: fs.readFileSync(path.join(repo, 'docs', 'brand', 'change-radar-logo.png')) };
+const markRun = (w) => new ImageRun({ type: 'svg', data: mark.svg, transformation: { width: w, height: w }, fallback: { type: 'png', data: mark.png },
+  altText: { title: 'Change Radar', description: 'The Change Radar logo: a radar with six sectors, three rings and one highlighted change', name: 'logo' } });
 const docTitle = `${front.title || 'Change Radar'}: ${front.subtitle || ''}`.replace(/: $/, '');
 
 function metaTable(pairs) {
@@ -226,7 +227,7 @@ const eywLink = (page, label) => new ExternalHyperlink({ children: [new TextRun(
   link: `https://www.empoweryour.world/${page}?utm_source=document&utm_medium=cover&utm_campaign=change-radar&utm_content=${path.basename(src, '.md')}` });
 
 const cover = [
-  new Paragraph({ spacing: { before: 1800, after: 200 }, children: [markRun(132)] }),
+  new Paragraph({ spacing: { before: 1800, after: 200 }, children: [markRun(96)] }),
   new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: (front.title || 'Change Radar').toUpperCase(), color: TEAL, bold: true, size: 26, characterSpacing: 60 })] }),
   new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: front.subtitle || '', color: NAVY, bold: true, size: 60 })] }),
   new Paragraph({ spacing: { after: 2400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 12 } },
@@ -245,7 +246,7 @@ const control = [
   ...table({ header: ['Version', 'Date', 'Change', 'Author'].map((s) => ({ tokens: [{ type: 'text', text: s }] })),
     rows: [[front.version || '', front.date || '', front.history || 'First edition, as built', front.owner || ''].map((s) => ({ tokens: [{ type: 'text', text: s }] }))] }),
   new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun('Licence and use')] }),
-  new Paragraph({ children: [new TextRun(front.licence || 'Change Radar is open source under the Apache License 2.0: free to use, change and share, provided the licence and NOTICE file are kept with it. The Change Radar name is not licensed. This document may be shared freely; Microsoft product names are trademarks of Microsoft.')] }),
+  new Paragraph({ children: [new TextRun(front.licence || 'Change Radar is open source under the Apache License 2.0: free to use, change and share, provided the licence and NOTICE file are kept with it. The Change Radar name and logo are not licensed. This document may be shared freely; Microsoft product names are trademarks of Microsoft.')] }),
   new Paragraph({ children: [new PageBreak()] }),
   new Paragraph({ style: 'TocTitle', children: [new TextRun('Contents')] }),
   new TableOfContents('Contents', { hyperlink: true, headingStyleRange: '1-2' }),

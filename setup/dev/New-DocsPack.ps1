@@ -101,7 +101,7 @@ $name = Split-Path $zip -Leaf
 $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 if (-not $Draft) {
     $lines = @(Get-Content $sums | Where-Object { $_ -and $_ -notlike "*  $name" }) + "$sha  $name"
-    $lines -join "`n" | Set-Content $sums -Encoding utf8
+    ($lines -join "`n") + "`n" | Set-Content $sums -Encoding utf8 -NoNewline  # LF only: sha256sum -c reads a CR as part of the name
 }
 Write-Host "Built $name ($([Math]::Round((Get-Item $zip).Length / 1MB, 1)) MB, $($files.Count) files). SHA-256 $sha"
 Write-Host $(if ($Draft) { 'A draft: not for publishing, and not in SHA256SUMS.' } else { "Add out/release/$Version/$name to the gh release command." })

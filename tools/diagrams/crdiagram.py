@@ -138,17 +138,6 @@ class Figure:
         p = " ".join(f"{px},{py}" for px, py in pts)
         self.add(f'<polygon points="{p}" fill="{fill}" stroke="{edge}" stroke-width="1.8" stroke-linejoin="round"/>')
 
-    def radar(self, cx, cy, r, color=None):
-        """The Change Radar name mark: three arcs and a blip."""
-        color = color or C["teal"]
-        for k, a in ((1, 1.0), (0.66, 0.85), (0.33, 0.7)):
-            rr = r * k
-            self.add(f'<path d="M{cx - rr},{cy} A{rr},{rr} 0 0 1 {cx + rr},{cy}" fill="none" stroke="{color}" '
-                     f'stroke-width="{max(2, r * 0.12)}" stroke-linecap="round" opacity="{a}"/>')
-        self.add(f'<line x1="{cx}" y1="{cy}" x2="{cx + r * 0.62}" y2="{cy - r * 0.62}" stroke="{C["navy"]}" '
-                 f'stroke-width="{max(2, r * 0.1)}" stroke-linecap="round"/>')
-        self.add(f'<circle cx="{cx + r * 0.42}" cy="{cy - r * 0.78}" r="{max(3, r * 0.11)}" fill="{C["alert_e"]}"/>')
-
     def legend(self, x, y, entries, size=13.5):
         """entries: list of (label, fill, edge, dashed?)"""
         cx = x

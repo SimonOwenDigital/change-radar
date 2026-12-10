@@ -23,7 +23,7 @@ breaks: none
 
 | Item | Answer |
 |---|---|
-| Licence | **Apache License 2.0.** Free to use, change and share, including commercially, provided the licence and NOTICE file are kept with any copy. The licence grants no right to use the Change Radar name for a derived product |
+| Licence | **Apache License 2.0.** Free to use, change and share, including commercially, provided the licence and NOTICE file are kept with any copy. The licence grants no right to use the Change Radar name or logo for a derived product |
 | Warranty | None. The software is provided as is (Apache 2.0, sections 7 and 8) |
 | Cost of the software | None. You pay only for the Microsoft licences and capacity it uses (Prerequisites) |
 | Where it runs | Entirely in your own Microsoft tenant: your Dataverse environment, your flows, your AI Builder capacity. Nothing runs on the author's or anyone else's systems |

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="191" viewBox="0 0 1128 191">
+  <title>Change Radar cover</title>
+  <defs>
+    <radialGradient id="sweep" cx="1010" cy="96" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4FB3B3" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#4FB3B3" stop-opacity="0.45"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F3A5F"/>
+      <stop offset="1" stop-color="#22426B"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1128" height="191"/></clipPath>
+  </defs>
+  <rect width="1128" height="191" fill="url(#fade)"/>
+  <g clip-path="url(#frame)">
+    <!-- Six outcomes -->
+    <g stroke="#DCEAF7" stroke-opacity="0.2" stroke-width="1.5">
+      <line x1="1010" y1="96" x2="1180" y2="96"/>
+      <line x1="1010" y1="96" x2="1095" y2="243.2"/>
+      <line x1="1010" y1="96" x2="925" y2="243.2"/>
+      <line x1="1010" y1="96" x2="840" y2="96"/>
+      <line x1="1010" y1="96" x2="925" y2="-51.2"/>
+      <line x1="1010" y1="96" x2="1095" y2="-51.2"/>
+    </g>
+    <!-- Time: now, 90 days, 12 months -->
+    <g fill="none" stroke="#DCEAF7" stroke-opacity="0.45" stroke-width="2.5">
+      <circle cx="1010" cy="96" r="55"/>
+      <circle cx="1010" cy="96" r="110"/>
+      <circle cx="1010" cy="96" r="165"/>
+    </g>
+    <!-- Sweep -->
+    <path d="M1010 96 L1010 -69 A165 165 0 0 1 1152.9 13.5 Z" fill="url(#sweep)"/>
+    <line x1="1010" y1="96" x2="1152.9" y2="13.5" stroke="#7FD1CF" stroke-width="3" stroke-linecap="round"/>
+    <!-- Other changes -->
+    <g fill="#FFFFFF" fill-opacity="0.7">
+      <circle cx="932.2" cy="173.8" r="4.5"/>
+      <circle cx="1061.7" cy="114.8" r="4.5"/>
+      <circle cx="905.3" cy="60.2" r="4.5"/>
+      <circle cx="968" cy="131" r="4.5"/>
+    </g>
+    <!-- The change that matters -->
+    <circle cx="1045.4" cy="53.9" r="15" fill="#E0A94A" fill-opacity="0.3"/>
+    <circle cx="1045.4" cy="53.9" r="8.5" fill="#E0A94A"/>
+    <circle cx="1010" cy="96" r="5" fill="#FFFFFF"/>
+  </g>
+  <!-- Words, centred and clear of the logo (bottom left) and the phone crop (sides) -->
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#FFFFFF">
+    <text x="230" y="76" font-size="27" font-weight="600">What's changing in Power Platform and Copilot,</text>
+    <text x="230" y="112" font-size="27" font-weight="600">and what it means for your role.</text>
+    <text x="230" y="148" font-size="17" fill="#DCEAF7">Change Radar · from Empower Your World · The decision stays with you.</text>
+  </g>
+</svg>

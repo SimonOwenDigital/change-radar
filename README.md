@@ -1,3 +1,5 @@
+<img src="docs/brand/change-radar-logo.svg" alt="Change Radar logo: a radar with six sectors, three rings and one highlighted change" width="110" align="right">
+
 # Change Radar for Power Platform & Copilot
 
 > **Status: release 0.5.0.** The first public release was 0.3.0, proven by two clean installs; each release since is proven by an upgrade of an install test environment ([release notes](docs/releases.md)).
@@ -55,6 +57,6 @@ Change Radar is built by Simon Owen, who writes about governing AI and the Power
 
 ## Licence
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE): keep both with any copy or derivative. The licence doesn't cover the Change Radar name (ADR 0024).
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE): keep both with any copy or derivative. The licence doesn't cover the Change Radar name or logo (ADR 0024).
 
 Change Radar is an independent community project. It is not made, endorsed or supported by Microsoft, and it isn't affiliated with its author's employer.

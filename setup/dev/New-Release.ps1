@@ -97,7 +97,7 @@ $built = foreach ($c in $current) {
 }
 
 # 4. Checksums and notes
-($built | ForEach-Object { "$($_.Sha)  $(Split-Path $_.Zip -Leaf)" }) -join "`n" | Set-Content (Join-Path $out 'SHA256SUMS') -Encoding utf8
+(($built | ForEach-Object { "$($_.Sha)  $(Split-Path $_.Zip -Leaf)" }) -join "`n") + "`n" | Set-Content (Join-Path $out 'SHA256SUMS') -Encoding utf8 -NoNewline  # LF only: sha256sum -c reads a CR as part of the name
 # The licence and its NOTICE travel with every release (Apache 2.0 section 4, ADR 0024).
 foreach ($f in 'LICENSE', 'NOTICE') { Copy-Item (Join-Path $repo $f) (Join-Path $out $f) -Force }
 $core = Join-Path $repo 'solutions' 'ChangeRadarCore' 'src'

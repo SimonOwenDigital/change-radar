@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <title>Change Radar</title>
+  <defs>
+    <radialGradient id="sweep" cx="150" cy="150" r="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4FB3B3" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#4FB3B3" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="300" fill="#1F3A5F"/>
+  <!-- Six outcomes as sectors -->
+  <g stroke="#DCEAF7" stroke-opacity="0.28" stroke-width="2">
+    <line x1="150" y1="150" x2="260" y2="150"/>
+    <line x1="150" y1="150" x2="205" y2="245.26"/>
+    <line x1="150" y1="150" x2="95" y2="245.26"/>
+    <line x1="150" y1="150" x2="40" y2="150"/>
+    <line x1="150" y1="150" x2="95" y2="54.74"/>
+    <line x1="150" y1="150" x2="205" y2="54.74"/>
+  </g>
+  <!-- Time as rings: now, 90 days, 12 months -->
+  <g fill="none" stroke="#DCEAF7" stroke-opacity="0.55" stroke-width="3">
+    <circle cx="150" cy="150" r="40"/>
+    <circle cx="150" cy="150" r="75"/>
+    <circle cx="150" cy="150" r="110"/>
+  </g>
+  <!-- The sweep -->
+  <path d="M150 150 L150 40 A110 110 0 0 1 245.26 95 Z" fill="url(#sweep)"/>
+  <line x1="150" y1="150" x2="245.26" y2="95" stroke="#7FD1CF" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Other changes -->
+  <g fill="#FFFFFF" fill-opacity="0.75">
+    <circle cx="54.7" cy="205" r="5.5"/>
+    <circle cx="143.1" cy="189.4" r="5.5"/>
+    <circle cx="220.5" cy="175.7" r="5.5"/>
+    <circle cx="96.9" cy="97" r="5.5"/>
+  </g>
+  <!-- The change that matters -->
+  <circle cx="193" cy="88.6" r="17" fill="#E0A94A" fill-opacity="0.3"/>
+  <circle cx="193" cy="88.6" r="9.5" fill="#E0A94A"/>
+  <circle cx="150" cy="150" r="6" fill="#FFFFFF"/>
+</svg>

@@ -1,7 +1,7 @@
 {
   "register": "eyw-regulatory-register",
-  "tag": "snapshot-2026-12-06",
-  "cut_on": "2026-12-06",
+  "tag": "snapshot-2026-12-09",
+  "cut_on": "2026-12-09",
   "edition": "cross-sector",
   "rows": [
     {
@@ -1141,11 +1141,11 @@
       "article": "Art. 10(4)",
       "jurisdiction": "EU",
       "title": "Courts presume defectiveness or causation, or both, where technical or scientific complexity makes proof excessively difficult for the claimant and the claimant shows defect or causation is likely; the defendant can rebut",
-      "status": "pending",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
       "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)), for products placed on the market or put into service after that date (Article 2(1)). Defectiveness is also presumed where the defendant fails to disclose relevant evidence under Article 9(1), where the product breaches mandatory safety requirements, or on an obvious malfunction (Article 10(2)). Rebuttal is Article 10(5)."
     },
     {
@@ -1154,11 +1154,11 @@
       "article": "Art. 11(2)",
       "jurisdiction": "EU",
       "title": "No 'later defect' defence where the defect, within the manufacturer's control, is due to a related service, software including updates or upgrades, a lack of software updates or upgrades necessary to maintain safety, or a substantial modification",
-      "status": "pending",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
       "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)), for products placed on the market or put into service after that date (Article 2(1)). Derogates from the defence in Article 11(1)(c). 'Manufacturer's control' includes the ability to supply software updates or upgrades (Article 4(5)(b)). A person who substantially modifies a product outside the manufacturer's control is treated as its manufacturer (Article 8(2))."
     },
     {
@@ -1166,13 +1166,13 @@
       "instrument": "Directive (EU) 2024/2853 (Product Liability Directive)",
       "article": "Art. 2(1)",
       "jurisdiction": "EU",
-      "title": "Application date: the Product Liability Directive applies to products placed on the market or put into service after 9 December 2026; it does not apply to free and open-source software developed or supplied outside the course of a commercial activity",
-      "status": "pending",
+      "title": "Application date: the Product Liability Directive applies to products placed on the market or put into service after 8 December 2026; it does not apply to free and open-source software developed or supplied outside the course of a commercial activity",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
-      "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)). Directive 85/374/EEC is repealed from 9 December 2026 but continues to apply to products placed on the market or put into service before that date (Article 21). The open-source exclusion is Article 2(2). Maximum harmonisation: Member States may not diverge (Article 3). No amending act found (Cellar, 6 December 2026)."
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
+      "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)). Directive 85/374/EEC is repealed from 9 December 2026 but continues to apply to products placed on the market or put into service before that date (Article 21). The open-source exclusion is Article 2(2). Maximum harmonisation: Member States may not diverge (Article 3). No amending act found (Cellar, 6 December 2026). Corrected 9 December 2026: the corrigendum of 7 May 2026 (OJ L 2026/90364, CELEX 32024L2853R(01), all languages) changes Article 2(1) from \"after 9 December 2026\" to \"after 8 December 2026\"; title amended to match. Two later corrigenda (R(02) Dutch, R(03) Swedish) do not affect the English text."
     },
     {
       "provision_id": "EU-PLD-ART4-1",
@@ -1180,11 +1180,11 @@
       "article": "Art. 4(1)",
       "jurisdiction": "EU",
       "title": "Software is a product: 'product' includes software, digital manufacturing files, electricity and raw materials, so their manufacturers are liable for damage caused by their defects",
-      "status": "pending",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
       "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)), for products placed on the market or put into service after that date (Article 2(1)). Article 4(3) adds 'related services', digital services integrated into or inter-connected with a product, as components; Article 8(1) makes the manufacturer of a defective component liable alongside the product manufacturer."
     },
     {
@@ -1193,11 +1193,11 @@
       "article": "Art. 6(1)(c)",
       "jurisdiction": "EU",
       "title": "Destruction or corruption of data not used for professional purposes is compensable damage, alongside death, personal injury (including medically recognised psychological harm) and damage to property",
-      "status": "pending",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
       "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)), for products placed on the market or put into service after that date (Article 2(1)). 'Data' has the meaning in Article 2(1) of Regulation (EU) 2022/868 (Article 4(6)). Damage to property used exclusively for professional purposes is excluded (Article 6(1)(b)(iii))."
     },
     {
@@ -1206,11 +1206,11 @@
       "article": "Art. 7(2)",
       "jurisdiction": "EU",
       "title": "Defectiveness takes account of a product's ability to continue to learn or acquire new features after it is placed on the market, foreseeable effects of inter-connected products, safety-relevant cybersecurity requirements, and when the product left the manufacturer's control",
-      "status": "pending",
+      "status": "in_force",
       "applies_from": "2026-12-09",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853",
-      "as_at": "2026-12-06",
-      "last_changed": "2026-12-06",
+      "as_at": "2026-12-09",
+      "last_changed": "2026-12-09",
       "change_note": "Initial entry. A directive, applied through national transposition: Member States bring their measures into force by 9 December 2026 (Article 22(1)), for products placed on the market or put into service after that date (Article 2(1)). The circumstances are in Article 7(2)(c) (continued learning), (d) (inter-connection), (e) (manufacturer's control) and (f) (cybersecurity). A product is not defective only because a better product or update later exists (Article 7(3))."
     },
     {
