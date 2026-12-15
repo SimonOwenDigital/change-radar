@@ -40,7 +40,7 @@ function Invoke-InventoryQuery([object[]]$Clauses) {
     } while ($skip)
     , $rows.ToArray()
 }
-$excluded = @("'microsoft.powerplatformconnector/connectors'", "'microsoft.powerplatformusage/usagerecords'", "'microsoft.powerplatform/environmentgroups'")  # groups: tenant structure, not maker assets (seen 2026-11-22; also excluded by the estate flow)
+$excluded = @("'microsoft.powerplatformconnector/connectors'", "'microsoft.powerplatformusage/usagerecords'", "'microsoft.powerplatform/environmentgroups'", "'microsoft.powerplatform/environmentgroups/rules'")  # groups and their rules: tenant structure, not maker assets (groups seen 2026-11-22, rules since 2026-12-11)
 $rows = Invoke-InventoryQuery @([ordered]@{ '$type' = 'where'; FieldName = 'type'; Operator = '!in~'; Values = $excluded })
 $keep = 'name', 'type', 'location', 'properties'
 $environments = @($rows | Where-Object type -eq 'microsoft.powerplatform/environments' | Select-Object $keep)

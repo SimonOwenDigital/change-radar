@@ -9,6 +9,15 @@
         "api": {
           "name": "shared_commondataserviceforapps"
         }
+      },
+      "shared_powerplatformadminv2": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_powerplatformadmin"
+        },
+        "api": {
+          "name": "shared_powerplatformadminv2"
+        }
       }
     },
     "definition": {
@@ -1207,10 +1216,75 @@
                   },
                   "inputs": "@first(body('Env_assets')?['value'])"
                 },
+                "Env_inventory": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Env_row": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_powerplatformadminv2",
+                      "operationId": "QueryResources",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerplatformadminv2"
+                    },
+                    "parameters": {
+                      "api-version": "2024-10-01",
+                      "body/TableName": "PowerPlatformResources",
+                      "body/Options/Top": 10,
+                      "body/Clauses": [
+                        {
+                          "$type": "where",
+                          "FieldName": "type",
+                          "Operator": "==",
+                          "Values": [
+                            "'microsoft.powerplatform/environments'"
+                          ]
+                        },
+                        {
+                          "$type": "extend",
+                          "FieldName": "envKey",
+                          "Expression": "tolower(name)"
+                        },
+                        {
+                          "$type": "where",
+                          "FieldName": "envKey",
+                          "Operator": "==",
+                          "Values": [
+                            "@concat('''', toLower(outputs('Env_id')), '''')"
+                          ]
+                        },
+                        {
+                          "$type": "project",
+                          "FieldList": [
+                            "envKey",
+                            "environmentType = tostring(properties.environmentType)",
+                            "environmentManaged = tostring(properties.isManaged)"
+                          ]
+                        }
+                      ]
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Env_info": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Env_inventory": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "envid": "@outputs('Env_id')",
+                    "envtypeRaw": "@first(coalesce(body('Env_inventory')?['data'], json('[]')))?['environmentType']",
+                    "envmanaged": "@toLower(coalesce(string(first(coalesce(body('Env_inventory')?['data'], json('[]')))?['environmentManaged']), ''))"
+                  }
+                },
                 "Workflows": {
                   "type": "Http",
                   "runAfter": {
-                    "Env_row": [
+                    "Env_info": [
                       "Succeeded"
                     ]
                   },
@@ -1511,7 +1585,7 @@
                               "Succeeded"
                             ]
                           },
-                          "inputs": "@union(json('[{\"facet\":\"product\",\"value\":\"AI Builder\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Copilot Studio\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Power Automate\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Power Apps\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"resource_type\",\"value\":\"prompt\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"}]'), if(empty(outputs('Prompt_env_type')), json('[]'), createArray(addProperty(addProperty(json('{\"facet\":\"environment_type\"}'), 'value', outputs('Prompt_env_type')), 'evidence', 'environment of the Dataverse detail run'))), if(empty(outputs('Model_id')), json('[]'), createArray(addProperty(addProperty(json('{\"facet\":\"model\"}'), 'value', outputs('Model_id')), 'evidence', concat('inventory.properties.model = ''', outputs('Model_type'), ''' (active run configuration modelParameters.modelType)')))))"
+                          "inputs": "@union(json('[{\"facet\":\"product\",\"value\":\"AI Builder\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Copilot Studio\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Power Automate\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"product\",\"value\":\"Power Apps\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"},{\"facet\":\"resource_type\",\"value\":\"prompt\",\"evidence\":\"inventory.type = ''microsoft.aibuilder/prompts''\"}]'), if(empty(outputs('Prompt_env_type')), json('[]'), createArray(addProperty(addProperty(json('{\"facet\":\"environment_type\"}'), 'value', outputs('Prompt_env_type')), 'evidence', 'environment of the Dataverse detail run'))), if(and(not(empty(intersection(json('[\"Developer\"]'), createArray(coalesce(outputs('Env_info')?['envtypeRaw'], '-'))))), equals(outputs('Env_info')?['envmanaged'], 'false')), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'unmanaged_developer_environment'), 'evidence', concat('environments[', outputs('Env_info')?['envid'], '].properties.environmentType = ''', outputs('Env_info')?['envtypeRaw'], ''' and isManaged = false'))), json('[]')), if(not(empty(intersection(json('[\"Teams\",\"Dataverse for Teams\",\"Microsoft Teams\"]'), createArray(coalesce(outputs('Env_info')?['envtypeRaw'], '-'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'teams_environment'), 'evidence', concat('environments[', outputs('Env_info')?['envid'], '].properties.environmentType = ''', outputs('Env_info')?['envtypeRaw'], ''''))), json('[]')), if(empty(outputs('Model_id')), json('[]'), createArray(addProperty(addProperty(json('{\"facet\":\"model\"}'), 'value', outputs('Model_id')), 'evidence', concat('inventory.properties.model = ''', outputs('Model_type'), ''' (active run configuration modelParameters.modelType)')))))"
                         },
                         "Prompt_names": {
                           "type": "Select",

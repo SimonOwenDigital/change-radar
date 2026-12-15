@@ -325,8 +325,10 @@ function Add-FeedLoop([Collections.Specialized.OrderedDictionary]$actions, [int]
             'item/crdr_itemcount' = "@$changedCount"; 'item/crdr_gaps' = "@$(Trunc $gapText 4000)" }) (After 'Collect' $allStates)
     $loop['Update_feed'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_feeds'; recordId = "@${f}?['crdr_feedid']"; 'item/crdr_lastcheckedon' = '@utcNow()'
             'item/crdr_lastmarker' = "@if($ok, $markerExpr, coalesce(${f}?['crdr_lastmarker'], ''))" }) (After 'Record_run' $allStates)
+    # The failure message names the feed and, where the collector looks for redirects (ADR 0038), its new address.
+    $failedText = if ($collect.Contains('Address_note')) { "@concat(${f}?['crdr_key'], if(empty(coalesce(actions('Address_note')?['outputs'], '')), '', concat(' (', actions('Address_note')?['outputs'], ')')))" } else { "@${f}?['crdr_key']" }
     $loop['If_failed'] = [ordered]@{ type = 'If'; runAfter = (After 'Update_feed' $allStates); expression = @{ equals = @("@$ok", $false) }
-        actions = @{ Note_failed = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'failed'; value = "@${f}?['crdr_key']" } } }; else = @{ actions = @{} } }
+        actions = @{ Note_failed = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'failed'; value = $failedText } } }; else = @{ actions = @{} } }
     $actions['Each_feed'] = [ordered]@{ type = 'Foreach'; foreach = "@body('List_feeds')?['value']"; runAfter = (After 'List_feeds'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $loop }
     $actions['Fail_if_any_feed_failed'] = [ordered]@{ type = 'If'; runAfter = (After 'Each_feed' $allStates); expression = @{ equals = @("@empty(variables('failed'))", $false) }
         actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'FeedFailed'; message = "@concat('Feeds that failed: ', join(variables('failed'), ', '))" } } } }; else = @{ actions = @{} } }
@@ -342,14 +344,48 @@ function Add-FeedConfig([Collections.Specialized.OrderedDictionary]$actions) {
 $userAgent = "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
 $feedFilter = "@concat('crdr_source eq $($src.feed) and _crdr_feed_value eq ', items('Each_feed')?['crdr_feedid'])"
 $feedCreate = @{ 'item/crdr_feed@odata.bind' = "@concat('/crdr_feeds(', items('Each_feed')?['crdr_feedid'], ')')" }
-$fetchPage = [ordered]@{ type = 'Http'; runAfter = @{}; inputs = [ordered]@{ method = 'GET'; uri = "@items('Each_feed')?['crdr_url']"; headers = @{ 'User-Agent' = $userAgent } } }
+function Add-FeedAddress([Collections.Specialized.OrderedDictionary]$actions, $headers, [bool]$follow = $true) {
+    # Adds the actions before Get_page that find where the feed's address leads (ADR 0038; engine Resolve-FeedAddress). The HTTP
+    # action doesn't follow redirects, so request the address and read Location: up to 3 steps, only to https on the same site. GET, not HEAD:
+    # Learn answers an uncached HEAD for a moved page with an empty 200, and only a GET with its 301 (verified-facts.md, 2026-12-15).
+    # A look that fails leaves the address as it is, so Get_page still decides whether the feed failed. $follow = $false
+    # notes the new address without using it (web pages and RSS, where the wrong page or feed would read as new content).
+    $feedUrl = "items('Each_feed')?['crdr_url']"
+    function Step([int]$n, [string]$from, $runAfter) {
+        $loc = "coalesce(outputs('Look_$n')?['headers']?['Location'], '')"
+        $site = "concat('https://', uriHost($from))"
+        $target = "if(and(startsWith($loc, '/'), not(startsWith($loc, '//'))), concat($site, $loc), $loc)"
+        $moved = "and(not(equals($loc, '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_$n')?['statusCode'], 0)))"
+        $s = [ordered]@{}
+        $s["Look_$n"] = [ordered]@{ type = 'Http'; runAfter = $runAfter; inputs = [ordered]@{ method = 'GET'; uri = "@$from"; headers = $headers } }
+        $s["Address_$n"] = [ordered]@{ type = 'Compose'; runAfter = (After "Look_$n" @('Succeeded', 'Failed', 'TimedOut')); inputs = [ordered]@{
+                address = "@if(and($moved, startsWith(toLower($target), concat(toLower($site), '/'))), $target, $from)"
+                refused = "@if(and($moved, not(startsWith(toLower($target), concat(toLower($site), '/')))), $loc, '')" } }
+        $s
+    }
+    $s3 = Step 3 "outputs('Address_2')?['address']" @{}
+    $s2 = Step 2 "outputs('Address_1')?['address']" @{}
+    $s2['If_moved_twice'] = [ordered]@{ type = 'If'; runAfter = (After 'Address_2'); expression = @{ equals = @("@equals(outputs('Address_2')?['address'], outputs('Address_1')?['address'])", $false) }; actions = $s3; else = @{ actions = @{} } }
+    foreach ($e in (Step 1 $feedUrl @{}).GetEnumerator()) { $actions[$e.Key] = $e.Value }
+    $actions['If_moved'] = [ordered]@{ type = 'If'; runAfter = (After 'Address_1'); expression = @{ equals = @("@equals(outputs('Address_1')?['address'], $feedUrl)", $false) }; actions = $s2; else = @{ actions = @{} } }
+    $last = "coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))"
+    $actions['Address'] = [ordered]@{ type = 'Compose'; runAfter = (After 'If_moved'); inputs = "@${last}?['address']" }
+    $actions['Address_note'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Address')
+        inputs = "@if(not(equals(${last}?['refused'], '')), concat('address redirects to ', ${last}?['refused'], ': not followed (not an https address on the same site)'), if(equals(outputs('Address'), $feedUrl), '', concat('address redirects to ', outputs('Address'))))" }
+    $actions['Note_address'] = [ordered]@{ type = 'If'; runAfter = (After 'Address_note'); expression = @{ equals = @("@equals(outputs('Address_note'), '')", $false) }
+        actions = @{ Add_gap_address = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'gaps'; value = "@outputs('Address_note')" } } }; else = @{ actions = @{} } }
+    $actions['Get_page'] = [ordered]@{ type = 'Http'; runAfter = (After 'Note_address'); inputs = [ordered]@{ method = 'GET'; uri = $(if ($follow) { "@outputs('Address')" } else { "@$feedUrl" }); headers = $headers } }
+}
+# A page without the expected tables or sections isn't recorded as read, so it's read again and its gap repeats daily until
+# someone fixes the address or the profile (ADR 0038; engine Invoke-FeedAdapter).
+$pageMarker = "if(contains(join(variables('gaps'), '; '), 'page shape changed'), coalesce(items('Each_feed')?['crdr_lastmarker'], ''), outputs('Commit'))"
 function MetaExpr([string]$name) { "first(split(last(split(outputs('Page'), 'name=""$name"" content=""')), '""'))" }
 
 # ---------- Learn page tables (ADR 0013 model lifecycle; spike T9) ----------
 $lt = [ordered]@{}
 Add-FeedConfig $lt
 $ltc = [ordered]@{}
-$ltc['Get_page'] = $fetchPage
+Add-FeedAddress $ltc @{ 'User-Agent' = $userAgent }
 $ltc['Page'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@string(body('Get_page'))" }
 $ltc['Commit'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Page'); inputs = "@$(MetaExpr 'git_commit_id')" }
 $ltc['Updated'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Commit'); inputs = "@$(MetaExpr 'updated_at')" }
@@ -429,7 +465,7 @@ $ltOnCreate['If_model_known'] = [ordered]@{ type = 'If'; runAfter = (After 'Mode
                         'item/crdr_reason' = "@if(equals(${fpEach}?['group'], 'B'), 'Rule fingerprint from the Learn model lifecycle table (ADR 0017): the model and the capability of the flows that call such a prompt.', 'Rule fingerprint from the Learn model lifecycle table (ADR 0013): the model and the table''s scope.')" }) } } }
     else = @{ actions = @{ Note_unmapped = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'gaps'; value = "@concat('unmapped model ''', items('Upsert')?['modeltext'], '''')" } } } } }
 Add-UpsertAndLog $ltc 'Shape' $src.feed 'Shape' $feedFilter $feedCreate $ltOnCreate
-Add-FeedLoop $lt $feedKind.tables $ltc "outputs('Commit')" 'feed'
+Add-FeedLoop $lt $feedKind.tables $ltc $pageMarker 'feed'
 $flows['CollectLearnTables'] = New-Flow 'Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables (ADR 0013, ADR 0014, spike T9).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('15') }) $lt
 
 # ---------- Learn page sections (ADR 0014: Microsoft 365 Copilot release notes) ----------
@@ -438,7 +474,7 @@ $R = [string][char]0x2016   # record separator
 $ls = [ordered]@{}
 Add-FeedConfig $ls
 $lsc = [ordered]@{}
-$lsc['Get_page'] = $fetchPage
+Add-FeedAddress $lsc @{ 'User-Agent' = $userAgent }
 # Engine Clear-Html: named HTML entities XML doesn't know become spaces, and <br> is closed, before xml().
 $clean = "string(body('Get_page'))"
 foreach ($e in '&nbsp;', '&mdash;', '&ndash;', '&rsquo;', '&lsquo;', '&ldquo;', '&rdquo;', '&hellip;', '&copy;', '&reg;', '&trade;') { $clean = "replace($clean, '$e', ' ')" }
@@ -453,7 +489,9 @@ $months = '["january","february","march","april","may","june","july","august","s
 $lsc['Dated'] = [ordered]@{ type = 'Query'; runAfter = (After 'Chunks'); inputs = @{ from = "@body('Chunks')"
         where = "@and(equals(length(split(item()?['id'], '-')), 3), equals(length(last(split(item()?['id'], '-'))), 4), contains(json('$months'), first(split(item()?['id'], '-'))))" } }
 $mon = "first(split(item()?['id'], '-'))"
-$lsc['With_dates'] = [ordered]@{ type = 'Select'; runAfter = (After 'Dated'); inputs = @{ from = "@body('Dated')"; select = [ordered]@{ id = "@item()?['id']"; body = "@item()?['body']"
+$lsc['Note_undated'] = [ordered]@{ type = 'If'; runAfter = (After 'Dated'); expression = @{ and = @(@{ equals = @("@outputs('Changed_page')", $true) }, @{ equals = @("@empty(body('Dated'))", $true) }) }
+    actions = @{ Add_gap_undated = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'gaps'; value = 'page shape changed: no dated sections' } } }; else = @{ actions = @{} } }
+$lsc['With_dates'] = [ordered]@{ type = 'Select'; runAfter = (After 'Note_undated'); inputs = @{ from = "@body('Dated')"; select = [ordered]@{ id = "@item()?['id']"; body = "@item()?['body']"
             date = "@formatDateTime(parseDateTime(concat(toUpper(substring($mon, 0, 1)), substring($mon, 1), ' ', split(item()?['id'], '-')[1], ', ', last(split(item()?['id'], '-'))), 'en-US', 'MMMM d, yyyy'), 'yyyy-MM-dd')" } } }
 $lsc['Recent'] = [ordered]@{ type = 'Query'; runAfter = (After 'With_dates'); inputs = @{ from = "@body('With_dates')"; where = "@greaterOrEquals(ticks(item()?['date']), ticks(addDays(startOfDay(utcNow()), mul(-1, int(coalesce(outputs('Profile')?['sinceDays'], 90))))))" } }
 $sec = "items('Each_section')"
@@ -501,14 +539,14 @@ $firstOnly = "equals(int(xpath(outputs('Ids'), concat('count(/r/i[position() < '
 $lsc['First_ids'] = [ordered]@{ type = 'Query'; runAfter = (After 'Ids'); inputs = @{ from = "@range(0, length(body('Shaped')))"; where = "@$firstOnly" } }
 $lsc['Shape'] = [ordered]@{ type = 'Select'; runAfter = (After 'First_ids'); inputs = @{ from = "@body('First_ids')"; select = "@body('Shaped')[item()]" } }
 Add-UpsertAndLog $lsc 'Shape' $src.feed 'Shape' $feedFilter $feedCreate
-Add-FeedLoop $ls $feedKind.sections $lsc "outputs('Commit')" 'feed'
+Add-FeedLoop $ls $feedKind.sections $lsc $pageMarker 'feed'
 $flows['CollectLearnSections'] = New-Flow 'Change Radar: collect the active Learn page section feeds (crdr_feed kind learnpage_sections), such as the Microsoft 365 Copilot release notes: dated sections, items in scope by area or model keyword (ADR 0014).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('20') }) $ls
 
 # ---------- RSS feeds (ADR 0014) ----------
 $rs = [ordered]@{}
 Add-FeedConfig $rs
 $rsc = [ordered]@{}
-$rsc['Get_page'] = $fetchPage
+Add-FeedAddress $rsc @{ 'User-Agent' = $userAgent } $false
 $rsc['X'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@xml(string(body('Get_page')))" }
 $rsc['Profile'] = [ordered]@{ type = 'Compose'; runAfter = (After 'X'); inputs = "@json(coalesce(items('Each_feed')?['crdr_profile'], '{}'))" }
 # RSS 2.0 items or Atom entries (ADR 0028, legislation.gov.uk), as engine Get-RssSignals. Only one of the two exists in a
@@ -626,9 +664,9 @@ $natOptFeed = [ordered]@{}; foreach ($v in $schema.choices.nature) { $natOptFeed
 $ws = [ordered]@{}
 Add-FeedConfig $ws
 $wsc = [ordered]@{}
-$wsc['Get_page'] = [ordered]@{ type = 'Http'; runAfter = @{}; inputs = [ordered]@{ method = 'GET'; uri = "@items('Each_feed')?['crdr_url']"
-        # Spike T11: news.microsoft.com's firewall blocks bare requests; an honest client name with Accept headers is let through.
-        headers = [ordered]@{ 'User-Agent' = $userAgent; Accept = 'text/html,application/xhtml+xml'; 'Accept-Language' = 'en-GB,en;q=0.9' } } }
+# Spike T11: news.microsoft.com's firewall blocks bare requests; an honest client name with Accept headers is let through.
+# ADR 0038: a redirect is reported, not followed, because the headings of a wrong page would read as changes.
+Add-FeedAddress $wsc ([ordered]@{ 'User-Agent' = $userAgent; Accept = 'text/html,application/xhtml+xml'; 'Accept-Language' = 'en-GB,en;q=0.9' }) $false
 $wsc['Page'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Get_page'); inputs = "@string(body('Get_page'))" }
 $wsc['Profile'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Page'); inputs = "@json(coalesce(items('Each_feed')?['crdr_profile'], '{}'))" }
 $wsc['Marker'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Profile')
@@ -647,7 +685,8 @@ foreach ($t in 'script', 'style', 'svg') {
     $wsc[$n] = [ordered]@{ type = 'Compose'; runAfter = (After "${n}_parts"); inputs = "@concat(first(split($prevExpr, '<$t')), join(body('${n}_parts'), ''))" }
     $prevBlock = $n; $prevExpr = "outputs('$n')"
 }
-$wsc['Chunks'] = [ordered]@{ type = 'Compose'; runAfter = (After $prevBlock); inputs = "@skip(split(replace(replace(replace($prevExpr, '<h2', '${SEP}2'), '<h3', '${SEP}3'), '<h4', '${SEP}4'), '$SEP'), 1)" }
+# unit "h2" (ADR 0035, the deprecations page): split at <h2 only, so a section keeps its h3 and h4 parts.
+$wsc['Chunks'] = [ordered]@{ type = 'Compose'; runAfter = (After $prevBlock); inputs = "@if(equals(coalesce(outputs('Profile')?['unit'], 'all'), 'h2'), skip(split(replace($prevExpr, '<h2', '${SEP}2'), '$SEP'), 1), skip(split(replace(replace(replace($prevExpr, '<h2', '${SEP}2'), '<h3', '${SEP}3'), '<h4', '${SEP}4'), '$SEP'), 1))" }
 $cleanInner = "first(split(join(skip(split(substring(concat(item(), ' '), 1), '>'), 1), '>'), concat('</h', substring(item(), 0, 1), '>')))"
 foreach ($e in '&nbsp;', '&mdash;', '&ndash;', '&rsquo;', '&lsquo;', '&ldquo;', '&rdquo;', '&hellip;', '&copy;', '&reg;', '&trade;') { $cleanInner = "replace($cleanInner, '$e', ' ')" }
 $cleanInner = "replace($cleanInner, '<br>', '<br/>')"
@@ -689,17 +728,55 @@ $wsIdFull = "concat(items('Each_feed')?['crdr_key'], '-', if(endsWith($ws1, '-')
 $wsc['Keyed'] = [ordered]@{ type = 'Select'; runAfter = (After 'Slugged'); inputs = @{ from = "@body('Slugged')"; select = [ordered]@{
             title = "@item()?['title']"; id = "@item()?['id']"; body = "@item()?['body']"; idcut = "@substring($wsIdFull, 0, min(100, length($wsIdFull)))" } } }
 $wsKeydate = "if(empty(coalesce(outputs('Profile')?['keydate'], '')), if(contains(outputs('Page'), 'name=""updated_at"" content=""'), formatDateTime($(MetaExpr 'updated_at'), 'yyyy-MM-ddTHH:mm:ssZ'), ''), outputs('Profile')?['keydate'])"
-$wsc['Keydate'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Keyed'); inputs = "@$wsKeydate" }
+# keydateFrom "body" (ADR 0035): each section's latest date, as yyyyMMdd (0 for none), by engine Get-SectionDate's word
+# rules: tags set apart, split at spaces, a month name then "D," and a year, or a year alone (the 1st). One loop pass per
+# section, in order (concurrency 1), so the dates line up with body('Keyed') by index.
+$fromBody = "equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body')"
+$wsc['Reset_dates'] = [ordered]@{ type = 'SetVariable'; runAfter = (After 'Keyed'); inputs = @{ name = 'secdates'; value = @() } }
+$txt = "items('Date_each')?['body']"
+foreach ($pair in @(@('<', ' <'), @('>', '> '), @("decodeUriComponent('%0D')", "' '"), @("decodeUriComponent('%0A')", "' '"), @("decodeUriComponent('%09')", "' '"), @('&nbsp;', ' '))) {
+    $a = if ($pair[0].StartsWith('decode')) { $pair[0] } else { "'$($pair[0])'" }; $b = if ($pair[1].StartsWith("'")) { $pair[1] } else { "'$($pair[1])'" }
+    $txt = "replace($txt, $a, $b)"
+}
+function Digitless([string]$x) { foreach ($d in 0..9) { $x = "replace($x, '$d', '')" }; $x }
+function Digits([string]$x) { "and(greater(length($x), 0), equals($(Digitless $x), ''))" }
+function YearWord([string]$y) { "and(greaterOrEquals(length($y), 4), $(Digits "substring(concat($y, 'xxxx'), 0, 4)"), or(startsWith($y, '19'), startsWith($y, '20')))" }
+$monthMap = "json('{""january"":1,""february"":2,""march"":3,""april"":4,""may"":5,""june"":6,""july"":7,""august"":8,""september"":9,""october"":10,""november"":11,""december"":12}')"
+$W = "body('Words')"
+$wm = "${monthMap}?[toLower($W[item()])]"
+$wa = "$W[add(item(), 1)]"
+$wb = "if(less(add(item(), 2), length($W)), $W[add(item(), 2)], '')"
+$dayTxt = "substring($wa, 0, sub(length($wa), 1))"
+$dayShape = "and(greaterOrEquals(length($wa), 2), lessOrEquals(length($wa), 3), endsWith($wa, ','), $(Digits $dayTxt), $(YearWord $wb))"
+$hit = "if(equals(coalesce($wm, 0), 0), 0, if($dayShape, if(and(greaterOrEquals(int($dayTxt), 1), lessOrEquals(int($dayTxt), 31)), add(mul(int(substring($wb, 0, 4)), 10000), add(mul($wm, 100), int($dayTxt))), 0), if($(YearWord $wa), add(mul(int(substring($wa, 0, 4)), 10000), add(mul($wm, 100), 1)), 0)))"
+$wsc['Date_each'] = [ordered]@{ type = 'Foreach'; foreach = "@if($fromBody, body('Keyed'), json('[]'))"; runAfter = (After 'Reset_dates'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }
+    actions = [ordered]@{
+        Words = [ordered]@{ type = 'Query'; runAfter = @{}; inputs = @{ from = "@split($txt, ' ')"; where = "@not(equals(item(), ''))" } }
+        Hits = [ordered]@{ type = 'Select'; runAfter = (After 'Words'); inputs = @{ from = "@range(0, max(0, sub(length($W), 1)))"; select = "@$hit" } }
+        Add_date = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = (After 'Hits'); inputs = @{ name = 'secdates'; value = "@max(union(createArray(0), body('Hits')))" } }
+    } }
+$wsc['Dated'] = [ordered]@{ type = 'Select'; runAfter = (After 'Date_each'); inputs = @{ from = "@range(0, length(body('Keyed')))"; select = [ordered]@{
+            title = "@body('Keyed')[item()]?['title']"; id = "@body('Keyed')[item()]?['id']"; body = "@body('Keyed')[item()]?['body']"; idcut = "@body('Keyed')[item()]?['idcut']"
+            d = "@if($fromBody, variables('secdates')[item()], 0)" } } }
+# Undated sections, and those more than keepWithinDays before today, are left out (engine: $floor).
+$keepDays = "int(coalesce(outputs('Profile')?['keepWithinDays'], 0))"
+$wsc['In_window'] = [ordered]@{ type = 'Query'; runAfter = (After 'Dated'); inputs = @{ from = "@body('Dated')"
+        where = "@or(not($fromBody), and(greater(item()?['d'], 0), or(equals($keepDays, 0), greaterOrEquals(item()?['d'], int(formatDateTime(addDays(startOfDay(utcNow()), mul(-1, $keepDays)), 'yyyyMMdd'))))))" } }
+$wsc['Keydate'] = [ordered]@{ type = 'Compose'; runAfter = (After 'In_window'); inputs = "@$wsKeydate" }
 $wIdc = "item()?['idcut']"
 $wExt = "if(endsWith($wIdc, '-'), substring($wIdc, 0, sub(length($wIdc), 1)), $wIdc)"
 $wTitle = "if(empty(coalesce(outputs('Profile')?['titlePrefix'], '')), item()?['title'], concat(outputs('Profile')?['titlePrefix'], ': ', item()?['title']))"
 $wSummary = Trunc "item()?['body']" 20000
-$wsc['Shaped'] = [ordered]@{ type = 'Select'; runAfter = (After 'Keydate'); inputs = @{ from = "@body('Keyed')"; select = [ordered]@{
+$dStr = "string(item()?['d'])"
+$secKey = "if($fromBody, concat(substring($dStr, 0, 4), '-', substring($dStr, 4, 2), '-', substring($dStr, 6, 2)), outputs('Keydate'))"
+$secDays = "div(sub(ticks(concat(substring($dStr, 0, 4), '-', substring($dStr, 4, 2), '-', substring($dStr, 6, 2), 'T00:00:00Z')), ticks(startOfDay(utcNow()))), 864000000000)"
+$secHorizon = "if(not($fromBody), $($hz.future), if(less(item()?['d'], int(formatDateTime(utcNow(), 'yyyyMMdd'))), $($hz.future), if(lessOrEquals($secDays, $nowDays), $($hz.now), if(lessOrEquals($secDays, $immDays), $($hz.imminent), $($hz.future)))))"
+$wsc['Shaped'] = [ordered]@{ type = 'Select'; runAfter = (After 'Keydate'); inputs = @{ from = "@body('In_window')"; select = [ordered]@{
             externalid = "@$wExt"; key = "@concat($wExt, '$SEP', $wSummary)"
             title = "@$(Trunc $wTitle 400)"; summary = "@$wSummary"; products = "@$(Trunc "items('Each_feed')?['crdr_products']" 400)"
-            horizon = $hz.future; keydate = "@outputs('Keydate')"; datelabel = "@$(Trunc "coalesce(outputs('Profile')?['label'], 'Web page')" 100)"; actionrequired = $false
+            horizon = "@$secHorizon"; keydate = "@$secKey"; datelabel = "@$(Trunc "coalesce(outputs('Profile')?['label'], 'Web page')" 100)"; actionrequired = "@equals(coalesce(outputs('Profile')?['actionRequired'], false), true)"
             url = "@if(empty(item()?['id']), items('Each_feed')?['crdr_url'], concat(items('Each_feed')?['crdr_url'], '#', item()?['id']))"; lastchanged = "@outputs('Keydate')"
-            snapshot = "@concat('{""externalid"":""', $wExt, '"",""keydate"":""', outputs('Keydate'), '""}')" } } }
+            snapshot = "@concat('{""externalid"":""', $wExt, '"",""keydate"":""', $secKey, '""}')" } } }
 # First section with a given id only (engine $seen), as in the release-note collector.
 $wsc['Id_list'] = [ordered]@{ type = 'Select'; runAfter = (After 'Shaped'); inputs = @{ from = "@body('Shaped')"; select = "@item()?['externalid']" } }
 $wsc['Ids'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Id_list'); inputs = "@xml(concat('<r><i>', join(body('Id_list'), '</i><i>'), '</i></r>'))" }
@@ -719,6 +796,8 @@ $cv = $isNew.actions['Create_version']; $cv.runAfter = @{}
 $isNew.actions['Create_version'] = [ordered]@{ type = 'If'; runAfter = (After 'Create_signal'); expression = @{ equals = @("@empty(coalesce(items('Each_feed')?['crdr_lastmarker'], ''))", $false) }
     actions = [ordered]@{ Create_version_row = $cv }; else = @{ actions = @{} } }
 Add-FeedLoop $ws $wsKind $wsc "outputs('Marker')" 'feed'
+$ws['Init_secdates'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_failed'); inputs = @{ variables = @(@{ name = 'secdates'; type = 'array'; value = @() }) } }
+$ws['List_feeds'].runAfter.Remove('Init_failed'); $ws['List_feeds'].runAfter['Init_secdates'] = @('Succeeded')
 $flows['CollectWebSections'] = New-Flow 'Change Radar: collect the active web page section feeds (crdr_feed kind webpage_sections): the Book of News for an event and undated Learn pages such as licensing and billing rates. One signal per heading section; a changed section updates its signal. The first run of a feed is silent (ADR 0018, ADR 0019, spike T11).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('35') }) $ws
 
 # ---------- Licensing guide change logs (ADR 0019, spike T12) ----------
@@ -903,14 +982,15 @@ $fixtureSource = Get-Opt 'assetsource' 'fixture'
 # Facets the detail flow owns: the estate flow never deletes them. By name, or (ADR 0017) by evidence prefix.
 $detailFacets = JsonLit @($sig.detailFacets.values)
 $detailPrefix = $sig.detailFacets.evidencePrefix
-$excludedTypes = @("'microsoft.powerplatformconnector/connectors'", "'microsoft.powerplatformusage/usagerecords'", "'microsoft.powerplatform/environments'", "'microsoft.powerplatform/environmentgroups'")  # groups: tenant structure, not maker assets (seen in inventory 2026-11-22)
+$excludedTypes = @("'microsoft.powerplatformconnector/connectors'", "'microsoft.powerplatformusage/usagerecords'", "'microsoft.powerplatform/environments'", "'microsoft.powerplatform/environmentgroups'", "'microsoft.powerplatform/environmentgroups/rules'")  # groups and their rules: tenant structure, not maker assets (groups seen in inventory 2026-11-22, rules since 2026-12-11)
+$excludedNames = JsonLit @($excludedTypes | ForEach-Object { $_.Trim("'") })
 # '$type' must be the first key of every clause (verified 2026-11-19); [ordered] keeps it there.
 $clauses = @(
     [ordered]@{ '$type' = 'extend'; FieldName = 'joinKey'; Expression = 'tolower(tostring(properties.environmentId))' }
     [ordered]@{ '$type' = 'join'; JoinKind = 'leftouter'; LeftColumnName = 'joinKey'; RightColumnName = 'joinKey'
         RightTable = [ordered]@{ TableName = 'PowerPlatformResources'; Clauses = @(
                 [ordered]@{ '$type' = 'where'; FieldName = 'type'; Operator = '=='; Values = @("'microsoft.powerplatform/environments'") }
-                [ordered]@{ '$type' = 'project'; FieldList = @('joinKey = tolower(name)', 'environmentName = tostring(properties.displayName)', 'environmentType = tostring(properties.environmentType)') }) } }
+                [ordered]@{ '$type' = 'project'; FieldList = @('joinKey = tolower(name)', 'environmentName = tostring(properties.displayName)', 'environmentType = tostring(properties.environmentType)', 'environmentManaged = tostring(properties.isManaged)') }) } }
     [ordered]@{ '$type' = 'where'; FieldName = 'type'; Operator = '!in~'; Values = $excludedTypes }
 )
 $it = "items('Upsert')"
@@ -927,9 +1007,23 @@ $webChannels = JsonLit @($sig.customWebChannels.values)
 $schedOps = JsonLit @($sig.scheduledPrompt.triggerOperations)
 $schedConns = JsonLit @($sig.scheduledPrompt.connectors)
 $gen = $sig.orchestrationGenerative
+# ADR 0036, 0037: capabilities from the asset's environment. Exact type match (intersection compares values exactly);
+# an entry that names isManaged needs that explicit value, so a missing value adds nothing.
+# $row: an expression with envid, envtypeRaw and envmanaged. The detail flow uses it too, for prompts.
+function Get-EnvCapFacts([string]$row) {
+    foreach ($ec in @($sig.environmentCapabilities)) {
+        $typeHit = "not(empty(intersection($(JsonLit @($ec.environmentTypes)), createArray(coalesce(${row}?['envtypeRaw'], '-')))))"
+        $wm = $ec.PSObject.Properties['isManaged']
+        $cond = if ($wm) { "and($typeHit, equals(${row}?['envmanaged'], '$("$($wm.Value)".ToLowerInvariant())'))" } else { $typeHit }
+        $suffix = if ($wm) { " and isManaged = $("$($wm.Value)".ToLowerInvariant())" } else { '' }
+        Fact $cond 'capability' "'$($ec.capability)'" "concat('environments[', ${row}?['envid'], '].properties.environmentType = ''', ${row}?['envtypeRaw'], '''$suffix')"
+    }
+}
+$envCapFacts = @(Get-EnvCapFacts $it)
 $scalar = 'union(' + (@(
         (Fact "not(empty(${rtMap}?[${raw}?['type']]))" 'resource_type' "${rtMap}?[${raw}?['type']]" "concat('inventory.type = ''', ${raw}?['type'], '''')")
         (Fact "not(empty(${it}?['envtypeLabel']))" 'environment_type' "${it}?['envtypeLabel']" "concat('environments[', ${it}?['envid'], '].properties.environmentType = ''', ${it}?['envtypeRaw'], '''')")
+        $envCapFacts
         (Fact "not(empty(${harnessMap}?[coalesce(${p}?['harness'], '-')]))" 'harness' "${harnessMap}?[coalesce(${p}?['harness'], '-')]" "concat('inventory.properties.harness = ''', ${p}?['harness'], '''')")
         (Fact "equals(${p}?['orchestration'], '$gen')" 'capability' "'generative_orchestration'" "'inventory.properties.orchestration = ''$gen'''")
         (Fact "not(empty(intersection(coalesce(${p}?['channels'], json('[]')), $webChannels)))" 'capability' "'custom_web_ui'" "concat('inventory.properties.channels contains ', string(intersection(coalesce(${p}?['channels'], json('[]')), $webChannels)), ' [$($sig.customWebChannels.status)]')")
@@ -990,13 +1084,13 @@ $es['Shape'] = [ordered]@{ type = 'Select'; runAfter = (After 'Pages'); inputs =
             sourceid = "@concat(coalesce(item()?['properties']?['environmentId'], ''), '|', item()?['name'], '|')"
             name = "@$(Trunc "coalesce(item()?['properties']?['displayName'], item()?['name'])" 400)"
             type = "@item()?['type']"; envid = "@coalesce(item()?['properties']?['environmentId'], '')"; envname = "@item()?['environmentName']"
-            envtypeRaw = "@item()?['environmentType']"; envtypeLabel = "@$(JsonLit $sig.environmentTypeBySku)?[coalesce(item()?['environmentType'], '-')]"
+            envtypeRaw = "@item()?['environmentType']"; envmanaged = "@toLower(coalesce(string(item()?['environmentManaged']), ''))"; envtypeLabel = "@$(JsonLit $sig.environmentTypeBySku)?[coalesce(item()?['environmentType'], '-')]"
             envtype = "@$(JsonLit $envTypeOpt)?[coalesce(item()?['environmentType'], '-')]"
             componentid = "@if(equals(item()?['type'], 'microsoft.powerapps/canvasapps'), item()?['name'], coalesce(item()?['properties']?['appModuleId'], item()?['properties']?['workflowEntityId'], ''))"
             owner = "@item()?['properties']?['ownerId']"; lastmodified = "@item()?['properties']?['lastModifiedAt']"; raw = '@item()'
         } } }
 Add-ModelMap $es
-$es['List_assets'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_sourceid,crdr_source'; '$filter' = "crdr_source ne $syntheticSource" }) (After 'Shape') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$es['List_assets'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_sourceid,crdr_source,crdr_resourcetype'; '$filter' = "crdr_source ne $syntheticSource" }) (After 'Shape') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
 $assetFields = [ordered]@{
     'item/crdr_name' = "@${it}?['name']"; 'item/crdr_resourcetype' = "@${it}?['type']"; 'item/crdr_environmentid' = "@${it}?['envid']"
     'item/crdr_environmentname' = "@${it}?['envname']"; 'item/crdr_environmenttype' = "@${it}?['envtype']"; 'item/crdr_ownerobjectid' = "@${it}?['owner']"
@@ -1031,6 +1125,11 @@ $es['Upsert'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Shape')"; runAft
     } }
 # A known model replaced by another on an existing asset: asset.modelchanged (live or fixture; never synthetic here).
 Add-ModelChangeEvent $es['Upsert'].actions 'Model_change' (After 'Delete_fingerprints') "body('List_fingerprints')?['value']" "outputs('All_facets')" "outputs('Asset_id')" "${it}?['name']" "coalesce(${rtMap}?[${it}?['type']], ${it}?['type'])" "coalesce(${it}?['envname'], '')" "if(equals(first(body('Find_asset'))?['crdr_source'], $fixtureSource), 'fixture', 'live')"
+# Rows of a type left out above, written before it was: environment group rules, from 2026-12-11 until 0.5.1. They are
+# Change Radar's own rows and were never assets, so remove them. No other asset is ever deleted here.
+$es['Never_assets'] = [ordered]@{ type = 'Query'; runAfter = (After 'Upsert'); inputs = @{ from = "@body('List_assets')?['value']"; where = "@contains($excludedNames, toLower(coalesce(item()?['crdr_resourcetype'], '-')))" } }
+$es['Remove_never_assets'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Never_assets')"; runAfter = (After 'Never_assets')
+    actions = @{ Remove_never_asset = Dv 'DeleteRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@items('Remove_never_assets')?['crdr_assetid']" }) } }
 $esActions['Collect'] = [ordered]@{ type = 'Scope'; runAfter = (After 'Init_more'); actions = $es }
 $esOk = "equals(actions('Collect')?['status'], 'Succeeded')"
 $esActions['Record_run'] = Dv 'CreateRecord' ([ordered]@{
@@ -1045,7 +1144,7 @@ $esActions['Fail_if_collect_failed'] = [ordered]@{ type = 'If'; runAfter = (Afte
     expression = @{ not = @{ equals = @("@actions('Collect')?['status']", 'Succeeded') } }
     actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'CollectFailed'; message = 'Estate inventory failed: see the Collect scope and the crdr_collectionrun row.' } } } }
     else = @{ actions = @{} } }
-$flows['CollectEstate'] = New-Flow 'Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence (ADR 0008).' (Recurrence 'Day' 1 @{ hours = @('4') }) $esActions @{ shared_powerplatformadminv2 = 'crdr_powerplatformadmin' }
+$flows['CollectEstate'] = New-Flow 'Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence (ADR 0008).' (Recurrence 'Day' 1 @{ hours = @('4'); minutes = @('0') }) $esActions @{ shared_powerplatformadminv2 = 'crdr_powerplatformadmin' }
 
 # ---------- Dataverse detail (ADR 0008 addendum 2) ----------
 # Per environment in crdr_config detail_environments, as the reader app (read-only role):
@@ -1157,6 +1256,17 @@ $ev['Ms_prompt_rows'] = DvHttp 'solutioncomponents?$select=objectid&$filter=comp
 $ev['Ms_prompts'] = [ordered]@{ type = 'Query'; runAfter = (After 'Ms_prompt_rows'); inputs = @{ from = "@body('Ms_prompt_rows')?['value']"; where = "@contains($msPublishers, item()?['solutionid']?['publisherid']?['uniquename'])" } }
 $ev['Ms_prompt_ids'] = [ordered]@{ type = 'Select'; runAfter = (After 'Ms_prompts'); inputs = @{ from = "@body('Ms_prompts')"; select = "@item()?['objectid']" } }
 $ev['Env_row'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Ms_prompt_ids'); inputs = "@first(body('Env_assets')?['value'])" }
+# The environment's type and managed state, from the same inventory the estate flow reads, so a prompt gets the same
+# environment capabilities as the apps, flows and agents beside it (ADR 0036, 0037; found by install test Run 6).
+# Not reported means no capability, never a guess.
+$ev['Env_inventory'] = PpAdmin 'QueryResources' ([ordered]@{ 'api-version' = '2024-10-01'; 'body/TableName' = 'PowerPlatformResources'; 'body/Options/Top' = 10; 'body/Clauses' = @(
+            [ordered]@{ '$type' = 'where'; FieldName = 'type'; Operator = '=='; Values = @("'microsoft.powerplatform/environments'") }
+            [ordered]@{ '$type' = 'extend'; FieldName = 'envKey'; Expression = 'tolower(name)' }
+            [ordered]@{ '$type' = 'where'; FieldName = 'envKey'; Operator = '=='; Values = @("@concat('''', toLower(outputs('Env_id')), '''')") }
+            [ordered]@{ '$type' = 'project'; FieldList = @('envKey', 'environmentType = tostring(properties.environmentType)', 'environmentManaged = tostring(properties.isManaged)') }) }) (After 'Env_row')
+$envRow = "first(coalesce(body('Env_inventory')?['data'], json('[]')))"
+$ev['Env_info'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Env_inventory'); inputs = [ordered]@{ envid = "@outputs('Env_id')"; envtypeRaw = "@${envRow}?['environmentType']"; envmanaged = "@toLower(coalesce(string(${envRow}?['environmentManaged']), ''))" } }
+$promptCapFacets = @(Get-EnvCapFacts "outputs('Env_info')") -join ', '
 # 4a. Prompt calls (ADR 0017; engine Get-PromptCalls, tests/models/models.json promptCalls): flow definitions that
 # contain an AI Builder action, read as text. Only the operation, the prompt id and the flow are kept; the definition
 # itself is never stored. A recordId that is an expression is a prompt chosen at run time: no id.
@@ -1164,7 +1274,7 @@ $q = '"'   # one double quote, interpolated as is
 $opKey = '"operationId":"aibuilderpredict_'; $anyOp = '"operationId":"'; $ridKey = '"recordId":"'
 $seg = "first(split(item(), '$anyOp'))"
 $rid = "first(split(coalesce(split($seg, '$ridKey')?[1], ''), '$q'))"
-$ev['Workflows'] = DvHttp "workflows?`$select=workflowid,name,clientdata&`$filter=type eq 1 and contains(clientdata,'aibuilderpredict_')" (After 'Env_row')
+$ev['Workflows'] = DvHttp "workflows?`$select=workflowid,name,clientdata&`$filter=type eq 1 and contains(clientdata,'aibuilderpredict_')" (After 'Env_info')
 $ev['Reset_calls'] = [ordered]@{ type = 'SetVariable'; runAfter = (After 'Workflows'); inputs = @{ name = 'Calls'; value = @() } }
 $wf = "items('Each_flow')"
 $ef = [ordered]@{}
@@ -1201,7 +1311,7 @@ $ep['Is_prompt'] = [ordered]@{ type = 'If'; runAfter = (After 'Model_id'); expre
                         'item/crdr_name' = "@$(Trunc "coalesce(${pm}?['msdyn_name'], ${pm}?['msdyn_aimodelid'])" 400)"; 'item/crdr_lastmodified' = "@${pm}?['modifiedon']"; 'item/crdr_lastseen' = '@utcNow()'; 'item/crdr_microsoftsystem' = "@contains(body('Ms_prompt_ids'), ${pm}?['msdyn_aimodelid'])" }) } } }
         Prompt_id = [ordered]@{ type = 'Compose'; runAfter = (After 'Prompt_new'); inputs = "@coalesce(actions('Create_prompt')?['outputs']?['body']?['crdr_assetid'], first(body('Prompt_found'))?['crdr_assetid'])" }
         Prompt_env_type = [ordered]@{ type = 'Compose'; runAfter = (After 'Prompt_id'); inputs = "@${envLabel}?[string(coalesce(outputs('Env_row')?['crdr_environmenttype'], ''))]" }
-        Prompt_facets = [ordered]@{ type = 'Compose'; runAfter = (After 'Prompt_env_type'); inputs = "@union(json('$promptStaticJson'), $envFacet, $modelFacet)" }
+        Prompt_facets = [ordered]@{ type = 'Compose'; runAfter = (After 'Prompt_env_type'); inputs = "@union(json('$promptStaticJson'), $envFacet, $promptCapFacets, $modelFacet)" }
         Prompt_names = [ordered]@{ type = 'Select'; runAfter = (After 'Prompt_facets'); inputs = @{ from = "@outputs('Prompt_facets')"; select = "@concat(item()?['facet'], ': ', item()?['value'])" } }
         Prompt_fps = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assetfingerprints'; '$select' = 'crdr_assetfingerprintid,crdr_name'; '$filter' = "@concat('_crdr_asset_value eq ', outputs('Prompt_id'))" }) (After 'Prompt_names')
         Prompt_existing = [ordered]@{ type = 'Select'; runAfter = (After 'Prompt_fps'); inputs = @{ from = "@body('Prompt_fps')?['value']"; select = "@item()?['crdr_name']" } }
@@ -1361,7 +1471,7 @@ $dtActions['Fail_if_collect_failed'] = [ordered]@{ type = 'If'; runAfter = (Afte
     expression = @{ not = @{ equals = @("@actions('Collect')?['status']", 'Succeeded') } }
     actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'CollectFailed'; message = 'Dataverse detail failed: see the Collect scope and the crdr_collectionrun row.' } } } }
     else = @{ actions = @{} } }
-$flows['CollectDetail'] = New-Flow 'Change Radar: collect Dataverse component detail per environment as the reader app: fixture labels, maker-built code components, prompts and their models, and the flows that call them (ADR 0008 addendum 2, ADR 0013, ADR 0017).' (Recurrence 'Day' 1 @{ hours = @('4'); minutes = @('30') }) $dtActions
+$flows['CollectDetail'] = New-Flow 'Change Radar: collect Dataverse component detail per environment as the reader app: fixture labels, maker-built code components, prompts and their models, and the flows that call them (ADR 0008 addendum 2, ADR 0013, ADR 0017).' (Recurrence 'Day' 1 @{ hours = @('4'); minutes = @('30') }) $dtActions @{ shared_powerplatformadminv2 = 'crdr_powerplatformadmin' }
 
 # ---------- Fingerprint signals (ADR 0009 step 4, spike T7) ----------
 # Calls Change Radar's fingerprint prompt, by id (solutions/design/prompts.json; ADR 0017), for signals never fingerprinted or changed since,
@@ -1640,7 +1750,7 @@ $mxActions['Fail_if_collect_failed'] = [ordered]@{ type = 'If'; runAfter = (Afte
     expression = @{ not = @{ equals = @("@actions('Collect')?['status']", 'Succeeded') } }
     actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'CollectFailed'; message = 'Matching failed: see the Collect scope and the crdr_collectionrun row.' } } } }
     else = @{ actions = @{} } }
-$flows['MatchExposures'] = New-Flow 'Change Radar: match accepted signal fingerprints to asset fingerprints and tenant settings with the rules in crdr_rule, upserting crdr_exposure (ADR 0009).' (Recurrence 'Day' 1 @{ hours = @('6') }) $mxActions
+$flows['MatchExposures'] = New-Flow 'Change Radar: match accepted signal fingerprints to asset fingerprints and tenant settings with the rules in crdr_rule, upserting crdr_exposure (ADR 0009).' (Recurrence 'Day' 1 @{ hours = @('6'); minutes = @('0') }) $mxActions
 
 # ---------- Assess signals (ADR 0010, spike T8) ----------
 # Same semantics as engine/ChangeRadar.Assessment.psm1. Per signal with open exposures (or an existing assessment), per

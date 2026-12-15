@@ -7,14 +7,14 @@ date: 24 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 ---
 
 # Quick reference cards
 
 > **For:** platform owners and admins, solution owners and makers, leadership, and Change Radar admins. **Kind:** reference, one printed page per role.
-> **Status:** describes release 0.5.0. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
+> **Status:** describes release 0.5.1. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards)
 
@@ -83,4 +83,4 @@ intro: keep
 | Demo data | The **Demo data** switch in the Radar page header. Never in production |
 | Settings Change Radar can't read | Operations, **Tenant settings** |
 
-**Yearly:** renew the reader's certificate before it expires (Key Vault emails 30 days before; Operations Runbook 5.6). **Quarterly:** review who holds the User and Admin roles and who receives alerts.
+**Yearly:** renew the reader's certificate before it expires (Key Vault emails 30 days before; Operations Runbook 5.6). **Quarterly:** review who holds the User, Admin and Viewer roles and who receives alerts.

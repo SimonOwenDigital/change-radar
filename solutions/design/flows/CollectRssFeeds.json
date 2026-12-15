@@ -229,9 +229,171 @@
                 ]
               },
               "actions": {
-                "Get_page": {
+                "Look_1": {
                   "type": "Http",
                   "runAfter": {},
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "@items('Each_feed')?['crdr_url']",
+                    "headers": {
+                      "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
+                    }
+                  }
+                },
+                "Address_1": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Look_1": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "inputs": {
+                    "address": "@if(and(and(not(equals(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_1')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(items('Each_feed')?['crdr_url']))), '/'))), if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], '')), items('Each_feed')?['crdr_url'])",
+                    "refused": "@if(and(and(not(equals(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_1')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(items('Each_feed')?['crdr_url']))), '/')))), coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')"
+                  }
+                },
+                "If_moved": {
+                  "type": "If",
+                  "runAfter": {
+                    "Address_1": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@equals(outputs('Address_1')?['address'], items('Each_feed')?['crdr_url'])",
+                      false
+                    ]
+                  },
+                  "actions": {
+                    "Look_2": {
+                      "type": "Http",
+                      "runAfter": {},
+                      "inputs": {
+                        "method": "GET",
+                        "uri": "@outputs('Address_1')?['address']",
+                        "headers": {
+                          "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
+                        }
+                      }
+                    },
+                    "Address_2": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Look_2": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": {
+                        "address": "@if(and(and(not(equals(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_2')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_1')?['address']))), '/'))), if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], '')), outputs('Address_1')?['address'])",
+                        "refused": "@if(and(and(not(equals(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_2')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_1')?['address']))), '/')))), coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')"
+                      }
+                    },
+                    "If_moved_twice": {
+                      "type": "If",
+                      "runAfter": {
+                        "Address_2": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "equals": [
+                          "@equals(outputs('Address_2')?['address'], outputs('Address_1')?['address'])",
+                          false
+                        ]
+                      },
+                      "actions": {
+                        "Look_3": {
+                          "type": "Http",
+                          "runAfter": {},
+                          "inputs": {
+                            "method": "GET",
+                            "uri": "@outputs('Address_2')?['address']",
+                            "headers": {
+                              "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')"
+                            }
+                          }
+                        },
+                        "Address_3": {
+                          "type": "Compose",
+                          "runAfter": {
+                            "Look_3": [
+                              "Succeeded",
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "inputs": {
+                            "address": "@if(and(and(not(equals(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_3')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_2')?['address']))), '/'))), if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], '')), outputs('Address_2')?['address'])",
+                            "refused": "@if(and(and(not(equals(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_3')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_2')?['address']))), '/')))), coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')"
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Address": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "If_moved": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['address']"
+                },
+                "Address_note": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Address": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@if(not(equals(coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['refused'], '')), concat('address redirects to ', coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['refused'], ': not followed (not an https address on the same site)'), if(equals(outputs('Address'), items('Each_feed')?['crdr_url']), '', concat('address redirects to ', outputs('Address'))))"
+                },
+                "Note_address": {
+                  "type": "If",
+                  "runAfter": {
+                    "Address_note": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@equals(outputs('Address_note'), '')",
+                      false
+                    ]
+                  },
+                  "actions": {
+                    "Add_gap_address": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "gaps",
+                        "value": "@outputs('Address_note')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Get_page": {
+                  "type": "Http",
+                  "runAfter": {
+                    "Note_address": [
+                      "Succeeded"
+                    ]
+                  },
                   "inputs": {
                     "method": "GET",
                     "uri": "@items('Each_feed')?['crdr_url']",
@@ -653,7 +815,7 @@
                   "runAfter": {},
                   "inputs": {
                     "name": "failed",
-                    "value": "@items('Each_feed')?['crdr_key']"
+                    "value": "@concat(items('Each_feed')?['crdr_key'], if(empty(coalesce(actions('Address_note')?['outputs'], '')), '', concat(' (', actions('Address_note')?['outputs'], ')')))"
                   }
                 }
               },

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Data protection officers and privacy teams
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Data protection screening
 
 > **For:** data protection officers and privacy teams. **Kind:** reference, with a pre-filled screening and a processing record.
-> **Status:** pre-filled from the design of release 0.4.1. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
+> **Status:** pre-filled from the design of release 0.5.1. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection)
 

@@ -7,7 +7,7 @@ date: 24 November 2026
 status: Draft
 audience: Whoever plans an install, and the people who approve it: platform owners, licensing and security reviewers
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -47,13 +47,13 @@ Scheduled and automated flows run under their **owner's** licence; the connectio
 | Need | What | Why | Known by |
 |---|---|---|---|
 | Licence | **Power Automate Premium** for the flow owner (or Process licences on the flows) | The flows use premium features: Dataverse, HTTP, and AI Builder actions (a flow with any AI Builder action is premium) | Learn, 2026-11-24 |
-| Power Platform for Admins V2 connection | The connection's account must be a **Global Reader** (read-only, the least privilege), Global Administrator, Power Platform administrator or Dynamics 365 administrator. The inventory query only supports delegated (user) authentication, not a service principal | Estate inventory | Learn, 2026-11-24 ([Power Platform inventory](https://learn.microsoft.com/power-platform/admin/power-platform-inventory)) |
+| Power Platform for Admins V2 connection | The connection's account must be a **Global Reader** (read-only, the least privilege), Global Administrator, Power Platform administrator or Dynamics 365 administrator. The inventory query only supports delegated (user) authentication, not a service principal | Estate inventory, and the type and managed state of each detail environment | Learn, 2026-11-24 ([Power Platform inventory](https://learn.microsoft.com/power-platform/admin/power-platform-inventory)) |
 | Dataverse connection | Write access to Change Radar's own tables (System Administrator today; a Change Radar admin role is planned, see section 5) | The flows write signals, exposures, assessments and events | measured |
 | Teams connection (handlers only) | Can post to the chats and channels named in `alert_destinations` | Cards and the weekly digest (ChangeRadarHandlers, ADR 0023) | measured |
 | Office 365 Outlook connection (handlers only, optional) | A mailbox | Email alerts | measured |
 | Data loss prevention | Core: Dataverse, HTTP (with Microsoft Entra ID), HTTP, Power Platform for Admins V2 and AI Builder in the same data group in the environment's data policy; with the alert handlers, add Microsoft Teams, and Office 365 Outlook for email | A flow can't run if its connectors are split across groups | to verify against a real policy |
 
-**Outbound requests** (for proxy and firewall reviews): `graph.microsoft.com` and `login.microsoftonline.com` (reader app), `www.microsoft.com` (roadmap, Power Platform blog), `learn.microsoft.com` (model retirement tables, release notes, licensing pages), `news.microsoft.com` (Book of News), `go.microsoft.com` (licensing guide links, which redirect to the PDF's host: to verify), and the Dataverse URL of each detail environment. Only if you switch the regulatory feeds on (ADR 0028; all ship off): `publications.europa.eu` (EU legislation), `digital-strategy.ec.europa.eu` (Commission news), `www.legislation.gov.uk` (UK legislation) and `www.federalregister.gov` (US Federal Register). Public pages are read with a plain GET, sending the User-Agent in `feed_user_agent` (by default `change-radar-collector/0.4` and the project's address).
+**Outbound requests** (for proxy and firewall reviews): `graph.microsoft.com` and `login.microsoftonline.com` (reader app), `www.microsoft.com` (roadmap, Power Platform blog), `learn.microsoft.com` (model retirement tables, release notes, licensing pages, the Power Platform deprecations page), `news.microsoft.com` (Book of News), `go.microsoft.com` (licensing guide links, which redirect to the PDF's host: to verify), and the Dataverse URL of each detail environment. Only if you switch the regulatory feeds on (ADR 0028; all ship off): `publications.europa.eu` (EU legislation), `digital-strategy.ec.europa.eu` (Commission news), `www.legislation.gov.uk` (UK legislation) and `www.federalregister.gov` (US Federal Register). Public pages are read with plain GET requests (and HEAD, for the licensing guide PDFs), sending the User-Agent in `feed_user_agent` (by default `change-radar-collector/0.4` and the project's address); the roadmap collector always sends `change-radar-collector/0.1`. From 0.5.1, redirects of Learn table and release notes pages are followed, only over `https` on the same host, so they add no hosts to this list.
 
 ## 3. Credits: what the AI costs
 
@@ -88,7 +88,7 @@ An approximation from the development build and the clean install test (November
 
 | Input | Symbol | Default sources | Known by |
 |---|---|---|---|
-| Prompt-eligible signals at install (Message Center, roadmap, rated feeds) | S | about 450 | measured: 441 in the install test, 459 in the development environment. Switching on more feeds adds their entries (the 22 seeded feeds, all on, add about 90) |
+| Prompt-eligible signals at install (Message Center, roadmap, rated feeds) | S | about 450 | measured: 441 in the install test, 459 in the development environment. Switching on more feeds adds their entries (the 23 recommended feeds, all on, add about 100: about 90 measured, and 12 from the deprecations page, new in 0.5.1). The 9 regulatory feeds are never rated, so they add none |
 | Of those, in the rating window | W | about 120 | measured: 119 in both. With `rating_scope = all`, W = S |
 | New or changed eligible signals a day | D | 5 to 15 on a working day, fewer at weekends | measured, early: 5 to 12 a day in the development environment's first week of event history |
 | Share of those in the rating window | w | about 0.25 (1 with `all`) | measured: W ÷ S |
@@ -106,11 +106,11 @@ An approximation from the development build and the clean install test (November
 
 | | Small | Medium | Large |
 |---|---|---|---|
-| Setup | E = 10, c = 0.1 | E = 50, c = 0.2 | All 22 feeds on (S = 540), `rating_scope = all`, D = 15, E = 150, c = 0.3 |
-| First-month backlog | 580 calls | 620 calls | 1,230 calls |
+| Setup | E = 10, c = 0.1 | E = 50, c = 0.2 | All 23 recommended feeds on (S = 550), `rating_scope = all`, D = 15, E = 150, c = 0.3 |
+| First-month backlog | 580 calls | 620 calls | 1,250 calls |
 | Each month after | 405 calls | 675 calls | 1,650 calls: 450 fingerprint, 450 rating, and 750 assessments (the cap holds 1,350 down to 750) |
-| Backlog cleared in | 5 nights (30 without catch-up) | 5 nights (30) | 7 nights (54) |
-| Peak month | about 5,400 AI Builder credits, or 455 Copilot Credits | about 7,100, or 595 | about 19,100, or 1,600. Without catch-up the caps hold it to about 12,400, or 1,035, and the backlog spills into the next month |
+| Backlog cleared in | 5 nights (30 without catch-up) | 5 nights (30) | 7 nights (55) |
+| Peak month | about 5,400 AI Builder credits, or 455 Copilot Credits | about 7,100, or 595 | about 19,300, or 1,610. Without catch-up the caps hold it to about 12,400, or 1,035, and the backlog spills into the next month |
 | A normal month | about 2,200, or 185 | about 3,700, or 310 | about 9,100, or 760 |
 
 For scale: a Copilot Credit pack is 25,000 credits a month (Learn, 2026-11-24, [Copilot capacity packs](https://learn.microsoft.com/copilot/implement/copilot-capacity-packs)), and a Power Automate Premium licence bought before 1 November 2026 includes 5,000 AI Builder credits a month until the contract renews ([AI Builder credits](https://learn.microsoft.com/ai-builder/credit-management)). Copilot Credits may be shared with other workloads in your tenant, such as Copilot Chat agents, so check what's already committed.
@@ -147,6 +147,6 @@ If a run's summary shows **deferred** estate assessments every night, `assessmen
 
 ## 5. Gaps found while writing this (product work, ADR 0022)
 
-- **Security roles for people: built 2026-11-24.** **Change Radar User** (read every table; write exposure status, assessment overrides, a signal's Watched flag and fingerprint review) and **Change Radar Admin** (full rights on Change Radar's tables), both linked to the app and shipped in Core (`solutions/design/roles.json`, `setup/dev/Deploy-RolesToDev.ps1`). Tested at the install test with a real account holding only Basic User and Change Radar User (`install-test-log.md`, finding 22). In the development environment everything had run as System Administrator, which hid the gap.
+- **Security roles for people: built 2026-11-24.** **Change Radar User** (read every table; write exposure status, assessment overrides, a signal's Watched flag and fingerprint review) and **Change Radar Admin** (full rights on Change Radar's tables), both linked to the app and shipped in Core. **Change Radar Viewer** (read every table, change nothing) joined them in 0.5.0 (`solutions/design/roles.json`, `setup/dev/Deploy-RolesToDev.ps1`). Tested at the install test with a real account holding only Basic User and Change Radar User (`install-test-log.md`, finding 22). In the development environment everything had run as System Administrator, which hid the gap.
 - **The connection owner holds System Administrator** in the development environment. With the admin role above, the flows can run as a less privileged account.
 - **Everything still marked "to verify"** needs something the clean installs could not provide (a real data policy, a least-privilege Entra role, a year of data, a capacity report). Each is checked when an installing organisation can, and this page is corrected from what it finds.

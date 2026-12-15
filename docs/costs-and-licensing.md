@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, licensing and budget holders
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -55,7 +55,7 @@ The flows spend AI Builder credits while your environment has any, then Copilot 
 | | Small | Medium | Large |
 |---|---|---|---|
 | Assumed estate | 10 signals touching your estate | 50 | 150, with every feed on and every signal rated |
-| **First month** (one-off backlog plus a normal month) | About 5,400 AI Builder credits, or 455 Copilot Credits | About 7,100, or 595 | About 19,100, or 1,600 |
+| **First month** (one-off backlog plus a normal month) | About 5,400 AI Builder credits, or 455 Copilot Credits | About 7,100, or 595 | About 19,300, or 1,610 |
 | **Each month after** | About 2,200, or 185 | About 3,700, or 310 | About 9,100, or 760 |
 
 - **The ceiling:** per-run caps (25 each by default) hold any month to about **12,400 AI Builder credits, or 1,035 Copilot Credits**, whatever happens. In the first fortnight a catch-up allowance raises the ceiling to about 29,700, or 2,480, so the backlog clears in about a week.

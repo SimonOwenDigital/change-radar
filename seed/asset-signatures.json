@@ -107,6 +107,19 @@
     "capability": "custom_knowledge",
     "status": "assumption 2026-11-20: any knowledge source in inventory componentsCounts counts, public websites included"
   },
+  "environmentCapabilities": [
+    {
+      "capability": "unmanaged_developer_environment",
+      "environmentTypes": ["Developer"],
+      "isManaged": false,
+      "status": "verified 2026-12-10: environments carry properties.isManaged (boolean, generally available, Learn inventory schema reference). Only an explicit false counts; a missing value adds nothing (ADR 0036)"
+    },
+    {
+      "capability": "teams_environment",
+      "environmentTypes": ["Teams", "Dataverse for Teams", "Microsoft Teams"],
+      "status": "placeholder 2026-12-10: the literal environmentType of a Dataverse for Teams environment isn't documented and no live one was available. Spellings from the inventory schema ('Dataverse for Teams'), the admin centre Type column ('Microsoft Teams') and the admin API environmentSku ('Teams'); exact match only (ADR 0037)"
+    }
+  ],
   "pcfMicrosoftPublishers": {
     "values": [
       "microsoftdynamics",

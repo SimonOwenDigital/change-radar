@@ -15,6 +15,9 @@ Estate: `samples/synthetic/mid-size-enterprise/estate.json` (912 assets, as of 2
 | MC1557754 | Copilot Credits: spending policies | 1 | setting:copilot_spending_policy=absent | 0 | 0 | Group A: scope facets only (product); no asset exposures by design. |
 | MC1558033 | Copilot Credits: billing changes | 1 | setting:copilot_spending_policy=absent | 0 | 0 | Group A: scope facets only (product); no asset exposures by design. |
 | ML-CSM-claude-sonnet-4-6 | Claude Sonnet 4.6 retires from Copilot Studio (Microsoft Copilot harness) on 15 February 2027 | 2 |  | 0 | 0 |  |
+| ML-PR-gpt-4-1-mini | GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps on 2 December 2026 | 0 |  | 0 | 0 |  |
+| PP-CHANGES-deprecation-of-microsoft-dataverse-for-teams-environments | Deprecation of Microsoft Dataverse for Teams environments | 0 |  | 0 | 0 |  |
+| PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan | Deprecation of unmanaged developer environments and the Power Apps Developer Plan | 158 |  | 0 | 0 |  |
 | RM570671 | Work IQ: granular MCP policies | 5 |  | 0 | 0 | Group A: 32 agent(s) have no Agent Inventory (Kit) row, so 'uses_mcp' is unknown for them and they weren't matched. |
 
 ## MC1548034: Third-party connections in agent chat
@@ -95,6 +98,28 @@ By environment type: default 1, production 1.
 |---|---|---|---|---|
 | Onboarding buddy agent | copilotstudio/agents | default | harness, model, resource_type | R-HARNESS: inventory.properties.harness = 'Copilot Chat'<br>R-MODEL: inventory.properties.model = 'Claude Sonnet 4.6'<br>R-RTYPE: inventory.type = 'microsoft.copilotstudio/agents' |
 | Model retirement demo agent (synthetic) | copilotstudio/agents | production | harness, model, resource_type | R-HARNESS: inventory.properties.harness = 'Microsoft Copilot'<br>R-MODEL: inventory.properties.model = 'Claude Sonnet 4.6'<br>R-RTYPE: inventory.type = 'microsoft.copilotstudio/agents' |
+
+## ML-PR-gpt-4-1-mini: GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps on 2 December 2026
+
+No exposures.
+
+## PP-CHANGES-deprecation-of-microsoft-dataverse-for-teams-environments: Deprecation of Microsoft Dataverse for Teams environments
+
+No exposures.
+
+## PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan: Deprecation of unmanaged developer environments and the Power Apps Developer Plan
+
+By environment type: developer 158.
+
+| Asset | Type | Env type | Matched facets | Evidence |
+|---|---|---|---|---|
+| Line of business API 11 (custom) | powerplatformconnector/connectors | developer | capability | R-CAPABILITY: environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false |
+| Stock register | powerapps/canvasapps | developer | capability | R-CAPABILITY: environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false |
+| Leave register | powerapps/canvasapps | developer | capability | R-CAPABILITY: environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false |
+| Quote tracker | powerapps/canvasapps | developer | capability | R-CAPABILITY: environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false |
+| Room booking hub | powerapps/canvasapps | developer | capability | R-CAPABILITY: environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false |
+
+…and 153 more in `exposures.json`.
 
 ## RM570671: Work IQ: granular MCP policies
 

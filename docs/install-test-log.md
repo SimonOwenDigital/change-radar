@@ -5,6 +5,49 @@
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install-test-log)
 
+## Run 6: 15 December 2026 (0.5.1)
+
+**Upgrade** of the install test environment from 0.5.0 (Core and Handlers, managed) to the 0.5.1 build (`out/release/0.5.1`, commit `e613af4`), following `install.md`, with Simon's go-ahead. What's being proved: the upgrade steps as written, feeds that follow or report a moved page, the deprecations page as a source, and exposures for unmanaged developer environments. The expected results were written on 15 December 2026, before the run. Exposure counts aren't recorded here, only whether they match.
+
+| # | Step | Expected | What happened | Fix |
+|---|---|---|---|---|
+| 0 | Return to a true 0.5.0 start: the old `M365RN` address back, the `PP-CHANGES` row removed | `Import-Feeds.ps1` plans 1 update (`M365RN`) and 1 create (`PP-CHANGES`). The two new vocabulary values and the two new manual fingerprints are absent | As expected | ✓ |
+| 1 | Import Core with `--stage-and-upgrade`, then Handlers, both `--async` | Both 0.5.1.0, managed | Core 3 minutes 37 seconds, Handlers 25 seconds. Both 0.5.1.0, managed | ✓ |
+| 2 | Flows after the upgrade | 25 flows, 22 on, before and after; no flow changes state and none is new | As expected | ✓ |
+| 3 | `Import-MatchingData.ps1 -Apply` | 2 vocabulary values created; 2 manual fingerprints skipped, as their signals don't exist yet | As expected | ✓ |
+| 4 | `Import-Feeds.ps1 -Apply -Activate PP-CHANGES` | `M365RN` corrected, `PP-CHANGES` created and on; no other feed changes | As expected | ✓ |
+| 5 | `Import-Register.ps1 -Apply`, then `Import-Config.ps1 -Apply` | Register: 0 created, 140 updated. Settings: nothing to add | As expected | ✓ |
+| 6 | Run by hand: estate inventory, Dataverse detail, then the Learn tables, Learn sections, RSS and web page collectors | All succeed; `PP-CHANGES` writes about 12 signals | All six succeeded; `PP-CHANGES` wrote 12 signals | ✓ |
+| 7 | `Test-FeedParity.ps1` and `Test-EstateParity.ps1` | Both match the engine | **Feeds:** `PP-CHANGES` matches, 12 of 12. Every other difference comes from the source or from before the upgrade (findings 4 to 6). **Estate:** every app, flow and agent matches. The AI prompts in this environment don't (finding 1). Getting a result needed three fixes to the check scripts, which had never run in an environment with no custom controls and no fixtures | ☐ finding 1. ✓ check scripts |
+| 8 | `Import-MatchingData.ps1 -Apply` again | 2 manual fingerprints created, nothing else | As expected | ✓ |
+| 9 | Run by hand: fingerprint, match, assess | The two signals with manual fingerprints gain no AI rows. The developer environments signal gets a live rating. This environment caps fingerprints and ratings at 10 a run, so other deprecations may wait | Both signals have only their manual fingerprint. The developer environments signal is rated High, live. The other 10 deprecations wait for a later fingerprint run. The match run took 13 minutes; assess was run again after it | ✓ |
+| 10 | Exposures for the developer environments signal, and `Test-ExposureParity.ps1` | The same number as a count worked out separately from the inventory, and a match with the engine | The same number as the apps, flows and agents counted from the inventory, all in this environment. The match flow and the engine agree on every exposure. Both work from the stored capabilities, so neither shows the prompts (finding 1) | ✓ |
+| 11 | `M365RN` at its old address, run, then `Test-Install.ps1` | The redirect is followed, the signals are collected, and the check warns with the new address | As expected: WARN, naming the new address | ✓ |
+| 12 | `PP-CHANGES` at an address that redirects, run, then `Test-Install.ps1` | The feed fails and names the new address, and the check shows FAIL | As expected: FAIL, naming the new address | ✓ |
+| 13 | Both addresses restored, both feeds run, then `Test-Install.ps1` | No warning and no failure | 61 pass, 0 warn, 0 fail. The same flows on as before the upgrade | ✓ |
+
+**Findings**
+
+1. **AI prompts in an unmanaged developer environment get no exposure.** The Dataverse detail flow writes prompts, and it doesn't add the capability that the inventory flow adds to apps, flows and agents. pp-lab is a managed environment, so it couldn't show this. New in 0.5.1.
+2. **Environment group rules are stored as assets.** Microsoft's inventory has returned this record type since 11 December 2026, and the inventory flow doesn't exclude it. They have no fingerprints or exposures, so only the asset count is wrong. Also in 0.5.0.
+3. **The match flow can finish after rating starts.** Its schedule gives an hour but no minute. Here it starts at 06:28 and ends at 06:40, while rating starts at 06:30, so a new exposure can wait a day for its rating. Also in 0.5.0.
+4. **`ML-PR`:** Microsoft's heading now gives a month with no day. The flow reads it as the first of the month; the engine finds no date. Also in 0.5.0.
+5. **`M365RN`:** signals collected before the address changed keep links to the old page, which redirect, until the page next changes.
+6. **Blog feeds:** Microsoft's servers return copies of different ages, so the check can see posts the flow hasn't yet. The other extra signals are entries their pages no longer list.
+
+### Run 6, second build: findings 1 to 3 fixed
+
+Simon chose to fix findings 1 to 3 in 0.5.1 (15 December 2026: "yes, fix all three in 0.5.1 and re-test"). The release was rebuilt from commit `aacc06b` and imported over the first build. Only three flows differ: the estate inventory, the Dataverse detail and the match flow. The expected results were written before the import.
+
+| # | Step | Expected | What happened | Fix |
+|---|---|---|---|---|
+| 14 | Import Core, then Handlers, both `--async` | Both 0.5.1.0, managed. The same 25 flows, the same 22 on | Core 2 minutes 45 seconds, Handlers 29 seconds. Versions and flow states as expected. The three flows match the generator, so the same version number did replace them | ✓ |
+| 15 | Run the estate inventory | Succeeds. The environment group rules are gone; no other asset is removed | As expected | ✓ |
+| 16 | Run the Dataverse detail flow, then `Test-EstateParity.ps1` | Succeeds with its new inventory query. Every prompt in the unmanaged developer environment has the capability; the mismatches from finding 1 are gone | As expected. `Test-EstateParity.ps1` passes here for the first time | ✓ |
+| 17 | Match, wait for it to finish, then assess, then `Test-ExposureParity.ps1` | The developer environments signal exposes every app, flow and prompt in the environment, equal to the independent count. All signals agree | As expected. Match took 13 minutes. The rating counts fewer than the exposures, because Microsoft system prompts are shown but never rated | ✓ |
+| 18 | Next start times | Estate inventory 04:00 UTC, match 06:00 UTC | As expected, within 20 seconds of the hour | ✓ |
+| 19 | `Test-Install.ps1` | No warning and no failure | 61 pass, 0 warn, 0 fail. The same flows on as before | ✓ |
+
 ## Run 5: 7 December 2026 (0.5.0)
 
 **Upgrade** of the install test environment from 0.4.1 (Core and Handlers, managed) to the 0.5.0 build (`out/release/0.5.0`, commit `24aee67`), following `install.md`, with Simon's go-ahead. What's being proved: the outcome views on the Radar page (release plan 0.5.0), the Change Radar Viewer role, the triage target settings and the outcome rules loaded as settings, and the register's cross-sector edition (`snapshot-2026-12-06`).

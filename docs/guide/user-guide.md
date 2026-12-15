@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, and leadership
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # User guide
 
 > **For:** Platform Admins, CoE Leads, governance and compliance, architects, business sponsors, FinOps, solution owners and makers, and leadership. **Kind:** how-to, by role, then a reference to each screen.
-> **Status:** describes release 0.5.0. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
+> **Status:** describes release 0.5.1. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide)
 

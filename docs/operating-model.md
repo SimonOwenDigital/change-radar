@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, service owners and change managers deciding how Change Radar fits their organisation
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operating model
 
 > **For:** platform owners, service owners and change managers deciding how Change Radar fits their organisation. **Kind:** explanation, with a RACI and a rhythm to adapt.
-> **Status:** a starting point for release 0.4.1. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
+> **Status:** a starting point for release 0.5.1. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model)
 

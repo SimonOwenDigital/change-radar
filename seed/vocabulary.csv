@@ -25,6 +25,8 @@ capability,pcf_control,"Custom code component (PCF), also called a custom contro
 capability,scheduled_prompt,Copilot scheduled prompt implemented as a flow,
 capability,sharepoint_tempauth,Custom connector or code that loads SharePoint files through temporary authentication URLs,
 capability,custom_web_ui,Agent published to a custom web channel,
+capability,unmanaged_developer_environment,"Asset is in a developer environment that isn't a managed environment (Power Apps Developer Plan or unmanaged developer environment). Use for the deprecation of unmanaged developer environments",
+capability,teams_environment,"Asset is in a Microsoft Dataverse for Teams environment (not upgraded to Dataverse). Use for the deprecation of Dataverse for Teams environments",
 auth_mode,maker,Connector actions run with the maker's credentials,
 auth_mode,invoker,Connector actions run with the end user's credentials,
 auth_mode,service_principal,Resource already owned by or running as a service principal. Use only when such resources are affected,

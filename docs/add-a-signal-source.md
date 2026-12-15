@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -32,7 +32,7 @@ Allow about an hour for a source that fits one of the six kinds. A source that d
 | `learnpage_tables` | a Learn page whose table lists dated rows, such as retirements or lifecycle states | table row | `ML-CS`, `ML-CSM`, `ML-PR` |
 | `learnpage_sections` | a Learn page of dated sections, each listing items, such as release notes | item in a section | `M365RN` |
 | `rss` | an RSS 2.0 or Atom feed | feed item | `CSBLOG`, `UK-DUAA` (Atom) |
-| `webpage_sections` | an undated page edited in place (a Learn licensing page), or an event's Book of News | heading section | `CS-BILLING`, `BON-IGNITE26` |
+| `webpage_sections` | an undated page edited in place (a Learn licensing page), a page whose sections hold dates in their text (the deprecations page), or an event's Book of News | heading section | `CS-BILLING`, `PP-CHANGES`, `BON-IGNITE26` |
 | `pdf_changelog` | a PDF with a change log table at the end (a licensing guide) | change log row | `LIC-CS` |
 | `json` | a JSON API, or a SPARQL endpoint that answers in JSON (ADR 0028) | item in the response | `US-FR`, `EU-AIA` |
 
@@ -43,6 +43,8 @@ Then choose the **horizon rule** (`crdr_horizonrule`), which says how a signal's
 - `published`: the date is when it was written, such as a blog post. These are informational and never need action.
 
 Learn pages are watched by their `git_commit_id`. A collector only reparses a page when that id changes, and records it as the feed's marker. RSS feeds are **forward-only**: the marker is the newest item date seen, because Microsoft's CDN can serve stale copies of a feed (observed 2026-11-22). An item older than the marker is never re-added. JSON feeds are **not** gated by a marker: an act can be added to a legislation database later with an older date, so each run reads the profile's `sinceDays` window, and the upsert writes only what is new or changed.
+
+**If a page moves** (ADR 0038): `learnpage_tables` and `learnpage_sections` collectors follow up to 3 redirects, only over `https` on the same site, and the collection run notes `address redirects to <address>`. `webpage_sections` and `rss` collectors don't follow: they read whatever headings or items they find, so the wrong page or feed would look like new changes. Their run fails and names the new address. Either way, put the new address in `seed/feeds.csv`. Signals keep their ids, so nothing is raised twice.
 
 ## 2. Write the row and the profile
 
@@ -107,6 +109,11 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - **How signals look:**
   - `idFrom`: `title` or `path` (the parent headings and the title). Use `path` when titles repeat across the page.
   - `titlePrefix`, `label`, `keydate` (a fixed date; otherwise Learn's `updated_at`), `confidenceLabel` and `nature`.
+- **Dated sections** (ADR 0035, the Power Platform deprecations page, `PP-CHANGES`):
+  - `unit: "h2"`: a section runs to the next `h2`, so its `h3` and `h4` parts stay in its summary.
+  - `keydateFrom: "body"`: each section is dated by the latest date in its text ("November 15, 2026", or "April 2026" read as the 1st), with a lifecycle horizon.
+  - `keepWithinDays`: leaves out undated sections and those whose latest date is older than this.
+  - `actionRequired`: `true` marks every signal from the feed as Action required.
 - **Summary and changes:** the summary is the section's HTML, and the Readable summary flow makes the text. A changed section updates its signal, which raises `signal.changed`.
 - **Unrated:** set `unrated` to `true` in `seed/feeds.csv` when the source's signals shouldn't go to the LLM.
 - **First run:** a feed's first run is silent: no version rows, so no events or cards.
@@ -147,6 +154,7 @@ Add cases to `tests/feeds/cases.json` **before** turning the feed on (tests befo
 ```
 
 - Check the **count** against the page by eye, and list at least two signals in full: one ordinary, and one edge case (a missing date, a cell with two items, a retired row).
+- A Learn page without the expected tables or dated sections gives the gap `page shape changed: …`, and the page isn't recorded as read, so the gap repeats each day until you fix the address or the profile.
 - Add a **near miss**: a row or item that must not become a signal (out of scope, too old, the wrong table). An RSS feed has none, because every item is a signal; its "must not happen" is an old item coming back, which the forward-only marker prevents and the parity check in step 6 shows.
 - For a model source, also add lifecycle fingerprint cases to `tests/models/models.json`. Every model spelling on the page must map to a row in `seed/vocabulary.csv` (`allMapped`, expected gaps 0). An unknown model is a gap, never a guess: add the model with its spellings to the vocabulary.
 

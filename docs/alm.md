@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform admins who deploy and upgrade Change Radar, and maintainers who build releases
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # ALM and deployment
 
 > **For:** platform admins who deploy and upgrade Change Radar, and maintainers who build releases. **Kind:** explanation and how-to.
-> **Status:** describes release 0.5.0. Install and upgrade were proved in install test runs 1 and 2 (24 November 2026) and run 3, the upgrade from 0.3.0 to 0.4.0 (30 November 2026; `install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
+> **Status:** describes release 0.5.1. Install was proved in install test runs 1 and 2 (24 November 2026), and the upgrade to each release since in run 3 onwards (`install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm)
 
@@ -59,7 +59,7 @@ An installer needs the release files and a copy of the repository at the same re
 
 Check each zip before importing: `(Get-FileHash <zip>).Hash` must match `SHA256SUMS`. The Release Notes list the same checksums and the solution checker's findings.
 
-The release script started copying `LICENSE` and `NOTICE` after release 0.3.0 was built, so they are added to 0.3.0 by hand when it is published.
+The release script started copying `LICENSE` and `NOTICE` after release 0.3.0 was built, so they were added to 0.3.0 by hand.
 
 ## 4. Settings for each environment
 
@@ -91,17 +91,17 @@ The Installation Guide has the commands. Core never depends on Handlers or Ask, 
 2. **Take a manual backup** of the environment (production and sandbox environments support one).
 3. Upgrade **test** first, then production.
 4. Import in this order, each with `--async`:
-   - **ChangeRadarHandlers** (if you use it), as a normal import;
    - **ChangeRadarCore**, with `--stage-and-upgrade`;
+   - **ChangeRadarHandlers** (if you use it), as a normal import. Coming from 0.2.0, import it **before** Core (Installation Guide, Upgrade);
    - **ChangeRadarAsk** (if you use it).
-5. Run `setup/Import-Config.ps1 -Apply` for any new settings, then `setup/Test-Install.ps1`.
+5. Load the release's new starting data, in the order the Installation Guide's Upgrade section gives: `setup/Import-MatchingData.ps1`, `setup/Import-Feeds.ps1`, `setup/Import-Register.ps1` (if you use the register) and `setup/Import-Config.ps1`. Run each without `-Apply` first and read its plan. Where the guide asks for it (0.5.1, with `PP-CHANGES` on), run `setup/Import-MatchingData.ps1` a second time, at the time it gives. After the next morning's runs, run `setup/Test-Install.ps1`.
 
 ```powershell
-pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarHandlers_<version>_managed.zip --settings-file deploymentSettings.handlers.json --async
 pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
+pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarHandlers_<version>_managed.zip --settings-file deploymentSettings.handlers.json --async
 ```
 
-**Why the order matters.** Release 0.3.0 moved the handler flows out of Core. With Handlers imported first, both solutions hold the same flows, so Core's upgrade can let go of them without deleting them.
+**Why Handlers goes first from 0.2.0.** Release 0.3.0 moved the handler flows out of Core. With Handlers imported first, both solutions hold the same flows, so Core's upgrade can let go of them without deleting them.
 
 **What was proved** (install test run 2, 0.2.0 to 0.3.0): the handler flows kept their ids, their on or off state and all 572 handler runs; Core's upgrade took two minutes; the check script passed 55 checks. A plain import never removes components that a release has dropped, which is why Core uses `--stage-and-upgrade`.
 

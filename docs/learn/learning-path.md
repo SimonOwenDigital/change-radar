@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Learning path
 
 > **For:** people new to Change Radar, including those who don't build apps or flows themselves. **Kind:** tutorial: six short modules, about two hours in all.
-> **Status:** written for release 0.4.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples.
+> **Status:** written for release 0.5.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path)
 
@@ -100,7 +100,7 @@ Find each part, top to bottom:
 
 **Goal:** decide whether changes really touch the demo organisation's assets.
 
-1. On the Radar page, open **Your estate**, or open the **Exposures** view from the menu.
+1. On the Radar page, open **Keep running** and its **Needs you** list, or open the **Exposures** view from the menu.
 2. Open an exposure with status **New**.
 3. Read the evidence: which asset, which rule, which facet matched.
 4. Open the signal (its link on the exposure) and read the summary. Use **Open source** if you want Microsoft's own page.

@@ -37,7 +37,7 @@ Change Radar's estate tables stay as its **local copy**: `crdr_asset`, `crdr_ass
 | `crdr_resourcetype` | `resourceType`, and `kind` | Canvas and model-driven apps are `app`; flows are `flow`; Copilot Studio agents are `agent`; AI Builder prompts are `prompt`. |
 | `crdr_environmentid` | `environmentId` | |
 | `crdr_source` (live, synthetic, fixture) | `dataSet` | The same three values. Demo and test assets are published only to a registry that allows them, labelled, and never linked to live data. |
-| `crdr_lastseen`, created on | `lastSeen`, `firstSeen` | Assets age out and are never deleted, in both. |
+| `crdr_lastseen`, created on | `lastSeen`, `firstSeen` | Assets age out and are never deleted, in both. (Since 0.5.1 the estate flow removes rows of inventory types that were never assets, such as environment group rules.) |
 | A `crdr_solutionmember` row | A **proposed asset link**, `basis = platform_solution_membership`, `evidence` = the solution's unique name | A proposal, never a fact. The business solution's owner confirms or rejects it. Default, Active, the Common Data Services Default Solution and Microsoft's own solutions never produce a proposal. |
 
 **Never published:**

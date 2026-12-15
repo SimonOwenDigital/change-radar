@@ -7,14 +7,14 @@ date: 24 November 2026
 status: For review
 audience: The platform admin installing Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
 # Install
 
 > **For:** the platform admin installing Change Radar. **Kind:** how-to.
-> **Status:** proven by two clean installs on 24 November 2026 (`install-test-log.md`): run 1 installed the core, and run 2 added the alert handlers' own solution (ADR 0023), an upgrade in place and a fresh install with alerts on.
+> **Status:** proven by two clean installs on 24 November 2026 (`install-test-log.md`): run 1 installed the core, and run 2 added the alert handlers' own solution (ADR 0023), an upgrade in place and a fresh install with alerts on. Each release since is proven by an upgrade of the same environment (run 3 onwards).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=install)
 
@@ -87,7 +87,7 @@ Each script takes `-EnvironmentUrl` and `-ExpectedEnvironmentName` (it refuses a
 | Example watch topics | `setup/Import-Watches.ps1` | `seed/watches.csv`, switched off |
 | Regulatory register (from 0.4.0) | `setup/Import-Register.ps1` | `seed/regulatory-register.json`: a reviewed, tagged snapshot of the EYW regulatory register's cross-sector rows, the ones that apply to every sector, such as the EU AI Act dates. Sector-specific rows (life sciences, financial services, energy) aren't in the release: they come with EYW's live register subscription, as a full edition you load with `-SnapshotPath`. These are the dates when provisions start to apply, and published guidance. They show in the Radar page's Regulatory change section and, if you switch their subscriptions on, in the digest and in cards 14 and 3 days before a provision applies. They're never rated, so they cost no credits. For awareness, not legal advice (ADR 0028). Leave it out if you don't want regulatory change |
 
-**After the first night's collection**, run `setup/Import-MatchingData.ps1` again: the manual fingerprints in `seed/manual-fingerprints.csv` attach to signals, which don't exist until the first collection. Re-running it is safe: it only adds what's missing, and keeps vocabulary, rules and subscriptions you've changed in the app.
+**After the first night's collection**, run `setup/Import-MatchingData.ps1` again: the manual fingerprints in `seed/manual-fingerprints.csv` attach to signals, which don't exist until the first collection. Do it the same day: the AI prompt fingerprints new signals at 05:30 UTC each morning, and its rows stay beside the manual ones. Re-running it is safe: it only adds what's missing, and keeps vocabulary, rules and subscriptions you've changed in the app.
 
 ## 6. Configure and turn on alerts
 
@@ -143,27 +143,32 @@ After the first night's runs (collectors from 04:00 UTC, matching at 06:00, rati
 - **Operations, Collection runs:** one successful run for each collector, and the access tier you expect.
 - **Radar page:** the Overview shows changes in its radar and table, and Keep running shows the review queue; the header shows your access tier. If the page warns that no outcome rules are loaded, run `setup/Import-Config.ps1 -Apply`.
 - **Teams:** a card arrives for the first High or Critical rating, and the digest arrives on Monday.
-- **Or run the check script**, which confirms all of this and more in one read-only run (solution, flows, connections, variables, settings, seed data, each collector's last run, signals, the reader and its role, the people roles, alert failures), with what to do about anything that isn't right:
+- **Or run the check script**, which confirms all of this and more in one read-only run (solution, flows, connections, variables, settings, seed data, each collector's last run, signals, the reader and its role, the people roles, alert failures), with what to do about anything that isn't right. A collector whose last run failed is a FAIL. A Learn feed that followed a redirect, or whose page changed shape, is a WARN:
   ```powershell
   ./setup/Test-Install.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<environment name>'
   ```
 
 ## Upgrade
 
-Import each new release's solutions over the installed ones, in order, with `--async`. Settings, data and the state of your handlers are kept.
+Import each new release's solutions over the installed ones, then load its new starting data. Settings, data and the state of your handlers are kept. Run the scripts from the new release's files: an older `seed/` folder holds older data. Run each one without `-Apply` first and read its plan. If a step doesn't apply to you, skip it.
 
-- **Use `--stage-and-upgrade` for ChangeRadarCore.** A plain import of a higher version updates what's in the new release but never removes what it no longer contains; an upgrade does.
-- **Pick up new starting data:** after the import, run `setup/Import-MatchingData.ps1` (plan, then `-Apply`) to add the release's new vocabulary, rules and subscriptions. The plan lists rows that differ from the release's as `keep`. To take the release's version, run it with `-UpdateToSeed`: that undoes your own changes to those rows and deactivates vocabulary values the release doesn't have, so read that plan first.
-- **From 0.2.0 to 0.3.0 or later** (the alerts moved to their own solution, ADR 0023): import **ChangeRadarHandlers first**, then upgrade Core. The handler flows are then held by Handlers, so Core's upgrade can drop them without deleting them; they keep their ids, their on or off state and their history (proved in the install test, run 2).
+1. **Import the solutions** in this order: ChangeRadarCore, then ChangeRadarHandlers and ChangeRadarAsk if you use them. (Coming from 0.2.0, the order is different: see below.)
 
-  ```powershell
-  pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarHandlers_<version>_managed.zip --settings-file deploymentSettings.handlers.json --async
-  pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
-  ```
+   ```powershell
+   pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
+   pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarHandlers_<version>_managed.zip --settings-file deploymentSettings.handlers.json --async
+   ```
 
-- **Switch on any flow the release adds.** A flow that's new in an upgrade arrives switched off. Existing flows keep their state. In 0.4.0 that's **Change Radar: collect JSON feeds**: switch it on in the solution before you switch on a regulatory feed. `setup/Test-Install.ps1` lists any core flow that's off (install test, run 3).
-- Then run `setup/Import-Config.ps1 -Apply` (it adds any new settings, never changes yours) and `setup/Test-Install.ps1`.
-- **If you use the regulatory register,** run `setup/Import-Register.ps1 -Apply` after each upgrade. It loads the release's snapshot and updates the register's signals by id. A provision that's new in the snapshot goes into the next digest's Regulatory change block, if that subscription is on. It never deletes: a provision that's no longer in the snapshot is listed in the plan and left as it is.
+   Use `--stage-and-upgrade` for Core. A plain import of a higher version updates what's in the new release but never removes what it no longer contains; an upgrade does.
+2. **Switch on any flow the release adds.** A flow that's new in an upgrade arrives switched off. Existing flows keep their state. In 0.4.0 that's **Change Radar: collect JSON feeds**: switch it on in the solution before you switch on a regulatory feed. `setup/Test-Install.ps1` lists any core flow that's off (install test, run 3). 0.5.1 adds none.
+3. **Vocabulary, rules and subscriptions:** `setup/Import-MatchingData.ps1 -Apply`. The plan lists rows that differ from the release's as `keep`. To take the release's version, run it with `-UpdateToSeed`: that undoes your own changes to those rows and deactivates vocabulary values the release doesn't have, so read that plan first.
+4. **Sources:** `setup/Import-Feeds.ps1 -Apply`. It corrects the address and profile of the feeds you have, and adds the release's new ones **switched off**; add `-Activate <key>` to switch one on. It keeps each feed's Active choice, but resets its name, address, products and profile to the release's, so check the plan if you've changed one. **For 0.5.1,** add `-Activate PP-CHANGES` to collect Microsoft's Power Platform deprecations page. It's a rated source: about 12 more signals to fingerprint and rate.
+5. **The regulatory register,** if you use it: `setup/Import-Register.ps1 -Apply`. It loads the release's snapshot and updates the register's signals by id. A provision that's new in the snapshot goes into the next digest's Regulatory change block, if that subscription is on. It never deletes: a provision that's no longer in the snapshot is listed in the plan and left as it is.
+6. **Settings:** `setup/Import-Config.ps1 -Apply`. It adds any new settings and never changes yours.
+7. **Attach the new manual fingerprints** (for 0.5.1, if you switched `PP-CHANGES` on): run `setup/Import-MatchingData.ps1 -Apply` again **after that feed has run once** (daily at 05:35 UTC) **and before 05:30 UTC the next day**. This links two of the deprecations to your unmanaged developer environments and Dataverse for Teams environments. If you run it later, the AI prompt has already fingerprinted those signals: check them in Fingerprint review and reject any that are wrong. The exposures appear after the next match run (06:00 UTC), once the estate inventory (04:00 UTC) and, for AI prompts, the Dataverse detail flow (04:30 UTC) have run since the upgrade.
+8. **Check, after the next morning's runs** (the last starts at 06:30 UTC): `setup/Test-Install.ps1`. It judges each collector by its last run, so a feed that failed before the upgrade still shows FAIL until it has run again.
+
+**From 0.2.0 to 0.3.0 or later** (the alerts moved to their own solution, ADR 0023): in step 1, import **ChangeRadarHandlers first**, then upgrade Core. The handler flows are then held by Handlers, so Core's upgrade can drop them without deleting them; they keep their ids, their on or off state and their history (proved in the install test, run 2).
 
 ## Uninstall
 

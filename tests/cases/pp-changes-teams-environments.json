@@ -1,0 +1,75 @@
+{
+  "id": "pp-changes-teams-environments",
+  "workedExample": "ADR 0037: Learn deprecations page, Dataverse for Teams environments",
+  "signal": {
+    "id": "PP-CHANGES-deprecation-of-microsoft-dataverse-for-teams-environments",
+    "source": "webpage_sections",
+    "title": "Deprecation of Microsoft Dataverse for Teams environments",
+    "fingerprint": [
+      { "group": "M1", "facet": "capability", "value": "teams_environment", "confidence": 1.0, "extractedBy": "manual" }
+    ]
+  },
+  "estate": {
+    "environments": [
+      { "name": "env-teams-a", "type": "microsoft.powerplatform/environments",
+        "properties": { "displayName": "Fixture team A", "environmentType": "Teams", "isDefault": false, "isManaged": false } },
+      { "name": "env-teams-b", "type": "microsoft.powerplatform/environments",
+        "properties": { "displayName": "Fixture team B", "environmentType": "Dataverse for Teams", "isDefault": false } },
+      { "name": "env-teams-c", "type": "microsoft.powerplatform/environments",
+        "properties": { "displayName": "Fixture team C", "environmentType": "Microsoft Teams", "isDefault": false } },
+      { "name": "env-teams-upgraded", "type": "microsoft.powerplatform/environments",
+        "properties": { "displayName": "Fixture team D (upgraded to Dataverse)", "environmentType": "Production", "isDefault": false, "isManaged": false } },
+      { "name": "env-teams-lower", "type": "microsoft.powerplatform/environments",
+        "properties": { "displayName": "Fixture team E (unknown spelling)", "environmentType": "teams", "isDefault": false } }
+    ],
+    "inventory": [
+      { "name": "app-teams-a", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+        "properties": { "displayName": "Team rota", "environmentId": "env-teams-a", "ownerId": "usr-maker-a", "powerPlatformConnectors": [] } },
+      { "name": "flow-teams-a", "type": "microsoft.powerautomate/cloudflows", "location": "europe",
+        "properties": { "displayName": "Rota reminder", "environmentId": "env-teams-a", "ownerId": "usr-maker-a", "powerPlatformConnectors": [] } },
+      { "name": "agt-teams-b", "type": "microsoft.copilotstudio/agents", "location": "europe",
+        "properties": { "displayName": "Team FAQ agent", "environmentId": "env-teams-b", "ownerId": "usr-maker-b", "harness": "Standard", "createdIn": "Copilot Studio", "channels": ["Teams"], "powerPlatformConnectors": [] } },
+      { "name": "app-teams-c", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+        "properties": { "displayName": "Kit checklist", "environmentId": "env-teams-c", "ownerId": "usr-maker-b", "powerPlatformConnectors": [] } },
+      { "name": "app-upgraded", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+        "properties": { "displayName": "Team rota (upgraded)", "environmentId": "env-teams-upgraded", "ownerId": "usr-maker-a", "powerPlatformConnectors": [] } },
+      { "name": "agt-prod-teamschannel", "type": "microsoft.copilotstudio/agents", "location": "europe",
+        "properties": { "displayName": "HR agent in Teams", "environmentId": "env-prod", "ownerId": "usr-maker-a", "harness": "Standard", "createdIn": "Copilot Studio", "channels": ["Teams"], "powerPlatformConnectors": [] } },
+      { "name": "app-teams-lower", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+        "properties": { "displayName": "Unknown spelling", "environmentId": "env-teams-lower", "ownerId": "usr-maker-b", "powerPlatformConnectors": [] } },
+      { "name": "app-devu-t", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+        "properties": { "displayName": "Expenses prototype", "environmentId": "env-dev", "ownerId": "usr-maker-a", "powerPlatformConnectors": [] } },
+      { "name": "prm-teams-a", "type": "microsoft.aibuilder/prompts", "location": null,
+        "properties": { "displayName": "Draft a rota note", "environmentId": "env-teams-a", "ownerId": "usr-maker-a", "model": "gpt-41-mini" } }
+    ]
+  },
+  "cases": [
+    { "id": "teams-01", "kind": "positive", "assetId": "app-teams-a",
+      "description": "Canvas app in a Dataverse for Teams environment (environmentType 'Teams', the admin API spelling): marked as suspended from 15 September 2027, deleted from 30 October 2027",
+      "expect": { "match": true, "matchedFacets": ["capability"] } },
+    { "id": "teams-02", "kind": "positive", "assetId": "flow-teams-a",
+      "description": "Cloud flow in the same Teams environment",
+      "expect": { "match": true, "matchedFacets": ["capability"] } },
+    { "id": "teams-03", "kind": "positive", "assetId": "agt-teams-b",
+      "description": "Agent in a Teams environment spelt 'Dataverse for Teams' (the inventory schema's wording)",
+      "expect": { "match": true, "matchedFacets": ["capability"] } },
+    { "id": "teams-04", "kind": "positive", "assetId": "app-teams-c",
+      "description": "App in a Teams environment spelt 'Microsoft Teams' (the admin centre's Type column)",
+      "expect": { "match": true, "matchedFacets": ["capability"] } },
+    { "id": "teams-05", "kind": "near_miss", "assetId": "app-upgraded",
+      "description": "Teams environment already upgraded to Dataverse: it's a Production environment now, not affected",
+      "expect": { "match": false } },
+    { "id": "teams-06", "kind": "near_miss", "assetId": "agt-prod-teamschannel",
+      "description": "Agent in a Dataverse environment published to the Teams channel: not affected",
+      "expect": { "match": false } },
+    { "id": "teams-07", "kind": "near_miss", "assetId": "app-teams-lower",
+      "description": "Spelling that isn't one of the known values: no match (exact match only, never a guess)",
+      "expect": { "match": false } },
+    { "id": "teams-08", "kind": "near_miss", "assetId": "app-devu-t",
+      "description": "Unmanaged developer environment: a different deprecation (ADR 0036)",
+      "expect": { "match": false } },
+    { "id": "teams-09", "kind": "positive", "assetId": "prm-teams-a",
+      "description": "AI prompt in a Dataverse for Teams environment: deleted with it",
+      "expect": { "match": true, "matchedFacets": ["capability"] } }
+  ]
+}

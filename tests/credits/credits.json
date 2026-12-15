@@ -13,8 +13,8 @@
     },
     {
       "id": "credits-03", "note": "requirements.md worked example: Large (all feeds, rating_scope all, so toRate = signals and windowShare = 1); the assessment cap holds a month, and every stage is capped in the peak month",
-      "input": { "signals": 540, "toRate": 540, "exposed": 150, "toAssess": 150, "daily": 15, "windowShare": 1, "reassessShare": 0.3, "fingerprintCap": 25, "ratingCap": 25, "assessmentCap": 25, "aibPerCall": 5.5, "copilotPerCall": 0.46 },
-      "expected": { "backlogCalls": 1230, "monthlyCalls": 1650, "peakCalls": 2250, "monthlyAib": 9075, "monthlyCopilot": 759, "peakAib": 12375, "peakCopilot": 1035, "nightsToClear": 54, "cappedStages": ["assessment"], "peakCappedStages": ["fingerprint", "rating", "assessment"] }
+      "input": { "signals": 550, "toRate": 550, "exposed": 150, "toAssess": 150, "daily": 15, "windowShare": 1, "reassessShare": 0.3, "fingerprintCap": 25, "ratingCap": 25, "assessmentCap": 25, "aibPerCall": 5.5, "copilotPerCall": 0.46 },
+      "expected": { "backlogCalls": 1250, "monthlyCalls": 1650, "peakCalls": 2250, "monthlyAib": 9075, "monthlyCopilot": 759, "peakAib": 12375, "peakCopilot": 1035, "nightsToClear": 55, "cappedStages": ["assessment"], "peakCappedStages": ["fingerprint", "rating", "assessment"] }
     },
     {
       "id": "credits-04", "note": "no caps: nothing is held down and there is no ceiling; the backlog clears in the first night",
@@ -37,9 +37,9 @@
       "expected": { "backlogCalls": 580, "monthlyCalls": 405, "peakCalls": 985, "ceilingCalls": 2250, "firstMonthCeilingCalls": 5400, "nightsToClear": 5, "peakCappedStages": [] }
     },
     {
-      "id": "credits-08", "note": "Large with catch-up: nothing is held down in the peak month, so it costs the full 3,480 calls, and the backlog clears in 7 nights instead of 54",
-      "input": { "signals": 540, "toRate": 540, "toAssess": 150, "exposed": 150, "daily": 15, "windowShare": 1, "reassessShare": 0.3, "fingerprintCap": 25, "ratingCap": 25, "assessmentCap": 25, "catchupCap": 100, "catchupNights": 14, "aibPerCall": 5.5, "copilotPerCall": 0.46 },
-      "expected": { "peakCalls": 3480, "peakAib": 19140, "peakCopilot": 1601, "monthlyCalls": 1650, "nightsToClear": 7, "peakCappedStages": [] }
+      "id": "credits-08", "note": "Large with catch-up: nothing is held down in the peak month, so it costs the full 3,500 calls, and the backlog clears in 7 nights instead of 55",
+      "input": { "signals": 550, "toRate": 550, "toAssess": 150, "exposed": 150, "daily": 15, "windowShare": 1, "reassessShare": 0.3, "fingerprintCap": 25, "ratingCap": 25, "assessmentCap": 25, "catchupCap": 100, "catchupNights": 14, "aibPerCall": 5.5, "copilotPerCall": 0.46 },
+      "expected": { "peakCalls": 3500, "peakAib": 19250, "peakCopilot": 1610, "monthlyCalls": 1650, "nightsToClear": 7, "peakCappedStages": [] }
     },
     {
       "id": "credits-09", "note": "catch-up ends before the backlog: 2 nights clear 180, the other 270 take 18 more at the normal cap",

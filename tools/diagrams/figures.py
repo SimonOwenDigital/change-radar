@@ -14,7 +14,7 @@ FIGURES = {}
 
 # The release these figures were last reviewed for (ADR 0034). setup/dev/New-DocsPack.ps1 refuses a release pack while it
 # names another release, as it does for a document whose front matter does: change it only after reading every figure.
-REVIEWED_FOR = "0.5.0"
+REVIEWED_FOR = "0.5.1"
 
 # Counts and role names come from the unpacked solutions, never typed (ADR 0034).
 _SRC = Path(__file__).parents[2] / "solutions"
@@ -42,8 +42,8 @@ def context():
     src = [("Service health", ["Incidents and advisories", "Microsoft Graph"]),
            ("Message Center", ["Planned changes, retirements", "Microsoft Graph"]),
            ("Microsoft 365 roadmap", ["Features in development", "Public roadmap"]),
-           ("Learn pages and blogs", ["Model retirements, release", "notes, product blogs"]),
-           ("Licensing and events", ["Licensing guides, Book of", "News (information only)"])]
+           ("Learn pages and blogs", ["Model retirements, release", "notes, deprecations, blogs"]),
+           ("Licensing, events, regulation", ["Guides, Book of News; EU, UK", "and US (information only)"])]
     for i, (t, b) in enumerate(src):
         y = 85 + i * 140
         f.box(50, y, 290, 115, t, b, "#ffffff", C["external_e"], dash="6 4" if i == 4 else None)
@@ -307,8 +307,8 @@ def application():
 
     f.group(40, 80, 560, 300, "Signal collectors", "#F8FBF9", A)
     for i, (t, s) in enumerate([("Service health", "every 15 min, Graph"), ("Message Center", "hourly, Graph"), ("Roadmap", "daily, public API"),
-                                ("Learn page tables", "model retirements"), ("Learn page sections", "release notes"), ("RSS feeds", "product blogs"),
-                                ("Web page sections", "Book of News, licensing"), ("Licensing guides", "change logs, text recognition")]):
+                                ("Learn page tables", "model retirements"), ("Learn page sections", "release notes"), ("RSS and JSON feeds", "blogs; regulatory (arrives off)"),
+                                ("Web page sections", "deprecations, licensing, events"), ("Licensing guides", "change logs, text recognition")]):
         mini(58 + (i % 2) * 272, 120 + (i // 2) * 64, 258, t, s, C["ai"] if t == "Licensing guides" else "#ffffff", C["ai_e"] if t == "Licensing guides" else A)
     f.group(620, 80, 530, 300, "Estate collectors", "#F6FAFD", D)
     mini(640, 120, 490, "Estate inventory", "tenant-wide: Power Platform for Admins V2, delegated", edge=D)
@@ -369,7 +369,7 @@ def schedule():
     rows = [("Service health", None, "every 15 minutes", "collect"), ("Message Center", None, "every hour", "collect"),
             ("Estate inventory", (4, 0), "", "estate"), ("Dataverse detail", (4, 30), "", "estate"), ("Roadmap", (5, 0), "", "collect"),
             ("Learn tables and sections", (5, 15), "05:15 and 05:20", "collect"), ("RSS feeds", (5, 25), "", "collect"),
-            ("Fingerprint signals", (5, 30), "AI prompt", "ai"), ("Web sections, licensing", (5, 35), "05:35 and 05:40", "collect"),
+            ("Fingerprint signals", (5, 30), "AI prompt", "ai"), ("Web, licensing, JSON feeds", (5, 35), "05:35, 05:40 and 05:45", "collect"),
             ("Match exposures", (6, 0), "about 3 to 30 minutes", "rules"), ("Recompute horizons", (6, 0), "", "rules"),
             ("Assess signals", (6, 30), "AI prompt", "ai"), ("Deadline events", (7, 0), "", "events"), ("Weekly digest", (8, 0), "Mondays", "events")]
     style = {"collect": (C["external"], C["external_e"]), "estate": (C["data"], C["data_e"]), "ai": (C["ai"], C["ai_e"]),
@@ -426,12 +426,13 @@ def technology():
     f.group(810, 720, 360, 200, "Power Platform admin", "#F6FAFD", D, "Tenant-wide inventory")
     f.lines(830, 800, ["Environments, apps, flows, agents", "Power Platform for Admins V2,", "delegated: a Global Reader or", "Power Platform administrator"], 13.5, 500)
 
-    f.group(1240, 20, 340, 940, "Public internet", C["external"], C["external_e"], "Microsoft's public sites")
-    for i, (t, b) in enumerate([("Microsoft 365 roadmap", ["Public roadmap API"]), ("Microsoft Learn", ["Model retirement tables,", "release notes, licensing"]),
+    f.group(1240, 20, 340, 940, "Public internet", C["external"], C["external_e"], "Microsoft, and regulators if you choose")
+    for i, (t, b) in enumerate([("Microsoft 365 roadmap", ["Public roadmap API"]), ("Microsoft Learn", ["Model retirements, release", "notes, deprecations, licensing"]),
                                 ("Product blogs", ["Power Platform, Copilot", "Studio (RSS)"]), ("Licensing guides", ["PDF change logs"]),
-                                ("Book of News", ["Event announcements"])]):
-        f.box(1260, 90 + i * 165, 300, 135, t, b, "#ffffff", C["external_e"], size=15.5, body_size=13.5)
-    f.text(1410, 935, "Plain HTTPS GET as ChangeRadar/1.0", 13, 600, C["external_e"], "middle")
+                                ("Book of News", ["Event announcements"]),
+                                ("Regulatory sources (arrive off)", ["EU, UK and US official sites"])]):
+        f.box(1260, 90 + i * 138, 300, 116, t, b, "#ffffff", C["external_e"], size=15.5, body_size=13.5)
+    f.text(1410, 935, "Plain HTTPS GET; feeds send a name you set", 13, 600, C["external_e"], "middle")
 
     f.arrow([(1260, 300), (1195, 300)], C["external_e"], width=2.2, label="public data", at=(1225, 285))
     f.arrow([(385, 655), (430, 655)], T, width=2, label="", at=None)
@@ -490,12 +491,11 @@ def roadmap():
     cols = [("Baseline", "Before Change Radar", C["external"], C["external_e"],
              ["Message Center emails read by hand", "Roadmap and Learn checked ad hoc", "No link to what you actually run",
               "Generic impact, decided case by case", "Alerts depend on who noticed"]),
-            ("Current: release 0.3.0", "As built, November 2026", C["application"], C["application_e"],
-             ["Signals from Graph, roadmap, Learn, blogs, guides", "Estate inventory and solution detail", "Fingerprint, match and rate every night",
-              "Radar page, Teams cards, digest, Ask", "Three solutions; install tested twice"]),
-            ("Next", "Packaging and adoption", C["business"], C["business_e"],
-             ["Governance, use and operate guides", "Publish releases 0.2.0 and 0.3.0", "One-step install (Package Deployer)",
-              "Monday checks with real use", "Blog series and case study"]),
+            (f"Current: release {REVIEWED_FOR}", "As built, December 2026", C["application"], C["application_e"],
+             ["Signals from Graph, roadmap, Learn, blogs, guides and regulators", "Estate inventory and solution detail", "Fingerprint, match and rate every night",
+              "Outcome views by role, Teams cards, digest, Ask", "Three solutions; every release install tested"]),
+            ("Next", "Planned or near term", C["business"], C["business_e"],
+             ["Recorded decisions: who, when and why (0.6)", "Regulatory register refreshed each release", "One-step install (Package Deployer), an idea"]),
             ("Target", "Backlog and enhancements", C["technology"], C["technology_e"],
              ["Solution owners manage their exposures", "Weight impact by solution risk tier", "Match changes to an ideas backlog",
               "Multi-tenant mode for client estates", "Open the signal and fingerprint model"])]
@@ -546,7 +546,7 @@ def install():
              ("pp", "5. Seed data", ["Settings,", "vocabulary,", "rules, feeds"]),
              ("co", "6. Connections", ["Teams; Outlook", "for email"]),
              ("pp", "6. Handlers", ["Import, then", "Set-Handlers", "turns them on"]),
-             ("pp", "7. People", ["Share the app;", "User or Admin", "role"]),
+             ("pp", "7. People", ["Share the app;", "Viewer, User or", "Admin role"]),
              ("pp", "9. Check", ["Test-Install,", "or by hand"])]
     edge = {"az": C["technology_e"], "pp": C["application_e"], "co": C["business_e"]}
     mids = []

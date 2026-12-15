@@ -139,7 +139,7 @@ elseif ($feeds) { Add-Check 'seed data' 'feeds' 'WARN' "$($feeds.Count) loaded, 
 else { Add-Check 'seed data' 'feeds' 'WARN' 'none loaded' 'Run setup/Import-Feeds.ps1 -Apply.' }
 
 # Collection runs
-$runs = @(Get-All "crdr_collectionruns?`$select=crdr_name,crdr_collector,crdr_accesstier,createdon&`$filter=createdon ge $($since.ToString('yyyy-MM-ddTHH:mm:ssZ'))&`$orderby=createdon desc")
+$runs = @(Get-All "crdr_collectionruns?`$select=crdr_name,crdr_collector,crdr_accesstier,crdr_gaps,createdon&`$filter=createdon ge $($since.ToString('yyyy-MM-ddTHH:mm:ssZ'))&`$orderby=createdon desc")
 $expected = @('service-health', 'message-center', 'roadmap', 'estate-inventory', 'horizons', 'fingerprint', 'match', 'assess')
 if ($cfg['detail_environments']) { $expected += 'dataverse-detail' }
 $expected += @($feedsOn | ForEach-Object { "feed:$($_.crdr_key)" })
@@ -147,6 +147,9 @@ foreach ($c in $expected) {
     $last = @($runs | Where-Object crdr_collector -eq $c) | Select-Object -First 1
     if (-not $last) { Add-Check 'collection' $c $(if ($c -like 'feed:*') { 'WARN' } else { 'FAIL' }) "no run in the last $Hours hours" 'Check the flow''s run history (Power Automate); a first run happens at the scheduled time.' }
     elseif ($last.crdr_name -match 'FAILED') { Add-Check 'collection' $c 'FAIL' "$($last.crdr_name)" 'Open the flow''s last run in Power Automate to see the failing step.' }
+    elseif ("$($last.crdr_gaps)" -match 'collect (scope: )?(Failed|TimedOut|Cancelled|Aborted|Skipped|not run)') { Add-Check 'collection' $c 'FAIL' "$($last.crdr_name): $($last.crdr_gaps)" 'See Collection in troubleshooting.md.' }
+    elseif ("$($last.crdr_gaps)" -match 'page shape changed') { Add-Check 'collection' $c 'WARN' "$($last.crdr_gaps)" 'Open the page: if it moved or changed layout, fix the address or the profile (troubleshooting.md).' }
+    elseif ("$($last.crdr_gaps)" -match 'address redirects to') { Add-Check 'collection' $c 'WARN' "$($last.crdr_gaps)" 'Put the new address in seed/feeds.csv and run setup/Import-Feeds.ps1 (troubleshooting.md).' }
     else { Add-Check 'collection' $c 'PASS' ("{0:yyyy-MM-dd HH:mm}, tier {1}" -f ([datetime]$last.createdon).ToUniversalTime(), $last."crdr_accesstier$fv") }
 }
 

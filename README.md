@@ -2,7 +2,7 @@
 
 # Change Radar for Power Platform & Copilot
 
-> **Status: release 0.5.0.** The first public release was 0.3.0, proven by two clean installs; each release since is proven by an upgrade of an install test environment ([release notes](docs/releases.md)).
+> **Status: release 0.5.1.** The first public release was 0.3.0, proven by two clean installs; each release since is proven by an upgrade of an install test environment ([release notes](docs/releases.md)).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme)
 

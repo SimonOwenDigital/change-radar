@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Change advisory, architecture, security and data protection boards
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Governance approval checklist
 
 > **For:** change advisory, architecture, security and data protection boards. **Kind:** checklist.
-> **Status:** pre-filled for release 0.4.1. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
+> **Status:** pre-filled for release 0.5.1. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist)
 

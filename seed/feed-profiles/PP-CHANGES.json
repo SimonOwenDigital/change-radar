@@ -1,0 +1,18 @@
+{
+  "marker": "git_commit_id",
+  "contentStart": "<main",
+  "contentEnd": "</main>",
+  "unit": "h2",
+  "minChars": 1,
+  "skipTitles": [
+    "In this article",
+    "Feedback",
+    "Additional resources"
+  ],
+  "idFrom": "title",
+  "keydateFrom": "body",
+  "keepWithinDays": 90,
+  "actionRequired": true,
+  "label": "Deprecation",
+  "nature": "deprecation"
+}

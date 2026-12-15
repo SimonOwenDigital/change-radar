@@ -48,6 +48,9 @@
             "schedule": {
               "hours": [
                 "6"
+              ],
+              "minutes": [
+                "0"
               ]
             }
           },

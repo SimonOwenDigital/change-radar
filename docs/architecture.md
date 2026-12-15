@@ -7,13 +7,13 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 ---
 
 # Change Radar: Architecture Definition
 
 > **For:** platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar. **Kind:** explanation and reference.
-> **As built:** release 0.4.1, 1 December 2026. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
+> **As built:** release 0.5.1. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture)
 
@@ -50,7 +50,7 @@ The document follows the structure of TOGAF's Architecture Development Method (A
 
 ### 1.4 Status and evidence
 
-Releases are built and proved in a development environment and by install tests in a separate environment: a fresh install from the release files (run 1), an upgrade from 0.2.0 to 0.3.0 (run 2) and an upgrade from 0.3.0 to 0.4.0 (run 3). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved.
+Releases are built and proved in a development environment and by install tests in a separate environment: fresh installs from the release files (runs 1 and 2), and an upgrade for each release since 0.3.0 (run 2 onwards; `install-test-log.md`). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved.
 
 ## 2. Architecture vision
 
@@ -179,7 +179,7 @@ The matrix maps each process stage to the application components that carry it o
 
 | Process stage | Application components |
 |---|---|
-| Sense | Signal collectors (8 flows), estate collectors (2 flows), Raise signal events |
+| Sense | Signal collectors (9 flows), estate collectors (2 flows), Raise signal events |
 | Describe | Fingerprint signals (AI prompt), Learn page tables (rule fingerprints), Fingerprint review page |
 | Relate | Match exposures; vocabulary and rules (data) |
 | Judge | Assess signals (AI prompt), Record override, Radar page |
@@ -225,9 +225,9 @@ Change Radar keeps its data in twenty Dataverse tables, all prefixed `crdr_` and
 |---|---|---|
 | Microsoft Graph service announcements (service health, Message Center) | Collect service health, Collect Message Center, as the reader app | Signals, versions |
 | Microsoft 365 roadmap (public API) | Collect roadmap | Signals, versions |
-| Microsoft Learn (model retirement tables, release notes, licensing pages) | Learn page tables and sections, web page sections | Signals, rule fingerprints |
+| Microsoft Learn (model retirement tables, release notes, licensing pages, the Power Platform deprecations page) | Learn page tables and sections, web page sections | Signals, rule fingerprints. Licensing pages are never rated; the deprecations page is (ADR 0035) |
 | Product blogs (RSS), Book of News, licensing guide change logs | RSS feeds, web page sections, licensing guides (text recognition) | Signals (licensing and announcements are information only, never rated) |
-| Power Platform inventory | Collect estate inventory, as the connection owner (delegated) | Assets, asset fingerprints |
+| Power Platform inventory | Collect estate inventory, and Collect Dataverse detail for its environment's type and managed state, as the connection owner (delegated) | Assets, asset fingerprints |
 | Dataverse of each detail environment (solutions, components, prompts, callers) | Collect Dataverse detail, as the reader app | Assets (prompts), fingerprints, solutions, members |
 | Admins | The app | Tenant settings, vocabulary, rules, feeds, watches, overrides |
 
@@ -252,16 +252,16 @@ Change Radar is three Power Platform solutions. Figure 6 shows their components 
 | `ChangeRadarHandlers` | Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, a Handler template, and the Teams and Outlook connection references. Every handler arrives switched off | For alerts |
 | `ChangeRadarAsk` | The Copilot Studio agent Ask Change Radar and its Dataverse connection reference | Optional |
 
-Handlers depend on Core; Core never depends on Handlers. Core installed alone gives the Radar, the app and Ask, with no alerts.
+Handlers depend on Core; Core never depends on Handlers. Core installed alone gives the Radar and the app, with no alerts and no Ask.
 
 ### 6.2 Application component catalogue
 
 | Component | Kind | Trigger | Does |
 |---|---|---|---|
 | Collect service health, Message Center | Cloud flows | Every 15 minutes, hourly | Read Graph service announcements; write signals and versions |
-| Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals |
+| Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals. Learn table and section feeds follow a moved page on the same site; web page and RSS feeds fail and name the new address. The stored address is never changed (ADR 0038) |
 | Collect estate inventory | Cloud flow | Daily, 04:00 | Read the tenant-wide Power Platform inventory; write assets and fingerprints |
-| Collect Dataverse detail | Cloud flow | Daily, 04:30 | Read solutions, components, prompts and their callers in each detail environment |
+| Collect Dataverse detail | Cloud flow | Daily, 04:30 | Read solutions, components, prompts and their callers in each detail environment, and the environment's type and managed state from the inventory |
 | Fingerprint signals | Cloud flow with an AI Builder prompt | Daily, 05:30 | Describe new and changed signals in the vocabulary; capped per run |
 | Recompute horizons | Cloud flow | Daily, 06:00 | Place each signal in Now, Imminent or Future |
 | Match exposures | Cloud flow, rules only | Daily, 06:00 | Compare fingerprints with assets; open, update or close exposures |
@@ -331,7 +331,8 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 | Microsoft Entra ID | The reader app registration | Single tenant, certificate credential |
 | Azure Key Vault | The reader certificate | The private key is generated in, and never leaves, the vault |
 | Microsoft Teams, Exchange Online | Cards, digest, email | Only through handlers, which arrive off |
-| Public Microsoft sites | Roadmap, Learn, blogs, licensing guides, Book of News | Plain HTTPS GET as `ChangeRadar/1.0` |
+| Public Microsoft sites | Roadmap, Learn, blogs, licensing guides, Book of News | Plain HTTPS requests. Feeds send the name in `feed_user_agent`, or Change Radar's own if it isn't set; the roadmap collector always sends its own |
+| Public regulatory sites (feeds arrive off) | EU, UK and US federal sources (ADR 0028) | The same |
 
 ### 7.2 Environments and deployment
 
@@ -339,7 +340,7 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 - **Detail environments** are any other environments whose solutions and prompts Change Radar should read; each gets the reader's application user with the read-only Change Radar Reader role.
 - **Deployment** is by managed solutions from a versioned release, imported in the order Core, Handlers, Ask. A deployment settings template per solution supplies environment variables and connections; tenant values never live in the repository. A set of PowerShell scripts creates what solutions can't carry: the reader identity in Entra ID and Azure, and the seed data.
 - **Upgrades** import the new release over the installed one; Core is upgraded with `--stage-and-upgrade` so components it no longer contains are removed. Settings, data and handler states are kept.
-- **Verification** is a read-only script, `Test-Install.ps1`, that checks the solution, flows, connections, settings, collectors, signals, identities and alerts after the first night.
+- **Verification** is a read-only script, `Test-Install.ps1`, that checks the solution, flows, connections, settings, collectors, signals, identities and alerts after the first night. It fails a collector whose last run failed, and warns about a Learn feed that followed a redirect or whose page changed shape.
 
 ### 7.3 Configuration
 
@@ -389,7 +390,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 - **No secrets in code or settings.** The reader authenticates with a certificate whose private key is generated in Key Vault and never leaves it; Dataverse reads it through a secret environment variable.
 - **No writes outside Change Radar** except through handlers, which arrive switched off and are switched on deliberately with `Set-Handlers.ps1`, which names any handler that writes outside Change Radar.
 - **No data egress.** The AI runs in the organisation's environment; there is no external service and no telemetry.
-- **Honest automation.** Public sources are read with a plain GET that identifies itself; Change Radar never imitates a browser.
+- **Honest automation.** Public sources are read with plain GET and HEAD requests that identify themselves; Change Radar never imitates a browser.
 - **Release integrity.** Every release is built from a named commit, passes Microsoft's solution checker, scans for tenant identifiers, and publishes SHA-256 checksums.
 
 ### 8.3 Threats and mitigations
@@ -453,7 +454,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 
 ### 10.3 Transition
 
-The next transition is adoption: the governance, use and operations guides, publishing releases 0.2.0 and 0.3.0, and a one-step installer (Package Deployer) that bundles the solutions and seed data. Target items are proposals in the backlog, not commitments.
+The next transition is recorded decisions (ADR 0033, planned for 0.6): a log of who confirmed, dismissed or overrode what, when and why. A one-step installer (Package Deployer) that bundles the solutions and seed data remains an idea. Target items are proposals in the backlog, not commitments.
 
 ## 11. Architecture governance
 
@@ -488,6 +489,19 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 | 0023 | The handlers' own solution | Accepted |
 | 0024 | Apache License 2.0 | Accepted |
 | 0025 | The documentation suite, and what stays out of the public package | Accepted |
+| 0026 | A private development repository and a public one | Accepted |
+| 0027 | Copilot Credit costs, and the model the prompts use | Accepted |
+| 0028 | Regulatory change as a signal source | Accepted |
+| 0029 | Visual patterns for the Radar page | Accepted |
+| 0030 | User journeys and the shape of the Radar page | Accepted |
+| 0031 | Outcome views | Accepted |
+| 0032 | The boundary with a tenant registry | Accepted |
+| 0033 | Recording decisions: the decision log, roles and audit | Accepted |
+| 0034 | Release documentation checks | Accepted |
+| 0035 | The Power Platform deprecations page as a source | Accepted |
+| 0036 | Exposures for unmanaged developer environments | Accepted |
+| 0037 | Exposures for Dataverse for Teams environments | Accepted |
+| 0038 | Feeds follow redirects | Accepted |
 
 ### 11.2 How Change Radar itself is changed
 

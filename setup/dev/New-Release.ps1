@@ -118,6 +118,7 @@ $(($built | ForEach-Object { "| ``$(Split-Path $_.Zip -Leaf)`` | $([Math]::Round
 
 **What's new:** (write before publishing)
 "@
+$entry = $entry -replace "`r`n", "`n"   # docs/releases.md uses LF
 $notes = Get-Content $notesPath -Raw
 $i = $notes.IndexOf("`n## ")
 $notes = if ($i -ge 0) { $notes.Insert($i, $entry.TrimEnd() + "`n") } else { $notes.TrimEnd() + "`n" + $entry }

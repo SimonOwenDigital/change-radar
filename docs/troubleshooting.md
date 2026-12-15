@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Installers and the platform team who run Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -31,7 +31,7 @@ breaks: none
 | An upgrade leaves components the new release no longer contains | A plain import of a higher version never removes components | Upgrade Core with `--stage-and-upgrade` |
 | Upgrading from 0.2.0 to 0.3.0 or later loses the alert flows | Core was upgraded before Handlers was imported | Import ChangeRadarHandlers first, then upgrade Core (Installation Guide, Upgrade) |
 | No feed signals after the first night | New feeds load **switched off**, so nothing is collected or spent until you choose | Switch feeds on (Operations, Feeds, Active), or import with `Import-Feeds.ps1 -UseSeedActive` |
-| The manual fingerprints from the seed are skipped | Their signals don't exist until the first collection | Run `Import-MatchingData.ps1` again after the first night |
+| The manual fingerprints from the seed are skipped | Their signals don't exist until the first collection | Run `Import-MatchingData.ps1` again after the first night. For the developer and Teams environment deprecations (from 0.5.1), run it after `PP-CHANGES` has run once and before 05:30 UTC the next day. If it's later, the AI prompt has already fingerprinted them: check them in Fingerprint review |
 | A thin first Radar: few exposures after the first night | The prompts are capped per run, and Microsoft's backlog is several hundred signals | Expected. Catch-up (100 a night for 14 nights) clears it in about a week; see the Admin Tuning Guide, section 7 |
 | `Test-Install.ps1` fails "subscriptions: none" on an older copy of the script | Subscriptions are now seeded disabled; an older check counted enabled ones | Use the script from the same release |
 
@@ -44,7 +44,7 @@ breaks: none
 | Role assignment on the vault fails for a Contributor | Contributor can't create role assignments | Have an Owner, User Access Administrator or Role Based Access Control Administrator assign the vault's roles |
 | A role was just granted but calls still return 403 | The access token was issued before the grant | Sign in again (`Connect-AzAccount`) |
 | Graph consent fails for an Application Administrator | Only a Privileged Role Administrator or Global Administrator can consent to Microsoft Graph application permissions | Ask one of them to grant consent |
-| The estate inventory returns 403 | The inventory accepts only a signed-in user, never a service principal; or the connection owner isn't a Global Reader or Power Platform administrator | Use the delegated Power Platform for Admins V2 connection, owned by a Global Reader |
+| The estate inventory returns 403, or the Dataverse detail flow fails at **Env_inventory** | The inventory accepts only a signed-in user, never a service principal; or the connection owner isn't a Global Reader or Power Platform administrator | Use the delegated Power Platform for Admins V2 connection, owned by a Global Reader |
 | You removed your own System Administrator role and can't save changes | Saving a role change needs the role you're removing | Add the new role and save **before** removing System Administrator; to recover, use the environment's **Membership**, **Add me** |
 | The Reader role shows privileges as missing on a managed install | The role is managed and can't be fixed in place | Re-import the release; the script reports, never changes, a managed role |
 
@@ -55,6 +55,10 @@ breaks: none
 | Service health or Message Center: 401 or 403 | The reader's certificate expired, or consent was removed | Renew the certificate (Operations Runbook, 5.6); check the consent |
 | Nothing collected for a service | Its name in `graph_services` doesn't exactly match Microsoft's | Copy the exact name from the admin centre's service health list |
 | A public source returns no rows or a parse error | Microsoft changed the page's layout | Check the page and adjust the feed's profile (Adding a Signal Source) |
+| **Change Radar: collect Learn page sections (feeds)** fails every day with `Feeds that failed: M365RN`, and the collection run says `HTTP 301` (0.5.0 and earlier) | Microsoft moved the Microsoft 365 Copilot release notes page (failing since 9 December 2026), and the collector doesn't follow redirects. Other feeds aren't affected | Fixed in 0.5.1, which has the new address and follows redirects for Learn table and Learn section feeds. After upgrading, run `Import-Feeds.ps1` as below to store the new address. On 0.5.0: sign in as you did at install. In your downloaded copy of `seed/feeds.csv`, set the `M365RN` address to `https://learn.microsoft.com/en-us/copilot/improve/release-notes`. Run `./setup/Import-Feeds.ps1 -EnvironmentUrl <url> -ExpectedEnvironmentName '<name>'`, check the plan, then run it again with `-Apply` (the app has no field for a feed's address). The next run catches up. For any other feed that fails with `HTTP 301`, open its address in a browser and use the address it ends up at |
+| `Test-Install.ps1` warns, or a feed's collection run says, `address redirects to <address>` and the feed still works (from 0.5.1) | Microsoft moved the page. Learn table and Learn section feeds follow up to 3 redirects on the same site (ADR 0038) | Not urgent, but the redirect may not last. Check the new address in a browser, set it in your copy of `seed/feeds.csv`, then run `Import-Feeds.ps1` as in the row above |
+| A feed fails with `address redirects to <address>` and `collect Failed (HTTP 301)`, or another 3xx code (from 0.5.1) | The page moved, and the collector doesn't follow it: the feed is a web page feed (licensing pages, the deprecations page, Book of News) or an RSS feed, where the wrong page or feed would read as new changes; or the new address isn't an `https` address on the same site; or there are more than 3 redirects | Open the new address. If it's the same content, set it in your copy of `seed/feeds.csv` and run `Import-Feeds.ps1`. If it isn't, switch the feed off by running it with `-Deactivate <key> -Apply` |
+| A feed's collection run says `page shape changed`, and `Test-Install.ps1` warns | The page no longer has the tables or dated sections the feed reads: its layout changed, or its address now leads to another page. From 0.5.1 the warning repeats every day until it's fixed | Open the page. If it moved, set the new address as above. If its layout changed, adjust the feed's profile (Adding a Signal Source) |
 | A regulatory feed (`EU-`, `UK-`, `US-`) is on but nothing arrives | **Change Radar: collect JSON feeds** is off: a flow that's new in an upgrade arrives switched off (install test, run 3). The EU feeds other than `EU-DSE`, and `US-FR`, are JSON feeds | Switch the flow on in the solution. `Test-Install.ps1` names any core flow that's off |
 | legislation.gov.uk refuses requests, or the UK feed fails | `feed_user_agent` isn't set, so the collector doesn't name your organisation as the site's fair use policy asks | `./setup/Import-Config.ps1 ... -FeedUserAgent '<organisation (contact)>' -Apply` |
 | `Import-Feeds.ps1 -Activate EU-AIA,UK-DUAA` switches nothing on (0.4.0) | Through `pwsh -File` the list arrives as one string | From 0.4.1 the script splits it. On 0.4.0, run it with `&` in a PowerShell session, or pass one key at a time |

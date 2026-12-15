@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: IT risk, the Centre of Excellence, and whoever owns the Change Radar service
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Risk register
 
 > **For:** IT risk, the Centre of Excellence, and whoever owns the Change Radar service. **Kind:** reference, to copy into your own register.
-> **Status:** the risks of adopting Change Radar 0.3.0, as its author sees them. Likelihood and impact are a starting point on a three-point scale (Low, Medium, High) before your own controls; replace them with your organisation's scale and add the owner for each.
+> **Status:** the risks of adopting Change Radar 0.5.1, as its author sees them. Likelihood and impact are a starting point on a three-point scale (Low, Medium, High) before your own controls; replace them with your organisation's scale and add the owner for each.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=risk-register) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=risk-register)
 
@@ -31,7 +31,7 @@ breaks: none
 | R04 | **AI capacity runs out**, so prompts stop | Medium | Low | Collection, matching and alerts keep working; anything over a cap waits for the next night | Monitor capacity; alerts from the admin centre at 15% remaining |
 | R05 | **The connection owner leaves** or their account is disabled, and the flows stop | Medium | High | Collection runs record every failure; `Test-Install.ps1` reports broken connections | Use a service account or a named admin with a deputy; include it in leaver processes |
 | R06 | **The reader's certificate expires** or consent is withdrawn | Low | Medium | Certificate in Key Vault; collection runs record authentication failures | Set a renewal reminder from the certificate's expiry date |
-| R07 | **Microsoft changes or retires an API** Change Radar uses (Graph, the inventory, a Learn page's layout) | Medium | Medium | Each collector records gaps and failures; sources are data (a feed profile), so a changed page is fixed by editing a profile, not code | Watch the collection runs; update to new releases |
+| R07 | **Microsoft changes or retires an API** Change Radar uses (Graph, the inventory, a Learn page's layout) | Medium | Medium | Each collector records gaps and failures; sources are data (a feed profile), so a changed page is fixed by editing a profile, not code. Learn table and section feeds follow a moved page (ADR 0038), and `Test-Install.ps1` fails a collector whose last run failed and warns about a redirect that was followed or a changed page | Watch the collection runs; update to new releases |
 | R08 | **Microsoft migrates the prompt model**, changing results | High | Low | Change Radar collects model retirements, including its own; test sets to rerun | Rerun the fingerprint test set after each migration |
 | R09 | **Alert content reaches people who shouldn't see it** | Low | Medium | Handlers off by default; destinations set by an admin; demo data never sent; up to five asset names per card | Send to admins' chats or a private channel; avoid wide distribution lists |
 | R10 | **Alert fatigue**, so important cards are ignored | Medium | Medium | Cards only for incidents, High or Critical ratings, deadlines and model changes; a weekly digest for the rest; already-resolved incidents raise nothing | Tune `rating_scope`, the watch list and subscriptions after the first month |

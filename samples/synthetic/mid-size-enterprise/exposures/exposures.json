@@ -20,6 +20,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -60,6 +61,7 @@
           "environmentType": "developer",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -100,6 +102,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -140,6 +143,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -180,6 +184,7 @@
           "environmentType": "developer",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -220,6 +225,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -260,6 +266,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -300,6 +307,7 @@
           "environmentType": "developer",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -340,6 +348,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "harness",
@@ -390,6 +399,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -414,6 +424,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -438,6 +449,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -462,6 +474,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -486,6 +499,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -510,6 +524,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -534,6 +549,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -558,6 +574,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -582,6 +599,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -606,6 +624,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -630,6 +649,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -654,6 +674,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -678,6 +699,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -702,6 +724,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -726,6 +749,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -760,6 +784,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability",
             "connector",
@@ -800,6 +825,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "B",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -824,6 +850,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "B",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -848,6 +875,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "B",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -872,6 +900,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "B",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -906,6 +935,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -938,6 +968,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -970,6 +1001,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1002,6 +1034,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1034,6 +1067,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1066,6 +1100,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1098,6 +1133,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1130,6 +1166,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1162,6 +1199,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "auth_mode",
             "product"
@@ -1204,6 +1242,7 @@
           "environmentType": null,
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "setting"
           ],
@@ -1248,6 +1287,7 @@
           "environmentType": null,
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "setting"
           ],
@@ -1292,6 +1332,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "harness",
             "model",
@@ -1332,6 +1373,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "harness",
             "model",
@@ -1370,6 +1412,3984 @@
       "notes": []
     },
     {
+      "signalId": "ML-PR-gpt-4-1-mini",
+      "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps on 2 December 2026",
+      "exposures": [],
+      "settingFindings": [],
+      "rejected": [],
+      "review": [],
+      "notes": []
+    },
+    {
+      "signalId": "PP-CHANGES-deprecation-of-microsoft-dataverse-for-teams-environments",
+      "title": "Deprecation of Microsoft Dataverse for Teams environments",
+      "exposures": [],
+      "settingFindings": [],
+      "rejected": [],
+      "review": [],
+      "notes": []
+    },
+    {
+      "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+      "title": "Deprecation of unmanaged developer environments and the Power Apps Developer Plan",
+      "exposures": [
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d094c02c-69dd-4067-87f9-5b4195847fdb",
+          "assetId": "d094c02c-69dd-4067-87f9-5b4195847fdb",
+          "assetName": "Line of business API 11 (custom)",
+          "assetType": "microsoft.powerplatformconnector/connectors",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d1cd7b8b-70db-4e66-ba08-9d3ff6e357d7",
+          "assetId": "d1cd7b8b-70db-4e66-ba08-9d3ff6e357d7",
+          "assetName": "Stock register",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:75a6128d-b6de-43fc-94ee-bbdcb1f93e7d",
+          "assetId": "75a6128d-b6de-43fc-94ee-bbdcb1f93e7d",
+          "assetName": "Leave register",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:b9c1edf1-efd3-4a83-8b05-1563f4f3a819",
+          "assetId": "b9c1edf1-efd3-4a83-8b05-1563f4f3a819",
+          "assetName": "Quote tracker",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:b10bc5f2-75f9-4c40-8dca-f8e9d093f9a1",
+          "assetId": "b10bc5f2-75f9-4c40-8dca-f8e9d093f9a1",
+          "assetName": "Room booking hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:065f03ca-3ad5-48ff-9519-ee857b533ac7",
+          "assetId": "065f03ca-3ad5-48ff-9519-ee857b533ac7",
+          "assetName": "Purchase order checklist",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:57397970-5009-459f-b1cc-bd0ca141e6ef",
+          "assetId": "57397970-5009-459f-b1cc-bd0ca141e6ef",
+          "assetName": "Shift approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:3e58ce07-b055-498e-9994-8a2e2edb6c20",
+          "assetId": "3e58ce07-b055-498e-9994-8a2e2edb6c20",
+          "assetName": "Copy of Complaint checklist",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:7b302ff1-8faa-462e-974f-c946322bc3ef",
+          "assetId": "7b302ff1-8faa-462e-974f-c946322bc3ef",
+          "assetName": "Budget manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:da5b3282-7fad-46f5-977c-7b321f110fa7",
+          "assetId": "da5b3282-7fad-46f5-977c-7b321f110fa7",
+          "assetName": "Budget app",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f28052c8-32db-4e0f-845f-b1cdd258546c",
+          "assetId": "f28052c8-32db-4e0f-845f-b1cdd258546c",
+          "assetName": "Stock hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2a5d6124-b99a-490b-824d-72782f1e0a08",
+          "assetId": "2a5d6124-b99a-490b-824d-72782f1e0a08",
+          "assetName": "Claims log",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:4e20e6eb-e218-4824-81a6-cfc94f02e5ac",
+          "assetId": "4e20e6eb-e218-4824-81a6-cfc94f02e5ac",
+          "assetName": "Purchase order manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fb3866d9-e754-4287-a3d5-5ad109428f4d",
+          "assetId": "fb3866d9-e754-4287-a3d5-5ad109428f4d",
+          "assetName": "Leave manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:8cf25c1c-e885-4fad-b077-c328b4a64bdd",
+          "assetId": "8cf25c1c-e885-4fad-b077-c328b4a64bdd",
+          "assetName": "Supplier manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:710ba78c-6d84-4a78-8ef2-8b9dbff2a6fc",
+          "assetId": "710ba78c-6d84-4a78-8ef2-8b9dbff2a6fc",
+          "assetName": "Complaint register",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:27cc72be-251b-49ca-b9fd-9665bfaf638d",
+          "assetId": "27cc72be-251b-49ca-b9fd-9665bfaf638d",
+          "assetName": "Room booking approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:1f08a5bc-cc90-4fa7-a606-09a1ee83d921",
+          "assetId": "1f08a5bc-cc90-4fa7-a606-09a1ee83d921",
+          "assetName": "Claims request",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:0a63888f-a61a-4e3f-be65-97da2dd2c118",
+          "assetId": "0a63888f-a61a-4e3f-be65-97da2dd2c118",
+          "assetName": "Fleet request",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:066b4584-82eb-4a81-8ee9-d9c44deb6a66",
+          "assetId": "066b4584-82eb-4a81-8ee9-d9c44deb6a66",
+          "assetName": "Training approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fd81e922-dee6-4954-bb78-9f21a8f7ee7d",
+          "assetId": "fd81e922-dee6-4954-bb78-9f21a8f7ee7d",
+          "assetName": "Customer manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:7cf9354e-5c8f-4e46-9444-6b8b0a08ecb6",
+          "assetId": "7cf9354e-5c8f-4e46-9444-6b8b0a08ecb6",
+          "assetName": "Contract register - old",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:1cb20f1b-b8a9-4784-819c-17f3eecf6ef6",
+          "assetId": "1cb20f1b-b8a9-4784-819c-17f3eecf6ef6",
+          "assetName": "Contract request",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d4f2b2e5-2313-4b19-8fe1-ae434ccfe8e4",
+          "assetId": "d4f2b2e5-2313-4b19-8fe1-ae434ccfe8e4",
+          "assetName": "DO NOT USE Timesheet log",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:172ecaf8-94db-47ff-8e60-e1ff3366b488",
+          "assetId": "172ecaf8-94db-47ff-8e60-e1ff3366b488",
+          "assetName": "Complaint manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fa12d840-940d-46e7-9195-223c714fa2d6",
+          "assetId": "fa12d840-940d-46e7-9195-223c714fa2d6",
+          "assetName": "Test flow",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f4b96bf4-50e8-4319-812e-da03030c0ff2",
+          "assetId": "f4b96bf4-50e8-4319-812e-da03030c0ff2",
+          "assetName": "Quote form",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:dc660d63-8ea3-4187-9bff-896b2ac71a5c",
+          "assetId": "dc660d63-8ea3-4187-9bff-896b2ac71a5c",
+          "assetName": "Risk app",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:aa4837bc-e9dc-4749-afa8-eb6c434e385f",
+          "assetId": "aa4837bc-e9dc-4749-afa8-eb6c434e385f",
+          "assetName": "Contract hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d91a5c23-e70a-48ea-8bd0-bae11fd81d38",
+          "assetId": "d91a5c23-e70a-48ea-8bd0-bae11fd81d38",
+          "assetName": "Shift log",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:0dea0d93-5be1-4758-90bd-925c778f3e07",
+          "assetId": "0dea0d93-5be1-4758-90bd-925c778f3e07",
+          "assetName": "Expense app",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:30ce1e5f-4fbd-4ba9-919e-415af834056d",
+          "assetId": "30ce1e5f-4fbd-4ba9-919e-415af834056d",
+          "assetName": "Timesheet tracker",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ba80739f-2284-4b05-9f87-909728050ae2",
+          "assetId": "ba80739f-2284-4b05-9f87-909728050ae2",
+          "assetName": "Training approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:92d87708-4abf-4c63-99af-de414d9da451",
+          "assetId": "92d87708-4abf-4c63-99af-de414d9da451",
+          "assetName": "My flow",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5d6f951a-5838-4294-960d-f33b3f529e22",
+          "assetId": "5d6f951a-5838-4294-960d-f33b3f529e22",
+          "assetName": "Site inspection tracker",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:618e8530-1687-4b3f-b6fa-8821bea295f1",
+          "assetId": "618e8530-1687-4b3f-b6fa-8821bea295f1",
+          "assetName": "Site inspection hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:42dbbaab-bc8f-49fc-b5ca-3e67870fa6ef",
+          "assetId": "42dbbaab-bc8f-49fc-b5ca-3e67870fa6ef",
+          "assetName": "Leave form",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:71fde8c4-be2e-43da-aba8-1183bea3b215",
+          "assetId": "71fde8c4-be2e-43da-aba8-1183bea3b215",
+          "assetName": "Risk manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:42cfb066-82cc-47b9-a52e-b2fb050a08e5",
+          "assetId": "42cfb066-82cc-47b9-a52e-b2fb050a08e5",
+          "assetName": "Stock hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:1e94951e-d016-47c9-bbd3-8a98c1956bf9",
+          "assetId": "1e94951e-d016-47c9-bbd3-8a98c1956bf9",
+          "assetName": "Visitor hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f6d65f22-1ad8-4eac-a49d-3a3fd4531fdc",
+          "assetId": "f6d65f22-1ad8-4eac-a49d-3a3fd4531fdc",
+          "assetName": "Audit approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2d026584-020b-4401-b8ca-4179d204d1c0",
+          "assetId": "2d026584-020b-4401-b8ca-4179d204d1c0",
+          "assetName": "Expense approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:8aa00b24-19cd-4693-9926-90cbfefdbba4",
+          "assetId": "8aa00b24-19cd-4693-9926-90cbfefdbba4",
+          "assetName": "Purchase order request",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:995e646e-d49a-47f8-ace1-df98c3f16c5c",
+          "assetId": "995e646e-d49a-47f8-ace1-df98c3f16c5c",
+          "assetName": "Claims form",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d3cf707e-757a-4ac3-a48a-1d9f91ff09f0",
+          "assetId": "d3cf707e-757a-4ac3-a48a-1d9f91ff09f0",
+          "assetName": "Customer request",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:6b5d1f94-d65f-4aee-a769-fe96f1f65f9f",
+          "assetId": "6b5d1f94-d65f-4aee-a769-fe96f1f65f9f",
+          "assetName": "Incident checklist",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2f62f8e5-5b2d-4bd2-bc65-05beda1d941c",
+          "assetId": "2f62f8e5-5b2d-4bd2-bc65-05beda1d941c",
+          "assetName": "Expense manager",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d94f861e-8e1b-4e09-8d29-3bf9e11c0be1",
+          "assetId": "d94f861e-8e1b-4e09-8d29-3bf9e11c0be1",
+          "assetName": "Audit approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:cddeecec-d8b1-4a0f-8f33-2299074b9ecc",
+          "assetId": "cddeecec-d8b1-4a0f-8f33-2299074b9ecc",
+          "assetName": "Stock approvals",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:01aea019-30a6-4870-b9c6-a7472b834e5b",
+          "assetId": "01aea019-30a6-4870-b9c6-a7472b834e5b",
+          "assetName": "Incident tracker",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5e5f02ff-a2c3-4dd4-9c39-c02315e0bf86",
+          "assetId": "5e5f02ff-a2c3-4dd4-9c39-c02315e0bf86",
+          "assetName": "Shift hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:c7b5dcce-b9c9-4cb6-9efa-1a5ad7945e06",
+          "assetId": "c7b5dcce-b9c9-4cb6-9efa-1a5ad7945e06",
+          "assetName": "Claims hub",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5384a3a7-58b5-4ddc-9ce6-f008277ccde5",
+          "assetId": "5384a3a7-58b5-4ddc-9ce6-f008277ccde5",
+          "assetName": "Risk checklist",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:8bdcfff6-e69a-4405-97d4-9592bb544dc6",
+          "assetId": "8bdcfff6-e69a-4405-97d4-9592bb544dc6",
+          "assetName": "Budget form",
+          "assetType": "microsoft.powerapps/canvasapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:07d0d774-0cff-41ad-b5b0-358f3e503a48",
+          "assetId": "07d0d774-0cff-41ad-b5b0-358f3e503a48",
+          "assetName": "Delivery log",
+          "assetType": "microsoft.powerapps/modeldrivenapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:da43135b-0dc4-42f7-9d8e-4f0fb5cfbe27",
+          "assetId": "da43135b-0dc4-42f7-9d8e-4f0fb5cfbe27",
+          "assetName": "Expense hub",
+          "assetType": "microsoft.powerapps/modeldrivenapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ea716fff-334e-442d-ab55-63ef2b049958",
+          "assetId": "ea716fff-334e-442d-ab55-63ef2b049958",
+          "assetName": "Onboarding request",
+          "assetType": "microsoft.powerapps/modeldrivenapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:46b26188-a58f-4fc7-a721-c361f58ed6cc",
+          "assetId": "46b26188-a58f-4fc7-a721-c361f58ed6cc",
+          "assetName": "Copy of Fleet checklist",
+          "assetType": "microsoft.powerapps/modeldrivenapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:b8926a04-ab16-467a-81fa-e1f3cf628085",
+          "assetId": "b8926a04-ab16-467a-81fa-e1f3cf628085",
+          "assetName": "Invoice manager",
+          "assetType": "microsoft.powerapps/modeldrivenapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:cc8ac671-59e0-4248-a10e-41694d289046",
+          "assetId": "cc8ac671-59e0-4248-a10e-41694d289046",
+          "assetName": "Room booking approvals",
+          "assetType": "microsoft.powerapps/codeapps",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:3ab3033b-c44d-413c-ba0c-126712ba548d",
+          "assetId": "3ab3033b-c44d-413c-ba0c-126712ba548d",
+          "assetName": "Archive old risk records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f2e5b2ea-feb2-486d-99be-4684c3216259",
+          "assetId": "f2e5b2ea-feb2-486d-99be-4684c3216259",
+          "assetName": "Daily claims reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:9796791b-05b5-4f3a-a797-52d0d01604fc",
+          "assetId": "9796791b-05b5-4f3a-a797-52d0d01604fc",
+          "assetName": "Archive old incident records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:777d4c5a-0dea-4847-b577-59785eafd353",
+          "assetId": "777d4c5a-0dea-4847-b577-59785eafd353",
+          "assetName": "Copy contract attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:712e7082-5c50-485f-a932-0a1729df160d",
+          "assetId": "712e7082-5c50-485f-a932-0a1729df160d",
+          "assetName": "Archive old stock records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:871c1532-b20e-4314-970e-17f1951c1903",
+          "assetId": "871c1532-b20e-4314-970e-17f1951c1903",
+          "assetName": "Send claims approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ce9f307c-526f-4482-a4cd-dda48d20a6a9",
+          "assetId": "ce9f307c-526f-4482-a4cd-dda48d20a6a9",
+          "assetName": "Archive old site inspection records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:99085699-25e4-4458-a744-117943a4664d",
+          "assetId": "99085699-25e4-4458-a744-117943a4664d",
+          "assetName": "Sync shift to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2e170293-33a8-463b-9b12-15175f99e993",
+          "assetId": "2e170293-33a8-463b-9b12-15175f99e993",
+          "assetName": "Sync risk to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:082f482f-594e-4cc4-9efb-91c5b398af4c",
+          "assetId": "082f482f-594e-4cc4-9efb-91c5b398af4c",
+          "assetName": "Send customer approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:6b33b550-a90a-49c7-9f03-0850063b7d5c",
+          "assetId": "6b33b550-a90a-49c7-9f03-0850063b7d5c",
+          "assetName": "Copy room booking attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:bb7b888e-f795-4d7b-965f-95234ba803ae",
+          "assetId": "bb7b888e-f795-4d7b-965f-95234ba803ae",
+          "assetName": "DO NOT USE Archive old asset records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a4da8ee5-c5cd-4cff-b6d2-7f6d5eda3146",
+          "assetId": "a4da8ee5-c5cd-4cff-b6d2-7f6d5eda3146",
+          "assetName": "Daily room booking reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:4436fe25-c05e-4002-b7e8-916fc71cfb6a",
+          "assetId": "4436fe25-c05e-4002-b7e8-916fc71cfb6a",
+          "assetName": "Notify visitor owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:15843110-6369-48dd-9826-7c88830abe3d",
+          "assetId": "15843110-6369-48dd-9826-7c88830abe3d",
+          "assetName": "Weekly supplier report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5bf66bf8-f362-4b24-9bcd-a61032f2466b",
+          "assetId": "5bf66bf8-f362-4b24-9bcd-a61032f2466b",
+          "assetName": "Send room booking approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:9686b37e-39ed-4852-a56f-182528006184",
+          "assetId": "9686b37e-39ed-4852-a56f-182528006184",
+          "assetName": "Sync customer to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:c84b2382-e4cd-4950-9a29-c2b90a552c7f",
+          "assetId": "c84b2382-e4cd-4950-9a29-c2b90a552c7f",
+          "assetName": "Escalate overdue quote",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d7de9ad2-27f5-4016-9ffd-fddbbbcc9809",
+          "assetId": "d7de9ad2-27f5-4016-9ffd-fddbbbcc9809",
+          "assetName": "Escalate overdue complaint",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:1b2dd410-f984-4034-aa02-900775a7e200",
+          "assetId": "1b2dd410-f984-4034-aa02-900775a7e200",
+          "assetName": "Notify onboarding owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:e7b20c29-124d-442c-82e1-1d8acf53d3f5",
+          "assetId": "e7b20c29-124d-442c-82e1-1d8acf53d3f5",
+          "assetName": "Notify expense owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ab8f00e0-31ba-45c0-aa82-db961cf15572",
+          "assetId": "ab8f00e0-31ba-45c0-aa82-db961cf15572",
+          "assetName": "Sync claims to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:62001e65-c44a-4959-acbb-5fe5699701e8",
+          "assetId": "62001e65-c44a-4959-acbb-5fe5699701e8",
+          "assetName": "Weekly supplier report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:4f400c6f-91bc-462f-b6d1-340561612eef",
+          "assetId": "4f400c6f-91bc-462f-b6d1-340561612eef",
+          "assetName": "Sync delivery to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:4a347292-11da-479d-875b-a552ee657569",
+          "assetId": "4a347292-11da-479d-875b-a552ee657569",
+          "assetName": "Daily risk reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:01d2b5a9-51c8-4a29-907d-dc3629664624",
+          "assetId": "01d2b5a9-51c8-4a29-907d-dc3629664624",
+          "assetName": "Daily delivery reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:c8106074-1260-43fb-9e13-7ce27c414bca",
+          "assetId": "c8106074-1260-43fb-9e13-7ce27c414bca",
+          "assetName": "Notify invoice owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:927d5089-9361-4c3a-864c-9f7ae06b1030",
+          "assetId": "927d5089-9361-4c3a-864c-9f7ae06b1030",
+          "assetName": "Sync stock to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5a36efcb-840f-4f90-920a-d2397fde3537",
+          "assetId": "5a36efcb-840f-4f90-920a-d2397fde3537",
+          "assetName": "Escalate overdue invoice",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:be0d09c7-9987-408e-adb6-d40df7d5fc8f",
+          "assetId": "be0d09c7-9987-408e-adb6-d40df7d5fc8f",
+          "assetName": "Send expense approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:086128b5-c31d-403e-b9ce-54dc992c3059",
+          "assetId": "086128b5-c31d-403e-b9ce-54dc992c3059",
+          "assetName": "Notify quote owner on new item - old",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:497b6ad9-1125-48e3-8520-d01b4b0332bf",
+          "assetId": "497b6ad9-1125-48e3-8520-d01b4b0332bf",
+          "assetName": "Copy complaint attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:21e3bbfe-d66e-4f66-a896-36989669dcb3",
+          "assetId": "21e3bbfe-d66e-4f66-a896-36989669dcb3",
+          "assetName": "Notify room booking owner on new item v3 FINAL",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:221de32e-4156-45ca-91d5-0bd6b6ce2f7a",
+          "assetId": "221de32e-4156-45ca-91d5-0bd6b6ce2f7a",
+          "assetName": "Notify complaint owner on new item (2)",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a1989cbc-a201-42d2-8edc-dfe8c6fd0776",
+          "assetId": "a1989cbc-a201-42d2-8edc-dfe8c6fd0776",
+          "assetName": "Notify contract owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5aa9e19e-d668-4b09-8dd8-b37775402dde",
+          "assetId": "5aa9e19e-d668-4b09-8dd8-b37775402dde",
+          "assetName": "Archive old incident records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:678b761a-dc4f-4901-8b29-81362fe1c9de",
+          "assetId": "678b761a-dc4f-4901-8b29-81362fe1c9de",
+          "assetName": "Copy customer attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:13b60278-427c-4557-9d6a-b4c0b60f4a3b",
+          "assetId": "13b60278-427c-4557-9d6a-b4c0b60f4a3b",
+          "assetName": "Archive old fleet records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:0bdc5561-94f6-4134-be92-f85426157540",
+          "assetId": "0bdc5561-94f6-4134-be92-f85426157540",
+          "assetName": "Archive old complaint records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a6bc5fa1-7599-4d58-a410-271feb39c84e",
+          "assetId": "a6bc5fa1-7599-4d58-a410-271feb39c84e",
+          "assetName": "Copy shift attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:4fed68db-0e46-4e62-8051-2da990a6c8b0",
+          "assetId": "4fed68db-0e46-4e62-8051-2da990a6c8b0",
+          "assetName": "Sync complaint to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ee812152-a52e-421c-a24a-7afd746c4bc3",
+          "assetId": "ee812152-a52e-421c-a24a-7afd746c4bc3",
+          "assetName": "Send leave approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a24ea186-372c-419a-98b2-0dcb533232e2",
+          "assetId": "a24ea186-372c-419a-98b2-0dcb533232e2",
+          "assetName": "Escalate overdue onboarding",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d2f48a30-ff96-4bd2-ba9e-fd6ff30fd379",
+          "assetId": "d2f48a30-ff96-4bd2-ba9e-fd6ff30fd379",
+          "assetName": "Send asset approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:3ea822c0-eb0f-4593-bd5f-db5ca1291628",
+          "assetId": "3ea822c0-eb0f-4593-bd5f-db5ca1291628",
+          "assetName": "Daily shift reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:1f97bade-d912-4c66-a77b-81836e506cfc",
+          "assetId": "1f97bade-d912-4c66-a77b-81836e506cfc",
+          "assetName": "Notify site inspection owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fb4eb2da-4795-46ea-9baf-962b467e086e",
+          "assetId": "fb4eb2da-4795-46ea-9baf-962b467e086e",
+          "assetName": "Escalate overdue audit",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:23ddeba9-8a02-43ae-ac50-e3dfe87c167c",
+          "assetId": "23ddeba9-8a02-43ae-ac50-e3dfe87c167c",
+          "assetName": "Sync timesheet to Dataverse v3 FINAL",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:84cbe9b6-17d1-44f5-ab6f-c4b8d243ca6f",
+          "assetId": "84cbe9b6-17d1-44f5-ab6f-c4b8d243ca6f",
+          "assetName": "Test flow",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:8f9e5359-1d87-49fd-9626-98a9c3be5944",
+          "assetId": "8f9e5359-1d87-49fd-9626-98a9c3be5944",
+          "assetName": "DO NOT USE Send onboarding approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2c4d41d3-6017-4d7d-8654-fd7debd6a189",
+          "assetId": "2c4d41d3-6017-4d7d-8654-fd7debd6a189",
+          "assetName": "Notify incident owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:02aa2280-3b13-46d9-be49-6feab28e2e69",
+          "assetId": "02aa2280-3b13-46d9-be49-6feab28e2e69",
+          "assetName": "Copy visitor attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5772b565-a9cc-4305-993c-3f597996105d",
+          "assetId": "5772b565-a9cc-4305-993c-3f597996105d",
+          "assetName": "Weekly claims report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:77892485-1eb1-44e2-a05a-9a4429293baa",
+          "assetId": "77892485-1eb1-44e2-a05a-9a4429293baa",
+          "assetName": "Test flow",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:57331c7b-10cb-4e0b-b160-41def0b72ae5",
+          "assetId": "57331c7b-10cb-4e0b-b160-41def0b72ae5",
+          "assetName": "Archive old visitor records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:77a8d9d3-8c2d-486d-aa6b-894c3cc4b537",
+          "assetId": "77a8d9d3-8c2d-486d-aa6b-894c3cc4b537",
+          "assetName": "Daily shift reminder (2)",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:00e34a51-4485-4f99-ae0d-45ca4059e551",
+          "assetId": "00e34a51-4485-4f99-ae0d-45ca4059e551",
+          "assetName": "Copy supplier attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:ac4a6fed-75c6-4c95-9288-b0a387236d13",
+          "assetId": "ac4a6fed-75c6-4c95-9288-b0a387236d13",
+          "assetName": "Sync leave to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:51830a17-20b9-4c1e-b6e7-982bb3caa5b3",
+          "assetId": "51830a17-20b9-4c1e-b6e7-982bb3caa5b3",
+          "assetName": "Notify purchase order owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:940b166d-4f7a-4ddf-b4d1-61c3ca109079",
+          "assetId": "940b166d-4f7a-4ddf-b4d1-61c3ca109079",
+          "assetName": "Weekly site inspection report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:b7e38ef0-20ca-45e3-b625-1ffdd1dde275",
+          "assetId": "b7e38ef0-20ca-45e3-b625-1ffdd1dde275",
+          "assetName": "Sync contract to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fc850026-92a4-4b25-8934-016742be3455",
+          "assetId": "fc850026-92a4-4b25-8934-016742be3455",
+          "assetName": "Sync stock to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:3090d68d-0a45-41b4-bb30-ec7fe500d88d",
+          "assetId": "3090d68d-0a45-41b4-bb30-ec7fe500d88d",
+          "assetName": "Archive old shift records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:fc086a18-7924-405c-9b63-d6b19593bda9",
+          "assetId": "fc086a18-7924-405c-9b63-d6b19593bda9",
+          "assetName": "Untitled",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:8224e49b-ab59-4c40-9650-b828605ae7bf",
+          "assetId": "8224e49b-ab59-4c40-9650-b828605ae7bf",
+          "assetName": "Notify fleet owner on new item (2)",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:39e4bbb1-ca88-4635-843c-a0ded3affbf1",
+          "assetId": "39e4bbb1-ca88-4635-843c-a0ded3affbf1",
+          "assetName": "My flow",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[dd51fc7b-21eb-4bfb-a320-d2fa4dfa39ed].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:efcaf384-2bbd-485d-a774-b902abc4ac6c",
+          "assetId": "efcaf384-2bbd-485d-a774-b902abc4ac6c",
+          "assetName": "Daily leave reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:7c670e1c-26d7-472d-b1ca-542c57ef9988",
+          "assetId": "7c670e1c-26d7-472d-b1ca-542c57ef9988",
+          "assetName": "Send visitor approval",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:d4353e54-d504-4010-bc78-dd695fd83b58",
+          "assetId": "d4353e54-d504-4010-bc78-dd695fd83b58",
+          "assetName": "Untitled",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:17b38199-c097-4dd1-9621-1e0c78443a3f",
+          "assetId": "17b38199-c097-4dd1-9621-1e0c78443a3f",
+          "assetName": "Archive old visitor records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:54bc7017-25f8-4c43-a52f-dd5cae5daea8",
+          "assetId": "54bc7017-25f8-4c43-a52f-dd5cae5daea8",
+          "assetName": "Weekly claims report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a2249f40-3524-4cec-adb7-95b48f219f38",
+          "assetId": "a2249f40-3524-4cec-adb7-95b48f219f38",
+          "assetName": "Weekly claims report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:dd969e93-7f2b-4b65-8336-d564b48cf749",
+          "assetId": "dd969e93-7f2b-4b65-8336-d564b48cf749",
+          "assetName": "Daily leave reminder v3 FINAL",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:9c6f2cf0-9f76-49f3-b194-47a653783ea8",
+          "assetId": "9c6f2cf0-9f76-49f3-b194-47a653783ea8",
+          "assetName": "Archive old onboarding records",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:7d2c972f-b0b3-4df2-b3b0-392102aea7d7",
+          "assetId": "7d2c972f-b0b3-4df2-b3b0-392102aea7d7",
+          "assetName": "Notify timesheet owner on new item",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:539bc2f3-d2c7-4974-92fb-245d1103bac3",
+          "assetId": "539bc2f3-d2c7-4974-92fb-245d1103bac3",
+          "assetName": "Daily customer reminder",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:2b8a301c-73b2-4660-92d9-c3ea2ee5d6cd",
+          "assetId": "2b8a301c-73b2-4660-92d9-c3ea2ee5d6cd",
+          "assetName": "Archive old stock records - old",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:3933aa64-8021-4bc2-a31a-8f72936764f0",
+          "assetId": "3933aa64-8021-4bc2-a31a-8f72936764f0",
+          "assetName": "Copy expense attachments",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:78e9f9ba-fdc8-441f-b8f4-210f924997d9",
+          "assetId": "78e9f9ba-fdc8-441f-b8f4-210f924997d9",
+          "assetName": "Weekly asset report",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f79bd673-abc6-4611-8fab-a38c5ddcc62a",
+          "assetId": "f79bd673-abc6-4611-8fab-a38c5ddcc62a",
+          "assetName": "Sync purchase order to Dataverse",
+          "assetType": "microsoft.powerautomate/cloudflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:66caa752-9313-40f0-b97a-e6968ed19e06",
+          "assetId": "66caa752-9313-40f0-b97a-e6968ed19e06",
+          "assetName": "Customer FAQ agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a30663d6-8ee5-4fa1-b58a-212934129aea",
+          "assetId": "a30663d6-8ee5-4fa1-b58a-212934129aea",
+          "assetName": "Travel agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:81702d99-e531-4828-b401-c7b46200a0cf",
+          "assetId": "81702d99-e531-4828-b401-c7b46200a0cf",
+          "assetName": "HR policy agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:59251f2f-59b1-494a-8d2b-0a8ea11d6358",
+          "assetId": "59251f2f-59b1-494a-8d2b-0a8ea11d6358",
+          "assetName": "Procurement agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:00e2e78f-510a-4f30-abf6-6861b2fd1e19",
+          "assetId": "00e2e78f-510a-4f30-abf6-6861b2fd1e19",
+          "assetName": "Contract review agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:58d57dc2-6c96-4d06-b358-a29ca7d1aeac",
+          "assetId": "58d57dc2-6c96-4d06-b358-a29ca7d1aeac",
+          "assetName": "Contract review agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[d11f0301-c9ca-4fc4-8bba-6ca6a66ddafc].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:e3d3dea4-713c-4891-8191-ab26b5964e0f",
+          "assetId": "e3d3dea4-713c-4891-8191-ab26b5964e0f",
+          "assetName": "Fleet booking agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[3acb1b96-1650-4ac4-b498-2dd606cd6040].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:c830e9b7-587e-4b8f-b6dd-ad5bf84939f6",
+          "assetId": "c830e9b7-587e-4b8f-b6dd-ad5bf84939f6",
+          "assetName": "Knowledge finder agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a858afbb-0a30-4147-bc69-c699dc3ac571",
+          "assetId": "a858afbb-0a30-4147-bc69-c699dc3ac571",
+          "assetName": "HR policy agent flow",
+          "assetType": "microsoft.powerautomate/agentflows",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:5ebddc2c-4edb-4382-858d-8f05853dca63",
+          "assetId": "5ebddc2c-4edb-4382-858d-8f05853dca63",
+          "assetName": "Safety agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:90622d54-e084-4e6a-b38c-4fced3a8c4ad",
+          "assetId": "90622d54-e084-4e6a-b38c-4fced3a8c4ad",
+          "assetName": "Sales assistant agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[5015ec7d-80b9-49b4-b65d-4f91b9d61057].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:515d5dbd-e2f7-46cd-b13f-cc4d4b1e6f12",
+          "assetId": "515d5dbd-e2f7-46cd-b13f-cc4d4b1e6f12",
+          "assetName": "Contract review agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:6f6aacf8-6cc6-4232-9c08-1fa7de036b3c",
+          "assetId": "6f6aacf8-6cc6-4232-9c08-1fa7de036b3c",
+          "assetName": "Sales assistant agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:a6f76260-fa77-4ebd-98fd-ec034dced1ad",
+          "assetId": "a6f76260-fa77-4ebd-98fd-ec034dced1ad",
+          "assetName": "Sales assistant agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[26fadc2a-927f-4c77-a3e2-7ae7f8b65b4c].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:98399d56-584f-4c90-b42a-723302f53259",
+          "assetId": "98399d56-584f-4c90-b42a-723302f53259",
+          "assetName": "IT help agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e6d0a2c4-e440-445e-bff5-67ba96b075de].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:9f8e6018-8847-4662-90ba-042cf3190c15",
+          "assetId": "9f8e6018-8847-4662-90ba-042cf3190c15",
+          "assetName": "Travel agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[470be772-7a93-4fd1-bad8-ec09a227677d].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:e69b6993-fc77-4a6b-8264-078b3bee8c12",
+          "assetId": "e69b6993-fc77-4a6b-8264-078b3bee8c12",
+          "assetName": "Travel agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[ce03dc6e-6b8e-42ab-96af-2b8833a8cb8b].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        },
+        {
+          "signalId": "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+          "target": "asset:f73e6b76-eefe-4716-ab79-1b520012dba4",
+          "assetId": "f73e6b76-eefe-4716-ab79-1b520012dba4",
+          "assetName": "Customer FAQ agent",
+          "assetType": "microsoft.copilotstudio/agents",
+          "environmentType": "developer",
+          "source": "synthetic",
+          "group": "M1",
+          "status": "new",
+          "matchedFacets": [
+            "capability"
+          ],
+          "rules": [
+            "R-CAPABILITY"
+          ],
+          "evidence": [
+            {
+              "facet": "capability",
+              "value": "unmanaged_developer_environment",
+              "field": "environments[e2316fc0-f267-40b8-93a6-72f5174a3d43].properties.environmentType = 'Developer' and isManaged = false",
+              "rule": "R-CAPABILITY"
+            }
+          ]
+        }
+      ],
+      "settingFindings": [],
+      "rejected": [],
+      "review": [],
+      "notes": []
+    },
+    {
       "signalId": "RM570671",
       "title": "Work IQ: granular MCP policies",
       "exposures": [
@@ -1382,6 +5402,7 @@
           "environmentType": "developer",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -1406,6 +5427,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -1430,6 +5452,7 @@
           "environmentType": "default",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -1454,6 +5477,7 @@
           "environmentType": "developer",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],
@@ -1478,6 +5502,7 @@
           "environmentType": "production",
           "source": "synthetic",
           "group": "A",
+          "status": "new",
           "matchedFacets": [
             "capability"
           ],

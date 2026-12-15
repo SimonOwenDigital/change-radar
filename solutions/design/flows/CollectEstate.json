@@ -57,6 +57,9 @@
             "schedule": {
               "hours": [
                 "4"
+              ],
+              "minutes": [
+                "0"
               ]
             }
           },
@@ -167,7 +170,8 @@
                                 "FieldList": [
                                   "joinKey = tolower(name)",
                                   "environmentName = tostring(properties.displayName)",
-                                  "environmentType = tostring(properties.environmentType)"
+                                  "environmentType = tostring(properties.environmentType)",
+                                  "environmentManaged = tostring(properties.isManaged)"
                                 ]
                               }
                             ]
@@ -181,7 +185,8 @@
                             "'microsoft.powerplatformconnector/connectors'",
                             "'microsoft.powerplatformusage/usagerecords'",
                             "'microsoft.powerplatform/environments'",
-                            "'microsoft.powerplatform/environmentgroups'"
+                            "'microsoft.powerplatform/environmentgroups'",
+                            "'microsoft.powerplatform/environmentgroups/rules'"
                           ]
                         }
                       ],
@@ -254,6 +259,7 @@
                   "envid": "@coalesce(item()?['properties']?['environmentId'], '')",
                   "envname": "@item()?['environmentName']",
                   "envtypeRaw": "@item()?['environmentType']",
+                  "envmanaged": "@toLower(coalesce(string(item()?['environmentManaged']), ''))",
                   "envtypeLabel": "@json('{\"Production\":\"production\",\"Sandbox\":\"sandbox\",\"Developer\":\"developer\",\"Default\":\"default\",\"Trial\":\"trial\"}')?[coalesce(item()?['environmentType'], '-')]",
                   "envtype": "@json('{\"Production\":169890000,\"Sandbox\":169890001,\"Developer\":169890002,\"Default\":169890003,\"Trial\":169890004}')?[coalesce(item()?['environmentType'], '-')]",
                   "componentid": "@if(equals(item()?['type'], 'microsoft.powerapps/canvasapps'), item()?['name'], coalesce(item()?['properties']?['appModuleId'], item()?['properties']?['workflowEntityId'], ''))",
@@ -316,7 +322,7 @@
                 },
                 "parameters": {
                   "$filter": "crdr_source ne 169890002",
-                  "$select": "crdr_assetid,crdr_sourceid,crdr_source",
+                  "$select": "crdr_assetid,crdr_sourceid,crdr_source,crdr_resourcetype",
                   "entityName": "crdr_assets"
                 },
                 "authentication": "@parameters('$authentication')"
@@ -483,7 +489,7 @@
                       "Succeeded"
                     ]
                   },
-                  "inputs": "@union(body('Product_facets'), union(if(not(empty(json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']])), createArray(addProperty(addProperty(json('{\"facet\":\"resource_type\"}'), 'value', json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']]), 'evidence', concat('inventory.type = ''', items('Upsert')?['raw']?['type'], ''''))), json('[]')), if(not(empty(items('Upsert')?['envtypeLabel'])), createArray(addProperty(addProperty(json('{\"facet\":\"environment_type\"}'), 'value', items('Upsert')?['envtypeLabel']), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''''))), json('[]')), if(not(empty(json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')])), createArray(addProperty(addProperty(json('{\"facet\":\"harness\"}'), 'value', json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')]), 'evidence', concat('inventory.properties.harness = ''', items('Upsert')?['raw']?['properties']?['harness'], ''''))), json('[]')), if(equals(items('Upsert')?['raw']?['properties']?['orchestration'], 'Generative'), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'generative_orchestration'), 'evidence', 'inventory.properties.orchestration = ''Generative''')), json('[]')), if(not(empty(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]')))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_web_ui'), 'evidence', concat('inventory.properties.channels contains ', string(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]'))), ' [placeholder: channel display name not verified]'))), json('[]')), if(and(contains(json('[\"Recurrence\"]'), coalesce(items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], '-')), not(empty(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'scheduled_prompt'), 'evidence', concat('inventory.properties.trigger.operationId = ''', items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], ''' and connector ''', first(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))), ''''))), json('[]')), if(and(equals(items('Upsert')?['raw']?['type'], 'microsoft.copilotstudio/agents'), greater(int(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge'], 0)), 0)), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_knowledge'), 'evidence', concat('inventory.properties.componentsCounts.knowledge = ', string(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge']), ' (knowledgeByType ', string(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledgeByType'], json('{}'))), ') [assumption 2026-11-20: any knowledge source in inventory componentsCounts counts, public websites included]'))), json('[]')), if(not(equals(xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)')), '')), createArray(addProperty(addProperty(json('{\"facet\":\"model\"}'), 'value', xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)'))), 'evidence', concat('inventory.properties.model = ''', items('Upsert')?['raw']?['properties']?['model'], ''''))), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"Maker\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'maker'), 'evidence', 'a connector operation has connectionProvider = ''Maker''')), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"User\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'invoker'), 'evidence', 'a connector operation has connectionProvider = ''User''')), json('[]'))), body('Connector_facets'))"
+                  "inputs": "@union(body('Product_facets'), union(if(not(empty(json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']])), createArray(addProperty(addProperty(json('{\"facet\":\"resource_type\"}'), 'value', json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']]), 'evidence', concat('inventory.type = ''', items('Upsert')?['raw']?['type'], ''''))), json('[]')), if(not(empty(items('Upsert')?['envtypeLabel'])), createArray(addProperty(addProperty(json('{\"facet\":\"environment_type\"}'), 'value', items('Upsert')?['envtypeLabel']), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''''))), json('[]')), if(and(not(empty(intersection(json('[\"Developer\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-'))))), equals(items('Upsert')?['envmanaged'], 'false')), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'unmanaged_developer_environment'), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''' and isManaged = false'))), json('[]')), if(not(empty(intersection(json('[\"Teams\",\"Dataverse for Teams\",\"Microsoft Teams\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'teams_environment'), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''''))), json('[]')), if(not(empty(json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')])), createArray(addProperty(addProperty(json('{\"facet\":\"harness\"}'), 'value', json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')]), 'evidence', concat('inventory.properties.harness = ''', items('Upsert')?['raw']?['properties']?['harness'], ''''))), json('[]')), if(equals(items('Upsert')?['raw']?['properties']?['orchestration'], 'Generative'), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'generative_orchestration'), 'evidence', 'inventory.properties.orchestration = ''Generative''')), json('[]')), if(not(empty(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]')))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_web_ui'), 'evidence', concat('inventory.properties.channels contains ', string(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]'))), ' [placeholder: channel display name not verified]'))), json('[]')), if(and(contains(json('[\"Recurrence\"]'), coalesce(items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], '-')), not(empty(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'scheduled_prompt'), 'evidence', concat('inventory.properties.trigger.operationId = ''', items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], ''' and connector ''', first(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))), ''''))), json('[]')), if(and(equals(items('Upsert')?['raw']?['type'], 'microsoft.copilotstudio/agents'), greater(int(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge'], 0)), 0)), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_knowledge'), 'evidence', concat('inventory.properties.componentsCounts.knowledge = ', string(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge']), ' (knowledgeByType ', string(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledgeByType'], json('{}'))), ') [assumption 2026-11-20: any knowledge source in inventory componentsCounts counts, public websites included]'))), json('[]')), if(not(equals(xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)')), '')), createArray(addProperty(addProperty(json('{\"facet\":\"model\"}'), 'value', xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)'))), 'evidence', concat('inventory.properties.model = ''', items('Upsert')?['raw']?['properties']?['model'], ''''))), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"Maker\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'maker'), 'evidence', 'a connector operation has connectionProvider = ''Maker''')), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"User\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'invoker'), 'evidence', 'a connector operation has connectionProvider = ''User''')), json('[]'))), body('Connector_facets'))"
                 },
                 "Desired_names": {
                   "type": "Select",
@@ -709,6 +715,45 @@
                   },
                   "else": {
                     "actions": {}
+                  }
+                }
+              }
+            },
+            "Never_assets": {
+              "type": "Query",
+              "runAfter": {
+                "Upsert": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('List_assets')?['value']",
+                "where": "@contains(json('[\"microsoft.powerplatformconnector/connectors\",\"microsoft.powerplatformusage/usagerecords\",\"microsoft.powerplatform/environments\",\"microsoft.powerplatform/environmentgroups\",\"microsoft.powerplatform/environmentgroups/rules\"]'), toLower(coalesce(item()?['crdr_resourcetype'], '-')))"
+              }
+            },
+            "Remove_never_assets": {
+              "type": "Foreach",
+              "foreach": "@body('Never_assets')",
+              "runAfter": {
+                "Never_assets": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "Remove_never_asset": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "DeleteRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crdr_assets",
+                      "recordId": "@items('Remove_never_assets')?['crdr_assetid']"
+                    },
+                    "authentication": "@parameters('$authentication')"
                   }
                 }
               }

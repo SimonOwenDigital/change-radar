@@ -159,8 +159,8 @@ $estate.meta | Add-Member -NotePropertyName detail -NotePropertyValue @(@(@($est
 [IO.File]::WriteAllText($FixtureEstatePath, ($fixtureOut | ConvertTo-Json -Depth 60), [Text.UTF8Encoding]::new($false))
 $session.Certificate.Dispose()
 
-"controls $($controls.Count), maker-built $($maker.Count): $(@($maker.name) -join ', ')"
-"apps using a maker-built control: $(@($found.resourceId | Select-Object -Unique).Count); dependencies to apps not in inventory: $unmatched"
+"controls $($controls.Count), maker-built $($maker.Count): $(@($maker | ForEach-Object name) -join ', ')"
+"apps using a maker-built control: $(@($found | ForEach-Object resourceId | Select-Object -Unique).Count); dependencies to apps not in inventory: $unmatched"
 $found | ForEach-Object { "  $($_.resourceId)  $($_.controlName)  [$($_.evidence)]" }
 "fixtures moved to the fixture estate: $($fixtureNames.Count) ($(@($fixtures | ForEach-Object { $_.properties.displayName }) -join ', '))"
 "-> $EstatePath"

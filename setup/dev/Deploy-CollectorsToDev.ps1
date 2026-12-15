@@ -80,7 +80,7 @@ $flowNames = [ordered]@{
 $handlerFlows = @('NotifyTeams', 'DigestWeekly', 'NotifyEmail', 'DigestEmail', 'HandlerTemplate')
 $handlerRefs = @('crdr_teams', 'crdr_outlook')
 # Flows that need the Power Platform for Admins V2 connection (delegated, ADR 0008). Skipped until -AdminConnectionId is given.
-$adminFlows = @('CollectEstate')
+$adminFlows = @('CollectEstate', 'CollectDetail')
 # Flows that post to Teams (ADR 0011). Skipped until -TeamsConnectionId is given.
 $teamsFlows = @('NotifyTeams', 'DigestWeekly')
 # Flows that send email (ADR 0011 addendum). Saved switched off; turned on only with -EnableEmail and a connection.

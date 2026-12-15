@@ -71,7 +71,7 @@ foreach ($pair in @(@('live', $liveExport), @('fixture', $fixtureExport))) {
         }
     }
     $stale = @($actual.Keys | Where-Object { -not $expected.ContainsKey($_) })
-    "${source}: engine $($expected.Count) assets, $(($expected.Values.facets | Measure-Object).Count) facets; Dataverse $($actual.Count) assets, $($fpRows.Count) fingerprints$(if ($stale) { "; $($stale.Count) in Dataverse but not in inventory now (left in place, lastseen shows when)" })"
+    "${source}: engine $($expected.Count) assets, $(@($expected.Values | ForEach-Object { $_.facets }).Count) facets; Dataverse $($actual.Count) assets, $($fpRows.Count) fingerprints$(if ($stale) { "; $($stale.Count) in Dataverse but not in inventory now (left in place, lastseen shows when)" })"
 }
 if ($problems.Count) { "MISMATCHES ($($problems.Count)):"; $problems | ForEach-Object { "  $_" }; exit 1 }
 'PARITY: the flows and the engine agree on every asset, facet and source.'

@@ -148,6 +148,17 @@ function Get-AssetFingerprints {
             $envValue = Get-OptionalProperty $env.properties $envField
             $envType = Get-OptionalProperty $sig.environmentTypeBySku $envValue
             if ($envType) { Add-Facet 'environment_type' $envType "environments[$($env.name)].properties.$envField = '$envValue'" }
+            # ADR 0036, 0037: capabilities that come from the asset's environment. The type must be one of the listed
+            # values exactly (-ccontains). When an entry names isManaged, only that explicit value counts; a missing
+            # value is unknown, so it adds nothing.
+            $managed = Get-OptionalProperty $env.properties 'isManaged'
+            foreach ($ec in @(Get-OptionalProperty $sig 'environmentCapabilities') | Where-Object { $_ }) {
+                if (-not (@($ec.environmentTypes) -ccontains $envValue)) { continue }
+                $wantManaged = $ec.PSObject.Properties['isManaged']
+                if ($wantManaged -and -not ($managed -is [bool] -and $managed -eq $wantManaged.Value)) { continue }
+                $suffix = if ($wantManaged) { " and isManaged = $("$($wantManaged.Value)".ToLowerInvariant())" } else { '' }
+                Add-Facet 'capability' $ec.capability "environments[$($env.name)].properties.environmentType = '$envValue'$suffix"
+            }
         }
         # connectors
         $connectorIds = @(@(Get-OptionalProperty $p 'powerPlatformConnectors') | Where-Object { $_ } | ForEach-Object connectorId)

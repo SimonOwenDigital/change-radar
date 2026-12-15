@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operations runbook
 
 > **For:** the platform team who run Change Radar day to day. **Kind:** how-to and reference.
-> **Status:** describes release 0.5.0. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
+> **Status:** describes release 0.5.1. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook)
 
@@ -45,7 +45,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 
 ### 2.1 Daily (5 minutes)
 
-1. **Collection runs** (app: Operations, Collection runs). Each collector has a run since last night. A failed run's name starts "FAILED"; open it for the error. Read the **Gaps** column: it says what wasn't collected and why.
+1. **Collection runs** (app: Operations, Collection runs). Each collector has a run since last night. Read the **Gaps** column: it says what wasn't collected and why. A collector's failure shows there (`Collect scope: Failed`, or `collect Failed` for a feed). Some flows' failed runs also have "FAILED" in their name.
 2. **Cards arrived** if anything warranted one. No card for days can mean a quiet week, or a broken Teams connection: see 4.3.
 3. **Fingerprints to review** (app: Review). Clear any waiting, or leave them for the platform owner's triage.
 
@@ -92,7 +92,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 
 ### 4.1 A collector failed
 
-1. Open its **Collection run**: the error and gaps are recorded.
+1. Open its **Collection run**: the error and gaps are recorded. `Test-Install.ps1` lists a collector whose last run failed as FAIL, and a Learn feed that followed a redirect or whose page changed shape as WARN.
 2. Open the flow's run history (Power Automate, Solutions, ChangeRadarCore, the flow, the failed run) to see the failing step.
 3. Common causes:
 
@@ -100,8 +100,10 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 |---|---|---|
 | Service health or Message Center: 401 or 403 | The reader's certificate expired, or consent was removed | Renew the certificate (5.6); check the app registration's Graph consent |
 | Estate inventory: 403 | The connection owner lost Global Reader, or the connection's sign-in expired | Restore the role; fix the connection (4.3) |
+| Dataverse detail: fails at **Env_inventory** | It asks the same inventory for its environment's type and managed state, through the connection owner's connection | As for the estate inventory, above |
 | Dataverse detail: 403 for one environment | The reader's application user is missing there | Run `New-ReaderIdentity.ps1` for that environment |
 | A public source: no rows, or a parse error | Microsoft changed the page | Check the page; adjust the feed's profile (Adding a Signal Source) |
+| A public source: `address redirects to <address>` | Microsoft moved the page | Check the new address, then set it with `Import-Feeds.ps1` (Troubleshooting, section 3) |
 | Any flow: throttled or timed out | A busy night | Usually clears the next night; rerun the flow by hand if needed |
 
 The next night's run picks up where it can: collectors are idempotent, and nothing over a cap is lost.

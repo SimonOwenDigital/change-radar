@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -18,6 +18,46 @@ breaks: none
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
 
+## 0.5.1 (15 December 2026)
+
+Built from commit `aacc06b`. ChangeRadarCore: 20 tables, 20 flows, 4 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.5.1_managed.zip` | 380 KB | `cb659aa3f09d8e3d3c8d220efb199a4652fc37a099079e164106a4655caed3b1` | 2 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.5.1_managed.zip` | 28 KB | `5ee77b94b0896155e51f73e11b44605e8654ebb6f9df6b6bf78ad0f0bcd7e097` | 35 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.5.1_managed.zip` | 36 KB | `b3944a6537c978b17c11b19a20e09cf494620f32bf299225b9a0bfda60af5fb5` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+**What's new:**
+
+A patch release. It keeps collecting when Microsoft moves a page, and shows which of your assets two deprecations will remove. **Microsoft deletes unmanaged developer environments from 15 January 2027**, so upgrade in time to see what's in yours.
+
+- **Learn feeds follow a moved page** (ADR 0038). Microsoft moved the Microsoft 365 Copilot release notes, and the `M365RN` feed has failed since 9 December 2026 in every installation that uses it. Learn table and release notes feeds now follow a redirect on the same site. Web page and RSS feeds still fail, because they can't tell a wrong page from the right one, but the run names the new address. `Test-Install` reports both, with the fix. The `M365RN` address is corrected too.
+- **Microsoft's Power Platform deprecations page is a source** (ADR 0035): feed `PP-CHANGES`, switched off until you choose it. It's rated, so it adds about 12 signals to fingerprint and rate.
+- **Exposures for unmanaged developer environments** (ADR 0036): every app, flow, agent and AI prompt in one is listed against the deprecation, with the environment named. The environments are marked as suspended from 15 December 2026, which is a warning only, and deleted from 15 January 2027. Making one a managed environment keeps it.
+- **Exposures for Dataverse for Teams environments** (ADR 0037), which Microsoft deletes from 30 October 2027.
+- **New exposures are normally rated the same morning.** Matching could start up to an hour late and overlap rating, so a new exposure could wait a day. It now starts at 06:00 UTC, 30 minutes before rating, and the estate inventory starts at 04:00. If matching takes longer than 30 minutes, or the rating cap is reached, a new exposure can still wait a day.
+- **Environment group rules no longer count as assets.** Microsoft's inventory began to return them in December 2026. The next estate inventory run removes any already stored.
+- **The regulatory register snapshot** is `snapshot-2026-12-09`: six Product Liability Directive rows are now in force.
+
+**Known limits:**
+- **The Teams environment exposures haven't been proved on a live tenant.** Microsoft doesn't document how the inventory names these environments, so the rule accepts three likely spellings. If yours has another, its assets get no exposure; nothing false is raised.
+- **Prompts are found only in the environments listed in `detail_environments`**, as before.
+
+**Solution checker review:** the same findings as 0.5.0, reviewed in 0.2.0 and 0.3.0.
+
+**Upgrading from 0.5.0:** follow [`install.md`](install.md#upgrade), with the scripts and `seed/` folder from this release. No flow, table, role or connection is added. The steps that matter for 0.5.1:
+1. Upgrade ChangeRadarCore with `--stage-and-upgrade`, then import ChangeRadarHandlers and ChangeRadarAsk if you use them, all with `--async`.
+2. `setup/Import-MatchingData.ps1 -Apply`: adds two vocabulary values. It skips the two new manual fingerprints until their signals exist.
+3. `setup/Import-Feeds.ps1 -Apply -Activate PP-CHANGES`: corrects `M365RN` and adds the deprecations page, switched on. It resets each seeded feed's name, address, products and profile to the release's, so read the plan first if you've changed one.
+4. `setup/Import-Register.ps1 -Apply`, if you use the register: updates 140 signals and creates none.
+5. **After `PP-CHANGES` has run once (05:35 UTC) and before 05:30 UTC the next day,** `setup/Import-MatchingData.ps1 -Apply` again, to attach the manual fingerprints. The exposures appear after the next match run.
+6. **After the next morning's runs** (the last starts at 06:30 UTC), `setup/Test-Install.ps1`. A feed that failed before the upgrade, such as `M365RN`, shows FAIL until it has run again.
+
+Install test Run 6 upgraded a 0.5.0 environment this way, then imported the final build over it: `Test-Install` passed every check, and the developer environment exposures matched a separate count from the inventory.
+
 ## 0.5.0 (7 December 2026)
 
 Built from commit `24aee67`. ChangeRadarCore: 20 tables, 20 flows, 4 security roles.

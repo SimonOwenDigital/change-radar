@@ -169,7 +169,7 @@
             "Config_user_agent": [
               "Succeeded"
             ],
-            "Init_failed": [
+            "Init_secdates": [
               "Succeeded"
             ]
           },
@@ -229,9 +229,177 @@
                 ]
               },
               "actions": {
-                "Get_page": {
+                "Look_1": {
                   "type": "Http",
                   "runAfter": {},
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "@items('Each_feed')?['crdr_url']",
+                    "headers": {
+                      "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')",
+                      "Accept": "text/html,application/xhtml+xml",
+                      "Accept-Language": "en-GB,en;q=0.9"
+                    }
+                  }
+                },
+                "Address_1": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Look_1": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "inputs": {
+                    "address": "@if(and(and(not(equals(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_1')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(items('Each_feed')?['crdr_url']))), '/'))), if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], '')), items('Each_feed')?['crdr_url'])",
+                    "refused": "@if(and(and(not(equals(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_1')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_1')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(items('Each_feed')?['crdr_url'])), coalesce(outputs('Look_1')?['headers']?['Location'], '')), coalesce(outputs('Look_1')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(items('Each_feed')?['crdr_url']))), '/')))), coalesce(outputs('Look_1')?['headers']?['Location'], ''), '')"
+                  }
+                },
+                "If_moved": {
+                  "type": "If",
+                  "runAfter": {
+                    "Address_1": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@equals(outputs('Address_1')?['address'], items('Each_feed')?['crdr_url'])",
+                      false
+                    ]
+                  },
+                  "actions": {
+                    "Look_2": {
+                      "type": "Http",
+                      "runAfter": {},
+                      "inputs": {
+                        "method": "GET",
+                        "uri": "@outputs('Address_1')?['address']",
+                        "headers": {
+                          "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')",
+                          "Accept": "text/html,application/xhtml+xml",
+                          "Accept-Language": "en-GB,en;q=0.9"
+                        }
+                      }
+                    },
+                    "Address_2": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Look_2": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": {
+                        "address": "@if(and(and(not(equals(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_2')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_1')?['address']))), '/'))), if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], '')), outputs('Address_1')?['address'])",
+                        "refused": "@if(and(and(not(equals(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_2')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_2')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_1')?['address'])), coalesce(outputs('Look_2')?['headers']?['Location'], '')), coalesce(outputs('Look_2')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_1')?['address']))), '/')))), coalesce(outputs('Look_2')?['headers']?['Location'], ''), '')"
+                      }
+                    },
+                    "If_moved_twice": {
+                      "type": "If",
+                      "runAfter": {
+                        "Address_2": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "equals": [
+                          "@equals(outputs('Address_2')?['address'], outputs('Address_1')?['address'])",
+                          false
+                        ]
+                      },
+                      "actions": {
+                        "Look_3": {
+                          "type": "Http",
+                          "runAfter": {},
+                          "inputs": {
+                            "method": "GET",
+                            "uri": "@outputs('Address_2')?['address']",
+                            "headers": {
+                              "User-Agent": "@coalesce(first(body('Config_user_agent'))?['crdr_value'], 'change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)')",
+                              "Accept": "text/html,application/xhtml+xml",
+                              "Accept-Language": "en-GB,en;q=0.9"
+                            }
+                          }
+                        },
+                        "Address_3": {
+                          "type": "Compose",
+                          "runAfter": {
+                            "Look_3": [
+                              "Succeeded",
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "inputs": {
+                            "address": "@if(and(and(not(equals(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_3')?['statusCode'], 0))), startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_2')?['address']))), '/'))), if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], '')), outputs('Address_2')?['address'])",
+                            "refused": "@if(and(and(not(equals(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')), contains(createArray(301, 302, 303, 307, 308), coalesce(outputs('Look_3')?['statusCode'], 0))), not(startsWith(toLower(if(and(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '/'), not(startsWith(coalesce(outputs('Look_3')?['headers']?['Location'], ''), '//'))), concat(concat('https://', uriHost(outputs('Address_2')?['address'])), coalesce(outputs('Look_3')?['headers']?['Location'], '')), coalesce(outputs('Look_3')?['headers']?['Location'], ''))), concat(toLower(concat('https://', uriHost(outputs('Address_2')?['address']))), '/')))), coalesce(outputs('Look_3')?['headers']?['Location'], ''), '')"
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Address": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "If_moved": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['address']"
+                },
+                "Address_note": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Address": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@if(not(equals(coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['refused'], '')), concat('address redirects to ', coalesce(actions('Address_3')?['outputs'], actions('Address_2')?['outputs'], outputs('Address_1'))?['refused'], ': not followed (not an https address on the same site)'), if(equals(outputs('Address'), items('Each_feed')?['crdr_url']), '', concat('address redirects to ', outputs('Address'))))"
+                },
+                "Note_address": {
+                  "type": "If",
+                  "runAfter": {
+                    "Address_note": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@equals(outputs('Address_note'), '')",
+                      false
+                    ]
+                  },
+                  "actions": {
+                    "Add_gap_address": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "gaps",
+                        "value": "@outputs('Address_note')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Get_page": {
+                  "type": "Http",
+                  "runAfter": {
+                    "Note_address": [
+                      "Succeeded"
+                    ]
+                  },
                   "inputs": {
                     "method": "GET",
                     "uri": "@items('Each_feed')?['crdr_url']",
@@ -403,7 +571,7 @@
                       "Succeeded"
                     ]
                   },
-                  "inputs": "@skip(split(replace(replace(replace(outputs('No_svg'), '<h2', '␞2'), '<h3', '␞3'), '<h4', '␞4'), '␞'), 1)"
+                  "inputs": "@if(equals(coalesce(outputs('Profile')?['unit'], 'all'), 'h2'), skip(split(replace(outputs('No_svg'), '<h2', '␞2'), '␞'), 1), skip(split(replace(replace(replace(outputs('No_svg'), '<h2', '␞2'), '<h3', '␞3'), '<h4', '␞4'), '␞'), 1))"
                 },
                 "Parsed": {
                   "type": "Select",
@@ -508,10 +676,100 @@
                     }
                   }
                 },
+                "Reset_dates": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "Keyed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "secdates",
+                    "value": []
+                  }
+                },
+                "Date_each": {
+                  "type": "Foreach",
+                  "foreach": "@if(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body'), body('Keyed'), json('[]'))",
+                  "runAfter": {
+                    "Reset_dates": [
+                      "Succeeded"
+                    ]
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "actions": {
+                    "Words": {
+                      "type": "Query",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@split(replace(replace(replace(replace(replace(replace(items('Date_each')?['body'], '<', ' <'), '>', '> '), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), decodeUriComponent('%09'), ' '), '&nbsp;', ' '), ' ')",
+                        "where": "@not(equals(item(), ''))"
+                      }
+                    },
+                    "Hits": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Words": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@range(0, max(0, sub(length(body('Words')), 1)))",
+                        "select": "@if(equals(coalesce(json('{\"january\":1,\"february\":2,\"march\":3,\"april\":4,\"may\":5,\"june\":6,\"july\":7,\"august\":8,\"september\":9,\"october\":10,\"november\":11,\"december\":12}')?[toLower(body('Words')[item()])], 0), 0), 0, if(and(greaterOrEquals(length(body('Words')[add(item(), 1)]), 2), lessOrEquals(length(body('Words')[add(item(), 1)]), 3), endsWith(body('Words')[add(item(), 1)], ','), and(greater(length(substring(body('Words')[add(item(), 1)], 0, sub(length(body('Words')[add(item(), 1)]), 1))), 0), equals(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(substring(body('Words')[add(item(), 1)], 0, sub(length(body('Words')[add(item(), 1)]), 1)), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), '')), and(greaterOrEquals(length(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], '')), 4), and(greater(length(substring(concat(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], ''), 'xxxx'), 0, 4)), 0), equals(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(substring(concat(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], ''), 'xxxx'), 0, 4), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), '')), or(startsWith(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], ''), '19'), startsWith(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], ''), '20')))), if(and(greaterOrEquals(int(substring(body('Words')[add(item(), 1)], 0, sub(length(body('Words')[add(item(), 1)]), 1))), 1), lessOrEquals(int(substring(body('Words')[add(item(), 1)], 0, sub(length(body('Words')[add(item(), 1)]), 1))), 31)), add(mul(int(substring(if(less(add(item(), 2), length(body('Words'))), body('Words')[add(item(), 2)], ''), 0, 4)), 10000), add(mul(json('{\"january\":1,\"february\":2,\"march\":3,\"april\":4,\"may\":5,\"june\":6,\"july\":7,\"august\":8,\"september\":9,\"october\":10,\"november\":11,\"december\":12}')?[toLower(body('Words')[item()])], 100), int(substring(body('Words')[add(item(), 1)], 0, sub(length(body('Words')[add(item(), 1)]), 1))))), 0), if(and(greaterOrEquals(length(body('Words')[add(item(), 1)]), 4), and(greater(length(substring(concat(body('Words')[add(item(), 1)], 'xxxx'), 0, 4)), 0), equals(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(substring(concat(body('Words')[add(item(), 1)], 'xxxx'), 0, 4), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), '')), or(startsWith(body('Words')[add(item(), 1)], '19'), startsWith(body('Words')[add(item(), 1)], '20'))), add(mul(int(substring(body('Words')[add(item(), 1)], 0, 4)), 10000), add(mul(json('{\"january\":1,\"february\":2,\"march\":3,\"april\":4,\"may\":5,\"june\":6,\"july\":7,\"august\":8,\"september\":9,\"october\":10,\"november\":11,\"december\":12}')?[toLower(body('Words')[item()])], 100), 1)), 0)))"
+                      }
+                    },
+                    "Add_date": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {
+                        "Hits": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "secdates",
+                        "value": "@max(union(createArray(0), body('Hits')))"
+                      }
+                    }
+                  }
+                },
+                "Dated": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Date_each": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@range(0, length(body('Keyed')))",
+                    "select": {
+                      "title": "@body('Keyed')[item()]?['title']",
+                      "id": "@body('Keyed')[item()]?['id']",
+                      "body": "@body('Keyed')[item()]?['body']",
+                      "idcut": "@body('Keyed')[item()]?['idcut']",
+                      "d": "@if(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body'), variables('secdates')[item()], 0)"
+                    }
+                  }
+                },
+                "In_window": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Dated": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Dated')",
+                    "where": "@or(not(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body')), and(greater(item()?['d'], 0), or(equals(int(coalesce(outputs('Profile')?['keepWithinDays'], 0)), 0), greaterOrEquals(item()?['d'], int(formatDateTime(addDays(startOfDay(utcNow()), mul(-1, int(coalesce(outputs('Profile')?['keepWithinDays'], 0)))), 'yyyyMMdd'))))))"
+                  }
+                },
                 "Keydate": {
                   "type": "Compose",
                   "runAfter": {
-                    "Keyed": [
+                    "In_window": [
                       "Succeeded"
                     ]
                   },
@@ -525,20 +783,20 @@
                     ]
                   },
                   "inputs": {
-                    "from": "@body('Keyed')",
+                    "from": "@body('In_window')",
                     "select": {
                       "externalid": "@if(endsWith(item()?['idcut'], '-'), substring(item()?['idcut'], 0, sub(length(item()?['idcut']), 1)), item()?['idcut'])",
                       "key": "@concat(if(endsWith(item()?['idcut'], '-'), substring(item()?['idcut'], 0, sub(length(item()?['idcut']), 1)), item()?['idcut']), '␞', if(greater(length(coalesce(item()?['body'], '')), 20000), substring(item()?['body'], 0, 20000), coalesce(item()?['body'], '')))",
                       "title": "@if(greater(length(coalesce(if(empty(coalesce(outputs('Profile')?['titlePrefix'], '')), item()?['title'], concat(outputs('Profile')?['titlePrefix'], ': ', item()?['title'])), '')), 400), substring(if(empty(coalesce(outputs('Profile')?['titlePrefix'], '')), item()?['title'], concat(outputs('Profile')?['titlePrefix'], ': ', item()?['title'])), 0, 400), coalesce(if(empty(coalesce(outputs('Profile')?['titlePrefix'], '')), item()?['title'], concat(outputs('Profile')?['titlePrefix'], ': ', item()?['title'])), ''))",
                       "summary": "@if(greater(length(coalesce(item()?['body'], '')), 20000), substring(item()?['body'], 0, 20000), coalesce(item()?['body'], ''))",
                       "products": "@if(greater(length(coalesce(items('Each_feed')?['crdr_products'], '')), 400), substring(items('Each_feed')?['crdr_products'], 0, 400), coalesce(items('Each_feed')?['crdr_products'], ''))",
-                      "horizon": 169890002,
-                      "keydate": "@outputs('Keydate')",
+                      "horizon": "@if(not(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body')), 169890002, if(less(item()?['d'], int(formatDateTime(utcNow(), 'yyyyMMdd'))), 169890002, if(lessOrEquals(div(sub(ticks(concat(substring(string(item()?['d']), 0, 4), '-', substring(string(item()?['d']), 4, 2), '-', substring(string(item()?['d']), 6, 2), 'T00:00:00Z')), ticks(startOfDay(utcNow()))), 864000000000), int(coalesce(first(body('Config_now_days'))?['crdr_value'], '14'))), 169890000, if(lessOrEquals(div(sub(ticks(concat(substring(string(item()?['d']), 0, 4), '-', substring(string(item()?['d']), 4, 2), '-', substring(string(item()?['d']), 6, 2), 'T00:00:00Z')), ticks(startOfDay(utcNow()))), 864000000000), int(coalesce(first(body('Config_imminent_days'))?['crdr_value'], '90'))), 169890001, 169890002))))",
+                      "keydate": "@if(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body'), concat(substring(string(item()?['d']), 0, 4), '-', substring(string(item()?['d']), 4, 2), '-', substring(string(item()?['d']), 6, 2)), outputs('Keydate'))",
                       "datelabel": "@if(greater(length(coalesce(coalesce(outputs('Profile')?['label'], 'Web page'), '')), 100), substring(coalesce(outputs('Profile')?['label'], 'Web page'), 0, 100), coalesce(coalesce(outputs('Profile')?['label'], 'Web page'), ''))",
-                      "actionrequired": false,
+                      "actionrequired": "@equals(coalesce(outputs('Profile')?['actionRequired'], false), true)",
                       "url": "@if(empty(item()?['id']), items('Each_feed')?['crdr_url'], concat(items('Each_feed')?['crdr_url'], '#', item()?['id']))",
                       "lastchanged": "@outputs('Keydate')",
-                      "snapshot": "@concat('{\"externalid\":\"', if(endsWith(item()?['idcut'], '-'), substring(item()?['idcut'], 0, sub(length(item()?['idcut']), 1)), item()?['idcut']), '\",\"keydate\":\"', outputs('Keydate'), '\"}')"
+                      "snapshot": "@concat('{\"externalid\":\"', if(endsWith(item()?['idcut'], '-'), substring(item()?['idcut'], 0, sub(length(item()?['idcut']), 1)), item()?['idcut']), '\",\"keydate\":\"', if(equals(coalesce(outputs('Profile')?['keydateFrom'], ''), 'body'), concat(substring(string(item()?['d']), 0, 4), '-', substring(string(item()?['d']), 4, 2), '-', substring(string(item()?['d']), 6, 2)), outputs('Keydate')), '\"}')"
                     }
                   }
                 },
@@ -876,7 +1134,7 @@
                   "runAfter": {},
                   "inputs": {
                     "name": "failed",
-                    "value": "@items('Each_feed')?['crdr_key']"
+                    "value": "@concat(items('Each_feed')?['crdr_key'], if(empty(coalesce(actions('Address_note')?['outputs'], '')), '', concat(' (', actions('Address_note')?['outputs'], ')')))"
                   }
                 }
               },
@@ -917,6 +1175,23 @@
           },
           "else": {
             "actions": {}
+          }
+        },
+        "Init_secdates": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_failed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "secdates",
+                "type": "array",
+                "value": []
+              }
+            ]
           }
         }
       },

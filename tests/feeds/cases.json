@@ -168,7 +168,7 @@
             "actionrequired": false,
             "datelabel": "Released · Microsoft 365 Copilot Studio",
             "products": "Microsoft Copilot Studio",
-            "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes#november-17-2026"
+            "url": "https://learn.microsoft.com/en-us/copilot/improve/release-notes#november-17-2026"
           },
           "M365RN-20261117-connect-tableau-data-to-copilot": {
             "products": "Microsoft 365 Copilot",
@@ -730,6 +730,78 @@
           "US-FR-2026-22615": { "keydate": "2026-11-05" }
         }
       }
+    },
+    {
+      "id": "feed-44", "note": "Learn deprecations page (ADR 0035): unit h2 (a section keeps its h3 parts), dated by the latest date in the section (keydateFrom body), action required, horizon as a lifecycle row (a past date is future). keepWithinDays 90 before 2026-11-22 leaves 14 of the page's 104 deprecations; count from an independent regex reader, not the engine. Undated sections and old ones are left out.",
+      "feed": "PP-CHANGES", "sample": "samples/pp-changes.html",
+      "expect": { "count": 14, "gaps": [],
+        "signals": {
+          "PP-CHANGES-deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan": {
+            "title": "Deprecation of unmanaged developer environments and the Power Apps Developer Plan",
+            "keydate": "2027-01-15", "horizon": "imminent", "actionrequired": true, "datelabel": "Deprecation", "products": "Power Platform",
+            "url": "https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan",
+            "lastchanged": "2026-11-23T19:03:00Z"
+          },
+          "PP-CHANGES-deprecation-of-microsoft-dataverse-for-teams-environments": { "keydate": "2027-10-30", "horizon": "future", "actionrequired": true },
+          "PP-CHANGES-deprecation-of-data-export-preview": { "keydate": "2026-12-01", "horizon": "now" },
+          "PP-CHANGES-deprecation-of-cross-environment-comment-import-and-export": { "keydate": "2026-12-31", "horizon": "imminent" },
+          "PP-CHANGES-deprecation-of-help-chatbot-in-power-automate-maker-portal": { "keydate": "2026-09-09", "horizon": "future" },
+          "PP-CHANGES-deprecation-of-the-power-automate-mobile-app": { "keydate": "2026-08-31" }
+        },
+        "absent": [
+          "PP-CHANGES-in-this-article",
+          "PP-CHANGES-timeline",
+          "PP-CHANGES-deprecation-of-power-automate-export-from-microsoft-visio",
+          "PP-CHANGES-deprecation-of-test-engine",
+          "PP-CHANGES-canvas-apps"
+        ]
+      }
+    },
+    {
+      "id": "feed-45", "note": "Deprecations page, keepWithinDays 300 (option): a month and year alone ('Effective April 2026') dates a section on the 1st; 'Starting January 2026' is before the window and stays out. Count 19 from the independent reader.",
+      "feed": "PP-CHANGES", "sample": "samples/pp-changes.html", "options": { "keepWithinDays": 300 },
+      "expect": { "count": 19, "gaps": [],
+        "signals": {
+          "PP-CHANGES-deprecation-of-test-engine": { "keydate": "2026-04-01", "horizon": "future" },
+          "PP-CHANGES-deprecation-of-editable-grid-and-power-apps-read-only-grid-controls": { "keydate": "2026-03-01" },
+          "PP-CHANGES-deprecation-of-power-automate-export-from-microsoft-visio": { "keydate": "2026-07-14" }
+        },
+        "absent": [ "PP-CHANGES-deprecation-of-copilot-chat-in-model-driven-apps", "PP-CHANGES-deprecation-of-legacy-advanced-find" ]
+      }
+    },
+    {
+      "id": "feed-46", "note": "Deprecations page unchanged (same git_commit_id): nothing is read.",
+      "feed": "PP-CHANGES", "sample": "samples/pp-changes.html", "options": { "lastMarker": "a406dde7ba618462c80f850cef4a56046861dd37" },
+      "expect": { "count": 0, "gaps": [], "status": "unchanged" }
+    },
+    {
+      "id": "feed-47",
+      "note": "A release notes address that leads to a page with no dated sections (ADR 0038: a redirect to the wrong page) is a gap, not an empty success",
+      "feed": "M365RN",
+      "sample": "samples/no-dated-sections.html",
+      "expect": {
+        "count": 0,
+        "gaps": [
+          "page shape changed: no dated sections"
+        ],
+        "marker": ""
+      }
+    },
+    {
+      "id": "feed-48",
+      "note": "The same wrong page on a later run: the old marker is kept, so the gap repeats until the address is fixed",
+      "feed": "M365RN",
+      "sample": "samples/no-dated-sections.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001" },
+      "expect": { "count": 0, "gaps": ["page shape changed: no dated sections"], "marker": "0000000000000000000000000000000000000001" }
+    },
+    {
+      "id": "feed-49",
+      "note": "A model table feed on a page without its tables: the old marker is kept, so the gap repeats",
+      "feed": "ML-PR",
+      "sample": "samples/no-dated-sections.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001" },
+      "expect": { "count": 0, "gaps": ["page shape changed: no table with headers 'Retiring models', 'Replacement model'","page shape changed: no table with headers 'Model', 'Retirement date', 'Replacement'"], "marker": "0000000000000000000000000000000000000001" }
     }
   ]
 }

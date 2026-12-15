@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The service owner, testers and the platform admin who accept an install or upgrade
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Acceptance pack
 
 > **For:** the service owner, testers and the platform admin who accept an install or upgrade. **Kind:** checklist.
-> **Status:** for release 0.4.1. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production.
+> **Status:** for release 0.5.1. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance)
 
@@ -26,7 +26,7 @@ Allow one night for the first collection, then about two hours. For an upgrade, 
 | Area | Accepted when | Pass or fail |
 |---|---|---|
 | Install | `Test-Install.ps1` reports no FAIL, and every WARN is understood and recorded | ☐ |
-| Collection | Every collector that is switched on has a successful run in the last day | ☐ |
+| Collection | Every collector that is switched on has a successful run in the last day. The check script fails one whose last run failed, and warns about a Learn feed that followed a redirect or whose page changed shape (Troubleshooting, section 3) | ☐ |
 | Access | A user with the User role can do their job and nothing more; someone without a role sees nothing | ☐ |
 | Radar page | It loads, shows your estate, and its numbers agree with the app's views | ☐ |
 | Alerts | A card arrives at the right destination, and nothing arrives when a handler is off | ☐ |
@@ -52,10 +52,10 @@ It only reads. Record the totals and keep the output. In the fresh install test,
 | Variables | All three have a value | ☐ |
 | Settings | All present; alert destination set if a handler is on; `app_url` set; caps set | ☐ |
 | Seed data | Vocabulary, rules and subscriptions loaded; feeds loaded, and the ones you chose on | ☐ |
-| Collection | Each collector ran, with the access tier you expect | ☐ |
+| Collection | Each collector's last run succeeded, with the access tier you expect | ☐ |
 | Signals | Signals and accepted fingerprints exist | ☐ |
 | Reader | Role complete, no unmanaged layer, application user enabled and holding only that role | ☐ |
-| Roles | User and Admin roles present | ☐ |
+| Roles | User, Admin and Viewer roles present | ☐ |
 | Alerts | No failures since the alert settings were last changed | ☐ |
 | Status | Demo data off in production; catch-up as expected | ☐ |
 | `./setup/Test-ReaderIdentity.ps1` | Passes: the reader reads and can't write | ☐ |

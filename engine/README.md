@@ -11,6 +11,7 @@ A PowerShell 7 reference implementation of spec §5: deterministic matching of s
 | `Invoke-Matching.ps1` | Matches signals against an estate file; writes `exposures.json` and a Markdown summary |
 | `ChangeRadar.Watch.psm1`, `Invoke-WatchTests.ps1` | The watch list (ADR 0015): which signals a topic matches, the watch events a signal version raises, and the words a watch.updated card uses. Cases: `tests/watch/watch.json` |
 | `ChangeRadar.Solutions.psm1`, `Invoke-SolutionTests.ps1` | See the estate by solution (ADR 0020): an asset's object id, which solutions count, membership, grouping and the per-solution summary. Cases: `tests/solutions/solutions.json` |
+| `Invoke-FlowTests.ps1` | Checks the generated flow designs themselves: start times of the nightly chain, inventory types left out, environment capabilities given to prompts. No module. Cases: `tests/flows/flows.json` |
 | `ChangeRadar.Config.psm1`, `Invoke-ConfigTests.ps1` | Configuration switches shared by flows and the Radar page: `demo_data` (ADR 0022); `Get-AssessmentStep`, the `assessment_max_per_run` prompt/defer/rescore rule; `Get-EffectiveCap`, the first-weeks catch-up. Cases: `tests/config/config.json` |
 | `ChangeRadar.Credits.psm1`, `Invoke-CreditTests.ps1` | `Get-CreditForecast`: the credit estimate in `docs/requirements.md` 3.1, used by `setup/Get-CreditEstimate.ps1`. Cases: `tests/credits/credits.json` (the doc's worked examples) |
 
@@ -36,7 +37,7 @@ A PowerShell 7 reference implementation of spec §5: deterministic matching of s
 ```powershell
 pwsh -File engine/Invoke-MatchingTests.ps1 -ReportPath tests/results.md
 pwsh -File engine/Invoke-Matching.ps1 -EstatePath samples/synthetic/mid-size-enterprise/estate.json `
-     -SignalPaths "tests/cases/[mr]*.json" -OutDir samples/synthetic/mid-size-enterprise/exposures
+     -SignalPaths "tests/cases/[mrp]*.json" -OutDir samples/synthetic/mid-size-enterprise/exposures
 ```
 
 `-SeedDir` on the test runner points at an alternative seed folder, which is how rule changes can be tried (and how the suite was mutation-checked overnight).

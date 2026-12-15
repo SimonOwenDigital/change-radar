@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Security reviewers, the Centre of Excellence, data protection and IT risk
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Security and data handling
 
 > **For:** security reviewers, the Centre of Excellence, data protection and IT risk. **Kind:** reference.
-> **Status:** as built in release 0.4.1, and proved by install tests in a separate environment (a fresh install and two upgrades, 24 and 30 November 2026). It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
+> **Status:** as built in release 0.5.1, and proved by install tests in a separate environment (fresh installs, and an upgrade for each release since; `install-test-log.md`). It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data)
 
@@ -40,7 +40,7 @@ breaks: none
 |---|---|---|---|---|
 | **Reader app** (Entra app registration, certificate credential) | `ServiceHealth.Read.All` and `ServiceMessage.Read.All`, application permissions with admin consent | Microsoft Graph | Service health and Message Center | Remove the consent or delete the app registration |
 | | **Change Radar Reader** role: organisation-level read only (section 3) | Each detail environment (`detail_environments`) | Solution, prompt and caller detail | Remove the application user from the environment |
-| **Connection owner** (a named admin or service account) | Query Power Platform resources, delegated; the account is a **Global Reader** (or a Power Platform administrator) | Power Platform inventory, tenant-wide | The estate inventory. The inventory API accepts only a signed-in user, not a service principal | Delete the connection |
+| **Connection owner** (a named admin or service account) | Query Power Platform resources, delegated; the account is a **Global Reader** (or a Power Platform administrator) | Power Platform inventory, tenant-wide | The estate inventory, and the type and managed state of each detail environment. The inventory API accepts only a signed-in user, not a service principal | Delete the connection |
 | | Write Change Radar's own tables (System Administrator in the Change Radar environment today) | The Change Radar environment | The flows record signals, exposures, ratings and events | Delete the connection; the flows stop |
 | | Post cards to Teams; send email (Office 365 Outlook) | The destinations in `alert_destinations` | Alerts, only from handlers that are switched on | Switch the handler off (`Set-Handlers.ps1 -Off`), or delete the connection |
 | **People** | **Change Radar User**: read every table; set an exposure's status, an override, a signal's Watched flag and a fingerprint's review status. **Change Radar Admin**: configure settings, rules, vocabulary, feeds and subscriptions. **Change Radar Viewer** (from 0.5.0, ADR 0033): read every table and change nothing, for people who follow the outcome views without triaging | Change Radar's tables | Using and running it | Remove the role |

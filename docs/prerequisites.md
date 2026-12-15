@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Whoever plans an install, and the people who must approve it or take part
 owner: Simon Owen
-release: Change Radar 0.5.0
+release: Change Radar 0.5.1
 intro: keep
 breaks: none
 ---
@@ -70,7 +70,7 @@ Capacity is allocated per environment in the Power Platform admin centre (Licens
 | **PowerShell 7** | 7.7.0 | Every setup script needs version 7 or later |
 | **Az.Accounts** PowerShell module | 5.5.3 | For signing in (`Connect-AzAccount`); the scripts use it to call Dataverse and Azure |
 | **Power Platform CLI** (`pac`) | 2.15.1 | For creating the environment and importing the solutions |
-| **The release files** | Release 0.3.0 | The three managed solution zips and their SHA-256 checksums (Release Notes), and the repository's `setup/` and `seed/` folders |
+| **The release files** | The latest release | The three managed solution zips and their SHA-256 checksums (Release Notes), and the repository's `setup/` and `seed/` folders |
 
 Installers never need Python, Node or Visual Studio. Those are only for people who change Change Radar itself.
 
@@ -84,6 +84,6 @@ These don't block the install, but answering them beforehand saves a second visi
 | Where alerts go | A Teams chat, a Teams channel, an email address, or several (`alert_destinations`) | None: alerts are off until you choose |
 | Which alerts to turn on | Teams cards, the Monday digest, and the same by email | All off |
 | Which environments to read in detail | Environments whose solutions, prompts and callers Change Radar reads (`detail_environments`); each needs the reader added | None: the tenant-wide inventory only |
-| Which extra sources to collect | 22 extra feeds (release notes, blogs, model retirement tables, licensing guides) | All off: Message Center, the roadmap and service health only |
+| Which extra sources to collect | 23 extra feeds (release notes, blogs, model retirement tables, the Power Platform deprecations page, licensing pages and guides), and 9 regulatory feeds (EU, UK, US) | All off: Message Center, the roadmap and service health only |
 | How much to rate | Only signals that are near or touch your estate (`window`), or every signal (`all`) | `window`, which costs less |
 | Demo data | On for evaluation and training environments; never in production | Not loaded |

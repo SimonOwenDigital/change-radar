@@ -1,0 +1,205 @@
+{
+  "note": "Checks on the generated flow designs (solutions/design/flows), run by engine/Invoke-FlowTests.ps1. Written before the 0.5.1 fixes found by install test Run 6.",
+  "schedules": {
+    "note": "The nightly chain reads what the flow before it wrote, so each start time is exact. A schedule with an hour and no minute starts at any minute of that hour: in Run 6 matching started at 06:28 and ended after rating had started at 06:30. Times are UTC.",
+    "cases": [
+      {
+        "id": "sch-01",
+        "flow": "CollectEstate",
+        "expected": "04:00"
+      },
+      {
+        "id": "sch-02",
+        "flow": "CollectDetail",
+        "expected": "04:30"
+      },
+      {
+        "id": "sch-03",
+        "flow": "FingerprintSignals",
+        "expected": "05:30"
+      },
+      {
+        "id": "sch-04",
+        "flow": "MatchExposures",
+        "expected": "06:00"
+      },
+      {
+        "id": "sch-05",
+        "flow": "AssessSignals",
+        "expected": "06:30"
+      }
+    ]
+  },
+  "inventoryTypes": {
+    "note": "Inventory types that describe the tenant, not something a maker built. The estate flow and queries/inventory.ps1 leave out the same ones. Environments are the exception: the flow joins them and the query keeps them as a separate list.",
+    "cases": [
+      {
+        "id": "inv-01",
+        "type": "microsoft.powerplatform/environmentgroups/rules",
+        "excluded": true,
+        "note": "returned by Microsoft's inventory since 11 December 2026"
+      },
+      {
+        "id": "inv-02",
+        "type": "microsoft.powerplatform/environmentgroups",
+        "excluded": true
+      },
+      {
+        "id": "inv-03",
+        "type": "microsoft.powerplatformconnector/connectors",
+        "excluded": true
+      },
+      {
+        "id": "inv-04",
+        "type": "microsoft.powerplatformusage/usagerecords",
+        "excluded": true
+      },
+      {
+        "id": "inv-05",
+        "type": "microsoft.powerapps/canvasapps",
+        "excluded": false,
+        "note": "near miss: a maker's asset"
+      },
+      {
+        "id": "inv-06",
+        "type": "microsoft.copilotstudio/agents",
+        "excluded": false,
+        "note": "near miss: a maker's asset"
+      }
+    ]
+  },
+  "promptCapabilities": {
+    "note": "Prompts aren't in the inventory, so the detail flow writes them. It must give them every capability in seed/asset-signatures.json environmentCapabilities, on the same condition as the estate flow gives it to apps, flows and agents (ADR 0036, 0037). Each condition is written out here, not built from the seed.",
+    "cases": [
+      {
+        "id": "pcap-01",
+        "flow": "CollectDetail",
+        "action": "Prompt_facets",
+        "capability": "unmanaged_developer_environment",
+        "condition": "and(not(empty(intersection(json('[\"Developer\"]'), createArray(coalesce(outputs('Env_info')?['envtypeRaw'], '-'))))), equals(outputs('Env_info')?['envmanaged'], 'false'))"
+      },
+      {
+        "id": "pcap-02",
+        "flow": "CollectEstate",
+        "action": "All_facets",
+        "capability": "unmanaged_developer_environment",
+        "condition": "and(not(empty(intersection(json('[\"Developer\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-'))))), equals(items('Upsert')?['envmanaged'], 'false'))"
+      },
+      {
+        "id": "pcap-03",
+        "flow": "CollectDetail",
+        "action": "Prompt_facets",
+        "capability": "teams_environment",
+        "condition": "not(empty(intersection(json('[\"Teams\",\"Dataverse for Teams\",\"Microsoft Teams\"]'), createArray(coalesce(outputs('Env_info')?['envtypeRaw'], '-')))))"
+      },
+      {
+        "id": "pcap-04",
+        "flow": "CollectEstate",
+        "action": "All_facets",
+        "capability": "teams_environment",
+        "condition": "not(empty(intersection(json('[\"Teams\",\"Dataverse for Teams\",\"Microsoft Teams\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-')))))"
+      }
+    ]
+  },
+  "exactValues": {
+    "note": "Values that decide what's read, matched or deleted. A wrong one would pass every other check here. 'at' is the path inside the action.",
+    "cases": [
+      {
+        "id": "val-01",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.0.Values.0",
+        "expected": "'microsoft.powerplatform/environments'",
+        "note": "asks for environments"
+      },
+      {
+        "id": "val-02",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.2.Values.0",
+        "expected": "@concat('''', toLower(outputs('Env_id')), '''')",
+        "note": "only this environment"
+      },
+      {
+        "id": "val-03",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.3.FieldList.2",
+        "expected": "environmentManaged = tostring(properties.isManaged)"
+      },
+      {
+        "id": "val-04",
+        "flow": "CollectDetail",
+        "action": "Env_info",
+        "at": "inputs.envtypeRaw",
+        "expected": "@first(coalesce(body('Env_inventory')?['data'], json('[]')))?['environmentType']"
+      },
+      {
+        "id": "val-05",
+        "flow": "CollectDetail",
+        "action": "Env_info",
+        "at": "inputs.envmanaged",
+        "expected": "@toLower(coalesce(string(first(coalesce(body('Env_inventory')?['data'], json('[]')))?['environmentManaged']), ''))",
+        "note": "not reported gives an empty value, which matches nothing"
+      },
+      {
+        "id": "val-06",
+        "flow": "CollectEstate",
+        "action": "List_assets",
+        "at": "inputs.parameters.$filter",
+        "expected": "crdr_source ne 169890002",
+        "note": "synthetic rows are never read, so never removed"
+      },
+      {
+        "id": "val-07",
+        "flow": "CollectEstate",
+        "action": "Never_assets",
+        "at": "inputs.from",
+        "expected": "@body('List_assets')?['value']"
+      },
+      {
+        "id": "val-08",
+        "flow": "CollectEstate",
+        "action": "Never_assets",
+        "at": "inputs.where",
+        "expected": "@contains(json('[\"microsoft.powerplatformconnector/connectors\",\"microsoft.powerplatformusage/usagerecords\",\"microsoft.powerplatform/environments\",\"microsoft.powerplatform/environmentgroups\",\"microsoft.powerplatform/environmentgroups/rules\"]'), toLower(coalesce(item()?['crdr_resourcetype'], '-')))",
+        "note": "only types that are never assets; inverted, it would remove every real one"
+      },
+      {
+        "id": "val-09",
+        "flow": "CollectEstate",
+        "action": "Remove_never_assets",
+        "at": "foreach",
+        "expected": "@body('Never_assets')"
+      },
+      {
+        "id": "val-10",
+        "flow": "CollectEstate",
+        "action": "Remove_never_asset",
+        "at": "inputs.parameters.recordId",
+        "expected": "@items('Remove_never_assets')?['crdr_assetid']"
+      },
+      {
+        "id": "val-11",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.3.FieldList.1",
+        "expected": "environmentType = tostring(properties.environmentType)"
+      },
+      {
+        "id": "val-12",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.2.Operator",
+        "expected": "=="
+      },
+      {
+        "id": "val-13",
+        "flow": "CollectDetail",
+        "action": "Env_inventory",
+        "at": "inputs.parameters.body/Clauses.1.Expression",
+        "expected": "tolower(name)"
+      }
+    ]
+  }
+}

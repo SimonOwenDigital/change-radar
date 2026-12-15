@@ -2,11 +2,13 @@
 <#
 .SYNOPSIS
     Runs the feed adapter cases (tests/feeds/cases.json) against engine/ChangeRadar.Feeds.psm1, using the feed rows in
-    seed/feeds.csv and their profiles in seed/feed-profiles/. Exit code 1 on any failure.
+    seed/feeds.csv and their profiles in seed/feed-profiles/, and the address cases (tests/feeds/redirects.json, ADR 0038).
+    Exit code 1 on any failure.
 #>
 [CmdletBinding()]
 param(
     [string]$CasesPath = (Join-Path $PSScriptRoot '..' 'tests' 'feeds' 'cases.json'),
+    [string]$RedirectCasesPath = (Join-Path $PSScriptRoot '..' 'tests' 'feeds' 'redirects.json'),
     [string]$SeedDir = (Join-Path $PSScriptRoot '..' 'seed')
 )
 Set-StrictMode -Version Latest
@@ -34,6 +36,7 @@ foreach ($c in $spec.cases) {
     $x = $c.expect
     if ($r.signals.Count -ne $x.count) { $problems.Add("count $($r.signals.Count), expected $($x.count)") }
     if ((@($r.gaps) -join ' | ') -cne (@($x.gaps) -join ' | ')) { $problems.Add("gaps: $(@($r.gaps) -join ' | ')") }
+    if ($x.PSObject.Properties['marker'] -and "$($r.marker)" -cne $x.marker) { $problems.Add("marker '$($r.marker)'") }
     if ($x.PSObject.Properties['status'] -and $r.status -ne $x.status) { $problems.Add("status $($r.status)") }
     if ($x.PSObject.Properties['signals']) {
         foreach ($s in $x.signals.PSObject.Properties) {
@@ -51,6 +54,12 @@ foreach ($c in $spec.cases) {
         if ($x.PSObject.Properties['urlContains']) { foreach ($part in $x.urlContains) { if (-not $u.Contains($part)) { $problems.Add("url lacks '$part'") } } }
     }
     if ($x.PSObject.Properties['absent']) { foreach ($a in $x.absent) { if (@($r.signals | Where-Object externalid -ceq $a).Count) { $problems.Add("unexpected $a") } } }
+    $rows.Add([pscustomobject]@{ Case = $c.id; Result = $(if ($problems.Count) { 'FAIL' } else { 'PASS' }); Detail = ($problems -join '; '); Note = $c.note })
+}
+foreach ($c in (Get-Content -Raw $RedirectCasesPath -Encoding utf8 | ConvertFrom-Json -Depth 10).cases) {
+    $responses = $c.responses
+    $r = Resolve-FeedAddress -Url $c.url -Look { param($u) $p = @($responses.PSObject.Properties | Where-Object Name -ceq $u) | Select-Object -First 1; if ($p) { $p.Value } }
+    $problems = @(foreach ($f in 'address', 'note') { if ($r.$f -cne $c.expect.$f) { "$f '$($r.$f)'" } })
     $rows.Add([pscustomobject]@{ Case = $c.id; Result = $(if ($problems.Count) { 'FAIL' } else { 'PASS' }); Detail = ($problems -join '; '); Note = $c.note })
 }
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 220

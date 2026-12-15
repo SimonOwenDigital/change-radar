@@ -143,6 +143,7 @@ function Get-ReleaseNoteSignals {
     $areas = @(Get-Prop $FeedProfile 'areas'); $keywords = @(Get-Prop $FeedProfile 'titleKeywords')
     $areaProducts = Get-Prop $FeedProfile 'areaProducts'
     $clean = Clear-Html $Html
+    if ($clean -cnotmatch '<h2 id="[a-z]+-\d{1,2}-\d{4}"') { $out.gaps.Add('page shape changed: no dated sections') }   # ADR 0038: a redirect to the wrong page isn't an empty success
     $seen = @{}
     foreach ($chunk in ($clean -split '<h2 id="' | Select-Object -Skip 1)) {
         $sid = $chunk.Substring(0, $chunk.IndexOf('"'))
@@ -296,13 +297,35 @@ function Remove-Blocks([string]$html, [string]$tag) {
     foreach ($p in $parts[1..($parts.Count - 1)]) { $i = $p.IndexOf("</$tag>"); if ($i -ge 0) { [void]$sb.Append($p.Substring($i + "</$tag>".Length)) } }
     $sb.ToString()
 }
+function Test-Digits([string]$t) { $t.Length -gt 0 -and -not @($t.ToCharArray() | Where-Object { $_ -lt [char]'0' -or $_ -gt [char]'9' }).Count }
+function Test-YearWord([string]$w) { $w.Length -ge 4 -and (Test-Digits $w.Substring(0, 4)) -and ($w.StartsWith('19') -or $w.StartsWith('20')) }
+function Get-SectionDate([string]$Html) {
+    <# A section's latest date as yyyyMMdd (0 when it has none), for webpage_sections with keydateFrom "body" (the Learn
+       deprecations page). Words only, no regex, so the flow can mirror it: tags are set apart, the text is split at
+       spaces, and a date is a month name followed by "D," and a year ("November 15, 2026"), or by a year alone ("April
+       2026", read as the 1st). A year is a word whose first four characters are digits, starting 19 or 20. #>
+    $t = $Html.Replace('<', ' <').Replace('>', '> ').Replace("`r", ' ').Replace("`n", ' ').Replace("`t", ' ').Replace('&nbsp;', ' ')
+    $w = @($t.Split(' ') | Where-Object { $_ -ne '' })
+    $best = 0
+    for ($i = 0; $i -lt $w.Count - 1; $i++) {
+        $m = [array]::IndexOf($script:Months, $w[$i].ToLowerInvariant()) + 1
+        if ($m -lt 1) { continue }
+        $a = $w[$i + 1]; $b = if ($i + 2 -lt $w.Count) { $w[$i + 2] } else { '' }
+        $d = 0
+        if ($a.Length -ge 2 -and $a.Length -le 3 -and $a.EndsWith(',') -and (Test-Digits $a.Substring(0, $a.Length - 1)) -and (Test-YearWord $b)) {
+            $day = [int]$a.Substring(0, $a.Length - 1); if ($day -ge 1 -and $day -le 31) { $d = [int]$b.Substring(0, 4) * 10000 + $m * 100 + $day }
+        } elseif (Test-YearWord $a) { $d = [int]$a.Substring(0, 4) * 10000 + $m * 100 + 1 }
+        if ($d -gt $best) { $best = $d }
+    }
+    $best
+}
 function Get-WebSectionSignals {
     <# Web page sections (ADR 0018, ADR 0019, spike T11): one signal per heading section of a page, for the Book of News
        and for undated Learn pages. The page is cut to profile.contentStart..contentEnd, script/style/svg blocks are dropped,
        and it is split at <h2, <h3 and <h4. A section's summary is its raw HTML up to the next heading (the Readable summary
        flow makes the text), so a change to it is a change to the section. Plain string operations only, so the flow can
        mirror it exactly. #>
-    param([string]$Html, $Feed, $FeedProfile, [string]$LastMarker)
+    param([string]$Html, $Feed, $FeedProfile, [string]$LastMarker, [datetime]$Today = [datetime]::UtcNow.Date, $Config = @{}, $Options = @{})
     $markerKind = Get-Prop $FeedProfile 'marker' 'git_commit_id'
     $marker = if ($markerKind -eq 'dateModified') { $m = [regex]::Match($Html, '"dateModified":"([^"]+)"'); $m.Groups[1].Value } else { Get-Meta $Html 'git_commit_id' }
     $out = [ordered]@{ status = 'read'; marker = $marker; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new() }
@@ -313,7 +336,9 @@ function Get-WebSectionSignals {
     $content = $Html.Substring($i, $j - $i)
     foreach ($t in 'script', 'style', 'svg') { $content = Remove-Blocks $content $t }
     $sep = [string][char]0x241E
-    foreach ($l in 2, 3, 4) { $content = $content.Replace("<h$l", "$sep$l") }
+    # unit "h2" (the Learn deprecations page): a section runs to the next <h2, its <h3 and <h4 parts included.
+    $levels = if ((Get-Prop $FeedProfile 'unit' 'all') -eq 'h2') { @(2) } else { @(2, 3, 4) }
+    foreach ($l in $levels) { $content = $content.Replace("<h$l", "$sep$l") }
     $chunks = @($content.Split($sep) | Select-Object -Skip 1)
     # Each chunk: level digit, attributes up to '>', the heading's inner HTML up to '</hN>', then the body.
     $secs = foreach ($c in $chunks) {
@@ -336,6 +361,13 @@ function Get-WebSectionSignals {
     $label = Get-Prop $FeedProfile 'label' 'Web page'
     $keydate = Get-Prop $FeedProfile 'keydate' ''
     if (-not $keydate) { $u = Get-Meta $Html 'updated_at'; $keydate = if ($u) { ([datetime]::Parse($u, $script:Culture, 'AdjustToUniversal')).ToString('yyyy-MM-ddTHH:mm:ssZ') } else { '' } }
+    # keydateFrom "body" (the deprecations page): a section is dated by the latest date in it, with the horizon of a
+    # lifecycle table row (a past date is "future", as a retired row). Undated sections, and those whose latest date is
+    # more than keepWithinDays before today, are left out. actionRequired marks every signal from the feed.
+    $fromBody = (Get-Prop $FeedProfile 'keydateFrom' '') -eq 'body'
+    $keepDays = [int](Get-Prop $Options 'keepWithinDays' (Get-Prop $FeedProfile 'keepWithinDays' 0))
+    $floor = [int]$Today.AddDays(-$keepDays).ToString('yyyyMMdd')
+    $action = [bool](Get-Prop $FeedProfile 'actionRequired' $false)
     $t2 = ''; $t3 = ''; $seen = @{}
     for ($k = 0; $k -lt $secs.Count; $k++) {
         $s = $secs[$k]
@@ -350,12 +382,19 @@ function Get-WebSectionSignals {
             $hit = @($head | Where-Object { $lp.Contains($_) }).Count -or @($bodyWords | Where-Object { $lb.Contains($_) }).Count
             if (-not $hit) { continue }
         }
+        $sKey = $keydate; $sHorizon = 'future'
+        if ($fromBody) {
+            $d = Get-SectionDate $s.body
+            if ($d -eq 0 -or ($keepDays -gt 0 -and $d -lt $floor)) { continue }
+            $date = [datetime]::ParseExact("$d", 'yyyyMMdd', $script:Culture); $sKey = $date.ToString('yyyy-MM-dd')
+            $sHorizon = if ($date -lt $Today) { 'future' } else { Get-HorizonForDate $date $Today $Config }
+        }
         $ext = New-ExternalId $Feed.key (ConvertTo-FeedSlug $(if ($idFrom -eq 'path') { $path } else { $s.title }))
         if ($seen.ContainsKey($ext)) { continue }; $seen[$ext] = $true
         $title = if ($prefix) { "${prefix}: $($s.title)" } else { $s.title }
         $out.signals.Add([pscustomobject][ordered]@{
                 externalid = $ext; title = $title.Substring(0, [math]::Min(400, $title.Length)); summary = $s.body.Substring(0, [math]::Min(20000, $s.body.Length))
-                products = $Feed.products; horizon = 'future'; keydate = $keydate; datelabel = $label.Substring(0, [math]::Min(100, $label.Length)); actionrequired = $false
+                products = $Feed.products; horizon = $sHorizon; keydate = $sKey; datelabel = $label.Substring(0, [math]::Min(100, $label.Length)); actionrequired = $action
                 url = $(if ($s.id) { "$($Feed.url)#$($s.id)" } else { $Feed.url }); lastchanged = $keydate })
     }
     [pscustomobject]$out
@@ -438,18 +477,40 @@ function Get-PdfChangeLogSignals {
     [pscustomobject]$out
 }
 
+function Resolve-FeedAddress {
+    <# Where a feed's address leads (ADR 0038). $Look requests an address without following it: address -> status and location, or $null.
+       Follows up to 3 redirects, only to https on the same site. The flow's HTTP action doesn't follow redirects itself;
+       the collectors mirror this in expressions (New-CollectorFlows.ps1 Add-FeedAddress). #>
+    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][scriptblock]$Look)
+    $address = $Url; $refused = ''
+    foreach ($i in 1..3) {
+        $r = & $Look $address
+        $location = "$(Get-Prop $r 'location' '')"
+        if (-not $location -or @(301, 302, 303, 307, 308) -notcontains [int](Get-Prop $r 'status' 0)) { break }
+        $site = "https://$(([uri]$address).Host)"
+        $target = if ($location.StartsWith('/') -and -not $location.StartsWith('//')) { "$site$location" } else { $location }
+        if (-not $target.StartsWith("$site/", [StringComparison]::OrdinalIgnoreCase)) { $refused = $location; break }
+        $address = $target
+    }
+    $note = if ($refused) { "address redirects to ${refused}: not followed (not an https address on the same site)" } elseif ($address -cne $Url) { "address redirects to $address" } else { '' }
+    [pscustomobject]@{ address = $address; note = $note }
+}
+
 function Invoke-FeedAdapter {
     <# Dispatches on the feed's kind. $Feed: key, kind, url, products. $FeedProfile: the feed's profile JSON. #>
     param([Parameter(Mandatory)][string]$Content, [Parameter(Mandatory)]$Feed, [Parameter(Mandatory)]$FeedProfile, [datetime]$Today, $Config = @{}, [string]$LastMarker, $Options = @{}, [hashtable]$ModelMap)
-    switch ($Feed.kind) {
+    $result = switch ($Feed.kind) {
         'learnpage_tables' { Get-LifecycleSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -Today $Today -Config $Config -LastMarker $LastMarker -Options $Options -ModelMap $ModelMap }
         'learnpage_sections' { Get-ReleaseNoteSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -Today $Today -LastMarker $LastMarker -Options $Options }
         'rss' { Get-RssSignals -Xml $Content -Feed $Feed -FeedProfile $FeedProfile }
-        'webpage_sections' { Get-WebSectionSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -LastMarker $LastMarker }
+        'webpage_sections' { Get-WebSectionSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -LastMarker $LastMarker -Today $Today -Config $Config -Options $Options }
         'pdf_changelog' { Get-PdfChangeLogSignals -Json $Content -Feed $Feed -FeedProfile $FeedProfile }
         'json' { Get-JsonSignals -Json $Content -Feed $Feed -FeedProfile $FeedProfile }
         default { throw "Unknown feed kind '$($Feed.kind)'." }
     }
+    # ADR 0038: a page without the expected tables or sections isn't recorded as read, so its gap repeats until it's fixed.
+    if ($Feed.kind -in 'learnpage_tables', 'learnpage_sections' -and (@($result.gaps) -match '^page shape changed')) { $result.marker = "$LastMarker" }
+    $result
 }
 
-Export-ModuleMember -Function Invoke-FeedAdapter, ConvertTo-FeedSlug, Get-FeedQuery, Get-FeedRequestUrl
+Export-ModuleMember -Function Invoke-FeedAdapter, ConvertTo-FeedSlug, Get-FeedQuery, Get-FeedRequestUrl, Resolve-FeedAddress
