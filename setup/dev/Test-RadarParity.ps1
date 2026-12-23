@@ -4,7 +4,7 @@
     Prints the radar home headline and tile counts the reference engine derives from live Dataverse data (ADR 0012). Read-only.
 .DESCRIPTION
     Reads active signals and their live assessments (source = live, latest assessed on) and runs engine Get-RadarSummary
-    for today (UTC). Compare the output with the Radar page's headline and tiles. With -Expected, compares and exits 1 on
+    for today (UTC). Compare the output with the Radar page's headline and tiles, and its "still loading" line (ADR 0040). With -Expected, compares and exits 1 on
     any difference: pass the page's numbers as 'incidents,action,high,retiring,future'.
 #>
 [CmdletBinding()]
@@ -46,6 +46,11 @@ $s = Get-RadarSummary -Signals $signals -Today ([datetime]::UtcNow.Date)
 "Signals: $($signals.Count) active; today $([datetime]::UtcNow.ToString('yyyy-MM-dd')) (UTC)"
 "Tiles: Now $($s.incidentsActive), Action required $($s.actionRequired), High impact $($s.highImpact), Retiring $($s.retiring), Future $($s.futureRoadmap)"
 "Headline: $($s.headline)"
+# ADR 0040: the line the page shows above "Needs you" while a first load is still going (demo organisation: never).
+$estateRuns = @(Get-All "crdr_collectionruns?`$select=crdr_name,crdr_collector,crdr_startedon&`$filter=crdr_collector eq 'estate-inventory' and crdr_startedon ge $([datetime]::UtcNow.AddDays(-7).ToString('yyyy-MM-ddTHH:mm:ssZ'))" |
+        ForEach-Object { [pscustomobject]@{ collector = $_.crdr_collector; name = $_.crdr_name; startedOn = $_.crdr_startedon } })
+$loading = Get-EstateLoading -Runs $estateRuns
+"Estate loading: $(if ($loading) { "Your estate is still loading: $($loading.text)" } else { 'no line (nothing is waiting)' })"
 if ($Expected) {
     $got = "$($s.incidentsActive),$($s.actionRequired),$($s.highImpact),$($s.retiring),$($s.futureRoadmap)"
     if ($got -ne $Expected) { "MISMATCH: engine $got, page $Expected"; exit 1 } else { 'Page tiles match the engine.' }

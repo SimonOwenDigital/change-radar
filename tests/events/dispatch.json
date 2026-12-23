@@ -11,6 +11,8 @@
     { "name": "Ratings in the digest", "eventType": "assessment.rated", "handler": "Digest-Weekly", "enabled": true, "postsOutside": true },
     { "name": "Regulatory change in the digest", "eventType": "regulatory.new", "handler": "Digest-Weekly", "enabled": true, "postsOutside": true },
     { "name": "Regulatory dates to Teams", "eventType": "regulatory.date", "handler": "Notify-Teams", "enabled": true, "postsOutside": true },
+    { "name": "Stopped sources to Teams", "eventType": "collection.stopped", "handler": "Notify-Teams", "enabled": true, "postsOutside": true },
+    { "name": "Stopped sources by email", "eventType": "collection.stopped", "handler": "Notify-Email", "enabled": true, "postsOutside": true },
     { "name": "Disabled example", "eventType": "incident.opened", "handler": "Create-PlannerTask", "enabled": false, "postsOutside": true }
   ],
   "cases": [
@@ -25,6 +27,7 @@
     { "id": "dispatch-09", "event": { "type": "deadline.approaching", "estate": "live" }, "expected": ["Notify-Teams"] },
     { "id": "dispatch-10", "event": { "type": "idea.enabled", "estate": "live" }, "expected": [], "note": "no subscription" },
     { "id": "dispatch-reg-01", "note": "ADR 0028: a new regulatory item reaches only the regulatory digest subscription", "event": { "type": "regulatory.new" }, "expected": ["Digest-Weekly"] },
-    { "id": "dispatch-reg-02", "note": "ADR 0028: a register date reaches only the regulatory card subscription", "event": { "type": "regulatory.date", "estate": "live" }, "expected": ["Notify-Teams"] }
+    { "id": "dispatch-reg-02", "note": "ADR 0028: a register date reaches only the regulatory card subscription", "event": { "type": "regulatory.date", "estate": "live" }, "expected": ["Notify-Teams"] },
+    { "id": "dispatch-src-01", "note": "ADR 0039: stopped sources reach both handlers; the event has no estate and counts as live", "event": { "type": "collection.stopped" }, "expected": ["Notify-Email", "Notify-Teams"] }
   ]
 }

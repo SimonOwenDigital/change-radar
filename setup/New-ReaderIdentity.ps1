@@ -160,6 +160,8 @@ $role = @((Invoke-Api -Uri "$dv/roles?`$select=roleid,name,ismanaged&`$filter=na
 $tableIds = @((Invoke-Api -Uri "$dv/solutioncomponents?`$select=objectid&`$filter=_solutionid_value eq $($sol[0].solutionid) and componenttype eq 1").value | ForEach-Object objectid)
 $tableNames = @((Invoke-Api -Uri "$dv/EntityDefinitions?`$select=SchemaName,MetadataId").value | Where-Object { $tableIds -contains $_.MetadataId } | ForEach-Object { "prvRead$($_.SchemaName)" })
 $prefixPrivs = @((Invoke-Api -Uri "$dv/privileges?`$select=privilegeid,name&`$filter=startswith(name,'prvRead$($prefix)_')").value)
+# The decision log is not for the reader (ADR 0033 section 2: Reader, decision log: None). A read on it shows below as EXTRA.
+$tableNames = @($tableNames | Where-Object { $_ -ine "prvRead$($prefix)_decision" })
 $readPrivs = @($prefixPrivs | Where-Object { $tableNames -contains $_.name })
 $componentFilter = ($ComponentReadPrivileges | ForEach-Object { "name eq '$_'" }) -join ' or '
 $componentPrivs = @((Invoke-Api -Uri "$dv/privileges?`$select=privilegeid,name&`$filter=$componentFilter").value)
@@ -245,7 +247,7 @@ Add-Step 'Dataverse' "Role privileges: read on $SolutionUniqueName tables" ($mis
 $missingComponent = @($componentPrivs | Where-Object { $rolePrivs -notcontains $_.name })
 Add-Step 'Dataverse' 'Role privileges: read on component tables (ADR 0008)' ($missingComponent.Count ? ($role -and $role.ismanaged ? $managedNote : 'create') : 'exists') "$($ComponentReadPrivileges -join ', '); organisation level, read only" {
     Invoke-Api -Method POST -Uri "$dv/roles($($state.RoleId))/Microsoft.Dynamics.CRM.AddPrivilegesRole" -Body @{ Privileges = @($missingComponent | ForEach-Object { @{ '@odata.type' = 'Microsoft.Dynamics.CRM.RolePrivilege'; PrivilegeId = $_.privilegeid; Depth = 'Global' } }) } | Out-Null }
-if ($extraPrivs) { Add-Step 'Dataverse' 'Role privileges: read on tables outside the solution' 'EXTRA' "$($extraPrivs -join ', '): remove by hand; this script never removes" $null }
+if ($extraPrivs) { Add-Step 'Dataverse' 'Role privileges: read the reader should not hold (a table outside the solution, or the decision log)' 'EXTRA' "$($extraPrivs -join ', '): remove by hand; this script never removes" $null }
 Add-Step 'Dataverse' "Application user for $AppName" ($appUser ? 'exists' : 'create') "root business unit" {
     Invoke-Api -Method POST -Uri "$dv/systemusers" -Retries 6 -Body @{ applicationid = $state.AppId; 'businessunitid@odata.bind' = "/businessunits($($rootBu.businessunitid))" } | Out-Null
     $state.UserId = (Invoke-Api -Uri "$dv/systemusers?`$select=systemuserid&`$filter=applicationid eq $($state.AppId)").value[0].systemuserid }

@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, and leadership
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,13 +15,13 @@ breaks: none
 # User guide
 
 > **For:** Platform Admins, CoE Leads, governance and compliance, architects, business sponsors, FinOps, solution owners and makers, and leadership. **Kind:** how-to, by role, then a reference to each screen.
-> **Status:** describes release 0.5.1. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
+> **Status:** describes release 0.6.0. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide)
 
 **In your organisation.** Microsoft changes Power Platform and Copilot every week, and the work of keeping up usually falls on a few admins reading Message Center by hand. Change Radar turns that into a short daily routine: one page that shows what touches your estate and when, cards for what's urgent, and a digest for everyone else.
 
-From 0.5.0 the page goes one step further. It doesn't only list what's changing and what it touches: it arranges the changes by what they mean for you (keeping things running, your obligations, value, the capabilities you need, adoption and your estate) and by who you are. Deciding what to act on, when and how stays with you and your colleagues. Change Radar shows the picture; it never makes the decision. For how this kind of routine lets governance scale without a bottleneck, see [Scalable Governance](https://www.empoweryour.world/modellibrary/01-scalable-governance?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) on Empower Your World.
+From 0.5.0 the page goes one step further. It doesn't only list what's changing and what it touches: it arranges the changes by what they mean for you (keeping things running, your obligations, value, the capabilities you need, adoption and your estate) and by who you are. Deciding what to act on, when and how stays with you and your colleagues. Change Radar shows the picture; it never makes the decision. From 0.6.0 it also records what you decide about each change, with who, when and why, and lets you assign a change to someone with a due date. For how this kind of routine lets governance scale without a bottleneck, see [Scalable Governance](https://www.empoweryour.world/modellibrary/01-scalable-governance?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) on Empower Your World.
 
 ## 1. Words you'll see
 
@@ -47,10 +47,10 @@ Choose **Viewing as** at the top of the Radar page once; your browser remembers 
 
 1. **Check Teams** for cards: a service incident, a High or Critical rating, a deadline 14 or 3 days away, a model change, or a watch match. Each card has **Open in Change Radar** and **Open source** buttons.
 2. **Open the Radar page.** You land on **Keep running**, for **Now**. The tiles show how many exposures are waiting for review, how long the oldest has waited against your target (2 working days by default, 1 for Critical), the actions due in 14 days and any incidents.
-3. **Work down Needs you,** oldest and most serious first: open each change, then confirm the exposures that are real and dismiss the ones that aren't (section 3.3). An exposure waits until someone decides, whatever the change's date.
-4. **Override a rating** where the AI is wrong for your estate (section 3.4).
+3. **Work down Needs you,** oldest and most serious first: select **Review** on each change, then confirm it if it is real, or dismiss it if it isn't (section 3.3). An exposure waits until someone decides, whatever the change's date. A line above the list, **Waiting for you**, says what is assigned to you and whether any of it is overdue.
+4. **Change a rating** where the AI is wrong for your estate (section 3.4).
 5. **Review fingerprints** waiting on the Fingerprint review page (section 3.5). Usually none or a few.
-6. **Decide who acts** on anything confirmed, using your own change or ticketing process. Change Radar doesn't assign work.
+6. **Decide who does the work** on anything confirmed. In the review dialog you can assign the change to a person, with a due date (section 3.3). Track the work itself in your own change or ticketing process.
 
 ### 2.2 Platform Admin: each Monday (20 minutes)
 
@@ -74,7 +74,7 @@ You land on **Obligations**, for **90 days**.
 
 1. The tiles split the changes to your risk posture into security, data and privacy, AI and governance controls.
 2. **Regulatory change** lists what official sources have published, for awareness. Filter by jurisdiction, by sector (when your register has sector rows) and by dates; **Past dates** shows what has already started to apply.
-3. **Evidence of response** will list every confirm, dismiss and override decision from release 0.6.
+3. **Evidence of response** lists every confirm, dismiss, rating change and assignment from the decision log, with who decided, when and why. For an audit pack, open **Decisions** in the app's menu and use **Export to Excel**.
 
 ### 2.5 Architect: each month and at design reviews
 
@@ -111,15 +111,30 @@ The Radar page is the first entry in the app menu.
 | **Filters** | Horizon, source, product, theme, impact type, watch list, and **Solution** | They apply to every view and every count, the review queue included. **Clear filters** brings everything back |
 | **Overview** | A radar: the six outcomes as sectors and time as rings, with now at the centre and 12 months at the edge. Each dot is a change: orange pushes (a risk or a must-do), blue pulls (an opportunity), larger when it needs action or review. A table beside it gives the same numbers | Select a sector to open that outcome, or a dot to open the change |
 | **Home** | A card for each outcome you lead or take part in, with two or three numbers and its top items, and **Patterns across the items**: the themes building up, with counts | Open an outcome; select a theme to list its changes |
-| **Keep running** | Tiles for the review queue against your targets, actions due and incidents; **Needs you** | Open a change to confirm or dismiss its exposures |
+| **Keep running** | Tiles for the review queue against your targets, actions due and incidents; **Needs you**, and above it the lines described under "Above Needs you" below | Select **Review** on a change to confirm or dismiss its exposures, change its rating, and assign it to someone with a date. **Who acts** narrows the list to one group (section 3.3) |
 | **Obligations** | Tiles by risk area; changes to your risk posture; **Regulatory change**; **Evidence of response** (from 0.6) | Filter Regulatory change by jurisdiction, sector and dates (**This range**, **Past dates**, **Any date**). The Sector filter shows only when the loaded register has sector rows: the register in the release has none, so you see it only with a full edition (EYW's live register subscription). A sector also keeps the items with no sector, which apply to every sector |
 | **Estate** | **Technical debt** (breaking or retiring changes that touch your assets, while their exposures are open), what's breaking or retiring in the range, and **By solution** | |
 | **Value** | **Opportunities** (new capabilities rated as one, by theme) and **Cost watch** (licensing, credits and capacity) | |
-| **Capability** | **Capability needs**: what the coming changes point at, from the capability map, and whether each helps you benefit or cope. Recording a choice to build, buy, borrow, automate or defer comes in 0.6 | |
-| **Adoption** | Tiles by audience; **New capabilities reaching people**. Whether people use them needs usage data Change Radar doesn't read yet | |
+| **Capability** | **Capability needs**: what the coming changes point at, from the capability map, and whether each helps you benefit or cope. Recording a choice to build, buy, borrow, automate or defer isn't in 0.6.0: the **Resourcing** buttons can't be selected, and the page's "recorded from 0.6" beside them is out of date | |
+| **Adoption** | Tiles by audience; **New capabilities reaching people**. Whether people use them needs usage data Change Radar doesn't read yet. The page says an enablement status "is recorded from 0.6"; 0.6.0 doesn't record one | |
 | **What lands when** | At the foot of each outcome: a column per week (or month over 12 months), stacked by rating, with a count on each | Select a column to list its changes, or **Show every week**. Switch to **Matrix** for the priority grid: rating by time to land |
 
 **Each change** shows as a card, or a table row: an edge coloured by its rating (one hue, light for Low to dark for Critical, always with the rating in words), its date and how many days away it is (red within 14 days), its reference and solutions, its rating and what it's based on, and chips for **N to review** and **Action**. Where your estate has a rating, **Why it matters here** gives the AI's reasons and recommended action, labelled as an assessment. When a regulatory document arrives both from a feed and from the EYW register, both are kept and each says **Also in the EYW register** or **Also from the … feed**.
+
+**From 0.6.0 a change also shows:**
+
+- **who has to act,** as chips, and one line saying whether a person has reviewed it (section 3.3);
+- **Assigned to** and **Due by,** with ": overdue" once the due day has passed, and a **Planner** line once it is assigned (section 3.3);
+- **What it touches,** on a card: open it to list each affected item, its kind, its environment and where it is. That reads **In the tenant**, **Gone since** a date followed by "not counted" (section 3.3), or, for a prompt or with demo data, **Last seen** a date;
+- **both dates,** on a card, when a Message Center notice gives a later date in its text: for example "Action required by 29 December 2026. The text also gives 19 February 2027." Once Microsoft's own action date has passed, the Overview, **What lands when** and the outcome lists place the change by the date in its text. **Needs you**, ratings and deadline cards stay on Microsoft's date. A fixed rule finds the date, not the AI, and nothing calls it a deadline: read the notice.
+
+**Above Needs you,** on Keep running, up to three lines show, each only when it applies:
+
+- **Waiting for you** says how many changes are assigned to you, and how many are overdue. **Show it** (or **Show them**) narrows Needs you to those; **Show everything** brings the rest back. A change assigned to you is listed in Needs you whatever its date, while something it touches is still open.
+- **1 source has stopped** (or **N sources have stopped**) names the sources that have gone too long without a good run, and since when: by default 48 hours, or 6 for service health and Message Center. **See which, and why** lists each one's last good run and latest error. A source that has stopped looks the same as a quiet week, so read this line before you trust an empty list. Sources are checked every 4 hours; if they haven't been checked for more than 8, the line says that instead.
+- **Your estate is still loading** says how many items are still to be read, so counts may be low until it finishes. It shows while the nightly collection has more to save than one night allows, as on the first nights of a large estate.
+
+The 0.6.0 parts of the page pass their tests against the same cases as the rules behind them. They hadn't been checked in a browser when 0.6.0 was released.
 
 **The rules behind the outcomes** are settings an admin can change (configure.md): which changes belong to which outcome, and the capability map.
 
@@ -131,25 +146,49 @@ The Radar page is the first entry in the app menu.
 
 Open a signal from the Radar page, a card or the **Signals** view.
 
-- **Summary, dates and horizon**, and **Open source** for Microsoft's own page.
+- **Summary, dates and horizon**, and **Open source** for Microsoft's own page. When a Message Center notice's text gives a later date, **Date in the text** and **Sentence the date came from** show it (section 3.1).
 - **Fingerprint:** what it touches, in groups. Within a group every facet must hold (AND); groups are alternatives (OR).
 - **Exposures and assessments** for this signal.
 - **Watched:** switch it on to get a card whenever this signal changes: its date, wording, status, horizon, a new exposure or a new rating.
 
 ### 3.3 Exposures: confirm or dismiss
 
-An exposure says a change touches an asset. Open it from the Radar page or the **Exposures** view, read the evidence, and set its **Status**:
+An exposure says a change touches an asset. On the Radar page, select **Review** on the change. The dialog shows who you are signed in as, how many items are affected, the rating and the date. Choose one decision for the change's exposures in the estate shown:
+
+- **Confirm: this affects us.** Every New exposure becomes Confirmed. You can assign the change to anyone in the tenant, and give a due date; both are optional. If the person has no Change Radar role of their own, the dialog says they may not be able to open the change; the assignment is still recorded.
+- **Dismiss.** Every New or Confirmed exposure becomes Dismissed. Choose a reason: Not in use, Sandbox only, Already handled, Owner accepts the risk, or Other.
+- **Change the rating** (section 3.4).
+
+A note is optional, and needed when the reason is Other. Each decision is recorded in the decision log with your name and the time; no Change Radar role can change or delete it. After **Record decision**, the change stays where it is, with the result, until the page is refreshed; after a rating change the page reloads. On a change that is already confirmed, **Change assignment** changes who it is assigned to and when it is due, and **Review again** opens the same dialog. To undo a dismissal, select **Reopen** beside it in **Obligations**, **Evidence of response**: the exposure goes back to New.
+
+**Planner.** If your Admin has switched on the **Create a Planner task** handler, assigning a change makes a task in your organisation's plan for the person assigned, with the change's summary, the due date and a link back. Assigning it again, or changing the date, updates the same task. Beside an assigned change, **Planner** says "Task made", "No task yet", "No task: the handler is off" or "Task made; the handler is now off, so it is no longer updated", and the review dialog says which applies before you record. With demo data shown, the page says nothing about Planner. The task is a copy to work from: complete it in Planner, and change who it is assigned to in Change Radar. The handler ships switched off. It has passed its tests, but it hadn't made a task in a real plan when 0.6.0 was released, so check the first task it makes.
+
+**Who acts, and whether a person has reviewed it.** Each change shows who has to act, as the AI rated it: **Makers**, **Admins**, **End users**, or **No action**. Above the Needs you list, **Who acts** narrows the list to one group; **Everyone** shows it all. A change the AI gave no group for shows only under Everyone, as does one marked No action. Who acts is new in 0.6.0 and not yet proven: in the release's upgrade trial, the only two ratings made with it both came back as No action, though each one's recommended action asked makers or owners to test. Read the recommended action as well.
+
+Under each change rated for your estate, one line says whether a person has looked at it:
+
+- **Not yet reviewed: written by AI from your estate's facts**, until someone decides;
+- **Reviewed by** the person, with the date, and "confirmed" or the rating they changed it to and why;
+- **Dismissed by** the person, with the date and the reason.
+
+The line comes from the decision log, so it shows the latest decision. Reopening a dismissed exposure puts the change back to Not yet reviewed. An assignment alone is not a review.
+
+**When nothing is affected any more.** When the last affected item of a change is dismissed, or stops matching (it was changed, or has gone from the tenant), Change Radar rates the change None and writes the texts itself, without the AI: for example "Nothing in your estate is affected now. The last affected item stopped matching on 18 December 2026." When any of them was dismissed it says "counts as affected", because a dismissal doesn't mean the problem was fixed. The change is labelled **Fixed text from Change Radar, not AI**, leaves Needs you, and stays findable. **Earlier assessment** under it opens what the AI wrote before, with its date and the review that belonged to it. A rating that a person changed still stands, and the change then says that the rules now give None. If something is affected again later, the AI rates it again in the usual way. These fixed texts have passed their tests but hadn't yet been written in a live environment when 0.6.0 was released. A change that was already rated None before the upgrade to 0.6.0 keeps its old texts, which may still describe items as affected.
+
+**When an item has gone.** From 0.6.0, an app, flow or agent that the nightly estate collection no longer finds is marked **Gone since** that night. It no longer counts as affected: its open exposures close as No longer matches, and come back as New if the item does. A dismissed exposure stays dismissed, and nothing is deleted. In the app, **Assets** opens **Estate assets**, which lists what is in the tenant; the **Gone from the tenant** view lists what has gone, newest first, and the item's form shows **Gone since**. Prompts are never marked as gone: they show **Last seen**.
+
+The exposure's form still shows the evidence, with **Status** read-only, so every change of status goes through the dialog and is logged:
 
 | Status | Meaning | Set by |
 |---|---|---|
 | New | Found by the nightly match, not yet looked at | Change Radar |
 | Confirmed | A person agrees this asset is affected | You |
 | Dismissed | Not relevant here | You |
-| No longer matches | The asset no longer matches (fixed, changed or removed) | Change Radar, at the next match |
+| No longer matches | The asset no longer matches (fixed or changed), or has gone from the tenant | Change Radar, at the next match |
 
 ### 3.4 Ratings: override
 
-Open the assessment (from the Radar page or the **Assessments** view). If the AI's rating is wrong for your estate, set **Override impact** (raise, lower or dismiss) and write the **Override reason**, which is required. Change Radar records who overrode it and when, and never overwrites your override.
+If the AI's rating is wrong for your estate, select **Review** on the change, then **Change the rating**. Choose a reason (Rating too high, Rating too low, or Other) and the new rating. Change Radar records the decision in the decision log, with who changed it and when, and never overwrites your rating. **Go back to the worked-out rating** in the same dialog removes it again, also with a reason. The assessment's form shows the override read-only.
 
 ### 3.5 Fingerprint review
 
@@ -178,9 +217,12 @@ When nothing is waiting, the page offers to check the accepted AI fingerprints i
 | Model change | An agent's or prompt's model changed without anyone editing it |
 | Watch | A signal matched a watched topic, or a watched signal changed |
 | Regulatory date | A provision in the EYW regulatory register starts to apply in 14 or 3 days (for awareness) |
+| Source stopped (from 0.6.0; ships off) | A source has gone too long without a good run (section 3.1), and again every 7 days while any is still stopped. One card lists the stopped sources: the first five, and how many more |
 | Weekly digest | Each Monday at 08:00 UTC: the week's new and changed signals, exposures, ratings, model changes and watch list items, and a Regulatory change block |
 
 A card shows the signal's title, key date, up to five affected assets and the recommended action. The same can be sent as email if your admin has switched it on.
+
+**From 0.6.0** a rating card also has a **Who acts** line, and says **Reviewed by**, **Dismissed by** or **Not yet reviewed** as the page does (section 3.3), or **Fixed text from Change Radar, not AI**. Rating, deadline and watch cards show both dates when a notice's text gives one (section 3.1). These lines, and the stopped-source card and email, have passed their tests; none had been sent from a live environment when 0.6.0 was released. **The weekly digest carries none of this:** it doesn't say who acts, who reviewed a change, or who it is assigned to, and it doesn't list stopped sources.
 
 **Regulatory change in cards and the digest** (if your admin has switched these subscriptions on; they ship off). New regulatory items appear in the digest's "Regulatory change, for awareness" block. A register provision gets a card 14 and 3 days before it starts to apply. These cards name the law, its jurisdiction and the date, link to the official text, and list none of your assets. Each card, and the digest block, ends with: "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you." Regulatory items never go on your watch list.
 
@@ -192,14 +234,15 @@ Ask questions in Teams or Microsoft 365 Copilot, for example:
 - "Which of our prompts use a model that's retiring?"
 - "What does MC1234567 mean for our flows?"
 
-It answers from Change Radar's data, reading as you: it sees only what your Change Radar role allows, and it can't change anything. To change something, use the app.
+It answers from Change Radar's data, reading as you: it sees only what your Change Radar role allows, and it can't change anything. To change something, use the app. In 0.6.0 it doesn't say who a change is assigned to, or what is overdue: use the Radar page for that.
 
 ## 4. Who can do what
 
 | Action | Change Radar Viewer | Change Radar User | Change Radar Admin |
 |---|---|---|---|
 | Read everything | Yes | Yes | Yes |
-| Confirm or dismiss an exposure; override a rating; watch a signal; review fingerprints | No | Yes | Yes |
+| Confirm or dismiss an exposure; change a rating; assign a change; watch a signal; review fingerprints | No | Yes | Yes |
+| Change or delete a row of the decision log | No | No | No |
 | Switch demo data on or off; change settings, rules, vocabulary, feeds, subscriptions and watch topics | No | No | Yes |
 
 **Change Radar Viewer** is for people who follow the outcomes without triaging: the CoE Lead, governance and compliance, architects, business sponsors and FinOps.

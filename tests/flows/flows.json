@@ -1,5 +1,11 @@
 {
   "note": "Checks on the generated flow designs (solutions/design/flows), run by engine/Invoke-FlowTests.ps1. Written before the 0.5.1 fixes found by install test Run 6.",
+  "waits": {
+    "note": "ADR 0040, section 7: 0.6 ends the overlap between matching and rating. Matching took 28 to 34 minutes in the development environment and grows with the number of matches, so a later start time would only move the overlap: rating waits instead. It starts at 06:30 as before, then looks for a run row that matching has written since midnight UTC (matching writes its row when it ends), every five minutes for up to two hours, and goes on either way. Written before the flow was changed.",
+    "cases": [
+      { "id": "wait-01", "flow": "AssessSignals", "loop": "Wait_for_matching", "collector": "match", "every": "5 Minute", "timeout": "PT2H", "then": "List_config" }
+    ]
+  },
   "schedules": {
     "note": "The nightly chain reads what the flow before it wrote, so each start time is exact. A schedule with an hour and no minute starts at any minute of that hour: in Run 6 matching started at 06:28 and ended after rating had started at 06:30. Times are UTC.",
     "cases": [
@@ -27,6 +33,12 @@
         "id": "sch-05",
         "flow": "AssessSignals",
         "expected": "06:30"
+      },
+      {
+        "id": "sch-06",
+        "note": "ADR 0039, decision 4: the sources are checked every 4 hours; the 10:00 check is the one that judges the morning's runs",
+        "flow": "CheckSources",
+        "expected": "02:00, 06:00, 10:00, 14:00, 18:00, 22:00"
       }
     ]
   },
@@ -145,9 +157,9 @@
       {
         "id": "val-06",
         "flow": "CollectEstate",
-        "action": "List_assets",
+        "action": "Never_listed",
         "at": "inputs.parameters.$filter",
-        "expected": "crdr_source ne 169890002",
+        "expected": "crdr_source ne 169890002 and (crdr_resourcetype eq 'microsoft.powerplatformconnector/connectors' or crdr_resourcetype eq 'microsoft.powerplatformusage/usagerecords' or crdr_resourcetype eq 'microsoft.powerplatform/environments' or crdr_resourcetype eq 'microsoft.powerplatform/environmentgroups' or crdr_resourcetype eq 'microsoft.powerplatform/environmentgroups/rules')",
         "note": "synthetic rows are never read, so never removed"
       },
       {
@@ -155,7 +167,7 @@
         "flow": "CollectEstate",
         "action": "Never_assets",
         "at": "inputs.from",
-        "expected": "@body('List_assets')?['value']"
+        "expected": "@body('Never_listed')?['value']"
       },
       {
         "id": "val-08",
@@ -199,7 +211,76 @@
         "action": "Env_inventory",
         "at": "inputs.parameters.body/Clauses.1.Expression",
         "expected": "tolower(name)"
+      },
+      {
+        "id": "val-14",
+        "flow": "MatchExposures",
+        "action": "Clause_hits",
+        "at": "inputs.parameters.$filter",
+        "expected": "@concat('crdr_facet eq ', string(items('Each_clause')?['crdr_assetfacet']), ' and (', join(body('Value_filters'), ' or '), ') and crdr_asset/crdr_gonesince eq null', if(contains(createArray('off', 'false', 'no', '0'), toLower(trim(coalesce(first(body('Config_demo'))?['crdr_value'], '')))), ' and crdr_asset/crdr_source ne 169890002', ''))",
+        "note": "an asset that has gone never matches (ADR 0040, section 5)"
+      },
+      {
+        "id": "val-15",
+        "flow": "CollectEstate",
+        "action": "Wait_ten_minutes",
+        "at": "inputs.interval.count",
+        "expected": "10"
+      },
+      {
+        "id": "val-16",
+        "flow": "CollectEstate",
+        "action": "Batches",
+        "at": "foreach",
+        "expected": "@chunk(outputs('To_save'), min(500, max(25, add(div(length(outputs('To_save')), 9), 1))))",
+        "note": "batches small enough for three to be saved at once: one batch of 500 would be saved an item at a time"
+      },
+      {
+        "id": "val-17",
+        "flow": "CollectLearnTables",
+        "action": "Each_match",
+        "at": "foreach",
+        "expected": "@body('Match')",
+        "note": "every table with the profile's headers is read, not only the first: Microsoft split the Microsoft Copilot harness retirements into one table per provider in December 2026 (install test run 7)"
+      },
+      {
+        "id": "val-18",
+        "flow": "CollectLearnTables",
+        "action": "T",
+        "at": "inputs",
+        "expected": "@items('Each_match')",
+        "note": "the columns and rows are read from the table in hand"
       }
+    ]
+  },
+  "parallelLoops": {
+    "note": "Microsoft runs a loop inside another loop one item at a time, whatever its setting (Learn, 'Optimize flows with parallel execution and concurrency', checked 2026-12-17). So only an outermost loop can work side by side. 'knownInert' lists loops whose setting does nothing today: each works, but slower than the setting suggests. A new one fails, and so does one listed here that has been put right.",
+    "cases": [
+      {
+        "id": "par-01",
+        "flow": "CollectEstate",
+        "loop": "Batches",
+        "atOnce": 3,
+        "note": "the estate's saves. A new item makes about 10 calls to Dataverse, which allows a user 6,000 in 5 minutes on each web server. Four at once would make about 6,500"
+      },
+      {
+        "id": "par-02",
+        "flow": "CollectEstate",
+        "loop": "Mark",
+        "atOnce": 10,
+        "note": "marking as gone"
+      }
+    ],
+    "knownInert": [
+      { "flow": "AssessSignals", "loop": "Each_nature_signal" },
+      { "flow": "AssessSignals", "loop": "Each_rule_signal" },
+      { "flow": "CollectDetail", "loop": "Each_asset" },
+      { "flow": "CollectJsonFeeds", "loop": "Upsert" },
+      { "flow": "CollectLearnSections", "loop": "Upsert" },
+      { "flow": "CollectLearnTables", "loop": "Upsert" },
+      { "flow": "CollectPdfChangeLogs", "loop": "Upsert" },
+      { "flow": "CollectRssFeeds", "loop": "Upsert" },
+      { "flow": "CollectWebSections", "loop": "Upsert" }
     ]
   }
 }

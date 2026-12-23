@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operations runbook
 
 > **For:** the platform team who run Change Radar day to day. **Kind:** how-to and reference.
-> **Status:** describes release 0.5.1. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
+> **Status:** describes release 0.6.0. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook)
 
@@ -29,17 +29,18 @@ All times are UTC. The order matters: the estate is refreshed before matching, s
 |---|---|---|
 | Every 15 minutes | Collect service health | Incidents and advisories |
 | Hourly | Collect Message Center | Message Center posts |
-| 04:00 | Collect estate inventory | The tenant's apps, flows and agents |
+| Every 4 hours, from 02:00 | Check sources (from 0.6.0) | Whether each source is still running; says when one has stopped (4.6) |
+| 04:00 | Collect estate inventory | The tenant's apps, flows and agents. From 0.6.0 it saves only what changed, up to `estate_max_changes_per_run` a night, and marks what has gone from the tenant |
 | 04:30 | Collect Dataverse detail | Solutions, prompts and their callers in each detail environment |
-| 05:00 to 05:45 | Roadmap, Learn pages, RSS and Atom feeds, web pages, licensing guides, JSON feeds (regulatory sources, if switched on) | Public sources, as each feed's profile describes |
+| 05:00 to 05:45 | Roadmap, Learn pages, RSS and Atom feeds, web pages, licensing guides, JSON feeds (regulatory sources and Azure updates on AI services, if switched on) | Public sources, as each feed's profile describes |
 | 05:30 | Fingerprint signals (AI) | New and changed signals, up to the cap |
 | 06:00 | Recompute horizons; Match exposures | Now, Imminent, Future; open, update or close exposures |
-| 06:30 | Assess signals (AI) | Ratings, up to the caps |
+| 06:30 | Assess signals (AI) | Ratings, up to the caps. From 0.6.0 it first waits for the night's matching to end, checking every five minutes for up to two hours |
 | 07:00 | Raise deadline events | Deadlines 14 and 3 days away |
-| As they happen | Raise signal events, Dispatch events, Notify handlers | Events, queued handler runs, cards and email |
+| As they happen | Raise signal events, Raise decision events (from 0.6.0), Dispatch events, Notify handlers, and Create-Planner-Task if it's switched on (from 0.6.0) | Events, queued handler runs, cards and email, and Planner tasks |
 | Monday 08:00 | Digest-Weekly, Digest-Email | The weekly digest |
 
-A night's run takes about 15 minutes in a small environment; matching grows with the estate.
+A night's run took about 13 minutes in a small, newly installed environment, run by hand in schedule order (24 November 2026). It grows with the estate and with the number of matches: in the 0.6.0 upgrade trial, in the install test environment, matching alone took 16 minutes.
 
 ## 2. Routine checks
 
@@ -48,6 +49,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 1. **Collection runs** (app: Operations, Collection runs). Each collector has a run since last night. Read the **Gaps** column: it says what wasn't collected and why. A collector's failure shows there (`Collect scope: Failed`, or `collect Failed` for a feed). Some flows' failed runs also have "FAILED" in their name.
 2. **Cards arrived** if anything warranted one. No card for days can mean a quiet week, or a broken Teams connection: see 4.3.
 3. **Fingerprints to review** (app: Review). Clear any waiting, or leave them for the platform owner's triage.
+4. **Stopped sources** (from 0.6.0). On the Radar page, Keep running says above **Needs you** when a source has stopped, or when Change Radar hasn't checked its sources for more than 8 hours: see 4.6. The Check sources flow writes no collection run of its own, so it isn't in the list in step 1.
 
 ### 2.2 Weekly (15 minutes, Monday)
 
@@ -65,7 +67,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
    ```powershell
    ./setup/Test-Install.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<environment name>'
    ```
-3. **Overrides and dismissals** from the month: repeated overrides of the same kind suggest a rule or vocabulary change (the Configuration Reference).
+3. **Overrides and dismissals** from the month: repeated overrides of the same kind suggest a rule or vocabulary change (the Configuration Reference). From 0.6.0 the decision log lists each one made through the Radar page, with who, when and why (app: Radar, Decisions).
 4. **Releases:** check for a new Change Radar release and read its notes (section 6).
 
 ### 2.4 Quarterly and yearly
@@ -83,6 +85,8 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 | Where | Healthy | Look closer if |
 |---|---|---|
 | Collection runs | One run per collector per schedule, Succeeded | Failed, missing, or a gap that doesn't clear the next night |
+| Sources (Radar page, Keep running; `Test-Install.ps1`; from 0.6.0) | No source has stopped, and the last check is less than 8 hours old | A source has stopped, or the checks themselves have (4.6) |
+| The estate inventory's run (from 0.6.0) | Complete, with nothing waiting | Its name starts `INCOMPLETE` two nights running, or the number waiting grows night after night (Troubleshooting, section 3) |
 | Handler flows (Power Automate, ChangeRadarHandlers) | Runs succeed | A failed run: its history says why; `Test-Install.ps1` reports queued runs |
 | Radar page header | "Full access" (or the tier you expect), read recently | An older date, or a lower tier than expected |
 | Fingerprints to review | A handful at most | Dozens: the threshold may be too high, or a new source needs rules |
@@ -92,7 +96,7 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 
 ### 4.1 A collector failed
 
-1. Open its **Collection run**: the error and gaps are recorded. `Test-Install.ps1` lists a collector whose last run failed as FAIL, and a Learn feed that followed a redirect or whose page changed shape as WARN.
+1. Open its **Collection run**: the error and gaps are recorded. `Test-Install.ps1` lists a collector whose last run failed as FAIL, and a Learn feed that followed a redirect or whose page changed shape as WARN. From 0.6.0 it also lists each stopped source as FAIL (4.6).
 2. Open the flow's run history (Power Automate, Solutions, ChangeRadarCore, the flow, the failed run) to see the failing step.
 3. Common causes:
 
@@ -104,6 +108,8 @@ A night's run takes about 15 minutes in a small environment; matching grows with
 | Dataverse detail: 403 for one environment | The reader's application user is missing there | Run `New-ReaderIdentity.ps1` for that environment |
 | A public source: no rows, or a parse error | Microsoft changed the page | Check the page; adjust the feed's profile (Adding a Signal Source) |
 | A public source: `address redirects to <address>` | Microsoft moved the page | Check the new address, then set it with `Import-Feeds.ps1` (Troubleshooting, section 3) |
+| A Learn table feed: its run succeeds with `in scope 0` and no gap, and nothing new arrives | Microsoft renamed the table's date column. The collector skips a row whose date it can't find, and records no gap | Compare the page's table headings with the feed's profile (Troubleshooting, section 3) |
+| Estate inventory: the run's name starts `INCOMPLETE` (from 0.6.0) | The run couldn't be sure it saw the whole estate, so it marked nothing as gone | Usually right the next night; if it repeats, see Troubleshooting, section 3 |
 | Any flow: throttled or timed out | A busy night | Usually clears the next night; rerun the flow by hand if needed |
 
 The next night's run picks up where it can: collectors are idempotent, and nothing over a cap is lost.
@@ -126,11 +132,39 @@ Power Automate, Connections: a broken connection shows a warning. Ask the connec
 
 Raise the bar: rating only signals in the window (`rating_scope = window`), fewer watch topics, or channel cards instead of chats. Each card type is a subscription that can be switched off (Subscriptions).
 
+### 4.6 A source has stopped (from 0.6.0)
+
+**Change Radar: check sources** runs every 4 hours, at 02:00, 06:00, 10:00, 14:00, 18:00 and 22:00 UTC. It keeps one status for each source it expects to run: each feed that's switched on, service health, Message Center, the roadmap, the estate inventory, horizons, fingerprinting, matching, rating, and Dataverse detail if `detail_environments` is set.
+
+A source **has stopped** when it has gone too long without a good run: 6 hours for service health and Message Center (`source_stopped_hours_polled`), and 48 hours for the others (`source_stopped_hours`), which are judged at the 10:00, 14:00, 18:00 and 22:00 checks. So a daily source is usually reported on its second failed morning. A missing run counts as a failed one, so a flow that's switched off is caught too. An estate run whose name starts `INCOMPLETE` isn't a good run.
+
+**How you're told:**
+
+- The Radar page names the stopped sources on Keep running, above **Needs you**, with a table of each one's last good run and latest error.
+- `Test-Install.ps1` lists each stopped source as FAIL.
+- Notify-Teams or Notify-Email sends one card or email for the check, and another every 7 days while any source is still stopped, if its **Stopped sources** subscription is enabled. Both subscriptions ship disabled. `Set-Handlers.ps1 -On` enables them with the handler's others; where the handler was already on before the upgrade, enable them under Operations, Subscriptions. Nothing is sent when a source recovers.
+
+**What to do:**
+
+1. Read the source's latest error, then find and fix the cause as in 4.1. If it says no run was recorded, the source's flow is probably switched off or its connection is broken (4.3).
+2. Run the flow (5.11), or wait for its next run. One good run clears the source at the next check.
+3. A feed you switched off on purpose needs nothing: its status is removed at the next check.
+
+If the page says Change Radar hasn't checked its sources for some hours, the Check sources flow is off or failing, or the Dataverse connection is broken (4.3). With the Dataverse connection broken nothing in Change Radar runs, so no card can be sent.
+
+**What it doesn't catch:** service health or Message Center down for less than 6 hours; and a source that runs but reads too little, such as a web page feed whose content markers are missing, a licensing guide whose change log isn't found, or a Learn table whose date column was renamed (4.1). A matching or rating run still going at 10:00, the morning after a failed one, is reported as stopped and clears at the next check.
+
+In 0.6.0 the check and its event have been run in a test. The page's line hasn't yet been looked at in a browser, and no stopped-source card or email has been sent for real.
+
+### 4.7 An assigned change has no Planner task (from 0.6.0)
+
+The Create-Planner-Task handler ships off, and makes a task only while it's on, with a Planner connection and a plan set (5.12). `Set-Handlers.ps1` shows whether it's on, and warns when either is missing as you switch it on; `Test-Install.ps1` fails a missing plan while it's on. When one of its runs fails, the handler run's **Detail**, or the flow's run in Power Automate, says why: see Troubleshooting, section 6. No Planner task has yet been made for real with 0.6.0, so watch its first runs.
+
 ## 5. Common tasks
 
 | Task | How |
 |---|---|
-| 5.1 Turn a handler on or off | `./setup/Set-Handlers.ps1 ... -On Notify-Teams -Apply` (or `-Off`). Its flow and subscriptions switch together |
+| 5.1 Turn a handler on or off | `./setup/Set-Handlers.ps1 ... -On Notify-Teams -Apply` (or `-Off`). Its flow and subscriptions switch together: `-On` enables every subscription of that handler, including one you had disabled |
 | 5.2 Change who gets alerts | Config: `alert_destinations` (`chat:`, `channel:`, `email:` entries) and `alert_recipient` |
 | 5.3 Read another environment in detail | Add its URL to `detail_environments`, then run `New-ReaderIdentity.ps1` for it to add the reader's application user |
 | 5.4 Change the credit caps | Config: `fingerprint_max_per_run`, `rating_max_per_run`, `assessment_max_per_run` |
@@ -139,17 +173,20 @@ Raise the bar: rating only signals in the window (`rating_scope = window`), fewe
 | 5.7 Record a setting Change Radar can't read | Operations, Tenant settings, or `Import-MatchingData.ps1 -TenantSetting @{...}` |
 | 5.8 Set retention | Dataverse bulk delete jobs (Power Platform admin centre, the environment, Settings, Data management, Bulk deletion) on collection runs, handler runs, events and the alert log, as decided in the Data Protection Screening |
 | 5.9 Switch demo data on or off | The **Demo data** switch in the Radar page header (Admin role), or the `demo_data` setting. Never load demo data in production |
-| 5.10 Change the connection owner | The new owner creates new connections; edit each connection reference (Solutions, ChangeRadarCore, Connection references) to use them; turn the flows off and on; check the next runs |
-| 5.11 Run a flow now | Power Automate, the flow, **Run**. Run them in schedule order if you run several |
+| 5.10 Change the connection owner | The new owner creates new connections; edit each connection reference (Solutions, ChangeRadarCore and ChangeRadarHandlers, Connection references) to use them; turn the flows off and on; check the next runs |
+| 5.11 Run a flow now | Power Automate, the flow, **Run**. Run them in schedule order if you run several. From 0.6.0, rating waits up to two hours for a match run started the same day (UTC), so run matching first |
+| 5.12 Make Planner tasks for assigned changes (from 0.6.0) | Off as shipped, and it writes outside Change Radar. Set `crdr_plannerplan`, bind a connection to `crdr_planner`, then `./setup/Set-Handlers.ps1 ... -On Create-Planner-Task -Apply` (the Configuration Reference; Security and Data Handling, section 6) |
+| 5.13 Change the estate and stopped-source limits (from 0.6.0) | Config: `estate_max_changes_per_run`, `estate_gone_limit_percent`, `source_stopped_hours`, `source_stopped_hours_polled` (Admin Tuning Guide, sections 7 and 9) |
 
 ## 6. Upgrades
 
 1. Read the release notes (Release Notes): what changed and any upgrade steps.
 2. Check the downloads against their SHA-256 checksums.
-3. Import in the order the notes give, with `--async`. Core upgrades use `--stage-and-upgrade`. Flows keep their state, ids and history.
-4. Run `Test-Install.ps1` and check the next night's collection runs.
+3. Import in the order the notes give, with `--async`. Core upgrades use `--stage-and-upgrade`. Flows keep their state, ids and history. A flow that's new in the release can arrive on or off, so check it: `Test-Install.ps1` names any core flow that's off.
+4. Load the release's new starting data, and do any step it needs once, as the Installation Guide's Upgrade section sets out.
+5. Run `Test-Install.ps1` and check the next night's collection runs.
 
-A test environment for upgrades is worth having once Change Radar is relied on (the ALM guide, when written).
+A test environment for upgrades is worth having once Change Radar is relied on (ALM and Deployment, section 2).
 
 ## 7. Escalation
 

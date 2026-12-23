@@ -19,9 +19,11 @@
     "note": "From the saved Learn pages in tests/models/pages, today 2026-11-22. Facet order: model, resource_type, harness.",
     "today": "2026-11-22",
     "cases": [
-      { "id": "lfp-01", "feed": "ML-CSM", "sample": "pages/authoring-agent-model-availability.html", "externalid": "ML-CSM-claude-sonnet-4-6",
+      { "id": "lfp-01", "feed": "ML-CSM", "sample": "pages/authoring-agent-model-availability-2026-12-23.html", "externalid": "ML-CSM-claude-sonnet-4-6", "note": "from the second of the page's three provider tables",
         "expected": [ { "facet": "model", "value": "claude-sonnet-4.6" }, { "facet": "resource_type", "value": "agent" }, { "facet": "harness", "value": "microsoft_copilot" } ] },
-      { "id": "lfp-02", "feed": "ML-CSM", "sample": "pages/authoring-agent-model-availability.html", "externalid": "ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off", "note": "qualifier dropped for the model id",
+      { "id": "lfp-02", "feed": "ML-CSM", "sample": "pages/authoring-agent-model-availability-2026-12-23.html", "externalid": "ML-CSM-mistral-medium-3-5", "note": "from the third provider table (until 23 December 2026 this case was a row with a qualifier in brackets, which the page no longer has; lfp-06 now covers the qualifier)",
+        "expected": [ { "facet": "model", "value": "mistral-medium-3.5" }, { "facet": "resource_type", "value": "agent" }, { "facet": "harness", "value": "microsoft_copilot" } ] },
+      { "id": "lfp-06", "feed": "ML-CSM", "sample": "../feeds/samples/lifecycle-two-tables-synthetic.html", "externalid": "ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off", "note": "qualifier dropped for the model id (a synthetic page)",
         "expected": [ { "facet": "model", "value": "gpt-5-chat" }, { "facet": "resource_type", "value": "agent" }, { "facet": "harness", "value": "microsoft_copilot" } ] },
       { "id": "lfp-03", "feed": "ML-CS", "sample": "pages/authoring-select-agent-model.html", "externalid": "ML-CS-gpt-4-1-mini",
         "expected": [ { "facet": "model", "value": "gpt-4.1-mini" }, { "facet": "resource_type", "value": "agent" }, { "facet": "harness", "value": "standard" } ] },

@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{6d132fe5-41fe-f111-a2cd-002248db12b4}" Name="Change Radar: raise decision events" Description="Change Radar: raise decision.assigned when the review dialog records an assignment in the decision log (ADR 0042 item 1). Writes one crdr_event row; nothing outside Change Radar." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/ChangeRadarraisedecisionevents-6D132FE5-41FE-F111-A2CD-002248DB12B4.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>0.5.1.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="Change Radar: raise decision events" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Change Radar: raise decision.assigned when the review dialog records an assignment in the decision log (ADR 0042 item 1). Writes one crdr_event row; nothing outside Change Radar." />
+  </Descriptions>
+</Workflow>

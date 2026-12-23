@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Service owners writing Change Radar's entry in an internal service catalogue
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Service description template
 
 > **For:** service owners writing Change Radar's entry in an internal service catalogue. **Kind:** template.
-> **Status:** a starting point for release 0.5.1. Replace every `<placeholder>` and delete what doesn't apply.
+> **Status:** a starting point for release 0.6.0. Replace every `<placeholder>` and delete what doesn't apply.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description)
 
@@ -34,7 +34,10 @@ breaks: none
 
 - The Radar page, the Fingerprint review page and the Change Radar app.
 - Teams cards for service incidents, High or Critical ratings, deadlines, model changes and watch list matches, to `<destinations>`.
+- `<A Teams card or an email when a source of changes has stopped>` (delete if those alerts aren't switched on; the Radar page says so either way).
 - The weekly digest each `<Monday>` at 08:00 UTC.
+- A record of each decision made on the Radar page: confirm, dismiss, a changed rating, and who a change is assigned to and by when.
+- `<A Planner task for each assigned change, in your plan>` (delete if the Create-Planner-Task handler isn't switched on).
 - `<Ask Change Radar in Teams and Microsoft 365 Copilot>` (delete if not enabled).
 - `<Regulatory change for awareness: new acts, guidance and applies-from dates from official EU, UK and US federal sources, on the Radar page>` (delete if the regulatory feeds aren't switched on).
 - Tuning: sources, vocabulary, rules, watch topics and caps, on request.
@@ -50,10 +53,10 @@ breaks: none
 
 | | |
 |---|---|
-| Automated runs | Nightly between 04:00 and 07:00 UTC; service health every 15 minutes; Message Center hourly |
+| Automated runs | Nightly between 04:00 and 07:00 UTC, with rating starting up to two hours later on a night when it has to wait for matching; service health every 15 minutes; Message Center hourly; a check of every source every 4 hours |
 | Support hours | `<your support hours>` |
 | Planned maintenance | Upgrades in `<window>`, announced to users `<n>` days ahead |
-| If it stops | The estate is unaffected: Change Radar only reads. Alerts and the Radar pause until the next successful run |
+| If it stops | The estate is unaffected: Change Radar only reads. Alerts and the Radar pause until the next successful run. The Radar page names a source that has stopped |
 
 ## 5. Support
 
@@ -85,7 +88,7 @@ breaks: none
 
 ## 8. Dependencies
 
-Microsoft Dataverse, Power Automate, AI Builder, Microsoft Teams `<and Exchange Online>`, Microsoft Graph, the Power Platform inventory, Azure Key Vault (the reader's certificate), and the connection owner account `<account>`.
+Microsoft Dataverse, Power Automate, AI Builder, Microsoft Teams `<and Exchange Online>` `<and Microsoft Planner>`, Microsoft Graph, the Power Platform inventory, Azure Key Vault (the reader's certificate), and the connection owner account `<account>`.
 
 ## 9. Costs
 

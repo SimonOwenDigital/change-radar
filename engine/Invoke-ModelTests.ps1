@@ -29,8 +29,9 @@ $today = [datetime]::ParseExact($lf.today, 'yyyy-MM-dd', $null)
 $casesDir = Split-Path $CasesPath
 $runs = @{}
 function Get-Run([string]$key, [string]$sample) {
+    $key0 = $key; $key = "$key|$sample"   # one run per feed and page: two cases can read different pages of one feed
     if (-not $runs.ContainsKey($key)) {
-        $f = $feeds[$key]; $fp = Get-Content -Raw (Join-Path $SeedDir 'feed-profiles' $f.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20
+        $f = $feeds[$key0]; $fp = Get-Content -Raw (Join-Path $SeedDir 'feed-profiles' $f.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20
         $runs[$key] = Invoke-FeedAdapter -Content (Get-Content -Raw (Join-Path $casesDir $sample) -Encoding utf8) -Feed $f -FeedProfile $fp -Today $today -Config @{} -ModelMap $map
     }
     $runs[$key]
@@ -41,7 +42,7 @@ foreach ($c in $lf.cases) {
     $want = (@($c.expected) | ForEach-Object { "$(if ($_.PSObject.Properties['group'] -and $_.group -ne 'A') { "$($_.group):" })$($_.facet)=$($_.value)" }) -join ', '
     $rows.Add([pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq $want) { 'PASS' } else { 'FAIL' }); Detail = $got })
 }
-$samples = @{ 'ML-CS' = 'pages/authoring-select-agent-model.html'; 'ML-CSM' = 'pages/authoring-agent-model-availability.html'; 'ML-PR' = 'pages/prompt-model-availability.html' }
+$samples = @{ 'ML-CS' = 'pages/authoring-select-agent-model.html'; 'ML-CSM' = 'pages/authoring-agent-model-availability-2026-12-23.html'; 'ML-PR' = 'pages/prompt-model-availability.html' }
 $gaps = @($lf.allMapped.feeds | ForEach-Object { (Get-Run $_ $samples[$_]).gaps } | Where-Object { $_ -like 'unmapped model*' })
 $rows.Add([pscustomobject]@{ Case = 'lfp-all-mapped'; Result = $(if ($gaps.Count -eq $lf.allMapped.expectedGaps) { 'PASS' } else { 'FAIL' }); Detail = ($gaps -join '; ') })
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 200

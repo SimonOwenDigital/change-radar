@@ -1,0 +1,130 @@
+{
+  "@odata.context": "https://relcomms-prod-dagnegedescbeefs.b02.azurefd.net/api/v2/$metadata#Azure(id,title,description,status,created,modified,products,productCategories,tags)",
+  "value": [
+    {
+      "id": "583590",
+      "productCategories": [
+        "AI + machine learning",
+        "Analytics"
+      ],
+      "tags": [
+        "Feature"
+      ],
+      "products": [
+        "Azure Databricks"
+      ],
+      "title": "Generally Available: Azure Databricks Private network gateway",
+      "description": "<p>Private network gateway for Azure Databricks is now generally\navailable. It connects Azure Databricks serverless compute to resources in a\ncustomer's virtual network (VNet), and to networks connected to it, through a\nsingle managed gateway. Customers can reach multiple private resources, send\nserverless egress through their own firewalls, and use stable source IP\naddresses that they can identify.&nbsp;</p><p>Customers set up one connection instead of building separate\ninfrastructure for each resource. Azure Databricks runs the gateway, and the\ncustomer's existing network controls still decide what serverless workloads can\nreach. That in turn makes it easier for customers to move more production\nworkloads to serverless.&nbsp;</p><a href=\"https://learn.microsoft.com/en-us/azure/databricks/security/network/serverless-network-security/private-network-gateway\">Learn more</a>.",
+      "status": "Launched",
+      "created": "2026-12-18T18:22:05.5770927Z",
+      "modified": "2026-12-18T18:22:05.5770927Z"
+    },
+    {
+      "id": "582502",
+      "productCategories": [
+        "AI + machine learning",
+        "Analytics"
+      ],
+      "tags": [
+        "Feature"
+      ],
+      "products": [
+        "Azure Databricks"
+      ],
+      "title": "Public Preview: Submit Databricks support cases directly from Azure Databricks workspaces",
+      "description": "<p>Customers who meet the prerequisites\ncan now open a support case with Databricks directly from their Azure\nDatabricks workspace, using the Get support form. The feature is in Public\nPreview and is currently available in global Azure public regions only.&nbsp;</p><p>The form fills in workspace and issue\ndetails automatically and attaches diagnostic files for the affected resources,\nsuch as clusters, job runs, and SQL warehouses.&nbsp;</p><p>When a job, pipeline, or query fails,\ntime spent gathering logs and explaining context delays the fix. By capturing\nthe right details up front, Get support helps Databricks Support start\ntroubleshooting sooner, so customers can get back to running their workloads\nfaster.&nbsp;&nbsp;</p><p>&nbsp;<a href=\"https://learn.microsoft.com/en-us/azure/databricks/resources/submit-support-case-in-product\">Learn\nmore</a>.</p>",
+      "status": "In preview",
+      "created": "2026-12-07T17:34:29.9798720Z",
+      "modified": "2026-12-07T17:34:29.9798720Z"
+    },
+    {
+      "id": "581483",
+      "productCategories": [
+        "AI + machine learning"
+      ],
+      "tags": [
+        "Features",
+        "Microsoft Ignite"
+      ],
+      "products": [
+        "Microsoft Foundry"
+      ],
+      "title": "Public Preview: Optimize agents from insights in Foundry Agent Service",
+      "description": "<p>Optimization from insights is in public preview in Foundry Agent Service. In the Foundry portal, start from an eligible insight in a prompt-agent trace to generate and evaluate candidate changes to the agent's instructions and function-calling tool descriptions. This portal workflow supports only prompt agents that do not use the Microsoft Copilot harness; hosted agents use a separate optimization workflow.</p><p>For hosted-agent optimization, use the Microsoft Foundry Toolkit extension for Visual Studio Code or the Azure Developer CLI with the <code>microsoft.foundry</code> extension. Review candidate changes and evaluation results before promoting a new agent version. If an agent's tools can change production systems, use read-only access or isolated test resources during optimization.&nbsp;</p><p>Learn more:</p><p></p><ul data-editing-info=\"{&quot;orderedStyleType&quot;:1,&quot;unorderedStyleType&quot;:1}\"><li><a href=\"https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent\">Hosted-agent optimization quickstart</a></li><li><a href=\"https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agents-from-insights\">Fix insights with agent optimizer (preview)</a></li></ul>",
+      "status": "In preview",
+      "created": "2026-11-24T16:52:07.9692246Z",
+      "modified": "2026-11-24T16:52:07.9692246Z"
+    },
+    {
+      "id": "581303",
+      "productCategories": [
+        "AI + machine learning"
+      ],
+      "tags": [
+        "Features",
+        "Microsoft Ignite"
+      ],
+      "products": [
+        "Microsoft Foundry"
+      ],
+      "title": "Generally Available: Use Azure Storage permissions in Azure AI Search and Foundry IQ",
+      "description": "<p>Azure AI Search and Foundry IQ in Microsoft Foundry can use supported Azure Storage permissions to control access to search results.</p><p>Once configured, search applications and AI agents return content based on each user's access. This reduces the need to create and maintain separate security filters.</p><p>For Azure Data Lake Storage (ADLS) Gen2, you can use supported access control lists (ACLs), container-level role-based access control (RBAC), or both. For standard Azure Blob Storage, document-level access control supports container-level RBAC, not individual blob ACLs. Set up document-level access control for your indexer or knowledge source.</p><p style=\"font-family: Arial; font-size: 10pt;\"><a href=\"https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview\">Learn more</a>.</p>",
+      "status": "Launched",
+      "created": "2026-11-24T16:49:39.5528973Z",
+      "modified": "2026-11-24T16:49:39.5528973Z"
+    },
+    {
+      "id": "581378",
+      "productCategories": [
+        "AI + machine learning"
+      ],
+      "tags": [
+        "Features",
+        "Microsoft Ignite"
+      ],
+      "products": [
+        "Microsoft Foundry"
+      ],
+      "title": "Public Preview: Call model router without a deployment in Microsoft Foundry",
+      "description": "<p>Microsoft Foundry now lets you use model router without deploying it first. In a region that supports model router, set <code>model</code> to <code>auto</code> in a Responses or Chat Completions request to your Foundry resource.</p><p>By default, Auto uses the Balanced routing mode across the pool models available in your region, and each response names the model that answered. Admins can set Auto's routing mode, models, and content filter for each Foundry resource, or turn Auto off.</p><p>Auto has lower rate limits than a model router deployment and processes data as Global Standard. For production traffic, deploy model router, and then change <code>model</code> to your deployment name.</p><p>Learn more:&nbsp;</p><ul><li><a href=\"https://aka.ms/foundrymodelsignite2026\">From model choice to your durable\nadvantage: Build AI that keeps improving</a>&nbsp;</li><li><a href=\"https://learn.microsoft.com/azure/foundry/openai/how-to/model-router\">Quickstart:\nGet started with model router</a>&nbsp;</li></ul>",
+      "status": "In preview",
+      "created": "2026-11-23T20:32:57.6289146Z",
+      "modified": "2026-11-23T20:32:57.6289146Z"
+    },
+    {
+      "id": "577474",
+      "productCategories": [
+        "AI + machine learning"
+      ],
+      "tags": [
+        "Retirements"
+      ],
+      "products": [
+        "Azure AI Content Safety"
+      ],
+      "title": "Retirement: Azure AI Content Safety selected features will be retired on April 30, 2027",
+      "description": "The following Azure AI Content Safety preview capabilities will retire on April 30, 2027:<ol data-editing-info=\"{&quot;orderedStyleType&quot;:1,&quot;unorderedStyleType&quot;:1}\"><li>Analyze Multimodal</li><li>Custom categories (rapid), including text and image</li><li>Connected containers for Text, Image, and Prompt Shields</li><li>Disconnected containers for Text, Image</li><li>Embedded Content Safety SDK</li><li>Groundedness detection in Azure AI Content Safety and Azure OpenAI</li></ol>If you use these capabilities, review the recommended alternatives and plan your migration before the retirement date.<br><br><a href=\"https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview\">Learn more</a>.<br>",
+      "status": null,
+      "created": "2026-11-23T18:11:31.4368259Z",
+      "modified": "2026-11-23T18:11:31.4368259Z"
+    },
+    {
+      "id": "571821",
+      "productCategories": [
+        "AI + machine learning"
+      ],
+      "tags": [
+        "Microsoft Ignite",
+        "Feature"
+      ],
+      "products": [
+        "Microsoft Foundry"
+      ],
+      "title": "Generally Available: Network egress controls for hosted agents in Microsoft Foundry",
+      "description": "<p>Network egress controls for hosted agents in Foundry Agent Service are now generally available.</p><p>Create rules that allow or deny destinations, or rewrite destinations. Audit mode logs deny decisions without blocking them. Rewrite rules still take effect.</p><p>Header transformation rules are in preview and also take effect in audit mode.</p><p><a href=\"https://learn.microsoft.com/azure/foundry/agents/how-to/add-hosted-agent-guardrails#network-egress-controls\">Learn more</a>.</p>",
+      "status": "Launched",
+      "created": "2026-09-18T17:23:21.3964293Z",
+      "modified": "2026-11-17T21:51:16.0320686Z"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ Change Radar's estate tables stay as its **local copy**: `crdr_asset`, `crdr_ass
 | `crdr_resourcetype` | `resourceType`, and `kind` | Canvas and model-driven apps are `app`; flows are `flow`; Copilot Studio agents are `agent`; AI Builder prompts are `prompt`. |
 | `crdr_environmentid` | `environmentId` | |
 | `crdr_source` (live, synthetic, fixture) | `dataSet` | The same three values. Demo and test assets are published only to a registry that allows them, labelled, and never linked to live data. |
-| `crdr_lastseen`, created on | `lastSeen`, `firstSeen` | Assets age out and are never deleted, in both. (Since 0.5.1 the estate flow removes rows of inventory types that were never assets, such as environment group rules.) |
+| `crdr_lastseen`, created on | `lastSeen`, `firstSeen` | Assets age out and are never deleted, in both. From 0.6, see the addendum of 2026-12-16. (Since 0.5.1 the estate flow removes rows of inventory types that were never assets, such as environment group rules.) |
 | A `crdr_solutionmember` row | A **proposed asset link**, `basis = platform_solution_membership`, `evidence` = the solution's unique name | A proposal, never a fact. The business solution's owner confirms or rejects it. Default, Active, the Common Data Services Default Solution and Microsoft's own solutions never produce a proposal. |
 
 **Never published:**
@@ -126,3 +126,7 @@ Simon accepted the suggestion on each question:
 3. **ADR 0021 alignment: accepted.** The ADR 0021 addendum now records it as decided.
 4. **Re-check proposals: not yet.** Change Radar shows a solution's review state first. It proposes re-checks only once the risk sizer can receive them, and then the proposal ships switched off, like a handler that writes outside Change Radar.
 5. **When to build: not before a registry host exists.** Until then this ADR is the agreement, and the pause on deepening `crdr_solution` and `crdr_solutionmember` continues.
+
+## Addendum, 2026-12-16: where `lastSeen` comes from (ADR 0040)
+
+Simon accepted ADR 0040 on 16 December 2026; its details are Claude's design. Once it's built, section 2's `lastSeen` is the start of the last complete run for an item that's there, and `crdr_lastseen` for one that's gone. Prompts, and demo or fixture estates loaded by script, still use `crdr_lastseen`.

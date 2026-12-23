@@ -58,9 +58,76 @@
         }
       },
       "actions": {
+        "Wait_for_matching": {
+          "type": "Until",
+          "runAfter": {},
+          "expression": "@greater(length(coalesce(body('Matching_today')?['value'], json('[]'))), 0)",
+          "limit": {
+            "count": 30,
+            "timeout": "PT2H"
+          },
+          "actions": {
+            "Matching_today": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_collector eq 'match' and crdr_startedon ge @{startOfDay(utcNow())}",
+                  "$select": "crdr_collectionrunid",
+                  "$top": 1,
+                  "entityName": "crdr_collectionruns"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "No_matching_yet": {
+              "type": "If",
+              "runAfter": {
+                "Matching_today": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@empty(body('Matching_today')?['value'])",
+                  true
+                ]
+              },
+              "actions": {
+                "Pause": {
+                  "type": "Wait",
+                  "runAfter": {},
+                  "inputs": {
+                    "interval": {
+                      "count": 5,
+                      "unit": "Minute"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
         "List_config": {
           "type": "OpenApiConnection",
-          "runAfter": {},
+          "runAfter": {
+            "Wait_for_matching": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
           "inputs": {
             "host": {
               "connectionName": "shared_commondataserviceforapps",
@@ -454,7 +521,7 @@
                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
                 },
                 "parameters": {
-                  "$select": "crdr_assessmentid,_crdr_signal_value,crdr_source,crdr_exposuresummary,crdr_assessedon,crdr_genericimpact,crdr_estateimpact,crdr_overrideimpact",
+                  "$select": "crdr_assessmentid,_crdr_signal_value,crdr_source,crdr_exposuresummary,crdr_assessedon,crdr_genericimpact,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount",
                   "entityName": "crdr_assessments"
                 },
                 "authentication": "@parameters('$authentication')"
@@ -693,6 +760,7 @@
                           "item/crdr_ratingconfidence": "@if(greater(length(coalesce(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), '')), 20), substring(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), 0, 20), coalesce(toLower(string(coalesce(outputs('Rate_answer')?['confidence'], ''))), ''))",
                           "item/crdr_risk": "@if(greater(length(coalesce(string(coalesce(outputs('Rate_answer')?['risk'], '')), '')), 1000), substring(string(coalesce(outputs('Rate_answer')?['risk'], '')), 0, 1000), coalesce(string(coalesce(outputs('Rate_answer')?['risk'], '')), ''))",
                           "item/crdr_theme": "@outputs('Rate_answer')?['theme']",
+                          "item/crdr_whoacts": "@if(equals(join(union(if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'maker'), createArray('makers'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'admin'), createArray('admins'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'end_user'), createArray('end_users'), json('[]'))), ';'), ''), if(or(equals(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), '[]'), contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'none'), contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'no_action')), 'none', ''), join(union(if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'maker'), createArray('makers'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'admin'), createArray('admins'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Rate_answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'end_user'), createArray('end_users'), json('[]'))), ';'))",
                           "recordId": "@items('Each_rate')?['crdr_signalid']"
                         },
                         "authentication": "@parameters('$authentication')"
@@ -1271,7 +1339,8 @@
                                         "nature": "@coalesce(body('Signal')?['crdr_nature'], json('{\"breaking\":169890000,\"deprecation\":169890001,\"behaviour_change\":169890002,\"new_capability\":169890003,\"licensing\":169890004,\"incident\":169890005,\"informational\":169890006,\"regulatory\":169890007}')?[toLower(coalesce(outputs('Answer')?['nature'], ''))])",
                                         "rationale": "@if(greater(length(coalesce(string(coalesce(outputs('Answer')?['rationale'], '')), '')), 10000), substring(string(coalesce(outputs('Answer')?['rationale'], '')), 0, 10000), coalesce(string(coalesce(outputs('Answer')?['rationale'], '')), ''))",
                                         "action": "@if(greater(length(coalesce(string(coalesce(outputs('Answer')?['recommendedAction'], '')), '')), 4000), substring(string(coalesce(outputs('Answer')?['recommendedAction'], '')), 0, 4000), coalesce(string(coalesce(outputs('Answer')?['recommendedAction'], '')), ''))",
-                                        "model": "@if(greater(length(coalesce('Change Radar signal assessment', '')), 100), substring('Change Radar signal assessment', 0, 100), coalesce('Change Radar signal assessment', ''))"
+                                        "model": "@if(greater(length(coalesce('Change Radar signal assessment', '')), 100), substring('Change Radar signal assessment', 0, 100), coalesce('Change Radar signal assessment', ''))",
+                                        "whoacts": "@if(equals(join(union(if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'maker'), createArray('makers'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'admin'), createArray('admins'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'end_user'), createArray('end_users'), json('[]'))), ';'), ''), if(or(equals(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), '[]'), contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'none'), contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'no_action')), 'none', ''), join(union(if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'maker'), createArray('makers'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'admin'), createArray('admins'), json('[]')), if(contains(replace(replace(toLower(string(coalesce(outputs('Answer')?['whoActs'], ''))), ' ', '_'), '-', '_'), 'end_user'), createArray('end_users'), json('[]'))), ';'))"
                                       }
                                     },
                                     "Is_new_assessment": {
@@ -1313,7 +1382,8 @@
                                               "item/crdr_recommendedaction": "@outputs('Prompt_fields')?['action']",
                                               "item/crdr_signal@odata.bind": "@concat('/crdr_signals(', items('Each_assess_signal'), ')')",
                                               "item/crdr_source": "@items('Each_source')?['o']",
-                                              "item/crdr_unknownenvcount": "@outputs('Counts')?['unknown']"
+                                              "item/crdr_unknownenvcount": "@outputs('Counts')?['unknown']",
+                                              "item/crdr_whoacts": "@outputs('Prompt_fields')?['whoacts']"
                                             },
                                             "authentication": "@parameters('$authentication')"
                                           }
@@ -1344,6 +1414,7 @@
                                                 "item/crdr_rationale": "@outputs('Prompt_fields')?['rationale']",
                                                 "item/crdr_recommendedaction": "@outputs('Prompt_fields')?['action']",
                                                 "item/crdr_unknownenvcount": "@outputs('Counts')?['unknown']",
+                                                "item/crdr_whoacts": "@outputs('Prompt_fields')?['whoacts']",
                                                 "recordId": "@first(body('Existing'))?['crdr_assessmentid']"
                                               },
                                               "authentication": "@parameters('$authentication')"
@@ -1558,31 +1629,159 @@
                               ]
                             },
                             "actions": {
-                              "Clear": {
-                                "type": "OpenApiConnection",
+                              "Was_affected": {
+                                "type": "If",
                                 "runAfter": {},
-                                "inputs": {
-                                  "host": {
-                                    "connectionName": "shared_commondataserviceforapps",
-                                    "operationId": "UpdateRecord",
-                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                "expression": {
+                                  "greater": [
+                                    "@int(coalesce(first(body('Existing'))?['crdr_affectedcount'], 0))",
+                                    0
+                                  ]
+                                },
+                                "actions": {
+                                  "Earlier": {
+                                    "type": "OpenApiConnection",
+                                    "runAfter": {},
+                                    "inputs": {
+                                      "host": {
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "GetItem",
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                      },
+                                      "parameters": {
+                                        "$select": "crdr_estateimpact,crdr_exposuresummary,crdr_rationale,crdr_recommendedaction,crdr_assessedon",
+                                        "entityName": "crdr_assessments",
+                                        "recordId": "@first(body('Existing'))?['crdr_assessmentid']"
+                                      },
+                                      "authentication": "@parameters('$authentication')"
+                                    }
                                   },
-                                  "parameters": {
-                                    "entityName": "crdr_assessments",
-                                    "item/crdr_actionbonus": false,
-                                    "item/crdr_affectedcount": 0,
-                                    "item/crdr_estateimpact": 169890000,
-                                    "item/crdr_productionbonus": false,
-                                    "item/crdr_unknownenvcount": 0,
-                                    "recordId": "@first(body('Existing'))?['crdr_assessmentid']"
+                                  "Last_dismissed": {
+                                    "type": "OpenApiConnection",
+                                    "runAfter": {
+                                      "Earlier": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "host": {
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "ListRecords",
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                      },
+                                      "parameters": {
+                                        "$filter": "@concat('_crdr_signal_value eq ', items('Each_assess_signal'), ' and crdr_source eq ', string(items('Each_source')?['o']), ' and crdr_status eq 169890002')",
+                                        "$orderby": "modifiedon desc",
+                                        "$select": "crdr_exposureid,modifiedon",
+                                        "$top": 1,
+                                        "entityName": "crdr_exposures"
+                                      },
+                                      "authentication": "@parameters('$authentication')"
+                                    }
                                   },
-                                  "authentication": "@parameters('$authentication')"
+                                  "Last_unmatched": {
+                                    "type": "OpenApiConnection",
+                                    "runAfter": {
+                                      "Last_dismissed": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "host": {
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "ListRecords",
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                      },
+                                      "parameters": {
+                                        "$filter": "@concat('_crdr_signal_value eq ', items('Each_assess_signal'), ' and crdr_source eq ', string(items('Each_source')?['o']), ' and crdr_status eq 169890003')",
+                                        "$orderby": "modifiedon desc",
+                                        "$select": "crdr_exposureid,modifiedon",
+                                        "$top": 1,
+                                        "entityName": "crdr_exposures"
+                                      },
+                                      "authentication": "@parameters('$authentication')"
+                                    }
+                                  },
+                                  "Nothing_texts": {
+                                    "type": "Compose",
+                                    "runAfter": {
+                                      "Last_unmatched": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "summary": "@concat('Nothing in your estate ', if(not(empty(first(body('Last_dismissed')?['value'])?['modifiedon'])), 'counts as affected now', 'is affected now'), '.', if(and(not(empty(first(body('Last_dismissed')?['value'])?['modifiedon'])), not(empty(first(body('Last_unmatched')?['value'])?['modifiedon']))), concat(' The last affected items were dismissed or stopped matching; the last on ', formatDateTime(if(greater(ticks(coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), ticks(coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'))), coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'), coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), 'd MMMM yyyy'), '.'), if(not(empty(first(body('Last_dismissed')?['value'])?['modifiedon'])), concat(' The last affected item was dismissed on ', formatDateTime(if(greater(ticks(coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), ticks(coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'))), coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'), coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), 'd MMMM yyyy'), '.'), if(not(empty(first(body('Last_unmatched')?['value'])?['modifiedon'])), concat(' The last affected item stopped matching on ', formatDateTime(if(greater(ticks(coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), ticks(coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'))), coalesce(first(body('Last_dismissed')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z'), coalesce(first(body('Last_unmatched')?['value'])?['modifiedon'], '1900-01-01T00:00:00Z')), 'd MMMM yyyy'), '.'), ''))))",
+                                      "rationale": "@concat('Rated None because nothing in your estate ', if(not(empty(first(body('Last_dismissed')?['value'])?['modifiedon'])), 'counts as affected now', 'is affected now'), '.')",
+                                      "action": "No action needed now."
+                                    }
+                                  },
+                                  "Nothing_affected": {
+                                    "type": "OpenApiConnection",
+                                    "runAfter": {
+                                      "Nothing_texts": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "host": {
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "UpdateRecord",
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                      },
+                                      "parameters": {
+                                        "entityName": "crdr_assessments",
+                                        "item/crdr_actionbonus": false,
+                                        "item/crdr_affectedcount": 0,
+                                        "item/crdr_assessedon": "@utcNow()",
+                                        "item/crdr_earlieraction": "@body('Earlier')?['crdr_recommendedaction']",
+                                        "item/crdr_earlierassessedon": "@body('Earlier')?['crdr_assessedon']",
+                                        "item/crdr_earlierimpact": "@body('Earlier')?['crdr_estateimpact']",
+                                        "item/crdr_earlierrationale": "@body('Earlier')?['crdr_rationale']",
+                                        "item/crdr_earliersummary": "@body('Earlier')?['crdr_exposuresummary']",
+                                        "item/crdr_estateimpact": 169890000,
+                                        "item/crdr_exposuresummary": "@outputs('Nothing_texts')?['summary']",
+                                        "item/crdr_model": "Change Radar: nothing affected",
+                                        "item/crdr_productionbonus": false,
+                                        "item/crdr_rationale": "@outputs('Nothing_texts')?['rationale']",
+                                        "item/crdr_recommendedaction": "@outputs('Nothing_texts')?['action']",
+                                        "item/crdr_unknownenvcount": 0,
+                                        "item/crdr_whoacts": "",
+                                        "recordId": "@first(body('Existing'))?['crdr_assessmentid']"
+                                      },
+                                      "authentication": "@parameters('$authentication')"
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Clear": {
+                                      "type": "OpenApiConnection",
+                                      "runAfter": {},
+                                      "inputs": {
+                                        "host": {
+                                          "connectionName": "shared_commondataserviceforapps",
+                                          "operationId": "UpdateRecord",
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                        },
+                                        "parameters": {
+                                          "entityName": "crdr_assessments",
+                                          "item/crdr_actionbonus": false,
+                                          "item/crdr_affectedcount": 0,
+                                          "item/crdr_estateimpact": 169890000,
+                                          "item/crdr_productionbonus": false,
+                                          "item/crdr_unknownenvcount": 0,
+                                          "recordId": "@first(body('Existing'))?['crdr_assessmentid']"
+                                        },
+                                        "authentication": "@parameters('$authentication')"
+                                      }
+                                    }
+                                  }
                                 }
                               },
                               "Count_cleared": {
                                 "type": "IncrementVariable",
                                 "runAfter": {
-                                  "Clear": [
+                                  "Was_affected": [
                                     "Succeeded"
                                   ]
                                 },
@@ -1847,7 +2046,7 @@
               "entityName": "crdr_collectionruns",
               "item/crdr_accesstier": 169890000,
               "item/crdr_collector": "assess",
-              "item/crdr_gaps": "@if(equals(actions('Collect')?['status'], 'Succeeded'), concat('Prompt ''', 'Change Radar signal assessment', '''. Only signals with open exposures are assessed (ADR 0010). Invalid prompt answers are skipped and retried on the next run. Signals over assessment_max_per_run are deferred to the next run. Caps this run: rating ', string(outputs('Cap_rate')), ', assessment ', string(outputs('Cap_assess')), ' (0 = none).'), concat('Collect scope: ', actions('Collect')?['status'], '. Check the prompt exists (assessment_prompt_name) and Copilot credit capacity.'))",
+              "item/crdr_gaps": "@if(equals(actions('Collect')?['status'], 'Succeeded'), concat(if(empty(body('Matching_today')?['value']), 'Rated without tonight''s matching: no match run was found within two hours. ', ''), 'Prompt ''', 'Change Radar signal assessment', '''. Only signals with open exposures are assessed (ADR 0010). Invalid prompt answers are skipped and retried on the next run. Signals over assessment_max_per_run are deferred to the next run. Caps this run: rating ', string(outputs('Cap_rate')), ', assessment ', string(outputs('Cap_assess')), ' (0 = none).'), concat('Collect scope: ', actions('Collect')?['status'], '. Check the prompt exists (assessment_prompt_name) and Copilot credit capacity.'))",
               "item/crdr_itemcount": "@if(equals(actions('Collect')?['status'], 'Succeeded'), add(variables('Prompted'), variables('Rescored')), 0)",
               "item/crdr_name": "@if(greater(length(coalesce(concat('assess ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(actions('Collect')?['status'], 'Succeeded'), ': ', ': FAILED: '), 'rated ', string(variables('Rated')), ', signals ', string(variables('Signals')), ', prompted ', string(variables('Prompted')), ' rescored ', string(variables('Rescored')), ' deferred ', string(variables('Deferred')), ' cleared ', string(variables('Cleared')), ' invalid ', string(variables('Invalid')), ', rule themes ', string(variables('Themed')), ', tokens ', string(variables('Tokens'))), '')), 200), substring(concat('assess ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(actions('Collect')?['status'], 'Succeeded'), ': ', ': FAILED: '), 'rated ', string(variables('Rated')), ', signals ', string(variables('Signals')), ', prompted ', string(variables('Prompted')), ' rescored ', string(variables('Rescored')), ' deferred ', string(variables('Deferred')), ' cleared ', string(variables('Cleared')), ' invalid ', string(variables('Invalid')), ', rule themes ', string(variables('Themed')), ', tokens ', string(variables('Tokens'))), 0, 200), coalesce(concat('assess ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(actions('Collect')?['status'], 'Succeeded'), ': ', ': FAILED: '), 'rated ', string(variables('Rated')), ', signals ', string(variables('Signals')), ', prompted ', string(variables('Prompted')), ' rescored ', string(variables('Rescored')), ' deferred ', string(variables('Deferred')), ' cleared ', string(variables('Cleared')), ' invalid ', string(variables('Invalid')), ', rule themes ', string(variables('Themed')), ', tokens ', string(variables('Tokens'))), ''))",
               "item/crdr_startedon": "@trigger()?['startTime']"

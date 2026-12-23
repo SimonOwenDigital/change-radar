@@ -1,0 +1,283 @@
+{
+  "description": "Expected behaviour of the decision log and the review dialog (ADR 0033; ADR 0042 item 1, the 'assigned' decision). Written by hand from the two records and the agreed mock-up (docs/decisions/mockups/0.6-mockups.html, sections 1 and 3) before engine/ChangeRadar.Decisions.psm1 and the page's copy of it. Every person, app and notice here is made up. Dates are UTC days.",
+  "today": "2026-12-22",
+  "reasons": {
+    "note": "The seven reason pills Simon agreed (ADR 0033 question 3), split as the mock-up's dialog splits them. Confirming takes no reason.",
+    "cases": [
+      { "id": "reasons-01", "kind": "dismiss", "expected": [ "Not in use", "Sandbox only", "Already handled", "Owner accepts the risk", "Other" ] },
+      { "id": "reasons-02", "kind": "override", "expected": [ "Rating too high", "Rating too low", "Other" ] },
+      { "id": "reasons-03", "kind": "confirm", "expected": [] },
+      { "id": "reasons-04", "kind": "remove_override", "expected": [ "Rating too high", "Rating too low", "Other" ], "note": "removing an override changes the rating, so it takes the same reasons" }
+    ]
+  },
+  "ratingChoices": {
+    "note": "Mock-up: 'High isn't offered: it is the rating already.' The rating shown is the override when one is set, otherwise the estate rating.",
+    "cases": [
+      { "id": "choices-01", "current": "high", "expected": [ "critical", "medium", "low", "none" ] },
+      { "id": "choices-02", "current": "none", "expected": [ "critical", "high", "medium", "low" ] },
+      { "id": "choices-03", "current": "critical", "expected": [ "high", "medium", "low", "none" ] }
+    ]
+  },
+  "validate": {
+    "note": "What the dialog refuses, with the mock-up's words where it has them ('Choose a reason.', 'Add a note to say why, as the reason is Other.'). context: newExposures and openExposures (New, and New or Confirmed) in the estate shown; rating is the rating shown; hasAssessment and overrideSet describe the item's assessment; assignment is the item's current one.",
+    "cases": [
+      { "id": "validate-01", "note": "confirm needs no reason and no note",
+        "review": { "kind": "confirm" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "" },
+      { "id": "validate-02", "note": "dismiss without a reason",
+        "review": { "kind": "dismiss" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Choose a reason." },
+      { "id": "validate-03", "note": "dismiss, reason Other, no note",
+        "review": { "kind": "dismiss", "reason": "other", "note": "  " }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Add a note to say why, as the reason is Other." },
+      { "id": "validate-04", "note": "dismiss with a reason is enough",
+        "review": { "kind": "dismiss", "reason": "sandbox_only" }, "context": { "newExposures": 2, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "" },
+      { "id": "validate-05", "note": "a rating reason isn't a reason to dismiss",
+        "review": { "kind": "dismiss", "reason": "rating_too_high" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Choose a reason." },
+      { "id": "validate-06", "note": "change the rating: reason and a new rating",
+        "review": { "kind": "override", "reason": "rating_too_high", "newRating": "medium" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "" },
+      { "id": "validate-07", "note": "change the rating without a reason",
+        "review": { "kind": "override", "newRating": "medium" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Choose a reason." },
+      { "id": "validate-08", "note": "the rating it has already isn't a new rating",
+        "review": { "kind": "override", "reason": "rating_too_low", "newRating": "high" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Choose a new rating." },
+      { "id": "validate-09", "note": "no rating for the estate yet: nothing to change",
+        "review": { "kind": "override", "reason": "rating_too_low", "newRating": "high" }, "context": { "newExposures": 0, "openExposures": 0, "rating": "medium", "hasAssessment": false }, "expected": "This change has no rating for your estate yet, so there is no rating to change." },
+      { "id": "validate-10", "note": "Other needs a note for a rating change too",
+        "review": { "kind": "override", "reason": "other", "newRating": "low", "note": "" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Add a note to say why, as the reason is Other." },
+      { "id": "validate-11", "note": "a note holds 2,000 characters (ADR 0033 section 1)",
+        "review": { "kind": "confirm", "noteLength": 2001 }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "The note can hold 2,000 characters; this one has 2,001." },
+      { "id": "validate-12", "note": "exactly 2,000 is fine",
+        "review": { "kind": "confirm", "noteLength": 2000 }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "" },
+      { "id": "validate-13", "note": "nothing New to confirm, and no assignment given",
+        "review": { "kind": "confirm" }, "context": { "newExposures": 0, "openExposures": 3, "rating": "high", "hasAssessment": true }, "expected": "Nothing is waiting to be confirmed, and the assignment hasn't changed." },
+      { "id": "validate-14", "note": "nothing New to confirm, but an assignment is: recorded as an assignment",
+        "review": { "kind": "confirm", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000002", "assigneeName": "Priya Shah" }, "context": { "newExposures": 0, "openExposures": 3, "rating": "high", "hasAssessment": true }, "expected": "" },
+      { "id": "validate-15", "note": "Change assignment with the same person and date",
+        "review": { "kind": "confirm", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" },
+        "context": { "newExposures": 0, "openExposures": 1, "rating": "medium", "hasAssessment": true, "assignment": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" } },
+        "expected": "Nothing is waiting to be confirmed, and the assignment hasn't changed." },
+      { "id": "validate-16", "note": "nothing left to dismiss",
+        "review": { "kind": "dismiss", "reason": "not_in_use" }, "context": { "newExposures": 0, "openExposures": 0, "rating": "medium", "hasAssessment": true }, "expected": "Nothing here is waiting or confirmed, so there is nothing to dismiss." },
+      { "id": "validate-17", "note": "a name typed but nobody chosen from the list: the person must be someone in the tenant",
+        "review": { "kind": "confirm", "assigneeName": "Jordan" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Choose the person from the list, or clear the name." },
+      { "id": "validate-18", "note": "a due date that isn't a date",
+        "review": { "kind": "confirm", "dueBy": "15/01/2027" }, "context": { "newExposures": 5, "openExposures": 5, "rating": "high", "hasAssessment": true }, "expected": "Give the due date as a date." },
+      { "id": "validate-19", "note": "removing an override needs one to be set",
+        "review": { "kind": "remove_override", "reason": "rating_too_low" }, "context": { "newExposures": 0, "openExposures": 2, "rating": "low", "hasAssessment": true, "overrideSet": false }, "expected": "This rating hasn't been changed by a person, so there is nothing to remove." },
+      { "id": "validate-20", "note": "removing an override, with its reason",
+        "review": { "kind": "remove_override", "reason": "rating_too_low" }, "context": { "newExposures": 0, "openExposures": 2, "rating": "low", "hasAssessment": true, "overrideSet": true }, "expected": "" },
+      { "id": "validate-21", "note": "a due date in the past is allowed: the mock-up's second item has one, and shows as overdue",
+        "review": { "kind": "confirm", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor", "dueBy": "2026-12-01" }, "context": { "newExposures": 1, "openExposures": 1, "rating": "medium", "hasAssessment": true }, "expected": "" }
+    ]
+  },
+  "plan": {
+    "note": "What one press of 'Record decision' writes: the decision rows first, then the current state (ADR 0033 section 1). One row for every record decided on: an item's confirm or dismiss is a decision on each of its exposures in the estate shown. 'expected.decisions' lists kind, the record (exposure or assessment id; both empty for an assignment with no assessment), from, to, reason, and for an assignment who and when. 'expected.updates' lists the state written afterwards.",
+    "signal": { "id": "sig-1", "title": "Prompt actions in cloud flows need a new connection" },
+    "exposures": [
+      { "id": "ex-1", "label": "Weekly sales digest", "status": "new", "source": "live" },
+      { "id": "ex-2", "label": "Invoice triage", "status": "new", "source": "live" },
+      { "id": "ex-3", "label": "Ticket tagger", "status": "confirmed", "source": "live" },
+      { "id": "ex-4", "label": "Old onboarding reminder", "status": "unmatched", "source": "live" },
+      { "id": "ex-5", "label": "Earlier pilot flow", "status": "dismissed", "source": "live" },
+      { "id": "ex-6", "label": "Demo flow", "status": "new", "source": "synthetic" }
+    ],
+    "assessment": { "id": "as-1", "estateImpact": "high", "overrideImpact": null },
+    "cases": [
+      { "id": "plan-01", "note": "confirm: each New exposure in the estate shown is confirmed; Confirmed, gone, dismissed and demo ones are left alone",
+        "source": "live", "review": { "kind": "confirm", "note": "makers told at Thursday's community call" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_confirmed", "exposure": "ex-1", "assessment": null, "name": "Confirmed: Weekly sales digest · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": "makers told at Thursday's community call", "source": "live" },
+            { "kind": "exposure_confirmed", "exposure": "ex-2", "assessment": null, "name": "Confirmed: Invoice triage · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": "makers told at Thursday's community call", "source": "live" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-1", "status": "confirmed" }, { "table": "exposure", "id": "ex-2", "status": "confirmed" } ] } },
+      { "id": "plan-02", "note": "confirm and assign: the assignment is its own decision, of kind assigned, after the confirmations (ADR 0042 item 1)",
+        "source": "live", "review": { "kind": "confirm", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor", "dueBy": "2027-01-15" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_confirmed", "exposure": "ex-1", "assessment": null, "name": "Confirmed: Weekly sales digest · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": null, "source": "live" },
+            { "kind": "exposure_confirmed", "exposure": "ex-2", "assessment": null, "name": "Confirmed: Invoice triage · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": null, "source": "live" },
+            { "kind": "assigned", "exposure": null, "assessment": "as-1", "name": "Assigned: Prompt actions in cloud flows need a new connection", "from": "Nobody", "to": "Lee Okafor, due 15 January 2027", "reason": null, "note": null, "source": "live",
+              "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor", "dueBy": "2027-01-15" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-1", "status": "confirmed" }, { "table": "exposure", "id": "ex-2", "status": "confirmed" } ] } },
+      { "id": "plan-03", "note": "dismiss: every exposure that counts (New or Confirmed) is dismissed, each with the reason",
+        "source": "live", "review": { "kind": "dismiss", "reason": "owner_accepts_risk" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_dismissed", "exposure": "ex-1", "assessment": null, "name": "Dismissed: Weekly sales digest · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Dismissed", "reason": "owner_accepts_risk", "note": null, "source": "live" },
+            { "kind": "exposure_dismissed", "exposure": "ex-2", "assessment": null, "name": "Dismissed: Invoice triage · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Dismissed", "reason": "owner_accepts_risk", "note": null, "source": "live" },
+            { "kind": "exposure_dismissed", "exposure": "ex-3", "assessment": null, "name": "Dismissed: Ticket tagger · Prompt actions in cloud flows need a new connection", "from": "Confirmed", "to": "Dismissed", "reason": "owner_accepts_risk", "note": null, "source": "live" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-1", "status": "dismissed" }, { "table": "exposure", "id": "ex-2", "status": "dismissed" }, { "table": "exposure", "id": "ex-3", "status": "dismissed" } ] } },
+      { "id": "plan-04", "note": "dismiss ignores an assignee left in the dialog: the mock-up hides those fields unless confirming",
+        "source": "synthetic", "review": { "kind": "dismiss", "reason": "other", "note": "a demo flow", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_dismissed", "exposure": "ex-6", "assessment": null, "name": "Dismissed: Demo flow · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Dismissed", "reason": "other", "note": "a demo flow", "source": "synthetic" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-6", "status": "dismissed" } ] } },
+      { "id": "plan-05", "note": "change the rating: one decision on the assessment; the override reason on the row says the reason and the note",
+        "source": "live", "review": { "kind": "override", "reason": "rating_too_high", "newRating": "medium", "note": "only test flows use it" },
+        "expected": {
+          "decisions": [
+            { "kind": "rating_overridden", "exposure": null, "assessment": "as-1", "name": "Rating changed: Prompt actions in cloud flows need a new connection", "from": "High", "to": "Medium", "reason": "rating_too_high", "note": "only test flows use it", "source": "live" }
+          ],
+          "updates": [ { "table": "assessment", "id": "as-1", "overrideImpact": "medium", "overrideReason": "Rating too high: only test flows use it" } ] } },
+      { "id": "plan-06", "note": "a second rating change starts from the rating a person set, not from the rules' rating",
+        "source": "live", "assessment": { "id": "as-1", "estateImpact": "high", "overrideImpact": "medium" },
+        "review": { "kind": "override", "reason": "rating_too_low", "newRating": "critical" },
+        "expected": {
+          "decisions": [
+            { "kind": "rating_overridden", "exposure": null, "assessment": "as-1", "name": "Rating changed: Prompt actions in cloud flows need a new connection", "from": "Medium", "to": "Critical", "reason": "rating_too_low", "note": null, "source": "live" }
+          ],
+          "updates": [ { "table": "assessment", "id": "as-1", "overrideImpact": "critical", "overrideReason": "Rating too low" } ] } },
+      { "id": "plan-07", "note": "remove an override: back to the rules' rating, and both override columns are emptied",
+        "source": "live", "assessment": { "id": "as-1", "estateImpact": "high", "overrideImpact": "low" },
+        "review": { "kind": "remove_override", "reason": "rating_too_low" },
+        "expected": {
+          "decisions": [
+            { "kind": "override_removed", "exposure": null, "assessment": "as-1", "name": "Override removed: Prompt actions in cloud flows need a new connection", "from": "Low", "to": "High", "reason": "rating_too_low", "note": null, "source": "live" }
+          ],
+          "updates": [ { "table": "assessment", "id": "as-1", "overrideImpact": null, "overrideReason": null } ] } },
+      { "id": "plan-08", "note": "Change assignment: only an assigned decision, from the current one; nothing else is written (the log is append-only, so a change is another row)",
+        "source": "live", "assignment": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" },
+        "exposures": [ { "id": "ex-3", "label": "Ticket tagger", "status": "confirmed", "source": "live" } ],
+        "review": { "kind": "confirm", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "assigneeName": "Jordan Reyes", "dueBy": "2027-01-08", "note": "Sam is away" },
+        "expected": {
+          "decisions": [
+            { "kind": "assigned", "exposure": null, "assessment": "as-1", "name": "Assigned: Prompt actions in cloud flows need a new connection", "from": "Sam Taylor, due 21 December 2026", "to": "Jordan Reyes, due 8 January 2027", "reason": null, "note": "Sam is away", "source": "live",
+              "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "assigneeName": "Jordan Reyes", "dueBy": "2027-01-08" }
+          ],
+          "updates": [] } },
+      { "id": "plan-09", "note": "clearing the person and the date records an assignment to nobody",
+        "source": "live", "assignment": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": null },
+        "exposures": [ { "id": "ex-3", "label": "Ticket tagger", "status": "confirmed", "source": "live" } ],
+        "review": { "kind": "confirm" },
+        "expected": {
+          "decisions": [
+            { "kind": "assigned", "exposure": null, "assessment": "as-1", "name": "Assigned: Prompt actions in cloud flows need a new connection", "from": "Sam Taylor", "to": "Nobody", "reason": null, "note": null, "source": "live",
+              "assigneeId": null, "assigneeName": null, "dueBy": null }
+          ],
+          "updates": [] } },
+      { "id": "plan-10", "note": "a date with no person is still an assignment decision; no assessment yet, so it points at the change only",
+        "source": "live", "assessment": null,
+        "review": { "kind": "confirm", "dueBy": "2027-02-01" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_confirmed", "exposure": "ex-1", "assessment": null, "name": "Confirmed: Weekly sales digest · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": null, "source": "live" },
+            { "kind": "exposure_confirmed", "exposure": "ex-2", "assessment": null, "name": "Confirmed: Invoice triage · Prompt actions in cloud flows need a new connection", "from": "New", "to": "Confirmed", "reason": null, "note": null, "source": "live" },
+            { "kind": "assigned", "exposure": null, "assessment": null, "name": "Assigned: Prompt actions in cloud flows need a new connection", "from": "Nobody", "to": "Nobody, due 1 February 2027", "reason": null, "note": null, "source": "live",
+              "assigneeId": null, "assigneeName": null, "dueBy": "2027-02-01" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-1", "status": "confirmed" }, { "table": "exposure", "id": "ex-2", "status": "confirmed" } ] } },
+      { "id": "plan-11", "note": "reopen one dismissed exposure: it counts again as New",
+        "source": "live", "review": { "kind": "reopen", "exposureId": "ex-5", "note": "the pilot is back in use" },
+        "expected": {
+          "decisions": [
+            { "kind": "exposure_reopened", "exposure": "ex-5", "assessment": null, "name": "Reopened: Earlier pilot flow · Prompt actions in cloud flows need a new connection", "from": "Dismissed", "to": "New", "reason": null, "note": "the pilot is back in use", "source": "live" }
+          ],
+          "updates": [ { "table": "exposure", "id": "ex-5", "status": "new" } ] } },
+      { "id": "plan-12", "note": "a refused review writes nothing",
+        "source": "live", "review": { "kind": "dismiss" },
+        "expected": { "error": "Choose a reason.", "decisions": [], "updates": [] } },
+      { "id": "plan-13", "note": "a long title: the row's name is cut to 400 characters",
+        "source": "live", "signal": { "id": "sig-9", "titleRepeat": { "text": "Long title ", "times": 60 } },
+        "exposures": [ { "id": "ex-9", "label": "One flow", "status": "new", "source": "live" } ],
+        "review": { "kind": "confirm" },
+        "expected": { "nameLength": 400, "decisionCount": 1 } }
+    ]
+  },
+  "assignment": {
+    "note": "The current assignment is the newest 'assigned' decision for the change in the estate shown; nobody and no date means not assigned. Overdue: the due day is before today (mock-up: due 21 December, today 22 December, 'overdue').",
+    "cases": [
+      { "id": "assign-01", "note": "no assigned decision", "source": "live",
+        "decisions": [ { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z" } ],
+        "expected": { "assigned": false, "text": "Nobody yet", "due": "–", "overdue": false } },
+      { "id": "assign-02", "note": "the newest wins, whatever order the rows come in", "source": "live",
+        "decisions": [
+          { "kind": "assigned", "source": "live", "createdOn": "2026-12-20T09:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "assigneeName": "Jordan Reyes", "dueBy": "2027-01-08" },
+          { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" } ],
+        "expected": { "assigned": true, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "text": "Jordan Reyes", "due": "8 January 2027", "overdue": false } },
+      { "id": "assign-03", "note": "due yesterday: overdue", "source": "live",
+        "decisions": [ { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" } ],
+        "expected": { "assigned": true, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "text": "Sam Taylor", "due": "21 December 2026: overdue", "overdue": true } },
+      { "id": "assign-04", "note": "due today: not overdue yet", "source": "live",
+        "decisions": [ { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-22" } ],
+        "expected": { "assigned": true, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "text": "Sam Taylor", "due": "22 December 2026", "overdue": false } },
+      { "id": "assign-05", "note": "cleared later: nobody", "source": "live",
+        "decisions": [
+          { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" },
+          { "kind": "assigned", "source": "live", "createdOn": "2026-12-19T10:00:00Z", "assigneeId": null, "assigneeName": null, "dueBy": null } ],
+        "expected": { "assigned": false, "text": "Nobody yet", "due": "–", "overdue": false } },
+      { "id": "assign-06", "note": "a demo assignment is never shown with the live estate", "source": "live",
+        "decisions": [ { "kind": "assigned", "source": "synthetic", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2026-12-21" } ],
+        "expected": { "assigned": false, "text": "Nobody yet", "due": "–", "overdue": false } },
+      { "id": "assign-07", "note": "a date and no person", "source": "live",
+        "decisions": [ { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": null, "assigneeName": null, "dueBy": "2027-02-01" } ],
+        "expected": { "assigned": true, "assigneeId": null, "text": "Nobody yet", "due": "1 February 2027", "overdue": false } },
+      { "id": "assign-08", "note": "the person signed in is marked '(you)', as in the mock-up", "source": "live", "me": "aaaaaaaa-0000-0000-0000-000000000001",
+        "decisions": [ { "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "assigneeId": "AAAAAAAA-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": null } ],
+        "expected": { "assigned": true, "assigneeId": "AAAAAAAA-0000-0000-0000-000000000001", "text": "Sam Taylor (you)", "due": "–", "overdue": false } }
+    ]
+  },
+  "waiting": {
+    "note": "The 'Waiting for you' line above Needs you, word for word from the mock-up's script. No line when nothing is assigned to you.",
+    "cases": [
+      { "id": "waiting-01", "mine": 0, "late": 0, "expected": { "text": "", "link": "" } },
+      { "id": "waiting-02", "mine": 1, "late": 1, "expected": { "text": "1 change is assigned to you, and it is overdue.", "link": "Show it" } },
+      { "id": "waiting-03", "mine": 1, "late": 0, "expected": { "text": "1 change is assigned to you.", "link": "Show it" } },
+      { "id": "waiting-04", "mine": 2, "late": 0, "expected": { "text": "2 changes are assigned to you.", "link": "Show them" } },
+      { "id": "waiting-05", "mine": 2, "late": 1, "expected": { "text": "2 changes are assigned to you, and 1 is overdue.", "link": "Show them" } },
+      { "id": "waiting-06", "mine": 3, "late": 2, "expected": { "text": "3 changes are assigned to you, and 2 are overdue.", "link": "Show them" } }
+    ]
+  },
+  "mismatches": {
+    "note": "The install test reports any exposure whose latest decision disagrees with its status (ADR 0033 section 1): the page writes the decision first, so a failed second write leaves one. Only a person's statuses are compared: 'No longer matches' and 'System' are set by the flows, and an exposure with no decision is one nobody has decided on.",
+    "cases": [
+      { "id": "mismatch-01", "note": "agrees",
+        "exposures": [ { "id": "ex-1", "status": "confirmed" } ],
+        "decisions": [ { "kind": "exposure_confirmed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" } ], "expected": [] },
+      { "id": "mismatch-02", "note": "the decision was written and the status wasn't",
+        "exposures": [ { "id": "ex-1", "status": "new" } ],
+        "decisions": [ { "kind": "exposure_dismissed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" } ],
+        "expected": [ { "exposure": "ex-1", "status": "new", "decided": "dismissed" } ] },
+      { "id": "mismatch-03", "note": "the newest decision counts",
+        "exposures": [ { "id": "ex-1", "status": "new" } ],
+        "decisions": [ { "kind": "exposure_dismissed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" }, { "kind": "exposure_reopened", "exposure": "ex-1", "createdOn": "2026-12-19T10:00:00Z" } ], "expected": [] },
+      { "id": "mismatch-04", "note": "gone since: the matching flow's status isn't a person's",
+        "exposures": [ { "id": "ex-1", "status": "unmatched" } ],
+        "decisions": [ { "kind": "exposure_confirmed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" } ], "expected": [] },
+      { "id": "mismatch-05", "note": "no decision: nothing to compare",
+        "exposures": [ { "id": "ex-1", "status": "dismissed" } ], "decisions": [], "expected": [] },
+      { "id": "mismatch-06", "note": "rating and assignment decisions say nothing about an exposure's status",
+        "exposures": [ { "id": "ex-1", "status": "confirmed" } ],
+        "decisions": [ { "kind": "exposure_confirmed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" }, { "kind": "assigned", "exposure": null, "createdOn": "2026-12-19T10:00:00Z" } ], "expected": [] },
+      { "id": "mismatch-07", "note": "a status changed outside the page after a decision",
+        "exposures": [ { "id": "ex-1", "status": "dismissed" }, { "id": "ex-2", "status": "confirmed" } ],
+        "decisions": [ { "kind": "exposure_confirmed", "exposure": "ex-1", "createdOn": "2026-12-18T10:00:00Z" }, { "kind": "exposure_confirmed", "exposure": "ex-2", "createdOn": "2026-12-18T10:00:00Z" } ],
+        "expected": [ { "exposure": "ex-1", "status": "dismissed", "decided": "confirmed" } ] }
+    ]
+  },
+  "recent": {
+    "note": "The Obligations outcome lists recent decisions, filterable by date and kind (ADR 0033 section 4): newest first, in the estate shown. days 0 means every date.",
+    "decisions": [
+      { "id": "d-1", "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z" },
+      { "id": "d-2", "kind": "assigned", "source": "live", "createdOn": "2026-12-18T10:00:05Z" },
+      { "id": "d-3", "kind": "exposure_dismissed", "source": "live", "createdOn": "2026-12-21T16:30:00Z" },
+      { "id": "d-4", "kind": "rating_overridden", "source": "live", "createdOn": "2026-10-01T09:00:00Z" },
+      { "id": "d-5", "kind": "exposure_dismissed", "source": "synthetic", "createdOn": "2026-12-22T08:00:00Z" },
+      { "id": "d-6", "kind": "exposure_dismissed", "source": "live", "createdOn": "2026-11-22T00:00:00Z" }
+    ],
+    "cases": [
+      { "id": "recent-01", "source": "live", "kind": "", "days": 30, "expected": [ "d-3", "d-2", "d-1", "d-6" ], "note": "30 days back from today includes the day 30 days ago" },
+      { "id": "recent-02", "source": "live", "kind": "", "days": 0, "expected": [ "d-3", "d-2", "d-1", "d-6", "d-4" ] },
+      { "id": "recent-03", "source": "live", "kind": "exposure_dismissed", "days": 30, "expected": [ "d-3", "d-6" ] },
+      { "id": "recent-04", "source": "synthetic", "kind": "", "days": 30, "expected": [ "d-5" ] },
+      { "id": "recent-05", "source": "live", "kind": "override_removed", "days": 0, "expected": [] },
+      { "id": "recent-06", "source": "live", "kind": "", "days": 7, "expected": [ "d-3", "d-2", "d-1" ] }
+    ]
+  },
+  "labels": {
+    "note": "The words for each kind and reason: the log's 'kind' and 'reason' choices (ADR 0033 section 1), and the line a decision gets in the Obligations list.",
+    "kinds": { "exposure_confirmed": "Confirmed", "exposure_dismissed": "Dismissed", "exposure_reopened": "Reopened", "rating_overridden": "Rating changed", "override_removed": "Override removed", "assigned": "Assigned" },
+    "reasons": { "not_in_use": "Not in use", "sandbox_only": "Sandbox only", "already_handled": "Already handled", "owner_accepts_risk": "Owner accepts the risk", "rating_too_high": "Rating too high", "rating_too_low": "Rating too low", "other": "Other" }
+  }
+}

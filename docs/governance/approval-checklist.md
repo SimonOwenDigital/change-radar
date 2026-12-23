@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Change advisory, architecture, security and data protection boards
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Governance approval checklist
 
 > **For:** change advisory, architecture, security and data protection boards. **Kind:** checklist.
-> **Status:** pre-filled for release 0.5.1. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
+> **Status:** pre-filled for release 0.6.0; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist)
 
@@ -38,18 +38,18 @@ breaks: none
 
 | Question | Answer | Evidence | Accepted |
 |---|---|---|---|
-| Does it change anything in the estate? | No. It writes only to its own tables; alerts are the only output and ship switched off | Security and Data Handling, sections 1 and 6 | ☐ |
+| Does it change anything in the estate? | No. It writes only to its own tables; alerts, and Planner tasks for assigned changes, are the only outputs, and both ship switched off | Security and Data Handling, sections 1 and 6 | ☐ |
 | Are permissions least privilege? | Yes: two read-only Graph permissions, a read-only Dataverse role (plus two SharePoint defaults every role gets), Global Reader for the inventory | Security and Data Handling, section 2; `Test-ReaderIdentity.ps1` proves read-only | ☐ |
 | Are there secrets in code or settings? | No. The reader's certificate is generated in Key Vault and its private key never leaves it | Security and Data Handling, section 7 | ☐ |
 | Does anything go outside Microsoft's cloud? | No external services and no telemetry. The optional regulatory feeds (from 0.4.0, off by default) read public government sites and send them only the `feed_user_agent` contact | Security and Data Handling, section 5; Data Protection Screening, section 4 | ☐ |
-| Can users see more than they should? | Access is by Dataverse security role; the agent reads as the user; a User role was tested with a non-admin account (32 of 32) | Security and Data Handling, section 2 | ☐ |
+| Can users see more than they should? | Access is by Dataverse security role; the agent reads as the user; a User role was tested with a non-admin account at the first clean install (32 of 32; not run again on 0.6.0, where the test has more checks). The reader app can't read the decision log | Security and Data Handling, section 2 | ☐ |
 | Is the release what it claims to be? | Built from a named commit, solution checker passed, SHA-256 checksums | Open Source and Support, section 3 | ☐ |
 
 ## 3. Data protection
 
 | Question | Answer | Evidence | Accepted |
 |---|---|---|---|
-| Is personal data processed? | Incidentally: owners' Entra object ids, asset names, who made decisions, alert recipients | Data Protection Screening, section 2 | ☐ |
+| Is personal data processed? | Incidentally: owners' Entra object ids, asset names, who made decisions, who a change is assigned to (anyone in the tenant), alert recipients | Data Protection Screening, section 2 | ☐ |
 | Does the AI receive personal data? | No. Prompts receive Microsoft's announcement text and counts, never names | Data Protection Screening, section 4 | ☐ |
 | Is a full impact assessment needed? | Not usually: no high-risk indicator applies. Your DPO decides | Data Protection Screening, section 3 | ☐ |
 | Where is data stored? | In the organisation's own Dataverse environment and region | Security and Data Handling, section 4 | ☐ |
@@ -58,8 +58,8 @@ breaks: none
 
 | Question | Answer | Evidence | Accepted |
 |---|---|---|---|
-| Does AI make decisions? | No. AI describes changes, proposes a generic impact and writes the rationale; matching is by rules, the estate rating adds rule-based weights, and people review, confirm, dismiss and override | AI Use Statement, sections 1 and 2 | ☐ |
-| Is it tested? | Fingerprint test set 8 of 10 with no false triggers; matching parity 44 of 44 | AI Use Statement, section 3 | ☐ |
+| Does AI make decisions? | No. AI describes changes, proposes a generic impact, names who has to act and writes the rationale; matching is by rules, the estate rating adds rule-based weights, and people review, confirm, dismiss and override. Each rated change says whether a person has reviewed it | AI Use Statement, sections 1 and 2 | ☐ |
+| Is it tested? | Fingerprint test set 8 of 10 with no false triggers; matching parity 44 of 44. "Who acts", new in 0.6.0, is unproven | AI Use Statement, section 3 | ☐ |
 | What happens when Microsoft changes the model? | Change Radar detects it; rerun the test set | AI Use Statement, section 4 | ☐ |
 | Is spend controlled? | Per-run caps bound any month; a forecast script | AI Use Statement, section 6; Requirements, section 3 | ☐ |
 
@@ -68,9 +68,9 @@ breaks: none
 | Question | Answer | Evidence | Accepted |
 |---|---|---|---|
 | Who supports it? | Your platform team; community support with no service level | Open Source and Support, section 2 | ☐ |
-| Can we check it's working? | `Test-Install.ps1` checks the install in one read-only run; collection runs record every run and gap | Installation Guide, step 9 | ☐ |
+| Can we check it's working? | `Test-Install.ps1` checks the install in one read-only run; collection runs record every run and gap; from 0.6.0 the Radar page says when a source has stopped (that line is not yet seen in a browser), and so does `Test-Install.ps1` | Installation Guide, step 9 | ☐ |
 | Can we leave cleanly? | Yes: an exit plan that needs nothing undone in the estate | Open Source and Support, section 6 | ☐ |
-| Are the risks understood? | Eighteen risks with controls and actions, including reading a regulatory item as legal advice (R17) | Risk Register | ☐ |
+| Are the risks understood? | Twenty-one risks with controls and actions, including reading a regulatory item as legal advice (R17) | Risk Register | ☐ |
 
 ## 6. Decisions for your organisation
 
@@ -81,6 +81,8 @@ breaks: none
 | Environment and region | A dedicated environment; whether data movement across regions is allowed | |
 | Detail environments | Which environments' solutions and prompts are read | |
 | Alert destinations and handlers | Teams chats, channels, email; which handlers are on | |
+| Planner tasks (from 0.6.0) | Whether Create-Planner-Task is switched on; which plan, and whose Planner connection. Everyone who can see the plan can read the tasks | |
+| Environment auditing | On or off, and how long the log is kept (the Installation Guide recommends on) | |
 | Ask Change Radar | Enabled or not, and for whom | |
 | Regulatory change (from 0.4.0) | Which jurisdictions' feeds are on (all ship off); who reads them; where legal questions go; the `feed_user_agent` contact (a team mailbox or web page) | |
 | Retention | Periods for run logs, events, the alert log and decisions | |

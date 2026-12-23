@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-ups: Change Radar 0.6 (ADRs 0033, 0039, 0040, 0042, 0043)</title>
+<style>
+  :root { --ink:#242424; --soft:#616161; --line:#d1d1d1; --bg:#f5f5f5; --card:#fff; --brand:#0f6cbd; --red:#b10e1c; --amber:#8a5d00; --green:#0e700e; --note:#eaf3fb; --q:#fdf0e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:0 16px 48px; }
+  h1 { font-size:22px; margin:16px 0 4px; } h2 { font-size:17px; margin:32px 0 8px; } h3 { font-size:15px; margin:0 0 6px; }
+  p { margin:0 0 8px; } .soft { color:var(--soft); } .small { font-size:12px; }
+  .banner { background:#fff4ce; border:1px solid #f2c661; border-radius:4px; padding:8px 12px; margin-bottom:16px; }
+  .why { background:var(--note); border-left:3px solid var(--brand); padding:8px 12px; margin:8px 0 12px; font-size:13px; }
+  .question { background:var(--q); border-left:3px solid var(--amber); padding:8px 12px; margin:8px 0 12px; font-size:13px; }
+  button { font:inherit; cursor:pointer; } button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .who { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; background:#fff; border-bottom:1px solid var(--line); padding:8px 12px; margin:0 -16px; }
+  .who strong { font-weight:600; }
+  .switch { display:inline-flex; border:1px solid var(--brand); border-radius:4px; overflow:hidden; }
+  .switch button { border:0; background:#fff; color:var(--brand); padding:4px 12px; }
+  .switch button[aria-pressed="true"] { background:var(--brand); color:#fff; font-weight:600; }
+  .app { display:grid; grid-template-columns:170px 1fr; background:var(--card); border:1px solid var(--line); border-radius:4px; margin-top:12px; }
+  .nav { border-right:1px solid var(--line); padding:8px 0; }
+  .nav span { display:block; padding:6px 12px; color:var(--soft); } .nav span.on { color:var(--ink); font-weight:600; border-left:3px solid var(--brand); background:var(--note); }
+  .content { min-width:0; }
+  .lines { padding:10px 12px 0; }
+  .line { display:flex; gap:8px; align-items:baseline; border-radius:4px; padding:6px 10px; margin-bottom:6px; }
+  .line.stop { background:#fde7e9; } .line.load { background:#fff4ce; } .line.you { background:var(--note); }
+  .line a { color:var(--brand); font-weight:600; }
+  .section { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px 4px; border-top:1px solid var(--line); }
+  .section h3 { margin:0; }
+  .filter { display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:12px; }
+  .filter button { border:1px solid var(--line); background:#fff; border-radius:10px; padding:0 8px; font-size:12px; }
+  .filter button[aria-pressed="true"] { border-color:var(--brand); background:var(--note); }
+  .item { display:grid; grid-template-columns:1fr 220px; gap:12px; border-top:1px solid var(--line); padding:12px; }
+  .title { font-weight:600; color:var(--brand); }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+  .chip { border:1px solid var(--line); border-radius:10px; padding:0 8px; font-size:12px; }
+  .chip.act { border-color:var(--brand); color:var(--brand); }
+  .rating { display:inline-block; border-radius:10px; padding:0 8px; font-size:12px; color:#fff; }
+  .high { background:var(--red); } .medium { background:var(--amber); } .none { background:#605e5c; }
+  .rev { font-size:12px; } .rev.not { color:var(--amber); font-weight:600; } .rev.yes { color:var(--green); } .rev.fixed { color:var(--soft); }
+  .side { font-size:13px; margin:0; } .side dt { color:var(--soft); } .side dd { margin:0 0 4px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; } .actions button { border:1px solid var(--brand); background:#fff; color:var(--brand); border-radius:4px; padding:3px 10px; }
+  .actions button.primary { background:var(--brand); color:#fff; }
+  .earlier { margin-top:6px; } .earlier summary { color:var(--brand); cursor:pointer; }
+  table { border-collapse:collapse; width:100%; background:var(--card); } th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  .gone { color:var(--soft); } .gone td:first-child { text-decoration:line-through; }
+  dialog { border:1px solid var(--line); border-radius:6px; padding:0; width:min(580px, 94vw); }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  .dlg { padding:16px; } .dlg h3 { font-size:17px; }
+  .dlgwho { font-size:12px; color:var(--soft); margin-bottom:8px; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; border:1px solid var(--line); border-radius:4px; padding:8px; margin:8px 0; font-size:13px; }
+  fieldset { border:0; padding:0; margin:8px 0 0; } legend { font-weight:600; padding:0; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; } .pills button { border:1px solid var(--line); background:#fff; border-radius:12px; padding:2px 10px; }
+  .pills button[aria-pressed="true"] { border-color:var(--brand); background:var(--note); }
+  label { display:block; font-weight:600; margin-top:8px; } input, select, textarea { font:inherit; width:100%; padding:5px 6px; border:1px solid var(--line); border-radius:4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .err { color:var(--red); font-size:12px; margin-top:4px; }
+  .foot { display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--line); padding:10px 16px; }
+  .foot button { border:1px solid var(--brand); border-radius:4px; padding:5px 14px; background:#fff; color:var(--brand); } .foot button.primary { background:var(--brand); color:#fff; }
+  .teams { max-width:480px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:12px; }
+  .teams .from { font-size:12px; color:var(--soft); margin-bottom:6px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .app, .item, .grid2, .row2 { grid-template-columns:1fr; } .nav { border-right:0; border-bottom:1px solid var(--line); } .facts { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="who" aria-label="Who is signed in">
+    <span>Signed in as <strong>Sam Taylor</strong> (made up)</span>
+    <span>Role: <strong id="roleName">Change Radar User</strong></span>
+    <span class="switch" role="group" aria-label="Try a role">
+      <button type="button" data-role="viewer" aria-pressed="false">Viewer</button>
+      <button type="button" data-role="user" aria-pressed="true">User</button>
+      <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+    </span>
+  </div>
+
+  <h1>Change Radar 0.6: mock-ups</h1>
+  <p class="soft">For ADRs 0033 (decisions), 0039 (stopped sources), 0040 (large estates), 0042 (from alert to action) and 0043 (nothing affected any more). One page, so the pieces can be seen together.</p>
+  <div class="banner"><strong>Made-up data.</strong> Every person, app, flow, agent, prompt and notice here is invented, and any likeness to a real notice is chance. Nothing is built yet: this page is for agreeing the screens and the words.</div>
+  <div class="why" id="roleNote"></div>
+
+  <h2>1. Keep running</h2>
+  <div class="why">Outcomes are on the left (ADR 0031); the Admin lands on Keep running. Three lines sit above <strong>Needs you</strong>: work waiting for you (ADR 0042), sources that have stopped (ADR 0039) and an estate still loading (ADR 0040). Each item shows <strong>who acts</strong>, and whether a person has <strong>reviewed</strong> it. You can filter by who acts.</div>
+  <div class="app">
+    <nav class="nav" aria-label="Outcomes"><span>Home</span><span class="on" aria-current="page">Keep running</span><span>Obligations</span><span>Value</span><span>Capability</span><span>Adoption</span><span>Estate</span></nav>
+    <div class="content">
+      <div class="lines">
+        <div class="line you" id="youLine"><span aria-hidden="true">📋</span><span id="youText"><strong>Waiting for you:</strong> 1 change is assigned to you, and it is overdue. <a href="#sig2">Show it</a></span></div>
+        <div class="line stop"><span aria-hidden="true">⚠️</span><span><strong>2 sources have stopped:</strong> Message Center and service health, since Sunday 20 December. <a href="#stopped">See which, and why</a></span></div>
+        <div class="line load"><span aria-hidden="true">⏳</span><span><strong>Your estate is still loading:</strong> 4,210 of 10,000 items are still to be read, so counts may be low until it finishes.</span></div>
+      </div>
+
+      <div class="section">
+        <h3>Needs you</h3>
+        <div class="filter" role="group" aria-label="Filter by who acts"><span class="soft">Who acts:</span>
+          <button type="button" data-f="all" aria-pressed="true">Everyone</button>
+          <button type="button" data-f="Admins" aria-pressed="false">Admins</button>
+          <button type="button" data-f="Makers" aria-pressed="false">Makers</button>
+          <button type="button" data-f="End users" aria-pressed="false">End users</button>
+        </div>
+      </div>
+
+      <p class="small soft" id="emptyLine" style="padding:8px 12px" hidden>Nothing in Needs you is for this group. Choose Everyone to see the rest.</p>
+      <div class="item" id="sig1" data-acts="Makers Admins">
+        <div>
+          <span class="rating high">High</span> <span class="title">Prompt actions in cloud flows need a new connection</span>
+          <div class="chips"><span class="chip act" title="Who has to act">Makers</span><span class="chip act" title="Who has to act">Admins</span><span class="chip">3 flows</span><span class="chip">2 prompts</span></div>
+          <p>Three of your cloud flows call two AI prompts through the old prompt action. Makers need to switch each flow to the new connection before the old action stops on 1 February 2027, and an Admin needs to allow the new connector in the data policy.</p>
+          <span class="rev not" id="rev1">Not yet reviewed: written by AI from your estate's facts</span>
+          <div class="actions" data-needs="user"><button type="button" class="primary" data-open="review">Review</button></div>
+          <p class="small soft" id="out1" hidden></p>
+        </div>
+        <dl class="side"><dt>Assigned to</dt><dd id="as1">Nobody yet</dd><dt>Due by</dt><dd id="due1">–</dd><dt>Effective</dt><dd>1 February 2027</dd></dl>
+      </div>
+
+      <div class="item" id="sig2" data-acts="Admins">
+        <div>
+          <span class="rating medium">Medium</span> <span class="title">Agents: a new limit on actions in one run</span>
+          <div class="chips"><span class="chip act" title="Who has to act">Admins</span><span class="chip">1 agent</span></div>
+          <p>One of your agents ran more than the new limit of actions in one run last month. An Admin should check with its owner whether it needs splitting.</p>
+          <span class="rev yes">Reviewed by Priya Shah, 18 December 2026: confirmed</span>
+          <div class="actions" data-needs="user"><button type="button" data-open="assign">Change assignment</button></div>
+        </div>
+        <dl class="side"><dt>Assigned to</dt><dd id="as2">Sam Taylor (you)</dd><dt>Due by</dt><dd id="due2"><strong style="color:var(--red)">21 December 2026: overdue</strong></dd><dt>Planner</dt><dd>No task: the handler is off</dd></dl>
+      </div>
+
+      <div class="section"><h3>Rated None: nothing affected now</h3><span class="small soft">Not in Needs you. Shown so the wording can be agreed (ADR 0043).</span></div>
+      <div class="item" id="sig3" data-acts="">
+        <div>
+          <span class="rating none">None</span> <span class="title">Canvas apps: an old embedding option retires</span>
+          <div class="chips"><span class="chip">0 affected</span><span class="chip">Watched</span></div>
+          <p><strong>Nothing in your estate is affected now.</strong> The last affected item stopped matching on 18 December 2026.</p>
+          <p class="small">Rated None because nothing in your estate is affected now. No action needed now.</p>
+          <span class="rev fixed">Fixed text from Change Radar, not AI (proposed: no "Not yet reviewed" for fixed text)</span>
+          <details class="earlier"><summary>Earlier assessment, 2 December 2026</summary>
+            <p class="small soft">Rated Medium. One canvas app used the old embedding option. A maker should move it to the new option before 1 March 2027.</p>
+            <p class="small soft">Reviewed by Sam Taylor, 3 December 2026: confirmed. Assigned to Lee Okafor, due 15 January 2027.</p>
+          </details>
+        </div>
+        <dl class="side"><dt>Assigned to</dt><dd>Lee Okafor (still open: see the question below)</dd><dt>Due by</dt><dd>15 January 2027</dd><dt>Effective</dt><dd>1 March 2027</dd></dl>
+      </div>
+    </div>
+  </div>
+  <div class="question"><strong>Open questions in ADR 0043:</strong> when nothing is affected any more, does the assignment close, or stay with the assignee? Is a Planner task left alone or marked complete? The mock-up leaves the assignment open.</div>
+
+  <h2>2. What a change touches: in the tenant, last seen, or gone</h2>
+  <div class="why">For the first item, "Prompt actions in cloud flows need a new connection". Each affected flow says whether it is still in the tenant, or when it went (ADR 0040). Prompts show when they were last seen. Something that has gone no longer counts, so the item counts 3 flows and 2 prompts.</div>
+  <table>
+    <thead><tr><th>Item</th><th>Kind</th><th>Environment</th><th>Where it is</th></tr></thead>
+    <tbody>
+      <tr><td>Weekly sales digest</td><td>Cloud flow</td><td>Sales (production)</td><td>In the tenant</td></tr>
+      <tr><td>Invoice triage</td><td>Cloud flow</td><td>Finance (production)</td><td>In the tenant</td></tr>
+      <tr><td>Ticket tagger</td><td>Cloud flow</td><td>Service desk (production)</td><td>In the tenant</td></tr>
+      <tr><td>Invoice summariser</td><td>AI prompt</td><td>Finance (production)</td><td>Last seen 21 December 2026</td></tr>
+      <tr><td>Ticket classifier</td><td>AI prompt</td><td>Service desk (production)</td><td>Last seen 21 December 2026</td></tr>
+      <tr class="gone"><td>Old onboarding reminder</td><td>Cloud flow</td><td>HR sandbox</td><td>Gone since 19 December 2026: not counted</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. The review dialog: decide, assign and set a date</h2>
+  <div class="why">Select <strong>Review</strong> on the first item, or <strong>Change assignment</strong> on the second. A decision needs a reason when you dismiss or change the rating (ADR 0033), and a note when the reason is Other. Confirming can assign the change to someone, with a date (ADR 0042). Each is recorded in the decision log. The Planner handler is off in this install, so the dialog says no task is made.</div>
+  <div class="why"><strong>Who can be assigned (Simon, 22 December 2026: "yes allow anyone in the tenant"):</strong> anyone in the tenant, including someone with no Change Radar role, who can't open the item.</div>
+  <div class="why"><strong>What the Planner task carries (Simon, 22 December 2026: "yes add the summary to the task"):</strong> the change's summary as well as the title, the due date, the assignee and a link back to the item, which ADR 0042 lists.</div>
+  <dialog id="dlg" aria-labelledby="dlgH">
+    <div class="dlg">
+      <h3 id="dlgH">Review: Prompt actions in cloud flows need a new connection</h3>
+      <div class="dlgwho">Signed in as Sam Taylor · <span id="dlgRole">Change Radar User</span></div>
+      <div class="facts" id="facts"><div><strong>5</strong><br>affected items</div><div><strong>High</strong><br>rating, by the rules</div><div><strong>1 Feb 2027</strong><br>effective</div></div>
+      <fieldset id="decBox">
+        <legend>Your decision</legend>
+        <div class="pills">
+          <button type="button" aria-pressed="true" data-k="confirm">Confirm: this affects us</button>
+          <button type="button" aria-pressed="false" data-k="dismiss">Dismiss</button>
+          <button type="button" aria-pressed="false" data-k="override">Change the rating</button>
+        </div>
+      </fieldset>
+      <fieldset id="reasonBox" hidden>
+        <legend>Reason</legend>
+        <div class="pills" id="reasonPills"></div>
+        <div id="newRatingBox" hidden><label for="newRating">New rating</label>
+          <select id="newRating"><option>Critical</option><option selected>Medium</option><option>Low</option><option>None</option></select><p class="small soft">High isn't offered: it is the rating already.</p></div>
+      </fieldset>
+      <div id="assignBox">
+        <div class="row2">
+          <div><label for="asg">Assign to <span class="soft">(optional)</span></label>
+            <input id="asg" list="people" placeholder="Search for anyone in the tenant">
+            <datalist id="people"><option value="Sam Taylor (you)"><option value="Priya Shah"><option value="Lee Okafor"><option value="Jordan Reyes (no Change Radar role)"></datalist></div>
+          <div><label for="due">Due by <span class="soft">(optional)</span></label><input id="due" type="date" value="2027-01-15"></div>
+        </div>
+        <p class="small soft" style="margin-top:6px">Planner: the "Create a Planner task" handler is <strong>off</strong> in this install, so no task is made. An Admin can switch it on.</p>
+      </div>
+      <label for="note">Note <span class="soft" id="noteHint">(optional)</span></label>
+      <textarea id="note" rows="2" placeholder="For example: makers told at Thursday's community call"></textarea>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+    <div class="foot"><button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">Record decision</button></div>
+  </dialog>
+
+  <h2>4. In Teams and in the weekly digest</h2>
+  <div class="why">The card shows who acts and whether a person has reviewed it. The digest line shows the same, plus who it is assigned to and whether it is overdue.</div>
+  <div class="grid2">
+    <div class="teams">
+      <div class="from">Change Radar · Workflows</div>
+      <span class="rating high">High</span> <strong>Prompt actions in cloud flows need a new connection</strong>
+      <p style="margin-top:6px">3 flows and 2 prompts in your estate use the old prompt action. Switch them before 1 February 2027.</p>
+      <p class="small"><strong>Who acts:</strong> Makers, Admins</p>
+      <p class="small rev not">Not yet reviewed: written by AI from your estate's facts</p>
+      <div class="actions"><button type="button" class="primary">Open in Change Radar</button></div>
+    </div>
+    <div class="teams">
+      <div class="from">Weekly digest · Monday 08:00 UTC</div>
+      <p><strong>Needs you (2)</strong></p>
+      <p class="small"><span aria-hidden="true">🔴</span> <strong>High:</strong> Prompt actions in cloud flows need a new connection · Makers, Admins · <span class="rev not">Not yet reviewed</span></p>
+      <p class="small"><span aria-hidden="true">🟠</span> <strong>Medium:</strong> Agents: a new limit on actions in one run · Admins · Reviewed by Priya Shah · Assigned to Sam Taylor, <strong style="color:var(--red)">overdue</strong></p>
+    </div>
+  </div>
+
+  <h2 id="stopped">5. The stopped sources</h2>
+  <div class="why">Following "See which, and why" from Keep running (ADR 0039). It clears at the first check after a source recovers. If the newest check is more than 8 hours old, the line says that instead, for example: "Change Radar hasn't checked its sources for 9 hours."</div>
+  <table>
+    <thead><tr><th>Source</th><th>Last good run</th><th>Latest error</th></tr></thead>
+    <tbody>
+      <tr><td>Message Center</td><td>Sunday 20 December, 05:00</td><td>The reader's certificate has expired. Someone with access to the Key Vault renews it (an Azure role, not a Change Radar one).</td></tr>
+      <tr><td>Service health</td><td>Sunday 20 December, 05:45</td><td>The same certificate.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What the roles can do on these screens</h2>
+  <table>
+    <thead><tr><th>Role</th><th>Sees</th><th>Can do</th></tr></thead>
+    <tbody>
+      <tr><td>Change Radar Viewer</td><td>Everything on these screens, including who is assigned and who reviewed</td><td>Nothing: no Review or Change assignment button</td></tr>
+      <tr><td>Change Radar User</td><td>The same</td><td>Review: confirm, dismiss or change a rating, with a reason; assign a confirmed change and set a date; change an assignment</td></tr>
+      <tr><td>Change Radar Admin</td><td>The same, plus settings</td><td>The same as a User, plus switching the Planner handler on, through its subscription. Its plan is set when it is installed, in an environment variable.</td></tr>
+    </tbody>
+  </table>
+  <p class="small soft">Pages in this mock-up weren't loaded in a browser by Claude; this repository has no approval for that. Please open it and try it.</p>
+</main>
+<script>
+  const notes = {
+    viewer: 'Viewer: reads every table and changes nothing. No Review or Change assignment button. The "Waiting for you" line still shows what is assigned to you.',
+    user: 'User: reviews changes. Confirm, dismiss or change a rating, with a reason, and assign a confirmed change to someone with a date.',
+    admin: 'Admin: everything a User can do, plus settings, rules, feeds and subscriptions, such as switching the Planner handler on.'
+  };
+  const names = { viewer: 'Change Radar Viewer', user: 'Change Radar User', admin: 'Change Radar Admin' };
+  function setRole(r) {
+    document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
+    document.getElementById('roleName').textContent = names[r];
+    document.getElementById('dlgRole').textContent = names[r];
+    document.getElementById('roleNote').textContent = notes[r];
+    document.querySelectorAll('[data-needs="user"]').forEach(e => { e.hidden = (r === 'viewer'); });
+  }
+  document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+  setRole('user');
+
+  document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.f;
+    let shown = 0;
+    ['sig1', 'sig2'].forEach(id => {
+      const el = document.getElementById(id);
+      el.hidden = !(f === 'all' || el.dataset.acts.includes(f));
+      if (!el.hidden) shown++;
+    });
+    document.getElementById('emptyLine').hidden = shown > 0;
+  }));
+
+  const reasons = {
+    dismiss: ['Not in use', 'Sandbox only', 'Already handled', 'Owner accepts the risk', 'Other'],
+    override: ['Rating too high', 'Rating too low', 'Other']
+  };
+  const dlg = document.getElementById('dlg');
+  let mode = 'review', kind = 'confirm', reason = '';
+  function show(id, on) { document.getElementById(id).hidden = !on; }
+  function setKind(k) {
+    kind = k; reason = '';
+    document.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === k)));
+    const box = document.getElementById('reasonPills');
+    box.innerHTML = '';
+    (reasons[k] || []).forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        reason = t;
+        box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        document.getElementById('noteHint').textContent = t === 'Other' ? '(needed for Other)' : '(optional)';
+      });
+      box.appendChild(b);
+    });
+    show('reasonBox', k !== 'confirm');
+    show('newRatingBox', k === 'override');
+    show('assignBox', k === 'confirm');
+    document.getElementById('noteHint').textContent = '(optional)';
+    document.getElementById('err').textContent = '';
+  }
+  document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => setKind(b.dataset.k)));
+
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.open;
+    const assign = mode === 'assign';
+    document.getElementById('dlgH').textContent = assign ? 'Change assignment: Agents: a new limit on actions in one run' : 'Review: Prompt actions in cloud flows need a new connection';
+    show('facts', !assign); show('decBox', !assign);
+    setKind('confirm');
+    document.getElementById('asg').value = assign ? 'Sam Taylor (you)' : '';
+    document.getElementById('due').value = assign ? '2026-12-21' : '2027-01-15';
+    document.getElementById('save').textContent = assign ? 'Record assignment' : 'Record decision';
+    document.getElementById('note').value = '';
+    dlg.showModal();
+  }));
+  document.getElementById('cancel').addEventListener('click', () => dlg.close());
+
+  const TODAY = '2026-12-22';
+  function updateWaiting() {
+    const mine = ['1', '2'].filter(n => document.getElementById('as' + n).textContent.startsWith('Sam Taylor'));
+    const late = mine.filter(n => document.getElementById('due' + n).textContent.includes('overdue')).length;
+    const t = document.getElementById('youText');
+    document.getElementById('youLine').hidden = mine.length === 0;
+    const what = mine.length === 1 ? '1 change is assigned to you' : mine.length + ' changes are assigned to you';
+    const lateWords = late === 0 ? '' : (mine.length === 1 ? ', and it is overdue' : ', and ' + late + ' ' + (late === 1 ? 'is' : 'are') + ' overdue');
+    t.innerHTML = '<strong>Waiting for you:</strong> ' + what + lateWords + '. <a href="#sig' + mine[0] + '">Show ' + (mine.length === 1 ? 'it' : 'them') + '</a>';
+  }
+  function longDate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return d + ' ' + months[m - 1] + ' ' + y;
+  }
+  document.getElementById('save').addEventListener('click', () => {
+    const err = document.getElementById('err');
+    const note = document.getElementById('note').value.trim();
+    if (kind !== 'confirm' && !reason) { err.textContent = 'Choose a reason.'; return; }
+    if (reason === 'Other' && !note) { err.textContent = 'Add a note to say why, as the reason is Other.'; return; }
+    const a = document.getElementById('asg').value.trim(), d = document.getElementById('due').value;
+    const n = mode === 'assign' ? '2' : '1';
+    if (kind === 'confirm') {
+      document.getElementById('as' + n).textContent = a || 'Nobody yet';
+      const due = document.getElementById('due' + n);
+      due.textContent = d ? longDate(d) : '–';
+      if (d && d < TODAY) { due.innerHTML = '<strong style="color:var(--red)">' + longDate(d) + ': overdue</strong>'; }
+      updateWaiting();
+    }
+    if (mode === 'review') {
+      const rev = document.getElementById('rev1');
+      rev.textContent = kind === 'dismiss'
+        ? 'Dismissed by Sam Taylor, 22 December 2026 (' + reason + ')'
+        : 'Reviewed by Sam Taylor, 22 December 2026: ' + (kind === 'confirm' ? 'confirmed' : 'rating changed to ' + document.getElementById('newRating').value + ' (' + reason + ')');
+      rev.className = 'rev yes';
+      const out = document.getElementById('out1');
+      out.hidden = kind !== 'dismiss';
+      out.textContent = 'Dismissed items leave Needs you once the page refreshes; it stays here so you can see the result.';
+    }
+    dlg.close();
+  });
+</script>
+</body>
+</html>

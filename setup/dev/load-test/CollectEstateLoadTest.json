@@ -1,0 +1,2918 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Tenant ID (crdr_tenantid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Microsoft Entra tenant ID",
+            "schemaName": "crdr_tenantid"
+          },
+          "type": "String"
+        },
+        "Reader client ID (crdr_readerclientid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Application (client) ID of the crdr-reader app registration",
+            "schemaName": "crdr_readerclientid"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Month",
+            "interval": 12,
+            "startTime": "2060-01-01T00:00:00Z",
+            "timeZone": "UTC"
+          }
+        }
+      },
+      "actions": {
+        "Init_Last": {
+          "type": "InitializeVariable",
+          "runAfter": {},
+          "inputs": {
+            "variables": [
+              {
+                "name": "Last",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Init_Reading": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Last": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Reading",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Init_Problem": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Reading": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Problem",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Init_Copies": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Problem": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Copies",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_New": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Copies": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "New",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_Changed": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_New": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Changed",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_Missing": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Changed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Missing",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_NotRead": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Missing": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "NotRead",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_EmptyParts": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_NotRead": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "EmptyParts",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_Errors": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_EmptyParts": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Errors",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_Found": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Errors": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Found",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_LookUpFailed": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Found": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "LookUpFailed",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Init_Read": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_LookUpFailed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Read",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Counted": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Read": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Counted",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Stored": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Counted": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Stored",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_There": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Stored": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "There",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_AlreadyMissing": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_There": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "AlreadyMissing",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Back": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_AlreadyMissing": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Back",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_BackFailed": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Back": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "BackFailed",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Tried": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_BackFailed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Tried",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Failed": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Tried": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Failed",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_Marking": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Failed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Marking",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_MarkFailed": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_Marking": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "MarkFailed",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_GoneWaiting": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_MarkFailed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "GoneWaiting",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Collect": {
+          "type": "Scope",
+          "runAfter": {
+            "Init_GoneWaiting": [
+              "Succeeded"
+            ]
+          },
+          "actions": {
+            "List_config": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$select": "crdr_key,crdr_value",
+                  "entityName": "crdr_configs"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Config_max_changes": {
+              "type": "Query",
+              "runAfter": {
+                "List_config": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('List_config')?['value']",
+                "where": "@equals(item()?['crdr_key'], 'loadtest_max_changes_per_run')"
+              }
+            },
+            "Config_gone_percent": {
+              "type": "Query",
+              "runAfter": {
+                "List_config": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('List_config')?['value']",
+                "where": "@equals(item()?['crdr_key'], 'loadtest_gone_limit_percent')"
+              }
+            },
+            "Limits": {
+              "type": "Compose",
+              "runAfter": {
+                "Config_gone_percent": [
+                  "Succeeded"
+                ],
+                "Config_max_changes": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "max": "@if(greater(int(coalesce(first(body('Config_max_changes'))?['crdr_value'], '1000')), 0), int(coalesce(first(body('Config_max_changes'))?['crdr_value'], '1000')), 1000000000)",
+                "percent": "@int(coalesce(first(body('Config_gone_percent'))?['crdr_value'], '20'))"
+              }
+            },
+            "Last_complete": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Limits": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_collector eq 'estate-load-test' and contains(crdr_name,': complete, ')",
+                  "$orderby": "crdr_startedon desc",
+                  "$select": "crdr_startedon",
+                  "$top": 1,
+                  "entityName": "crdr_collectionruns"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Before_upgrade": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Last_complete": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_collector eq 'estate-load-test' and contains(crdr_name,', assets written ')",
+                  "$orderby": "crdr_startedon desc",
+                  "$select": "crdr_startedon",
+                  "$top": 1,
+                  "entityName": "crdr_collectionruns"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Dates": {
+              "type": "Compose",
+              "runAfter": {
+                "Before_upgrade": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "start": "@trigger()?['startTime']",
+                "last": "@coalesce(first(body('Last_complete')?['value'])?['crdr_startedon'], first(body('Before_upgrade')?['value'])?['crdr_startedon'], '')",
+                "upgradeTicks": "@if(empty(body('Before_upgrade')?['value']), 0, ticks(coalesce(first(body('Before_upgrade')?['value'])?['crdr_startedon'], '2000-01-01T00:00:00Z')))",
+                "day": "@div(sub(ticks(trigger()?['startTime']), ticks('2000-01-01T00:00:00Z')), 864000000000)"
+              }
+            },
+            "List_models": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Dates": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_facet eq 169890008 and crdr_active eq true",
+                  "$select": "crdr_value,crdr_aliases",
+                  "entityName": "crdr_facetvalues"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Model_rows": {
+              "type": "Select",
+              "runAfter": {
+                "List_models": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('List_models')?['value']",
+                "select": "@concat('<r v=\"', item()?['crdr_value'], '\"><a>', toLower(item()?['crdr_value']), '</a><a>', replace(toLower(trim(coalesce(item()?['crdr_aliases'], ''))), '|', '</a><a>'), '</a></r>')"
+              }
+            },
+            "Model_xml": {
+              "type": "Compose",
+              "runAfter": {
+                "Model_rows": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@xml(concat('<m>', join(body('Model_rows'), ''), '</m>'))"
+            },
+            "Count_parts": {
+              "type": "Compose",
+              "runAfter": {
+                "Made_up_counts": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "body": {
+                  "data": "@body('Made_up_counts')",
+                  "skipToken": ""
+                }
+              }
+            },
+            "Part_counts": {
+              "type": "Compose",
+              "runAfter": {
+                "Count_parts": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": "@if(equals(actions('Count_parts')?['status'], 'Succeeded'), coalesce(actions('Count_parts')?['outputs']?['body']?['data'], json('[]')), json('[]'))"
+            },
+            "Parts": {
+              "type": "Foreach",
+              "foreach": "@json('[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"other\"]')",
+              "runAfter": {
+                "Part_counts": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Reset_last": {
+                  "type": "SetVariable",
+                  "runAfter": {},
+                  "inputs": {
+                    "name": "Last",
+                    "value": "@string('')"
+                  }
+                },
+                "Reset_reading": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "Reset_last": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Reading",
+                    "value": "reading"
+                  }
+                },
+                "Reset_copies": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "Reset_reading": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Copies",
+                    "value": []
+                  }
+                },
+                "Pages": {
+                  "type": "Until",
+                  "runAfter": {
+                    "Reset_copies": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": "@not(equals(variables('Reading'), 'reading'))",
+                  "limit": {
+                    "count": 200,
+                    "timeout": "PT1H"
+                  },
+                  "actions": {
+                    "Query_page": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Made_up_items_Query_page": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "body": {
+                          "data": "@body('Made_up_items_Query_page')",
+                          "skipToken": ""
+                        },
+                        "works": "@int(if(and(equals(items('Parts'), outputs('Night')['cutPart']), greaterOrEquals(if(empty(variables('Last')), 0, add(div(int(substring(variables('Last'), sub(length(variables('Last')), 7), 7)), 17), 1)), int(outputs('Night')['cutAfter']))), 'cut short on purpose', '1'))"
+                      }
+                    },
+                    "Page_rows": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Query_page": [
+                          "Succeeded",
+                          "Failed",
+                          "Skipped",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": "@if(equals(actions('Query_page')?['status'], 'Succeeded'), coalesce(actions('Query_page')?['outputs']?['body']?['data'], json('[]')), json('[]'))"
+                    },
+                    "Page_copies": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Page_rows": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@outputs('Page_rows')",
+                        "select": "@concat(concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|'), '216c02e30d44|', xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(item()?['properties']?['model'], ''))), '''', ''), ''']/@v)')), '|', string(createArray(coalesce(item()?['type'], ''), coalesce(item()?['environmentName'], ''), coalesce(item()?['environmentType'], ''), coalesce(item()?['environmentManaged'], ''), coalesce(item()?['properties']?['displayName'], ''), coalesce(item()?['properties']?['ownerId'], ''), coalesce(item()?['properties']?['lastModifiedAt'], ''), coalesce(item()?['properties']?['appModuleId'], ''), coalesce(item()?['properties']?['workflowEntityId'], ''), coalesce(item()?['properties']?['createdIn'], ''), coalesce(item()?['properties']?['harness'], ''), coalesce(item()?['properties']?['orchestration'], ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['channels'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['trigger'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['powerPlatformConnectors'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(item()?['properties']?['componentsCounts']?['knowledge'], ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['componentsCounts']?['knowledgeByType'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''))))"
+                      }
+                    },
+                    "More_copies": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Page_copies": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": "@union(variables('Copies'), body('Page_copies'))"
+                    },
+                    "Set_copies": {
+                      "type": "SetVariable",
+                      "runAfter": {
+                        "More_copies": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Copies",
+                        "value": "@outputs('More_copies')"
+                      }
+                    },
+                    "Set_last": {
+                      "type": "SetVariable",
+                      "runAfter": {
+                        "Set_copies": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Last",
+                        "value": "@coalesce(last(outputs('Page_rows'))?['sortKey'], '')"
+                      }
+                    },
+                    "Set_reading": {
+                      "type": "SetVariable",
+                      "runAfter": {
+                        "Set_last": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Reading",
+                        "value": "@if(not(equals(actions('Query_page')?['status'], 'Succeeded')), concat('failed: ', if(equals(actions('Query_page')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Query_page')?['outputs']?['body'], actions('Query_page')?['error'], 'no message')))), if(empty(outputs('Page_rows')), 'done', 'reading'))"
+                      }
+                    },
+                    "Made_up_numbers_Query_page": {
+                      "type": "Select",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@take(range(if(empty(variables('Last')), 0, add(div(int(substring(variables('Last'), sub(length(variables('Last')), 7), 7)), 17), 1)), 1000), max(0, min(1000, sub(div(add(sub(int(outputs('Night')['items']), if(equals(items('Parts'), 'other'), 16, indexOf('0123456789abcdef', items('Parts')))), 16), 17), if(empty(variables('Last')), 0, add(div(int(substring(variables('Last'), sub(length(variables('Last')), 7), 7)), 17), 1))))))",
+                        "select": "@add(if(equals(items('Parts'), 'other'), 16, indexOf('0123456789abcdef', items('Parts'))), mul(17, item()))"
+                      }
+                    },
+                    "Made_up_there_Query_page": {
+                      "type": "Query",
+                      "runAfter": {
+                        "Made_up_numbers_Query_page": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('Made_up_numbers_Query_page')",
+                        "where": "@and(less(item(), int(outputs('Night')['items'])), less(mod(div(item(), 17), 100), sub(100, int(outputs('Night')['gone']))))"
+                      }
+                    },
+                    "Made_up_items_Query_page": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Made_up_there_Query_page": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('Made_up_there_Query_page')",
+                        "select": {
+                          "name": "@concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000'))",
+                          "type": "@outputs('Made_up_kinds')[mod(item(), 10)]['type']",
+                          "sortKey": "@concat(concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000')), '|', concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000')))",
+                          "environmentName": "@concat('Load test environment ', formatNumber(div(item(), 500), '0000'))",
+                          "environmentType": "@createArray('Production', 'Sandbox', 'Developer')[mod(div(item(), 500), 3)]",
+                          "environmentManaged": "@if(equals(mod(div(item(), 500), 2), 0), 'true', 'false')",
+                          "properties": "@if(and(equals(item(), 0), greater(int(outputs('Night')['operations']), 0)), setProperty(setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')), 'powerPlatformConnectors', outputs('Large_connectors')), setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')))"
+                        }
+                      }
+                    }
+                  }
+                },
+                "If_not_read": {
+                  "type": "If",
+                  "runAfter": {
+                    "Pages": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@not(equals(variables('Reading'), 'done'))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Note_part": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "NotRead",
+                        "value": "@items('Parts')"
+                      }
+                    },
+                    "Note_error": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {
+                        "Note_part": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Errors",
+                        "value": "@concat('part ', items('Parts'), ' ', if(greater(length(coalesce(variables('Reading'), '')), 300), substring(variables('Reading'), 0, 300), coalesce(variables('Reading'), '')))"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Stored": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "If_not_read": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "$filter": "@concat('crdr_source eq 169890002 and startswith(crdr_sourceid,''synthetic/load-test/'') and ', if(equals(items('Parts'), 'other'), 'not contains(crdr_sourceid,''|0'') and not contains(crdr_sourceid,''|1'') and not contains(crdr_sourceid,''|2'') and not contains(crdr_sourceid,''|3'') and not contains(crdr_sourceid,''|4'') and not contains(crdr_sourceid,''|5'') and not contains(crdr_sourceid,''|6'') and not contains(crdr_sourceid,''|7'') and not contains(crdr_sourceid,''|8'') and not contains(crdr_sourceid,''|9'') and not contains(crdr_sourceid,''|a'') and not contains(crdr_sourceid,''|b'') and not contains(crdr_sourceid,''|c'') and not contains(crdr_sourceid,''|d'') and not contains(crdr_sourceid,''|e'') and not contains(crdr_sourceid,''|f'')', concat('contains(crdr_sourceid,''|', items('Parts'), ''')')))",
+                      "$orderby": "crdr_sourceid",
+                      "$select": "crdr_assetid,crdr_sourceid,crdr_collectedkey,crdr_lastseen,crdr_gonesince",
+                      "entityName": "crdr_assets"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runtimeConfiguration": {
+                    "paginationPolicy": {
+                      "minimumItemCount": 100000
+                    }
+                  }
+                },
+                "Stored_copies": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Stored": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Stored')?['value']",
+                    "select": "@if(empty(item()?['crdr_collectedkey']), toLower(item()?['crdr_sourceid']), item()?['crdr_collectedkey'])"
+                  }
+                },
+                "Stored_ids": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Stored_copies": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Stored')?['value']",
+                    "select": "@toLower(item()?['crdr_sourceid'])"
+                  }
+                },
+                "Ids_read": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Stored_ids": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@variables('Copies')",
+                    "select": "@first(split(item(), '216c02e30d44|'))"
+                  }
+                },
+                "Read_ids": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Ids_read": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@union(body('Ids_read'), body('Ids_read'))"
+                },
+                "Different": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read_ids": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@skip(union(body('Stored_copies'), variables('Copies')), length(body('Stored_copies')))"
+                },
+                "Different_ids": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Different": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@outputs('Different')",
+                    "select": "@first(split(item(), '216c02e30d44|'))"
+                  }
+                },
+                "More_new": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Different_ids": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@union(variables('New'), skip(union(body('Stored_ids'), body('Different_ids')), length(body('Stored_ids'))))"
+                },
+                "Set_new": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "More_new": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "New",
+                    "value": "@outputs('More_new')"
+                  }
+                },
+                "More_changed": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Set_new": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@union(variables('Changed'), intersection(body('Stored_ids'), body('Different_ids')))"
+                },
+                "Set_changed": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "More_changed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Changed",
+                    "value": "@outputs('More_changed')"
+                  }
+                },
+                "There_rows": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Set_changed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Stored')?['value']",
+                    "where": "@empty(item()?['crdr_gonesince'])"
+                  }
+                },
+                "There_ids": {
+                  "type": "Select",
+                  "runAfter": {
+                    "There_rows": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('There_rows')",
+                    "select": "@toLower(item()?['crdr_sourceid'])"
+                  }
+                },
+                "More_missing": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "There_ids": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@union(variables('Missing'), skip(union(outputs('Read_ids'), body('There_ids')), length(outputs('Read_ids'))))"
+                },
+                "Set_missing": {
+                  "type": "SetVariable",
+                  "runAfter": {
+                    "More_missing": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Missing",
+                    "value": "@outputs('More_missing')"
+                  }
+                },
+                "Marked_or_old": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Set_missing": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Stored')?['value']",
+                    "where": "@or(not(empty(item()?['crdr_gonesince'])), and(not(empty(item()?['crdr_lastseen'])), less(ticks(coalesce(item()?['crdr_lastseen'], '9999-12-31T00:00:00Z')), outputs('Dates')?['upgradeTicks'])))"
+                  }
+                },
+                "Back_rows": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Marked_or_old": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Marked_or_old')",
+                    "where": "@contains(outputs('Read_ids'), toLower(item()?['crdr_sourceid']))"
+                  }
+                },
+                "Already_missing": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Back_rows": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Marked_or_old')",
+                    "where": "@and(empty(item()?['crdr_gonesince']), not(contains(outputs('Read_ids'), toLower(item()?['crdr_sourceid']))))"
+                  }
+                },
+                "This_count": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Already_missing": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@outputs('Part_counts')",
+                    "where": "@equals(item()?['part'], items('Parts'))"
+                  }
+                },
+                "Add_Read": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "This_count": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Read",
+                    "value": "@length(outputs('Read_ids'))"
+                  }
+                },
+                "Add_Counted": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Add_Read": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Counted",
+                    "value": "@int(coalesce(first(body('This_count'))?['n'], 0))"
+                  }
+                },
+                "Add_Stored": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Add_Counted": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Stored",
+                    "value": "@length(body('Stored_ids'))"
+                  }
+                },
+                "Add_There": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Add_Stored": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "There",
+                    "value": "@length(body('There_ids'))"
+                  }
+                },
+                "Add_AlreadyMissing": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Add_There": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "AlreadyMissing",
+                    "value": "@length(body('Already_missing'))"
+                  }
+                },
+                "Add_Back": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Add_AlreadyMissing": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Back",
+                    "value": "@length(body('Back_rows'))"
+                  }
+                },
+                "If_empty_part": {
+                  "type": "If",
+                  "runAfter": {
+                    "Add_Back": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@and(greater(int(coalesce(first(body('This_count'))?['n'], 0)), 1), empty(outputs('Read_ids')))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Note_empty": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "EmptyParts",
+                        "value": "@items('Parts')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Each_back": {
+                  "type": "Foreach",
+                  "foreach": "@body('Back_rows')",
+                  "runAfter": {
+                    "If_empty_part": [
+                      "Succeeded"
+                    ]
+                  },
+                  "actions": {
+                    "Clear_dates": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "crdr_assets",
+                          "item/crdr_gonesince": "@null",
+                          "item/crdr_lastseen": "@null",
+                          "recordId": "@items('Each_back')?['crdr_assetid']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "Clear_failed": {
+                      "type": "IncrementVariable",
+                      "runAfter": {
+                        "Clear_dates": [
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "BackFailed",
+                        "value": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "Read_problem": {
+              "type": "Compose",
+              "runAfter": {
+                "Parts": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@if(not(empty(variables('NotRead'))), concat('parts not read to the end: ', join(variables('NotRead'), ', ')), if(not(equals(actions('Count_parts')?['status'], 'Succeeded')), 'the inventory''s own count didn''t work', if(and(equals(variables('Read'), 0), greater(variables('Stored'), 0)), 'the inventory returned nothing', if(not(empty(variables('EmptyParts'))), concat('parts read as empty: ', join(variables('EmptyParts'), ', ')), if(and(greater(max(sub(variables('Counted'), variables('Read')), sub(variables('Read'), variables('Counted'))), 5), greater(mul(max(sub(variables('Counted'), variables('Read')), sub(variables('Read'), variables('Counted'))), 100), variables('Counted'))), concat('read ', string(variables('Read')), ' items, the inventory counts ', string(variables('Counted'))), '')))))"
+            },
+            "Set_problem": {
+              "type": "SetVariable",
+              "runAfter": {
+                "Read_problem": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "name": "Problem",
+                "value": "@outputs('Read_problem')"
+              }
+            },
+            "Take_changed": {
+              "type": "Compose",
+              "runAfter": {
+                "Set_problem": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@min(length(variables('Changed')), max(div(add(outputs('Limits')?['max'], 4), 5), sub(outputs('Limits')?['max'], length(variables('New')))))"
+            },
+            "Take_new": {
+              "type": "Compose",
+              "runAfter": {
+                "Take_changed": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@min(length(variables('New')), sub(outputs('Limits')?['max'], outputs('Take_changed')))"
+            },
+            "To_save": {
+              "type": "Compose",
+              "runAfter": {
+                "Take_new": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@union(take(union(skip(variables('New'), mod(mul(outputs('Dates')?['day'], outputs('Take_new')), max(length(variables('New')), 1))), take(variables('New'), mod(mul(outputs('Dates')?['day'], outputs('Take_new')), max(length(variables('New')), 1)))), outputs('Take_new')), take(union(skip(variables('Changed'), mod(mul(outputs('Dates')?['day'], outputs('Take_changed')), max(length(variables('Changed')), 1))), take(variables('Changed'), mod(mul(outputs('Dates')?['day'], outputs('Take_changed')), max(length(variables('Changed')), 1)))), outputs('Take_changed')))"
+            },
+            "Batches": {
+              "type": "Foreach",
+              "foreach": "@chunk(outputs('To_save'), min(500, max(25, add(div(length(outputs('To_save')), 9), 1))))",
+              "runAfter": {
+                "To_save": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 3
+                }
+              },
+              "actions": {
+                "Batch_keys": {
+                  "type": "Select",
+                  "runAfter": {},
+                  "inputs": {
+                    "from": "@items('Batches')",
+                    "select": "@concat('''', replace(replace(substring(item(), 0, sub(length(item()), 1)), '\\', '\\\\'), '''', '\\'''), '''')"
+                  }
+                },
+                "Read_batch": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Made_up_items_Read_batch": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "body": {
+                      "data": "@body('Made_up_items_Read_batch')",
+                      "skipToken": ""
+                    }
+                  }
+                },
+                "Batch_rows": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read_batch": [
+                      "Succeeded",
+                      "Failed",
+                      "Skipped",
+                      "TimedOut"
+                    ]
+                  },
+                  "inputs": "@if(if(equals(actions('Read_batch')?['status'], 'Succeeded'), empty(coalesce(actions('Read_batch')?['outputs']?['body']?['skipToken'], '')), false), union(if(equals(actions('Read_batch')?['status'], 'Succeeded'), coalesce(actions('Read_batch')?['outputs']?['body']?['data'], json('[]')), json('[]')), json('[]')), json('[]'))"
+                },
+                "Shape": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Batch_rows": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@outputs('Batch_rows')",
+                    "select": {
+                      "id": "@concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|')",
+                      "copy": "@concat(concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|'), '216c02e30d44|', xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(item()?['properties']?['model'], ''))), '''', ''), ''']/@v)')), '|', string(createArray(coalesce(item()?['type'], ''), coalesce(item()?['environmentName'], ''), coalesce(item()?['environmentType'], ''), coalesce(item()?['environmentManaged'], ''), coalesce(item()?['properties']?['displayName'], ''), coalesce(item()?['properties']?['ownerId'], ''), coalesce(item()?['properties']?['lastModifiedAt'], ''), coalesce(item()?['properties']?['appModuleId'], ''), coalesce(item()?['properties']?['workflowEntityId'], ''), coalesce(item()?['properties']?['createdIn'], ''), coalesce(item()?['properties']?['harness'], ''), coalesce(item()?['properties']?['orchestration'], ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['channels'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['trigger'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['powerPlatformConnectors'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''), coalesce(item()?['properties']?['componentsCounts']?['knowledge'], ''), coalesce(join(sort(split(replace(replace(replace(replace(string(coalesce(item()?['properties']?['componentsCounts']?['knowledgeByType'], '')), '{', ','), '}', ','), '[', ','), ']', ','), ',')), ','), ''))))",
+                      "sourceid": "@concat(coalesce(item()?['properties']?['environmentId'], ''), '|', item()?['name'], '|')",
+                      "name": "@if(greater(length(coalesce(coalesce(item()?['properties']?['displayName'], item()?['name']), '')), 400), substring(coalesce(item()?['properties']?['displayName'], item()?['name']), 0, 400), coalesce(coalesce(item()?['properties']?['displayName'], item()?['name']), ''))",
+                      "type": "@item()?['type']",
+                      "envid": "@coalesce(item()?['properties']?['environmentId'], '')",
+                      "envname": "@item()?['environmentName']",
+                      "envtypeRaw": "@item()?['environmentType']",
+                      "envmanaged": "@toLower(coalesce(string(item()?['environmentManaged']), ''))",
+                      "envtypeLabel": "@json('{\"Production\":\"production\",\"Sandbox\":\"sandbox\",\"Developer\":\"developer\",\"Default\":\"default\",\"Trial\":\"trial\"}')?[coalesce(item()?['environmentType'], '-')]",
+                      "envtype": "@json('{\"Production\":169890000,\"Sandbox\":169890001,\"Developer\":169890002,\"Default\":169890003,\"Trial\":169890004}')?[coalesce(item()?['environmentType'], '-')]",
+                      "componentid": "@if(equals(item()?['type'], 'microsoft.powerapps/canvasapps'), item()?['name'], coalesce(item()?['properties']?['appModuleId'], item()?['properties']?['workflowEntityId'], ''))",
+                      "owner": "@item()?['properties']?['ownerId']",
+                      "lastmodified": "@item()?['properties']?['lastModifiedAt']",
+                      "raw": "@item()"
+                    }
+                  }
+                },
+                "Due": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Shape": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Shape')",
+                    "where": "@contains(items('Batches'), item()?['id'])"
+                  }
+                },
+                "Add_tried": {
+                  "type": "IncrementVariable",
+                  "runAfter": {
+                    "Due": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Tried",
+                    "value": "@if(if(equals(actions('Read_batch')?['status'], 'Succeeded'), empty(coalesce(actions('Read_batch')?['outputs']?['body']?['skipToken'], '')), false), length(body('Due')), length(items('Batches')))"
+                  }
+                },
+                "If_batch_failed": {
+                  "type": "If",
+                  "runAfter": {
+                    "Add_tried": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@not(if(equals(actions('Read_batch')?['status'], 'Succeeded'), empty(coalesce(actions('Read_batch')?['outputs']?['body']?['skipToken'], '')), false))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Batch_failed": {
+                      "type": "IncrementVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "Failed",
+                        "value": "@length(items('Batches'))"
+                      }
+                    },
+                    "Note_batch": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {
+                        "Batch_failed": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Errors",
+                        "value": "@concat('reading items to save: ', if(greater(length(coalesce(if(equals(actions('Read_batch')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Read_batch')?['outputs']?['body'], actions('Read_batch')?['error'], 'no message'))), '')), 300), substring(if(equals(actions('Read_batch')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Read_batch')?['outputs']?['body'], actions('Read_batch')?['error'], 'no message'))), 0, 300), coalesce(if(equals(actions('Read_batch')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Read_batch')?['outputs']?['body'], actions('Read_batch')?['error'], 'no message'))), '')))"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Upsert": {
+                  "type": "Foreach",
+                  "foreach": "@body('Due')",
+                  "runAfter": {
+                    "If_batch_failed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "actions": {
+                    "Save_item": {
+                      "type": "Scope",
+                      "runAfter": {},
+                      "actions": {
+                        "Find_asset": {
+                          "type": "OpenApiConnection",
+                          "runAfter": {},
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "ListRecords",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "$filter": "@concat('crdr_source eq 169890002 and startswith(crdr_sourceid,''synthetic/load-test/'') and crdr_sourceid eq ''', replace(items('Upsert')?['sourceid'], '''', ''''''), '''')",
+                              "$select": "crdr_assetid,crdr_source",
+                              "$top": 1,
+                              "entityName": "crdr_assets"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "Is_new": {
+                          "type": "If",
+                          "runAfter": {
+                            "Find_asset": [
+                              "Succeeded"
+                            ]
+                          },
+                          "expression": {
+                            "equals": [
+                              "@empty(body('Find_asset')?['value'])",
+                              true
+                            ]
+                          },
+                          "actions": {
+                            "Create_asset": {
+                              "type": "OpenApiConnection",
+                              "runAfter": {},
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "CreateRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "crdr_assets",
+                                  "item/crdr_collectedkey": "@null",
+                                  "item/crdr_componentid": "@items('Upsert')?['componentid']",
+                                  "item/crdr_environmentid": "@items('Upsert')?['envid']",
+                                  "item/crdr_environmentname": "@items('Upsert')?['envname']",
+                                  "item/crdr_environmenttype": "@items('Upsert')?['envtype']",
+                                  "item/crdr_gonesince": "@null",
+                                  "item/crdr_lastmodified": "@items('Upsert')?['lastmodified']",
+                                  "item/crdr_lastseen": "@null",
+                                  "item/crdr_name": "@items('Upsert')?['name']",
+                                  "item/crdr_ownerobjectid": "@items('Upsert')?['owner']",
+                                  "item/crdr_resourcetype": "@items('Upsert')?['type']",
+                                  "item/crdr_source": 169890002,
+                                  "item/crdr_sourceid": "@items('Upsert')?['sourceid']",
+                                  "item/crdr_syntheticorg": "load-test"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Update_asset": {
+                                "type": "OpenApiConnection",
+                                "runAfter": {},
+                                "inputs": {
+                                  "host": {
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "UpdateRecord",
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                  },
+                                  "parameters": {
+                                    "entityName": "crdr_assets",
+                                    "item/crdr_collectedkey": "@null",
+                                    "item/crdr_componentid": "@items('Upsert')?['componentid']",
+                                    "item/crdr_environmentid": "@items('Upsert')?['envid']",
+                                    "item/crdr_environmentname": "@items('Upsert')?['envname']",
+                                    "item/crdr_environmenttype": "@items('Upsert')?['envtype']",
+                                    "item/crdr_gonesince": "@null",
+                                    "item/crdr_lastmodified": "@items('Upsert')?['lastmodified']",
+                                    "item/crdr_lastseen": "@null",
+                                    "item/crdr_name": "@items('Upsert')?['name']",
+                                    "item/crdr_ownerobjectid": "@items('Upsert')?['owner']",
+                                    "item/crdr_resourcetype": "@items('Upsert')?['type']",
+                                    "recordId": "@first(body('Find_asset')?['value'])?['crdr_assetid']"
+                                  },
+                                  "authentication": "@parameters('$authentication')"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Asset_id": {
+                          "type": "Compose",
+                          "runAfter": {
+                            "Is_new": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": "@coalesce(actions('Create_asset')?['outputs']?['body']?['crdr_assetid'], first(body('Find_asset')?['value'])?['crdr_assetid'])"
+                        },
+                        "Connector_ids": {
+                          "type": "Select",
+                          "runAfter": {
+                            "Asset_id": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))",
+                            "select": "@item()?['connectorId']"
+                          }
+                        },
+                        "Connector_facets": {
+                          "type": "Select",
+                          "runAfter": {
+                            "Connector_ids": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))",
+                            "select": {
+                              "facet": "connector",
+                              "value": "@item()?['connectorId']",
+                              "evidence": "@concat('inventory.properties.powerPlatformConnectors[].connectorId = ''', item()?['connectorId'], '''')"
+                            }
+                          }
+                        },
+                        "Product_facets": {
+                          "type": "Select",
+                          "runAfter": {
+                            "Connector_facets": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@if(and(equals(items('Upsert')?['raw']?['type'], 'microsoft.copilotstudio/agents'), contains(json('[\"Copilot Studio Lite\",\"Microsoft Copilot Agent Builder\"]'), coalesce(items('Upsert')?['raw']?['properties']?['createdIn'], '-'))), createArray('M365 Copilot'), coalesce(json('{\"microsoft.aibuilder/prompts\":[\"AI Builder\",\"Copilot Studio\",\"Power Automate\",\"Power Apps\"],\"microsoft.powerapps/canvasapps\":[\"Power Apps\"],\"microsoft.powerapps/modeldrivenapps\":[\"Power Apps\"],\"microsoft.powerapps/codeapps\":[\"Power Apps\"],\"microsoft.powerapps/apps\":[\"Power Apps\"],\"microsoft.powerautomate/cloudflows\":[\"Power Automate\"],\"microsoft.powerautomate/agentflows\":[\"Copilot Studio\"],\"microsoft.powerautomate/m365agentflows\":[\"M365 Copilot\"],\"microsoft.copilotstudio/agents\":[\"Copilot Studio\"],\"microsoft.powerpages/sites\":[\"Power Pages\"],\"microsoft.powerplatformconnector/connectors\":[\"Power Apps\",\"Power Automate\"]}')?[items('Upsert')?['raw']?['type']], json('[]')))",
+                            "select": {
+                              "facet": "product",
+                              "value": "@item()",
+                              "evidence": "@if(equals(items('Upsert')?['raw']?['type'], 'microsoft.copilotstudio/agents'), concat('inventory.type = ''', items('Upsert')?['raw']?['type'], ''', createdIn = ''', coalesce(items('Upsert')?['raw']?['properties']?['createdIn'], ''), ''''), concat('inventory.type = ''', items('Upsert')?['raw']?['type'], ''''))"
+                            }
+                          }
+                        },
+                        "All_facets": {
+                          "type": "Compose",
+                          "runAfter": {
+                            "Product_facets": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": "@union(body('Product_facets'), union(if(not(empty(json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']])), createArray(addProperty(addProperty(json('{\"facet\":\"resource_type\"}'), 'value', json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['raw']?['type']]), 'evidence', concat('inventory.type = ''', items('Upsert')?['raw']?['type'], ''''))), json('[]')), if(not(empty(items('Upsert')?['envtypeLabel'])), createArray(addProperty(addProperty(json('{\"facet\":\"environment_type\"}'), 'value', items('Upsert')?['envtypeLabel']), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''''))), json('[]')), if(and(not(empty(intersection(json('[\"Developer\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-'))))), equals(items('Upsert')?['envmanaged'], 'false')), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'unmanaged_developer_environment'), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''' and isManaged = false'))), json('[]')), if(not(empty(intersection(json('[\"Teams\",\"Dataverse for Teams\",\"Microsoft Teams\"]'), createArray(coalesce(items('Upsert')?['envtypeRaw'], '-'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'teams_environment'), 'evidence', concat('environments[', items('Upsert')?['envid'], '].properties.environmentType = ''', items('Upsert')?['envtypeRaw'], ''''))), json('[]')), if(not(empty(json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')])), createArray(addProperty(addProperty(json('{\"facet\":\"harness\"}'), 'value', json('{\"Standard\":\"standard\",\"Copilot Chat\":\"microsoft_copilot\",\"Microsoft Copilot\":\"microsoft_copilot\"}')?[coalesce(items('Upsert')?['raw']?['properties']?['harness'], '-')]), 'evidence', concat('inventory.properties.harness = ''', items('Upsert')?['raw']?['properties']?['harness'], ''''))), json('[]')), if(equals(items('Upsert')?['raw']?['properties']?['orchestration'], 'Generative'), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'generative_orchestration'), 'evidence', 'inventory.properties.orchestration = ''Generative''')), json('[]')), if(not(empty(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]')))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_web_ui'), 'evidence', concat('inventory.properties.channels contains ', string(intersection(coalesce(items('Upsert')?['raw']?['properties']?['channels'], json('[]')), json('[\"Custom website\"]'))), ' [placeholder: channel display name not verified]'))), json('[]')), if(and(contains(json('[\"Recurrence\"]'), coalesce(items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], '-')), not(empty(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))))), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'scheduled_prompt'), 'evidence', concat('inventory.properties.trigger.operationId = ''', items('Upsert')?['raw']?['properties']?['trigger']?['operationId'], ''' and connector ''', first(intersection(body('Connector_ids'), json('[\"shared_m365copilotautomations\",\"shared_microsoft365copilot\"]'))), ''''))), json('[]')), if(and(equals(items('Upsert')?['raw']?['type'], 'microsoft.copilotstudio/agents'), greater(int(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge'], 0)), 0)), createArray(addProperty(addProperty(json('{\"facet\":\"capability\"}'), 'value', 'custom_knowledge'), 'evidence', concat('inventory.properties.componentsCounts.knowledge = ', string(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledge']), ' (knowledgeByType ', string(coalesce(items('Upsert')?['raw']?['properties']?['componentsCounts']?['knowledgeByType'], json('{}'))), ') [assumption 2026-11-20: any knowledge source in inventory componentsCounts counts, public websites included]'))), json('[]')), if(not(equals(xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)')), '')), createArray(addProperty(addProperty(json('{\"facet\":\"model\"}'), 'value', xpath(outputs('Model_xml'), concat('string(/m/r[a = ''', replace(toLower(trim(coalesce(items('Upsert')?['raw']?['properties']?['model'], ''))), '''', ''), ''']/@v)'))), 'evidence', concat('inventory.properties.model = ''', items('Upsert')?['raw']?['properties']?['model'], ''''))), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"Maker\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'maker'), 'evidence', 'a connector operation has connectionProvider = ''Maker''')), json('[]')), if(contains(string(coalesce(items('Upsert')?['raw']?['properties']?['powerPlatformConnectors'], json('[]'))), '\"connectionProvider\":\"User\"'), createArray(addProperty(addProperty(json('{\"facet\":\"auth_mode\"}'), 'value', 'invoker'), 'evidence', 'a connector operation has connectionProvider = ''User''')), json('[]'))), body('Connector_facets'))"
+                        },
+                        "Desired_names": {
+                          "type": "Select",
+                          "runAfter": {
+                            "All_facets": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@outputs('All_facets')",
+                            "select": "@concat(item()?['facet'], ': ', item()?['value'])"
+                          }
+                        },
+                        "List_fingerprints": {
+                          "type": "OpenApiConnection",
+                          "runAfter": {
+                            "Desired_names": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "ListRecords",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "$filter": "@concat('_crdr_asset_value eq ', outputs('Asset_id'))",
+                              "$select": "crdr_assetfingerprintid,crdr_name,crdr_evidence",
+                              "entityName": "crdr_assetfingerprints"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "Existing_names": {
+                          "type": "Select",
+                          "runAfter": {
+                            "List_fingerprints": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@body('List_fingerprints')?['value']",
+                            "select": "@item()?['crdr_name']"
+                          }
+                        },
+                        "To_create": {
+                          "type": "Query",
+                          "runAfter": {
+                            "Existing_names": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@outputs('All_facets')",
+                            "where": "@not(contains(body('Existing_names'), concat(item()?['facet'], ': ', item()?['value'])))"
+                          }
+                        },
+                        "To_delete": {
+                          "type": "Query",
+                          "runAfter": {
+                            "To_create": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@body('List_fingerprints')?['value']",
+                            "where": "@and(not(contains(body('Desired_names'), item()?['crdr_name'])), not(contains(json('[\"capability: pcf_control\"]'), item()?['crdr_name'])), not(startsWith(coalesce(item()?['crdr_evidence'], ''), 'flow definition: ')))"
+                          }
+                        },
+                        "Create_fingerprints": {
+                          "type": "Foreach",
+                          "foreach": "@body('To_create')",
+                          "runAfter": {
+                            "To_delete": [
+                              "Succeeded"
+                            ]
+                          },
+                          "actions": {
+                            "Create_fingerprint": {
+                              "type": "OpenApiConnection",
+                              "runAfter": {},
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "CreateRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "crdr_assetfingerprints",
+                                  "item/crdr_asset@odata.bind": "@concat('/crdr_assets(', outputs('Asset_id'), ')')",
+                                  "item/crdr_evidence": "@if(greater(length(coalesce(items('Create_fingerprints')?['evidence'], '')), 1000), substring(items('Create_fingerprints')?['evidence'], 0, 1000), coalesce(items('Create_fingerprints')?['evidence'], ''))",
+                                  "item/crdr_facet": "@json('{\"product\":169890000,\"resource_type\":169890001,\"connector\":169890002,\"capability\":169890003,\"auth_mode\":169890004,\"harness\":169890005,\"setting\":169890006,\"environment_type\":169890007,\"model\":169890008}')?[items('Create_fingerprints')?['facet']]",
+                                  "item/crdr_name": "@if(greater(length(coalesce(concat(items('Create_fingerprints')?['facet'], ': ', items('Create_fingerprints')?['value']), '')), 200), substring(concat(items('Create_fingerprints')?['facet'], ': ', items('Create_fingerprints')?['value']), 0, 200), coalesce(concat(items('Create_fingerprints')?['facet'], ': ', items('Create_fingerprints')?['value']), ''))",
+                                  "item/crdr_value": "@items('Create_fingerprints')?['value']"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          }
+                        },
+                        "Delete_fingerprints": {
+                          "type": "Foreach",
+                          "foreach": "@body('To_delete')",
+                          "runAfter": {
+                            "Create_fingerprints": [
+                              "Succeeded"
+                            ]
+                          },
+                          "actions": {
+                            "Delete_fingerprint": {
+                              "type": "OpenApiConnection",
+                              "runAfter": {},
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "DeleteRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "crdr_assetfingerprints",
+                                  "recordId": "@items('Delete_fingerprints')?['crdr_assetfingerprintid']"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          }
+                        },
+                        "Model_change_old": {
+                          "type": "Query",
+                          "runAfter": {
+                            "Delete_fingerprints": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@body('List_fingerprints')?['value']",
+                            "where": "@and(startsWith(coalesce(item()?['crdr_name'], ''), 'model: '), not(startsWith(coalesce(item()?['crdr_evidence'], ''), 'flow definition: ')))"
+                          }
+                        },
+                        "Model_change_new": {
+                          "type": "Query",
+                          "runAfter": {
+                            "Model_change_old": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "from": "@outputs('All_facets')",
+                            "where": "@equals(item()?['facet'], 'model')"
+                          }
+                        },
+                        "Model_change_if": {
+                          "type": "If",
+                          "runAfter": {
+                            "Model_change_new": [
+                              "Succeeded"
+                            ]
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@empty(body('Model_change_old'))",
+                                  false
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@empty(body('Model_change_new'))",
+                                  false
+                                ]
+                              },
+                              {
+                                "not": {
+                                  "equals": [
+                                    "@substring(coalesce(first(body('Model_change_old'))?['crdr_name'], 'model: '), 7)",
+                                    "@coalesce(first(body('Model_change_new'))?['value'], '')"
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Model_change_raise_payload": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": {
+                                "estate": "synthetic",
+                                "assetId": "@outputs('Asset_id')",
+                                "assetName": "@items('Upsert')?['name']",
+                                "assetType": "@coalesce(json('{\"microsoft.powerapps/canvasapps\":\"canvas app\",\"microsoft.powerapps/modeldrivenapps\":\"model-driven app\",\"microsoft.powerapps/codeapps\":\"code app\",\"microsoft.powerautomate/cloudflows\":\"cloud flow\",\"microsoft.powerautomate/agentflows\":\"agent flow\",\"microsoft.powerautomate/m365agentflows\":\"workflow agent flow\",\"microsoft.copilotstudio/agents\":\"agent\",\"microsoft.powerpages/sites\":\"power pages site\",\"microsoft.powerplatformconnector/connectors\":\"custom connector\",\"microsoft.aibuilder/prompts\":\"prompt\"}')?[items('Upsert')?['type']], items('Upsert')?['type'])",
+                                "environmentName": "@coalesce(items('Upsert')?['envname'], '')",
+                                "fromModel": "@substring(coalesce(first(body('Model_change_old'))?['crdr_name'], 'model: '), 7)",
+                                "toModel": "@coalesce(first(body('Model_change_new'))?['value'], '')"
+                              }
+                            },
+                            "Model_change_raise": {
+                              "type": "OpenApiConnection",
+                              "runAfter": {
+                                "Model_change_raise_payload": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "CreateRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "crdr_events",
+                                  "item/crdr_asset@odata.bind": "@concat('/crdr_assets(', outputs('Asset_id'), ')')",
+                                  "item/crdr_correlationid": "@if(greater(length(coalesce(concat('asset.modelchanged|', outputs('Asset_id'), '|', coalesce(first(body('Model_change_new'))?['value'], ''), '|', formatDateTime(utcNow(), 'yyyy-MM-dd')), '')), 100), substring(concat('asset.modelchanged|', outputs('Asset_id'), '|', coalesce(first(body('Model_change_new'))?['value'], ''), '|', formatDateTime(utcNow(), 'yyyy-MM-dd')), 0, 100), coalesce(concat('asset.modelchanged|', outputs('Asset_id'), '|', coalesce(first(body('Model_change_new'))?['value'], ''), '|', formatDateTime(utcNow(), 'yyyy-MM-dd')), ''))",
+                                  "item/crdr_eventtype": 169890008,
+                                  "item/crdr_name": "@if(greater(length(coalesce(concat('asset.modelchanged | ', items('Upsert')?['name'], ' | ', substring(coalesce(first(body('Model_change_old'))?['crdr_name'], 'model: '), 7), ' | ', coalesce(first(body('Model_change_new'))?['value'], '')), '')), 200), substring(concat('asset.modelchanged | ', items('Upsert')?['name'], ' | ', substring(coalesce(first(body('Model_change_old'))?['crdr_name'], 'model: '), 7), ' | ', coalesce(first(body('Model_change_new'))?['value'], '')), 0, 200), coalesce(concat('asset.modelchanged | ', items('Upsert')?['name'], ' | ', substring(coalesce(first(body('Model_change_old'))?['crdr_name'], 'model: '), 7), ' | ', coalesce(first(body('Model_change_new'))?['value'], '')), ''))",
+                                  "item/crdr_payloadjson": "@string(outputs('Model_change_raise_payload'))",
+                                  "item/crdr_raisedon": "@utcNow()"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          }
+                        },
+                        "Save_copy": {
+                          "type": "OpenApiConnection",
+                          "runAfter": {
+                            "Model_change_if": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "crdr_assets",
+                              "item/crdr_collectedkey": "@items('Upsert')?['copy']",
+                              "recordId": "@outputs('Asset_id')"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        }
+                      }
+                    },
+                    "Save_failed": {
+                      "type": "IncrementVariable",
+                      "runAfter": {
+                        "Save_item": [
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": {
+                        "name": "Failed",
+                        "value": 1
+                      }
+                    }
+                  }
+                },
+                "Made_up_numbers_Read_batch": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Batch_keys": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Batch_keys')",
+                    "select": "@int(substring(item(), sub(length(item()), 8), 7))"
+                  }
+                },
+                "Made_up_there_Read_batch": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Made_up_numbers_Read_batch": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Made_up_numbers_Read_batch')",
+                    "where": "@and(less(item(), int(outputs('Night')['items'])), less(mod(div(item(), 17), 100), sub(100, int(outputs('Night')['gone']))))"
+                  }
+                },
+                "Made_up_items_Read_batch": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Made_up_there_Read_batch": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Made_up_there_Read_batch')",
+                    "select": {
+                      "name": "@concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000'))",
+                      "type": "@outputs('Made_up_kinds')[mod(item(), 10)]['type']",
+                      "sortKey": "@concat(concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000')), '|', concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000')))",
+                      "environmentName": "@concat('Load test environment ', formatNumber(div(item(), 500), '0000'))",
+                      "environmentType": "@createArray('Production', 'Sandbox', 'Developer')[mod(div(item(), 500), 3)]",
+                      "environmentManaged": "@if(equals(mod(div(item(), 500), 2), 0), 'true', 'false')",
+                      "properties": "@if(and(equals(item(), 0), greater(int(outputs('Night')['operations']), 0)), setProperty(setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')), 'powerPlatformConnectors', outputs('Large_connectors')), setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')))"
+                    }
+                  }
+                }
+              }
+            },
+            "Too_many_failed": {
+              "type": "Compose",
+              "runAfter": {
+                "Batches": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@and(greater(variables('Failed'), 5), greater(mul(variables('Failed'), 10), variables('Tried')))"
+            },
+            "If_complete": {
+              "type": "If",
+              "runAfter": {
+                "Too_many_failed": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@and(empty(variables('Problem')), not(outputs('Too_many_failed')), greater(length(variables('Missing')), 0))",
+                  true
+                ]
+              },
+              "actions": {
+                "If_over_limit": {
+                  "type": "If",
+                  "runAfter": {},
+                  "expression": {
+                    "equals": [
+                      "@and(greater(sub(length(variables('Missing')), variables('AlreadyMissing')), 20), greater(mul(sub(length(variables('Missing')), variables('AlreadyMissing')), 100), mul(sub(variables('There'), variables('AlreadyMissing')), outputs('Limits')?['percent'])))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Problem_limit": {
+                      "type": "SetVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "Problem",
+                        "value": "@concat(string(sub(length(variables('Missing')), variables('AlreadyMissing'))), ' of ', string(sub(variables('There'), variables('AlreadyMissing'))), ' items look gone, over the ', string(outputs('Limits')?['percent']), '% safety limit')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Chosen": {
+                        "type": "Compose",
+                        "runAfter": {},
+                        "inputs": "@take(union(skip(variables('Missing'), mod(mul(outputs('Dates')?['day'], min(outputs('Limits')?['max'], length(variables('Missing')))), max(length(variables('Missing')), 1))), take(variables('Missing'), mod(mul(outputs('Dates')?['day'], min(outputs('Limits')?['max'], length(variables('Missing')))), max(length(variables('Missing')), 1)))), min(outputs('Limits')?['max'], length(variables('Missing'))))"
+                      },
+                      "Set_gone_waiting": {
+                        "type": "SetVariable",
+                        "runAfter": {
+                          "Chosen": [
+                            "Succeeded"
+                          ]
+                        },
+                        "inputs": {
+                          "name": "GoneWaiting",
+                          "value": "@sub(length(variables('Missing')), length(outputs('Chosen')))"
+                        }
+                      },
+                      "Look_up_1": {
+                        "type": "Foreach",
+                        "foreach": "@chunk(outputs('Chosen'), 500)",
+                        "runAfter": {
+                          "Set_gone_waiting": [
+                            "Succeeded"
+                          ]
+                        },
+                        "runtimeConfiguration": {
+                          "concurrency": {
+                            "repetitions": 1
+                          }
+                        },
+                        "actions": {
+                          "Keys_1": {
+                            "type": "Select",
+                            "runAfter": {},
+                            "inputs": {
+                              "from": "@items('Look_up_1')",
+                              "select": "@concat('''', replace(replace(substring(item(), 0, sub(length(item()), 1)), '\\', '\\\\'), '''', '\\'''), '''')"
+                            }
+                          },
+                          "Ask_1": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Made_up_items_Ask_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "body": {
+                                "data": "@body('Made_up_items_Ask_1')",
+                                "skipToken": ""
+                              }
+                            }
+                          },
+                          "Rows_1": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Ask_1": [
+                                "Succeeded",
+                                "Failed",
+                                "Skipped",
+                                "TimedOut"
+                              ]
+                            },
+                            "inputs": "@if(equals(actions('Ask_1')?['status'], 'Succeeded'), coalesce(actions('Ask_1')?['outputs']?['body']?['data'], json('[]')), json('[]'))"
+                          },
+                          "Ids_1": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Rows_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@outputs('Rows_1')",
+                              "select": "@concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|')"
+                            }
+                          },
+                          "More_found_1": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Ids_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": "@union(variables('Found'), body('Ids_1'))"
+                          },
+                          "Set_found_1": {
+                            "type": "SetVariable",
+                            "runAfter": {
+                              "More_found_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "name": "Found",
+                              "value": "@outputs('More_found_1')"
+                            }
+                          },
+                          "If_ask_failed_1": {
+                            "type": "If",
+                            "runAfter": {
+                              "Set_found_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "expression": {
+                              "equals": [
+                                "@not(if(equals(actions('Ask_1')?['status'], 'Succeeded'), empty(coalesce(actions('Ask_1')?['outputs']?['body']?['skipToken'], '')), false))",
+                                true
+                              ]
+                            },
+                            "actions": {
+                              "Set_failed_1": {
+                                "type": "SetVariable",
+                                "runAfter": {},
+                                "inputs": {
+                                  "name": "LookUpFailed",
+                                  "value": true
+                                }
+                              },
+                              "Note_look_up_1": {
+                                "type": "AppendToArrayVariable",
+                                "runAfter": {
+                                  "Set_failed_1": [
+                                    "Succeeded"
+                                  ]
+                                },
+                                "inputs": {
+                                  "name": "Errors",
+                                  "value": "@concat('look-up 1: ', if(greater(length(coalesce(if(equals(actions('Ask_1')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_1')?['outputs']?['body'], actions('Ask_1')?['error'], 'no message'))), '')), 300), substring(if(equals(actions('Ask_1')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_1')?['outputs']?['body'], actions('Ask_1')?['error'], 'no message'))), 0, 300), coalesce(if(equals(actions('Ask_1')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_1')?['outputs']?['body'], actions('Ask_1')?['error'], 'no message'))), '')))"
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {}
+                            }
+                          },
+                          "Made_up_numbers_Ask_1": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Keys_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Keys_1')",
+                              "select": "@int(substring(item(), sub(length(item()), 8), 7))"
+                            }
+                          },
+                          "Made_up_there_Ask_1": {
+                            "type": "Query",
+                            "runAfter": {
+                              "Made_up_numbers_Ask_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Made_up_numbers_Ask_1')",
+                              "where": "@and(less(item(), int(outputs('Night')['items'])), less(mod(div(item(), 17), 100), sub(100, int(outputs('Night')['gone']))))"
+                            }
+                          },
+                          "Made_up_items_Ask_1": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Made_up_there_Ask_1": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Made_up_there_Ask_1')",
+                              "select": {
+                                "name": "@concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000'))",
+                                "type": "@outputs('Made_up_kinds')[mod(item(), 10)]['type']",
+                                "sortKey": "@concat(concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000')), '|', concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000')))",
+                                "environmentName": "@concat('Load test environment ', formatNumber(div(item(), 500), '0000'))",
+                                "environmentType": "@createArray('Production', 'Sandbox', 'Developer')[mod(div(item(), 500), 3)]",
+                                "environmentManaged": "@if(equals(mod(div(item(), 500), 2), 0), 'true', 'false')",
+                                "properties": "@if(and(equals(item(), 0), greater(int(outputs('Night')['operations']), 0)), setProperty(setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')), 'powerPlatformConnectors', outputs('Large_connectors')), setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')))"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "Wait_ten_minutes": {
+                        "type": "Wait",
+                        "runAfter": {
+                          "Look_up_1": [
+                            "Succeeded"
+                          ]
+                        },
+                        "inputs": {
+                          "interval": {
+                            "count": 10,
+                            "unit": "Minute"
+                          }
+                        }
+                      },
+                      "Look_up_2": {
+                        "type": "Foreach",
+                        "foreach": "@chunk(outputs('Chosen'), 500)",
+                        "runAfter": {
+                          "Wait_ten_minutes": [
+                            "Succeeded"
+                          ]
+                        },
+                        "runtimeConfiguration": {
+                          "concurrency": {
+                            "repetitions": 1
+                          }
+                        },
+                        "actions": {
+                          "Keys_2": {
+                            "type": "Select",
+                            "runAfter": {},
+                            "inputs": {
+                              "from": "@items('Look_up_2')",
+                              "select": "@concat('''', replace(replace(substring(item(), 0, sub(length(item()), 1)), '\\', '\\\\'), '''', '\\'''), '''')"
+                            }
+                          },
+                          "Ask_2": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Made_up_items_Ask_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "body": {
+                                "data": "@body('Made_up_items_Ask_2')",
+                                "skipToken": ""
+                              }
+                            }
+                          },
+                          "Rows_2": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Ask_2": [
+                                "Succeeded",
+                                "Failed",
+                                "Skipped",
+                                "TimedOut"
+                              ]
+                            },
+                            "inputs": "@if(equals(actions('Ask_2')?['status'], 'Succeeded'), coalesce(actions('Ask_2')?['outputs']?['body']?['data'], json('[]')), json('[]'))"
+                          },
+                          "Ids_2": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Rows_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@outputs('Rows_2')",
+                              "select": "@concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|')"
+                            }
+                          },
+                          "More_found_2": {
+                            "type": "Compose",
+                            "runAfter": {
+                              "Ids_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": "@union(variables('Found'), body('Ids_2'))"
+                          },
+                          "Set_found_2": {
+                            "type": "SetVariable",
+                            "runAfter": {
+                              "More_found_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "name": "Found",
+                              "value": "@outputs('More_found_2')"
+                            }
+                          },
+                          "If_ask_failed_2": {
+                            "type": "If",
+                            "runAfter": {
+                              "Set_found_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "expression": {
+                              "equals": [
+                                "@not(if(equals(actions('Ask_2')?['status'], 'Succeeded'), empty(coalesce(actions('Ask_2')?['outputs']?['body']?['skipToken'], '')), false))",
+                                true
+                              ]
+                            },
+                            "actions": {
+                              "Set_failed_2": {
+                                "type": "SetVariable",
+                                "runAfter": {},
+                                "inputs": {
+                                  "name": "LookUpFailed",
+                                  "value": true
+                                }
+                              },
+                              "Note_look_up_2": {
+                                "type": "AppendToArrayVariable",
+                                "runAfter": {
+                                  "Set_failed_2": [
+                                    "Succeeded"
+                                  ]
+                                },
+                                "inputs": {
+                                  "name": "Errors",
+                                  "value": "@concat('look-up 2: ', if(greater(length(coalesce(if(equals(actions('Ask_2')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_2')?['outputs']?['body'], actions('Ask_2')?['error'], 'no message'))), '')), 300), substring(if(equals(actions('Ask_2')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_2')?['outputs']?['body'], actions('Ask_2')?['error'], 'no message'))), 0, 300), coalesce(if(equals(actions('Ask_2')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('Ask_2')?['outputs']?['body'], actions('Ask_2')?['error'], 'no message'))), '')))"
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {}
+                            }
+                          },
+                          "Made_up_numbers_Ask_2": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Keys_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Keys_2')",
+                              "select": "@int(substring(item(), sub(length(item()), 8), 7))"
+                            }
+                          },
+                          "Made_up_there_Ask_2": {
+                            "type": "Query",
+                            "runAfter": {
+                              "Made_up_numbers_Ask_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Made_up_numbers_Ask_2')",
+                              "where": "@and(less(item(), int(outputs('Night')['items'])), less(mod(div(item(), 17), 100), sub(100, int(outputs('Night')['gone']))))"
+                            }
+                          },
+                          "Made_up_items_Ask_2": {
+                            "type": "Select",
+                            "runAfter": {
+                              "Made_up_there_Ask_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "inputs": {
+                              "from": "@body('Made_up_there_Ask_2')",
+                              "select": {
+                                "name": "@concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000'))",
+                                "type": "@outputs('Made_up_kinds')[mod(item(), 10)]['type']",
+                                "sortKey": "@concat(concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000')), '|', concat(substring('0123456789abcdefx', mod(item(), 17), 1), '0000000-0000-4000-8000-00000', formatNumber(item(), '0000000')))",
+                                "environmentName": "@concat('Load test environment ', formatNumber(div(item(), 500), '0000'))",
+                                "environmentType": "@createArray('Production', 'Sandbox', 'Developer')[mod(div(item(), 500), 3)]",
+                                "environmentManaged": "@if(equals(mod(div(item(), 500), 2), 0), 'true', 'false')",
+                                "properties": "@if(and(equals(item(), 0), greater(int(outputs('Night')['operations']), 0)), setProperty(setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')), 'powerPlatformConnectors', outputs('Large_connectors')), setProperty(setProperty(setProperty(setProperty(outputs('Made_up_kinds')[mod(item(), 10)]['properties'], 'environmentId', concat('synthetic/load-test/env-', formatNumber(div(item(), 500), '0000'))), 'displayName', concat(outputs('Made_up_kinds')[mod(item(), 10)]['label'], ' ', string(item()), if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), ' (changed)', ''))), 'ownerId', concat('made-up-owner-', formatNumber(mod(item(), 400), '0000'))), 'lastModifiedAt', if(less(mod(div(item(), 17), 100), int(outputs('Night')['changed'])), '2026-12-02T09:00:00Z', '2026-12-01T09:00:00Z')))"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "If_look_up_failed": {
+                        "type": "If",
+                        "runAfter": {
+                          "Look_up_2": [
+                            "Succeeded"
+                          ]
+                        },
+                        "expression": {
+                          "equals": [
+                            "@variables('LookUpFailed')",
+                            true
+                          ]
+                        },
+                        "actions": {
+                          "Problem_look_up": {
+                            "type": "SetVariable",
+                            "runAfter": {},
+                            "inputs": {
+                              "name": "Problem",
+                              "value": "a look-up of missing items didn't work"
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {
+                            "To_mark": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": "@skip(union(variables('Found'), outputs('Chosen')), length(variables('Found')))"
+                            },
+                            "Set_marking": {
+                              "type": "SetVariable",
+                              "runAfter": {
+                                "To_mark": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "name": "Marking",
+                                "value": "@length(outputs('To_mark'))"
+                              }
+                            },
+                            "Mark": {
+                              "type": "Foreach",
+                              "foreach": "@outputs('To_mark')",
+                              "runAfter": {
+                                "Set_marking": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "runtimeConfiguration": {
+                                "concurrency": {
+                                  "repetitions": 10
+                                }
+                              },
+                              "actions": {
+                                "Gone_row": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "host": {
+                                      "connectionName": "shared_commondataserviceforapps",
+                                      "operationId": "ListRecords",
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                    },
+                                    "parameters": {
+                                      "$filter": "@concat('crdr_source eq 169890002 and startswith(crdr_sourceid,''synthetic/load-test/'') and crdr_sourceid eq ''', replace(items('Mark'), '''', ''''''), '''')",
+                                      "$select": "crdr_assetid,crdr_lastseen",
+                                      "$top": 1,
+                                      "entityName": "crdr_assets"
+                                    },
+                                    "authentication": "@parameters('$authentication')"
+                                  }
+                                },
+                                "Mark_gone": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {
+                                    "Gone_row": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "connectionName": "shared_commondataserviceforapps",
+                                      "operationId": "UpdateRecord",
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                    },
+                                    "parameters": {
+                                      "entityName": "crdr_assets",
+                                      "item/crdr_gonesince": "@outputs('Dates')?['start']",
+                                      "item/crdr_lastseen": "@if(or(empty(outputs('Dates')?['last']), and(not(empty(first(body('Gone_row')?['value'])?['crdr_lastseen'])), less(ticks(coalesce(first(body('Gone_row')?['value'])?['crdr_lastseen'], '9999-12-31T00:00:00Z')), outputs('Dates')?['upgradeTicks']))), first(body('Gone_row')?['value'])?['crdr_lastseen'], outputs('Dates')?['last'])",
+                                      "recordId": "@first(body('Gone_row')?['value'])?['crdr_assetid']"
+                                    },
+                                    "authentication": "@parameters('$authentication')"
+                                  }
+                                },
+                                "Mark_failed": {
+                                  "type": "IncrementVariable",
+                                  "runAfter": {
+                                    "Mark_gone": [
+                                      "Failed",
+                                      "TimedOut",
+                                      "Skipped"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "name": "MarkFailed",
+                                    "value": 1
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "Never_listed": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "If_complete": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_source eq 169890002 and startswith(crdr_sourceid,'synthetic/load-test/') and (crdr_resourcetype eq 'microsoft.powerplatformconnector/connectors' or crdr_resourcetype eq 'microsoft.powerplatformusage/usagerecords' or crdr_resourcetype eq 'microsoft.powerplatform/environments' or crdr_resourcetype eq 'microsoft.powerplatform/environmentgroups' or crdr_resourcetype eq 'microsoft.powerplatform/environmentgroups/rules')",
+                  "$select": "crdr_assetid,crdr_resourcetype",
+                  "entityName": "crdr_assets"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Never_assets": {
+              "type": "Query",
+              "runAfter": {
+                "Never_listed": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Never_listed')?['value']",
+                "where": "@contains(json('[\"microsoft.powerplatformconnector/connectors\",\"microsoft.powerplatformusage/usagerecords\",\"microsoft.powerplatform/environments\",\"microsoft.powerplatform/environmentgroups\",\"microsoft.powerplatform/environmentgroups/rules\"]'), toLower(coalesce(item()?['crdr_resourcetype'], '-')))"
+              }
+            },
+            "Remove_never_assets": {
+              "type": "Foreach",
+              "foreach": "@body('Never_assets')",
+              "runAfter": {
+                "Never_assets": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "Remove_never_asset": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "DeleteRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crdr_assets",
+                      "recordId": "@items('Remove_never_assets')?['crdr_assetid']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Config_night": {
+              "type": "Query",
+              "runAfter": {
+                "Model_xml": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('List_config')?['value']",
+                "where": "@equals(item()?['crdr_key'], 'loadtest_night')"
+              }
+            },
+            "Night": {
+              "type": "Compose",
+              "runAfter": {
+                "Config_night": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@json(first(body('Config_night'))['crdr_value'])"
+            },
+            "Made_up_kinds": {
+              "type": "Compose",
+              "runAfter": {
+                "Night": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": [
+                {
+                  "type": "microsoft.powerautomate/cloudflows",
+                  "label": "Approval flow",
+                  "properties": {
+                    "workflowEntityId": "made-up-workflow",
+                    "createdIn": "Power Automate",
+                    "trigger": {
+                      "operationId": "GetOnNewItems"
+                    },
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_sharepointonline",
+                        "operations": [
+                          {
+                            "operationId": "GetOnNewItems",
+                            "connectionProvider": "Maker"
+                          },
+                          {
+                            "operationId": "PatchItem",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      },
+                      {
+                        "connectorId": "shared_approvals",
+                        "operations": [
+                          {
+                            "operationId": "StartAndWaitForAnApproval",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      },
+                      {
+                        "connectorId": "shared_office365",
+                        "operations": [
+                          {
+                            "operationId": "SendEmailV2",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.powerapps/canvasapps",
+                  "label": "Request app",
+                  "properties": {
+                    "createdIn": "Power Apps",
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_sharepointonline",
+                        "operations": [
+                          {
+                            "operationId": "GetItems",
+                            "connectionProvider": "User"
+                          },
+                          {
+                            "operationId": "PostItem",
+                            "connectionProvider": "User"
+                          }
+                        ]
+                      },
+                      {
+                        "connectorId": "shared_office365users",
+                        "operations": [
+                          {
+                            "operationId": "UserProfileV2",
+                            "connectionProvider": "User"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.powerautomate/cloudflows",
+                  "label": "Nightly copy",
+                  "properties": {
+                    "workflowEntityId": "made-up-workflow",
+                    "createdIn": "Power Automate",
+                    "trigger": {
+                      "operationId": "Recurrence"
+                    },
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_sql",
+                        "operations": [
+                          {
+                            "operationId": "GetItemsV2",
+                            "connectionProvider": "Maker"
+                          },
+                          {
+                            "operationId": "ExecuteProcedureV2",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      },
+                      {
+                        "connectorId": "shared_commondataserviceforapps",
+                        "operations": [
+                          {
+                            "operationId": "UpdateRecord",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.powerapps/modeldrivenapps",
+                  "label": "Case app",
+                  "properties": {
+                    "appModuleId": "made-up-app-module",
+                    "createdIn": "Power Apps"
+                  }
+                },
+                {
+                  "type": "microsoft.powerautomate/cloudflows",
+                  "label": "Team alert",
+                  "properties": {
+                    "workflowEntityId": "made-up-workflow",
+                    "createdIn": "Power Automate",
+                    "trigger": {
+                      "operationId": "SubscribeWebhookTrigger"
+                    },
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_commondataserviceforapps",
+                        "operations": [
+                          {
+                            "operationId": "SubscribeWebhookTrigger",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      },
+                      {
+                        "connectorId": "shared_teams",
+                        "operations": [
+                          {
+                            "operationId": "PostMessageToConversation",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.copilotstudio/agents",
+                  "label": "Help agent",
+                  "properties": {
+                    "createdIn": "Copilot Studio",
+                    "harness": "Standard",
+                    "orchestration": "Generative",
+                    "model": "GPT-4.1",
+                    "channels": [
+                      "Microsoft Teams",
+                      "Custom website"
+                    ],
+                    "componentsCounts": {
+                      "knowledge": 3,
+                      "knowledgeByType": {
+                        "SharePoint": 2,
+                        "PublicWebsite": 1
+                      }
+                    },
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_servicenow",
+                        "operations": [
+                          {
+                            "operationId": "CreateRecord",
+                            "connectionProvider": "User"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.powerapps/canvasapps",
+                  "label": "Site check app",
+                  "properties": {
+                    "createdIn": "Power Apps",
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_commondataserviceforapps",
+                        "operations": [
+                          {
+                            "operationId": "ListRecords",
+                            "connectionProvider": "User"
+                          },
+                          {
+                            "operationId": "CreateRecord",
+                            "connectionProvider": "User"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.powerautomate/agentflows",
+                  "label": "Agent step",
+                  "properties": {
+                    "workflowEntityId": "made-up-workflow",
+                    "createdIn": "Copilot Studio",
+                    "trigger": {
+                      "operationId": "Skills"
+                    },
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_office365",
+                        "operations": [
+                          {
+                            "operationId": "SendEmailV2",
+                            "connectionProvider": "Maker"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "microsoft.copilotstudio/agents",
+                  "label": "Policy agent",
+                  "properties": {
+                    "createdIn": "Copilot Studio Lite",
+                    "harness": "Copilot Chat",
+                    "componentsCounts": {
+                      "knowledge": 1,
+                      "knowledgeByType": {
+                        "SharePoint": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "microsoft.powerapps/codeapps",
+                  "label": "Dashboard",
+                  "properties": {
+                    "createdIn": "Power Apps",
+                    "powerPlatformConnectors": [
+                      {
+                        "connectorId": "shared_sql",
+                        "operations": [
+                          {
+                            "operationId": "GetItemsV2",
+                            "connectionProvider": "User"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "Large_operations": {
+              "type": "Select",
+              "runAfter": {
+                "Made_up_kinds": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@take(range(0, 100000), int(outputs('Night')['operations']))",
+                "select": {
+                  "operationId": "@concat('MadeUpOperation', formatNumber(item(), '000000'))",
+                  "connectionProvider": "Maker"
+                }
+              }
+            },
+            "Large_connectors": {
+              "type": "Compose",
+              "runAfter": {
+                "Large_operations": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": [
+                {
+                  "connectorId": "shared_made_up_large",
+                  "operations": "@body('Large_operations')"
+                }
+              ]
+            },
+            "Made_up_counts": {
+              "type": "Select",
+              "runAfter": {
+                "Large_connectors": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@range(0, 17)",
+                "select": {
+                  "part": "@if(equals(item(), 16), 'other', substring('0123456789abcdefx', item(), 1))",
+                  "n": "@sub(div(add(sub(int(outputs('Night')['items']), item()), 16), 17), add(mul(div(div(add(sub(int(outputs('Night')['items']), item()), 16), 17), 100), int(outputs('Night')['gone'])), max(0, sub(mod(div(add(sub(int(outputs('Night')['items']), item()), 16), 17), 100), sub(100, int(outputs('Night')['gone']))))))"
+                }
+              }
+            }
+          }
+        },
+        "Outcome": {
+          "type": "Compose",
+          "runAfter": {
+            "Collect": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "inputs": "@if(or(not(equals(actions('Collect')?['status'], 'Succeeded')), equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), equals(length(variables('NotRead')), 17)), 'failed', if(empty(variables('Problem')), 'complete', 'incomplete'))"
+        },
+        "Record_run": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Outcome": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crdr_collectionruns",
+              "item/crdr_accesstier": 169890000,
+              "item/crdr_collector": "estate-load-test",
+              "item/crdr_gaps": "@if(greater(length(coalesce(concat(if(equals(outputs('Outcome'), 'complete'), '', concat(if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting'))), ', not cleared ', string(variables('BackFailed')), ', not marked ', string(variables('MarkFailed')), '. ', if(empty(variables('Errors')), '', concat('Errors: ', join(variables('Errors'), '; '), '. ')), 'Not collected yet: owner kind (user or service principal), Dataverse detail, Copilot Studio Kit (ADR 0008).'), '')), 4000), substring(concat(if(equals(outputs('Outcome'), 'complete'), '', concat(if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting'))), ', not cleared ', string(variables('BackFailed')), ', not marked ', string(variables('MarkFailed')), '. ', if(empty(variables('Errors')), '', concat('Errors: ', join(variables('Errors'), '; '), '. ')), 'Not collected yet: owner kind (user or service principal), Dataverse detail, Copilot Studio Kit (ADR 0008).'), 0, 4000), coalesce(concat(if(equals(outputs('Outcome'), 'complete'), '', concat(if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting'))), ', not cleared ', string(variables('BackFailed')), ', not marked ', string(variables('MarkFailed')), '. ', if(empty(variables('Errors')), '', concat('Errors: ', join(variables('Errors'), '; '), '. ')), 'Not collected yet: owner kind (user or service principal), Dataverse detail, Copilot Studio Kit (ADR 0008).'), ''))",
+              "item/crdr_itemcount": "@if(equals(outputs('Outcome'), 'failed'), 0, variables('Read'))",
+              "item/crdr_name": "@if(greater(length(coalesce(concat(if(equals(outputs('Outcome'), 'incomplete'), 'INCOMPLETE ', ''), 'estate-load-test ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(outputs('Outcome'), 'complete'), ': complete, ', concat(if(equals(outputs('Outcome'), 'failed'), ': FAILED: ', ': '), if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting')))), '')), 200), substring(concat(if(equals(outputs('Outcome'), 'incomplete'), 'INCOMPLETE ', ''), 'estate-load-test ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(outputs('Outcome'), 'complete'), ': complete, ', concat(if(equals(outputs('Outcome'), 'failed'), ': FAILED: ', ': '), if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting')))), 0, 200), coalesce(concat(if(equals(outputs('Outcome'), 'incomplete'), 'INCOMPLETE ', ''), 'estate-load-test ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if(equals(outputs('Outcome'), 'complete'), ': complete, ', concat(if(equals(outputs('Outcome'), 'failed'), ': FAILED: ', ': '), if(not(equals(actions('Collect')?['status'], 'Succeeded')), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem'))), '. ')), concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting')))), ''))",
+              "item/crdr_startedon": "@trigger()?['startTime']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Fail_if_collect_failed": {
+          "type": "If",
+          "runAfter": {
+            "Record_run": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@outputs('Outcome')",
+              "failed"
+            ]
+          },
+          "actions": {
+            "Terminate": {
+              "inputs": {
+                "runError": {
+                  "code": "CollectFailed",
+                  "message": "Estate inventory failed: see the crdr_collectionrun row."
+                },
+                "runStatus": "Failed"
+              },
+              "runAfter": {},
+              "type": "Terminate"
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      },
+      "description": "Change Radar load test (ADR 0040, section 7). Development environment only, never part of a release: a copy of the estate flow that reads made-up items and writes only synthetic rows under 'load-test'. Remove it with setup/dev/load-test/Remove-LoadTest.ps1."
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

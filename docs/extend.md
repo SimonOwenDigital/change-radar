@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Extend
 
 > **For:** platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings. **Kind:** how-to.
-> **Status:** describes release 0.5.1. Every extension here is data or a flow of your own: none needs a change to the core solution.
+> **Status:** describes release 0.6.0. Every extension here is data or a flow of your own: none needs a change to the core solution.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend)
 
@@ -59,6 +59,11 @@ A handler is a flow that does something when Change Radar raises an event: post 
 
 **How events reach a handler.** Each event (`signal.new`, `incident.opened`, `assessment.rated`, `deadline.approaching` and the rest; the Architecture Definition lists them) goes to the dispatcher. It looks up the **enabled subscriptions** for the event's type and creates one **handler run** per subscription, named `<handler> | <event type> | …` and marked Queued. A handler triggers on new handler runs whose name starts with its own name, does its work, and marks the run Succeeded or Failed. The dispatcher never calls your flow, so nothing in the core depends on it.
 
+**Two event types are new in 0.6.0:**
+
+- `collection.stopped`: a source has gone too long without a good run. One event lists the stopped sources (the first 20, with a count of the rest), with each one's last good run and latest error, and it is raised again every 7 days while any is still stopped. It points to no signal: everything is in its payload.
+- `decision.assigned`: someone assigned a change in the Radar page's review dialog, or changed who it is assigned to or when it is due. Its payload carries the change's reference, the estate, the person's name and id (`assigneeId`), the due date and the decision's id (`decisionId`). The decision log (`crdr_decision`) holds every assignment, so a handler that must end up right after a retry reads the newest one there, as Create-Planner-Task does.
+
 **Start from the template.** `ChangeRadarHandlers` ships a **Handler template** flow, switched off, that keeps this contract:
 
 1. **Cases first.** If your handler filters events (minimum impact, product, nature), add cases to `tests/handlers/handlers.json` and run `pwsh -File engine/Invoke-HandlerTests.ps1`.
@@ -71,14 +76,14 @@ A handler is a flow that does something when Change Radar raises an event: post 
 
 **Rules every handler keeps:**
 
-- **A handler that writes outside Change Radar ships switched off,** with `writes` = yes on its subscriptions, and its documentation says exactly **what it writes, where, and as whom** (for example "creates a Planner task in plan X, as the owner of connection Y"). `Set-Handlers.ps1` names such handlers before turning them on.
+- **A handler that writes outside Change Radar ships switched off,** with `writes` = yes on its subscriptions, and its documentation says exactly **what it writes, where, and as whom** (for example "creates a Planner task in plan X, as the owner of connection Y"). `Set-Handlers.ps1` names such handlers before turning them on. The sixth handler in ChangeRadarHandlers, **Create-Planner-Task** (from 0.6.0), is the shipped example: its flow and its subscription arrive off, the subscription has `writes` = yes, and Security and Data Handling, section 6, says what it writes, where and as whom. It also shows the other rules at work: it makes one task for a change and updates that task afterwards, never a second, and it never deletes. It has passed its tests, but hadn't made a task in a real plan when 0.6.0 was released.
 - **Idempotent.** A run can be retried: use the event id to check you haven't already done the work, for example by storing it on what you create.
 - **Logged.** Always mark the run Succeeded or Failed, with a detail a person can read. A run left Queued for more than a day is reported by `Test-Install.ps1`.
 - **Live data only.** The dispatcher creates runs only for live events; demo and test data never reach a handler.
 
 ## 5. Add a signal source
 
-Most new public sources (a Learn page, a release notes page, an RSS or Atom feed, a JSON API) need no code: a feed row, a profile, a saved sample and expected cases. Follow **Adding a Signal Source** (`docs/add-a-signal-source.md`). A source that fits none of the six kinds needs its own adapter; the end of that guide says what that involves. An authenticated source also needs its permissions recorded in Security and Data Handling and agreed before anything is built.
+Most new public sources (a Learn page, a release notes page, an RSS or Atom feed, a JSON API) need no code: a feed row, a profile, a saved sample and expected cases. Follow **Adding a Signal Source** (`docs/add-a-signal-source.md`). A source that fits none of the six kinds needs its own adapter; the end of that guide says what that involves. A new source is created switched off. One whose items are rated is best shipped that way too, because each rated item costs AI credits: `AZ-AI`, Azure updates on AI services (a `json` feed, from 0.6.0), is the example. An authenticated source also needs its permissions recorded in Security and Data Handling and agreed before anything is built.
 
 ## 6. Add a tenant setting
 

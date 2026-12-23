@@ -5,7 +5,8 @@
 .DESCRIPTION
     Builds the engine's inputs from the dev environment, then compares:
       - signals: accepted crdr_signalfingerprint rows (the flow's input), with their groups
-      - estates: crdr_asset + crdr_assetfingerprint per source (live, fixture, synthetic), never mixed
+      - estates: crdr_asset + crdr_assetfingerprint per source (live, fixture, synthetic), never mixed; an asset
+        with a gone-since date matches nothing (ADR 0040)
       - tenant settings: enabled crdr_tenantsetting rows (live estate only; settings describe the real tenant)
       - rules and vocabulary: seed/ via Import-MatchingContext (the same data setup/Import-MatchingData.ps1 loads)
     Engine: engine/ChangeRadar.Matching.psm1 Find-Exposures per signal per estate.
@@ -49,14 +50,14 @@ $signals = foreach ($g in $fpRows | Group-Object _crdr_signal_value) {
 }
 
 # Estates per source, assets built straight from Dataverse fingerprints (the flow's view of the estate).
-$assets = @(Get-All 'crdr_assets?$select=crdr_assetid,crdr_sourceid,crdr_name,crdr_resourcetype,crdr_source')
+$assets = @(Get-All 'crdr_assets?$select=crdr_assetid,crdr_sourceid,crdr_name,crdr_resourcetype,crdr_source,crdr_gonesince')
 $afp = @{}; foreach ($f in Get-All 'crdr_assetfingerprints?$select=_crdr_asset_value,crdr_facet,crdr_value,crdr_evidence') { if (-not $afp[$f._crdr_asset_value]) { $afp[$f._crdr_asset_value] = [Collections.Generic.List[object]]::new() }; $afp[$f._crdr_asset_value].Add($f) }
 $settings = @(Get-All "crdr_tenantsettings?`$select=crdr_key,crdr_scope&`$filter=crdr_state eq $(Get-Opt 'settingstate' 'enabled')" | ForEach-Object { [pscustomobject]@{ key = $_.crdr_key; enabled = $true; scope = @("$($_.crdr_scope)" -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } })
 
 $expected = @{}
 foreach ($src in $assets | Group-Object { Get-Label 'assetsource' $_.crdr_source }) {
     $estAssets = @($src.Group | ForEach-Object {
-            $a = $_; [pscustomobject]@{ assetId = $a.crdr_sourceid; name = $a.crdr_name; type = $a.crdr_resourcetype; environmentType = $null; source = $src.Name; hasAgentKit = $false
+            $a = $_; [pscustomobject]@{ assetId = $a.crdr_sourceid; name = $a.crdr_name; type = $a.crdr_resourcetype; environmentType = $null; source = $src.Name; hasAgentKit = $false; goneSince = $a.crdr_gonesince
                 facets = @(@($afp[$a.crdr_assetid]) | Where-Object { $_ } | ForEach-Object { [pscustomobject]@{ facet = (Get-Label 'facet' $_.crdr_facet); value = $_.crdr_value; evidence = $_.crdr_evidence } }) } })
     $estate = [pscustomobject]@{ meta = [pscustomobject]@{ source = $src.Name }; tenantSettings = $(if ($src.Name -eq 'live') { $settings } else { @() }) }
     foreach ($sig in $signals) {

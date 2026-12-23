@@ -106,3 +106,39 @@ The questions as asked, each with its suggestion:
 2. **Read-only status and override on the forms,** so every change goes through the page and is logged? Suggestion: yes.
 3. **The reason pills** in section 1: right list? Suggestion: start with these seven and review after a month of use.
 4. **A Viewer role in 0.5,** before the log exists? Suggestion: yes.
+
+## Built so far (Claude's note)
+
+Added with part 2.2 of release 0.6.0, stage 2. This section records what was built and the choices made in building it. It changes nothing above: the decision and its status are as Simon agreed them.
+
+**Built, by section:**
+
+- **Section 1, the decision log.** `crdr_decision` in `solutions/design/schema.json`, with the columns the section lists and the two choices `decisionkind` and `decisionreason`. The rules are in `engine/ChangeRadar.Decisions.psm1`, with their expected cases written first in `tests/decisions/decisions.json`; the Radar page carries a copy, checked against the same cases. The page's review dialog writes the decision row first, then the status or the override. The exposure and assessment forms show status and the override read-only (`setup/dev/Deploy-AppToDev.ps1`).
+- **Section 2, roles.** `solutions/design/roles.json`: User creates decisions; Admin creates and reads them; no role holds write or delete on the table. `setup/Test-Install.ps1` fails if a Change Radar role can change or delete a decision. The Reader role has no access to the log, as section 2's table says: `setup/New-ReaderIdentity.ps1` leaves `crdr_decision` out of the tables it grants read on, and `Test-Install.ps1` fails if the Reader role can read it.
+- **Section 3, auditing.** The design flags `crdr_decision` and `crdr_exposure.status` to be audited, and `setup/dev/Deploy-SchemaToDev.ps1` applies the flags. `docs/install.md` recommends environment auditing. `Test-Install.ps1` reports whether it is on and its retention, and warns if the table or column isn't set to be audited.
+- **Section 4, evidence.** A "Decisions" view, newest first, and a menu entry, in `Deploy-AppToDev.ps1`. The Obligations view's "Evidence of response" lists the log.
+- **The install test's report** of exposures whose latest decision disagrees with their status: `Get-DecisionMismatches`, used by `Test-Install.ps1` (a warning, with the first five).
+
+**Not built here:** the two kinds in section 5's addendum (resourcing and enablement decisions). Nothing in stage 2's parts asks for them yet.
+
+**Proposed (not Simon's).** Each is proposed; agreed if Simon merges #122.
+
+1. **One decision for the whole change.** Confirm records one "confirmed" row for each New exposure of the change in the estate shown; Dismiss records one "dismissed" row for each New or Confirmed exposure. The dialog doesn't pick single exposures.
+2. **Decision row names:** "Confirmed: Invoice triage · the change's title", cut to 400 characters; a rating change or an assignment names only the change. `fromvalue` and `tovalue` hold labels ("New", "Confirmed", "High", "Lee Okafor, due 15 January 2027").
+3. **Write order, and retry.** For each exposure the page writes its decision row, then its status, before moving to the next, so a failure leaves at most one decision without its state. The dialog then says what was and wasn't saved and offers "Try again", which carries on from that point and never writes a decision twice.
+4. **After a decision the item stays on screen** with its result until the page is refreshed, as the mock-up shows for a dismissal. After a rating change the page reloads, because the rating moves the item on every view.
+5. **Buttons beyond the mock-up,** so that read-only form columns take no ability away: "Review again" on a change that is already confirmed (the same dialog, so it can still be dismissed or its rating changed); "Go back to the worked-out rating" in the dialog when a rating has been changed (it records "override removed"); and "Reopen" beside a dismissal in Evidence of response (it records "exposure reopened" and puts the exposure back to New, after reading its status again).
+6. **Who sees the buttons.** They show for Change Radar User, Change Radar Admin and System Administrator, read from the app's own list of the person's roles; a Viewer sees none. If the roles can't be read, the buttons show, and Dataverse still refuses the write, which the dialog explains.
+7. **The override reason** written to the assessment is the reason's label, then the note ("Rating too high: only a pilot uses it"), so the existing column and the override flow keep working.
+8. **Reading the log.** The page reads the whole log for the estate shown and lists the newest 200 in Evidence of response, with filters for kind and for the last 30, 90 or 365 days. The Decisions view in the app lists them all.
+9. **Auditing other columns of `crdr_exposure`.** Only `status` is flagged, so the deploy script sets the exposure table's other Change Radar columns not audited. Otherwise the nightly match would fill the audit log.
+10. **`crdr_decision.signal` is a referential lookup,** so a decision row outlives a deleted change with its name intact, but loses the link.
+11. **The append-only exception in `roles.json`** is written as `"except": { "write": ["decision"], "delete": ["decision"] }` on the Admin role, read by `setup/dev/Deploy-RolesToDev.ps1`.
+12. **Going back to the worked-out rating needs a reason too,** from the same list as a rating change, so the log says why the override was taken off.
+13. **In the app's Decisions view the kind "rating overridden" is labelled "Rating changed",** the page's wording.
+
+**Known limits of "Try again".** It carries on with the steps as they were when the save failed, so an edit made in the dialog after a partial failure (other than choosing a different kind of decision) is not applied. And if a decision row is saved but the page gets no answer (a time-out), the dialog reports it as not saved, and trying again writes that decision a second time. Neither is tested.
+
+**Run in the dev environment (22 December 2026).** The schema, the audit step, the roles, the flows and the app (the Decisions view and the read-only forms) were deployed there. `setup/Test-Install.ps1` then gave 68 pass, 0 warn, 0 fail, including "decision log is append-only", "tables set to be audited" and the reader's "no access to the decision log". That last check was seen to fail first: the first deploy had given the Reader role read on the log, against section 2; the review caught it, and the privilege was taken off again.
+
+**Not proven yet.** When this was written the page hadn't been uploaded or loaded: it can't be type-checked on the build machine, its pure functions pass their cases, and the rest was checked for syntax only. Stage 3 of 0.6.0 (23 December 2026) uploaded it to pp-lab, and the browser check of the Overview numbers passed; that check doesn't open the review dialog or write a decision. The User role also holds Append on the decision log and Append To on the signal, exposure and assessment tables (`solutions/design/roles.json`, #122): a row with lookups can't be created without them, and section 2 doesn't name them. Proposed (not Simon's): that they stay. Still to prove in the dev environment: the page's reads and writes of `crdr_decision`; the read-only forms and the Decisions view as a person sees them; whether the page's table count still works with one more table (Consequences, above); and `setup/dev/Test-UserRole.ps1`, which refuses to run as a System Administrator and so needs someone who holds only Change Radar User.

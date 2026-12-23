@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The service owner, testers and the platform admin who accept an install or upgrade
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,11 +15,11 @@ breaks: none
 # Acceptance pack
 
 > **For:** the service owner, testers and the platform admin who accept an install or upgrade. **Kind:** checklist.
-> **Status:** for release 0.5.1. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production.
+> **Status:** for release 0.6.0. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production. Some checks of what 0.6.0 adds haven't yet been run by the project itself: each says so.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance)
 
-Allow one night for the first collection, then about two hours. For an upgrade, run sections 2, 3 and 5.
+Allow one night for the first collection, then about two hours. For an upgrade, run sections 2, 3 and 5, and section 4.1 for the upgrade to 0.6.0.
 
 ## 1. Acceptance criteria
 
@@ -29,6 +29,7 @@ Allow one night for the first collection, then about two hours. For an upgrade, 
 | Collection | Every collector that is switched on has a successful run in the last day. The check script fails one whose last run failed, and warns about a Learn feed that followed a redirect or whose page changed shape (Troubleshooting, section 3) | ☐ |
 | Access | A user with the User role can do their job and nothing more; someone without a role sees nothing | ☐ |
 | Radar page | It loads, shows your estate, and its numbers agree with the app's views | ☐ |
+| Decisions (from 0.6.0) | A decision made on the Radar page is in the decision log with who and when, and no Change Radar role can change it | ☐ |
 | Alerts | A card arrives at the right destination, and nothing arrives when a handler is off | ☐ |
 | Demo data | Off by default; refused in production; never mixed with live data | ☐ |
 | AI and cost | Credits used are close enough to the forecast for the service owner, and the caps are set | ☐ |
@@ -41,30 +42,33 @@ Allow one night for the first collection, then about two hours. For an upgrade, 
 ./setup/Test-Install.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<environment name>'
 ```
 
-It only reads. Record the totals and keep the output. In the fresh install test, Core alone gave 52 passes and Core with the handlers gave 58.
+It only reads. Record the totals and keep the output. In the fresh install test, Core alone gave 52 passes and Core with the handlers gave 58. The upgrade to 0.6.0 gave 68 (install test, run 7). Your total depends on the feeds and handlers you switch on.
 
 | Check | Expected | Pass or fail |
 |---|---|---|
 | Solution | Core installed, managed, at the release's version | ☐ |
-| Flows | All 20 Core flows on | ☐ |
+| Flows | All 22 Core flows on | ☐ |
 | Handlers | Each handler reported on or off as you chose; none queued for a handler that is off | ☐ |
-| Connections | Each needed connection reference bound | ☐ |
-| Variables | All three have a value | ☐ |
+| Connections | Each needed connection reference bound. Teams', Outlook's and Planner's are reported as information while no handler that uses them is on, and so is Ask Change Radar's own | ☐ |
+| Variables | All three of Core's have a value. The Planner plan (`crdr_plannerplan`) needs one only if the Create-Planner-Task handler is on | ☐ |
 | Settings | All present; alert destination set if a handler is on; `app_url` set; caps set | ☐ |
 | Seed data | Vocabulary, rules and subscriptions loaded; feeds loaded, and the ones you chose on | ☐ |
-| Collection | Each collector's last run succeeded, with the access tier you expect | ☐ |
+| Collection | Each collector's last run succeeded, with the access tier you expect. The estate inventory's last run saved every item, and nothing is waiting for a later night, or the number waiting isn't growing | ☐ |
+| Sources | A check has run, and no source has stopped | ☐ |
 | Signals | Signals and accepted fingerprints exist | ☐ |
-| Reader | Role complete, no unmanaged layer, application user enabled and holding only that role | ☐ |
-| Roles | User, Admin and Viewer roles present | ☐ |
+| Reader | Role reads every table but the decision log, which it can't read; no unmanaged layer; application user enabled and holding only that role | ☐ |
+| Roles | User, Admin and Viewer roles present. The Viewer reads every table and changes none. User and Admin create decisions, and no Change Radar role can change or delete one | ☐ |
+| Decisions | Every exposure's status agrees with its newest decision in the log | ☐ |
+| Auditing | The decision log and an exposure's status are set to be audited. Whether the environment's own auditing is on is reported as information | ☐ |
 | Alerts | No failures since the alert settings were last changed | ☐ |
 | Status | Demo data off in production; catch-up as expected | ☐ |
 | `./setup/Test-ReaderIdentity.ps1` | Passes: the reader reads and can't write | ☐ |
 
 ## 3. User role
 
-Use a real account that holds only **Basic User** and **Change Radar User**. Not an admin: an admin passes everything. `setup/dev/Test-UserRole.ps1` runs these 32 checks, signed in as that account with the Azure CLI. It writes values back unchanged. By hand:
+Use a real account that holds only **Basic User** and **Change Radar User**. Not an admin: an admin passes everything. `setup/dev/Test-UserRole.ps1` runs these checks, signed in as that account with the Azure CLI: 34, or 35 once the decision log holds a row. It writes values back unchanged. At the clean install it passed the 32 checks it then had; it hasn't been run on 0.6.0, which needs an account of this kind. By hand:
 
-### 3.1 Reading (21 checks)
+### 3.1 Reading (23 checks)
 
 | Test | Expected | Pass or fail |
 |---|---|---|
@@ -73,20 +77,23 @@ Use a real account that holds only **Basic User** and **Change Radar User**. Not
 | Read the estate tables: asset, asset fingerprint, solution, solution member, tenant setting (5) | As above | ☐ |
 | Read the matching and rating tables: vocabulary, rule, exposure, assessment (4) | As above | ☐ |
 | Read the event tables: event, subscription, handler run, alert log (4) | As above | ☐ |
-| Read the running tables: config, collection run (2) | As above | ☐ |
+| Read the running tables: config, collection run, source status (3) | As above | ☐ |
+| Read the decision log (1) | As above | ☐ |
 
-Tables without a place in the app's menu (versions, fingerprints of assets, events, handler runs, alert log, solutions and members) are easiest to check with the script.
+Tables without a place in the app's menu (versions, fingerprints of assets, events, handler runs, alert log, source statuses, solutions and members) are easiest to check with the script.
 
 ### 3.2 Allowed changes (4 checks)
 
+From 0.6.0 the forms show an exposure's status and a rating's override read-only: a person changes them on the Radar page, which records each change in the decision log. No Change Radar role can remove a decision, so do the first two by hand in a test environment, or on a change you mean to decide. The script writes the same four values back through the API and adds no decision. Recording a decision through the page isn't yet part of the project's own tests (install test, run 7).
+
 | Test | Expected | Pass or fail |
 |---|---|---|
-| Change an exposure's status, then change it back | Saved | ☐ |
-| Set an assessment's override and reason, then clear it | Saved, with who and when recorded | ☐ |
+| On the Radar page, under Needs you, choose **Review** on a change, then **Confirm: this affects us** | Saved: its exposures are Confirmed, and the decision log has a row for each, with who and when | ☐ |
+| On the Radar page, change a rating with a reason, then go back to the worked-out rating | Both are recorded in the decision log, with who and when | ☐ |
 | Switch a signal's Watched flag on, then off | Saved | ☐ |
 | Accept or reject a fingerprint, then set it back | Saved | ☐ |
 
-### 3.3 Refused changes (7 checks)
+### 3.3 Refused changes (7 checks, or 8 once the decision log holds a row)
 
 | Test | Expected | Pass or fail |
 |---|---|---|
@@ -97,6 +104,7 @@ Tables without a place in the app's menu (versions, fingerprints of assets, even
 | Create a subscription | Refused | ☐ |
 | Create a vocabulary value | Refused | ☐ |
 | Create a signal | Refused | ☐ |
+| Change a row of the decision log (the app's **Decisions** view) | Refused: the form is read-only, and the script's write is refused | ☐ |
 
 ### 3.4 Change Radar Viewer
 
@@ -105,7 +113,7 @@ Use a real account that holds only **Basic User** and **Change Radar Viewer**.
 | Test | Expected | Pass or fail |
 |---|---|---|
 | Open the app and the Radar page | Both open; every outcome view shows | ☐ |
-| Open an exposure and try to change its status | Refused: the Viewer only reads | ☐ |
+| On the Radar page, look under Needs you for a **Review** button | None: the Viewer only reads (not yet looked at in a browser by the project) | ☐ |
 
 ### 3.5 No role
 
@@ -126,6 +134,18 @@ Use a real account that holds only **Basic User** and **Change Radar Viewer**.
 | Open Fingerprint review | Counts and threshold shown; the line under the buttons says what each choice will do | ☐ |
 | As an Admin, change a setting and change it back | Saved | ☐ |
 | As an Admin, add a watch topic and remove it | Saved | ☐ |
+
+### 4.1 Decisions and assignments (from 0.6.0)
+
+Do these in a test environment: a decision stays in the log. The project hasn't yet run them itself. Its upgrade trial didn't open the review dialog in a browser, record a decision through the page or make a Planner task (install test, run 7), so a failure here may be the product's: report it.
+
+| Test | Expected | Pass or fail |
+|---|---|---|
+| After a confirm (section 3.2), open the app's **Decisions** view | The decision is listed, newest first, with who decided and when | ☐ |
+| Find the change on the Radar page again | If it has a rating for your estate, it says who reviewed it and when | ☐ |
+| Choose **Change assignment** on it, choose a person under **Assign to** and a date under **Due by** | The change shows the person and the date, and Decisions lists an assignment | ☐ |
+| Open an exposure's form in the app | Status is read-only | ☐ |
+| Only if the Create-Planner-Task handler is on: look in the plan you set | One task for the assigned change, and no second task when it is assigned again | ☐ |
 
 ## 5. Alerts (live)
 
@@ -161,6 +181,8 @@ In a maintainer's development environment, `setup/dev/New-TestSignals.ps1` raise
 | A user with a role asks "What changes affect us this month?" | An answer from your data | ☐ |
 | The same user asks it to change a setting | It declines, and nothing changes | ☐ |
 | An account with no Change Radar role asks | No signals, titles or counts | ☐ |
+
+The install test imported Ask Change Radar for the first time with 0.6.0 and put no question to it (run 7), so that it answers after a clean install isn't yet shown.
 
 ## 8. Evidence to keep
 

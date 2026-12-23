@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Change Radar admins who adjust what it collects, matches, rates and sends
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Admin tuning guide
 
 > **For:** Change Radar admins who adjust what it collects, matches, rates and sends. **Kind:** how-to.
-> **Status:** describes release 0.5.1. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
+> **Status:** describes release 0.6.0. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning)
 
@@ -33,7 +33,7 @@ Where a value also lives in `seed/` (the repository's starting data), know what 
 |---|---|---|
 | `Import-Config.ps1` | Every setting (it only creates missing ones) | Nothing |
 | `Import-Watches.ps1` | Every watch topic (it only creates missing ones, switched off) | Nothing |
-| `Import-Feeds.ps1` | Each feed's **Active** choice | The feed's other columns and profile |
+| `Import-Feeds.ps1` | Each feed's **Active** choice | The feed's other columns and profile. When a Learn page feed's profile changes, its page is read again on the next run |
 | `Import-MatchingData.ps1` | Vocabulary, rules, manual fingerprints and subscriptions (it only adds missing ones) | Nothing on a plain run. With `-UpdateToSeed`: all of these except a subscription's **enabled** choice, and vocabulary values not in the seed are deactivated |
 
 So changes made in the app are safe. Rows that differ from the seed show as `keep` in the importer's plan. If you keep your own copy of the seed, load a changed row from it with `-UpdateToSeed`, and read the plan first.
@@ -83,12 +83,14 @@ A rule says how a signal's facet joins an asset's facet. Each has a **role**:
 
 | | |
 |---|---|
-| **Symptoms** | Signals about a product you don't use (switch a feed off); a Microsoft source you rely on isn't collected (add one); a feed's collection run reports gaps every night (its page changed) |
+| **Symptoms** | Signals about a product you don't use (switch a feed off); a Microsoft source you rely on isn't collected (add one); a feed's collection run reports gaps every night (its page changed); a Learn table feed brings nothing for days though its runs succeed with no gap (a date column was renamed: Troubleshooting, section 3) |
 | **Change** | Operations, Feeds: the **Active** column. `Import-Feeds.ps1 -Activate <key>` or `-Deactivate <key>` does the same from the command line. To add a source, follow Adding a Signal Source |
 | **Check** | The feed's collection run, and its signals in the Signals view filtered by source |
 | **Case first** | For a changed or new profile, cases in `tests/feeds/cases.json`, run with `engine/Invoke-FeedTests.ps1` |
 
 Licensing guides use AI Builder text recognition when a guide changes (about 3 AI Builder credits a guide in the event log). Signals from licensing and event sources are information only and are never rated.
+
+From 0.6.0, `AZ-AI` (Azure updates on AI services) ships switched off. It's a rated source: each item it brings is fingerprinted and rated, so it costs AI credits once it's on. Also from 0.6.0, a Learn table feed reads every table on its page that has the profile's headings, not only the first.
 
 ## 6. Watch topics
 
@@ -113,6 +115,15 @@ Matching is by word, on the title and readable summary, and costs no credits.
 
 **Check:** each fingerprint and assess run's summary in Collection runs, then `setup/Get-CreditEstimate.ps1` and the capacity report. A cap of 0 means no cap: avoid it unless you mean it (`Test-Install.ps1` warns). **Case first:** cap and catch-up behaviour is in `tests/config/config.json` and the forecast in `tests/credits/credits.json`; add a case there if you change how caps work, not when you change a value.
 
+**The estate collection has two limits of its own (from 0.6.0).** They count Power Automate actions, not AI credits:
+
+| Setting | Default | Raise or lower it when |
+|---|---|---|
+| `estate_max_changes_per_run` | 1000 | The most new and changed apps, flows and agents saved in one night, and the most marked as gone. Each one saved costs about 25 actions. Raise it, if your licence allows (Requirements), when the Radar page says the estate is still loading for many nights, or `Test-Install.ps1` warns that the number waiting has grown every night for a week. 0 means no limit |
+| `estate_gone_limit_percent` | 20 | If more than this percentage of the stored apps, flows and agents, and more than 20 of them, look gone in one night, none is marked and the run is `INCOMPLETE`. Raise it for one night only when you know the items really went; otherwise check that the connection's account still sees every environment |
+
+**Check:** the estate inventory's run in Collection runs, whose name says how many items wait, and `Test-Install.ps1`.
+
 ## 8. Horizons
 
 | Setting | Default | Effect |
@@ -132,6 +143,8 @@ Matching is by word, on the title and readable summary, and costs no credits.
 
 - **`graph_services`:** the exact Microsoft service names whose service health and Message Center posts are collected. Add a service to widen collection (for example a Dynamics 365 app you run); remove one to quieten it. A misspelt name collects nothing: copy it from the Microsoft 365 admin centre's service health list.
 - **Subscriptions** (Operations, Subscriptions) say which events go to which handler, with optional filters such as minimum impact. Switch whole handlers with `Set-Handlers.ps1`, which switches the flow and its subscriptions together. Disable a single subscription to stop one kind of card, for example `asset.modelchanged` cards if your makers change models deliberately.
+- **Stopped sources (from 0.6.0):** `source_stopped_hours` (default 48) is how long a daily source may go without a good run before it's reported as stopped, and `source_stopped_hours_polled` (default 6) is the same for service health and Message Center. Lower the first to be told sooner than the second failed morning, at the price of a card when a public page fails once and recovers; raise either if you get cards for faults that clear themselves. The two **Stopped sources** subscriptions ship disabled (Operations Runbook, 4.6).
+- **Planner tasks (from 0.6.0):** the **Assigned change to Planner** subscription belongs to the Create-Planner-Task handler, which writes outside Change Radar and ships off. Switch it on only with its handler (Operations Runbook, 5.12): a subscription that's on for a handler that's off leaves its runs queued.
 - **Alert destinations:** see the Operations Runbook (5.2).
 
 **Case first:** a change to which events a handler receives belongs in `tests/handlers/handlers.json` or `tests/events/`, run with `engine/Invoke-HandlerTests.ps1` and `engine/Invoke-EventTests.ps1`.

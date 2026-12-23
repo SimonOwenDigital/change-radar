@@ -7,14 +7,14 @@ date: 24 November 2026
 status: For review
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 ---
 
 # Quick reference cards
 
 > **For:** platform owners and admins, solution owners and makers, leadership, and Change Radar admins. **Kind:** reference, one printed page per role.
-> **Status:** describes release 0.5.1. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
+> **Status:** describes release 0.6.0. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards)
 
@@ -22,17 +22,19 @@ intro: keep
 
 | Step | Where | What to do |
 |---|---|---|
-| 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match, and a regulatory date if that card is switched on (for awareness only). **Open in Change Radar** or **Open source** |
-| 2. Keep running | Radar page (Viewing as Platform Admin lands here, for Now) | The tiles: exposures to review and the oldest waiting against your target (2 working days, 1 for Critical), actions due, incidents |
-| 3. Needs you | Keep running | Work down the list, oldest and most serious first |
-| 4. Exposures | Open the change, or the **Exposures** view | Set **Status**: Confirmed if real, Dismissed if not |
-| 5. Ratings | **Assessments** view | Wrong for your estate? Set **Override impact** and the required **Override reason** |
+| 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match, and a regulatory date or a stopped source if that card is switched on (a regulatory date is for awareness only). **Open in Change Radar** or **Open source** |
+| 2. Keep running | Radar page (Viewing as Platform Admin lands here, for Now) | The tiles: exposures to review and the oldest waiting against your target (2 working days, 1 for Critical), actions due, incidents. Then any line above Needs you: **Waiting for you** (what is assigned to you, and what is overdue), a source that **has stopped**, or **Your estate is still loading** |
+| 3. Needs you | Keep running | Work down the list, oldest and most serious first. **Who acts** narrows it to Admins, Makers or End users. **Not yet reviewed** under a change means only the AI has looked at it |
+| 4. Exposures | **Radar** page, Keep running, **Needs you** | Select **Review**: **Confirm** if real (and assign it, with a date), **Dismiss** if not, with a reason |
+| 5. Ratings | The same **Review** dialog | Wrong for your estate? **Change the rating**, with a reason |
 | 6. Fingerprints | **Fingerprint review** page | Accept or Reject what's waiting. Read the preview line first. Takes effect at 06:00 UTC |
-| 7. Decide | Your own change or ticket process | Who acts, by when. Change Radar doesn't assign work |
+| 7. Decide | The Radar page's review dialog, then your own change or ticket process | Who does the work, by when. Change Radar records who a change is assigned to and when it is due; the work is tracked in your own tool |
 
 **Monday (20 minutes):** read the digest (08:00 UTC); on Keep running, switch to **90 days** and check **What lands when**; open **Estate** for technical debt; review the **Watch list**.
 
-**Exposure statuses:** New (found, not looked at) · Confirmed (you agree) · Dismissed (not relevant) · No longer matches (closed by the next match).
+**Exposure statuses:** New (found, not looked at) · Confirmed (you agree) · Dismissed (not relevant) · No longer matches (closed by the next match: the item was fixed or changed, or has gone from the tenant).
+
+**New in 0.6.0, and not yet proven in use:** who acts, the Planner task, the stopped-source card, and the Radar page's review dialog and new lines above Needs you, which hadn't been checked in a browser when 0.6.0 was released (User Guide, sections 3.1, 3.3 and 3.7). The weekly digest doesn't carry who acts, who reviewed a change or who it is assigned to.
 
 ## Card 2. Solution owners and makers
 
@@ -41,6 +43,7 @@ intro: keep
 | You're told a change touches your solution | Open the link, or the Radar page with the **Solution** filter set to your solution: every view narrows to it |
 | You want to know why | Open the **exposure**: which asset, which rule, what evidence |
 | You want the detail | Open the signal, then **Open source** for Microsoft's page. Read the rating's **recommended action** |
+| A change is assigned to you | It is listed in **Needs you** on Keep running whatever its date, with its due date. The **Waiting for you** line above the list (**Show it**) shows only what is assigned to you. If your organisation has switched on Planner tasks, you also get a task with the change's summary and a link |
 | You fix it | Update the flow, move the prompt to a supported model, change the connector or setting |
 | You've fixed it | Nothing to close. At the next nightly match the exposure becomes **No longer matches** |
 | You're not sure what it means | Ask **Ask Change Radar** in Teams, if your organisation uses it: "What changes affect my solution this month?" |
@@ -79,6 +82,10 @@ intro: keep
 | Regulatory sources | Set `feed_user_agent` first: `./setup/Import-Config.ps1 ... -FeedUserAgent '<your organisation (contact)>' -Apply`. Then `./setup/Import-Feeds.ps1 ... -Activate EU-AIA,UK-DUAA -Apply`. All nine ship switched off |
 | Regulatory register | After each upgrade: `./setup/Import-Register.ps1 ... -Apply` loads the release's snapshot |
 | Regulatory cards and digest | Four subscriptions ship off: Regulatory change in the digest, Regulatory change in the email digest, Regulatory dates to Teams, Regulatory dates by email. Switch them on in Operations, **Subscriptions**, with their handler on. Each carries the claim-limits line and lists none of your assets |
+| Stopped-source alerts | Two subscriptions ship off: Stopped sources to Teams, Stopped sources by email. Switch them on in Operations, **Subscriptions**, with their handler on. The Radar page's line above Needs you shows either way |
+| Planner tasks for assigned changes | The Create-Planner-Task handler ships off, because it writes outside Change Radar. Set `crdr_plannerplan`, bind a connection to `crdr_planner`, then `./setup/Set-Handlers.ps1 ... -On Create-Planner-Task -Apply` (Configuration Guide) |
+| The decision log | Radar page, Obligations, **Evidence of response**; or **Decisions** in the app's menu, with **Export to Excel**. No Change Radar role can change or delete a row |
+| What has gone from the tenant | **Assets**, the **Gone from the tenant** view |
 | Watch topics | Radar, **Watch list**: words to find, also one of, words to ignore, Active |
 | Demo data | The **Demo data** switch in the Radar page header. Never in production |
 | Settings Change Radar can't read | Operations, **Tenant settings** |

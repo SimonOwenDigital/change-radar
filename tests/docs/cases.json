@@ -2,8 +2,8 @@
   "description": "Release documentation checks (ADR 0034), written before engine/ChangeRadar.DocChecks.psm1. They stop a release whose shipped documents, README or diagrams describe something the release has retired, or state a count the solutions don't have. The 0.5.0 documents shipped with six diagrams and an acceptance check describing the 0.4 page (7 December 2026).",
   "facts": {
     "about": "Counts read from the unpacked solutions: tables are ChangeRadarCore's crdr_ entities (SystemUser is the platform's, not Change Radar's); flows are each solution's Workflows/*.json; roles are ChangeRadarCore's Roles/*.xml.",
-    "expected": { "tables": 20, "coreFlows": 20, "handlerFlows": 5, "roles": 4, "roleNames": ["Change Radar Admin", "Change Radar Reader", "Change Radar User", "Change Radar Viewer"] },
-    "note": "the 0.5.0 solutions; update with the solutions when they change"
+    "expected": { "tables": 22, "coreFlows": 22, "handlerFlows": 6, "roles": 4, "roleNames": ["Change Radar Admin", "Change Radar Reader", "Change Radar User", "Change Radar Viewer"] },
+    "note": "the 0.6.0 solutions; update with the solutions when they change"
   },
   "retired": {
     "about": "A retired term is matched as a phrase, case ignored, in every shipped file except those its allowedIn names (path prefixes). Hits list file and term.",

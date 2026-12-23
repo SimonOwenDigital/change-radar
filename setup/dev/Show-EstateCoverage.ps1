@@ -7,7 +7,8 @@
     2. Reads crdr_asset and crdr_assetfingerprint from the dev environment.
     3. Per inventory type: resources in inventory, assets in Dataverse (live + fixture), missing ones.
        Per asset: facets present, and every fingerprint has evidence. Lists fixture assets separately.
-    Exit code 1 if any app, flow or agent is missing, has no facets, or has a fingerprint without evidence.
+    Exit code 1 if any app, flow or agent is missing, is marked as gone although the inventory has it (ADR 0040), has no
+    facets, or has a fingerprint without evidence. Lists the items marked as gone, which are kept and not counted.
     Prints names to the console only; nothing is written to the repo.
 #>
 [CmdletBinding()]
@@ -37,7 +38,7 @@ $inv = @((Get-Content -Raw $export | ConvertFrom-Json -Depth 50).inventory)
 $schema = Get-Content -Raw $SchemaPath | ConvertFrom-Json -Depth 50
 $sources = @($schema.choices.assetsource); $base = [int]"$($schema.publisher.optionValuePrefix)0000"
 $synthetic = $base + [array]::IndexOf($sources, 'synthetic')
-$assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_sourceid,crdr_name,crdr_resourcetype,crdr_source,crdr_solutionuniquename&`$filter=crdr_source ne $synthetic")
+$assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_sourceid,crdr_name,crdr_resourcetype,crdr_source,crdr_solutionuniquename,crdr_gonesince&`$filter=crdr_source ne $synthetic")
 $fps = @(Get-All "crdr_assetfingerprints?`$select=crdr_name,crdr_evidence,_crdr_asset_value&`$filter=crdr_asset/crdr_source ne $synthetic")
 $byAsset = @{}; foreach ($f in $fps) { if (-not $byAsset[$f._crdr_asset_value]) { $byAsset[$f._crdr_asset_value] = [Collections.Generic.List[object]]::new() }; $byAsset[$f._crdr_asset_value].Add($f) }
 $assetByKey = @{}; foreach ($a in $assets) { $assetByKey[$a.crdr_sourceid] = $a }
@@ -49,6 +50,7 @@ $rows = foreach ($g in $inv | Group-Object type | Sort-Object Name) {
         $key = "$([string]$r.properties.PSObject.Properties['environmentId']?.Value)|$($r.name)|"
         $a = $assetByKey[$key]
         if (-not $a) { $problems.Add("missing: $($g.Name) '$($r.properties.displayName)'"); continue }
+        if ($a.crdr_gonesince) { $problems.Add("marked as gone, but in the inventory: $($a.crdr_name)"); continue }
         $found++
         if ($sources[$a.crdr_source - $base] -eq 'fixture') { $fixtures++ }
         $mine = @($byAsset[$a.crdr_assetid] | Where-Object { $_ })
@@ -59,6 +61,8 @@ $rows = foreach ($g in $inv | Group-Object type | Sort-Object Name) {
 }
 "Coverage against live inventory ($($inv.Count) resources; Dataverse holds $($assets.Count) live + fixture assets, $($fps.Count) fingerprints)"
 $rows | Format-Table -AutoSize | Out-String -Width 200
+$goneAssets = @($assets | Where-Object crdr_gonesince)
+"Gone from the tenant (kept, not counted; ADR 0040): $($goneAssets.Count)$(if ($goneAssets.Count) { ': ' + (@($goneAssets | ForEach-Object { "$($_.crdr_name) (since $(([datetime]$_.crdr_gonesince).ToString('d MMM yyyy')))" }) -join '; ') })"
 $fixtureAssets = @($assets | Where-Object { $sources[$_.crdr_source - $base] -eq 'fixture' })
 "Fixture assets (source = fixture, kept out of live ratings): $(@($fixtureAssets | ForEach-Object { "$($_.crdr_name) [$($_.crdr_solutionuniquename)]" }) -join '; ')"
 $facetMix = $fps | Group-Object { ($_.crdr_name -split ':')[0] } | Sort-Object Count -Descending | ForEach-Object { "$($_.Name) $($_.Count)" }

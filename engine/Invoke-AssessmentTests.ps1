@@ -36,6 +36,19 @@ $rows = @($rows) + @(foreach ($c in $sumSpec.cases) {
         $leak = @($c.exposures | ForEach-Object { $_.PSObject.Properties['assetName'] ? $_.assetName : $null; $_.PSObject.Properties['environmentName'] ? $_.environmentName : $null } | Where-Object { $_ -and $text.Contains($_) })
         [pscustomobject]@{ Case = $c.id; Result = $(if ($ok -and -not $leak) { 'PASS' } else { 'FAIL' }); Got = ''; Detail = $(if ($leak) { "name leaked: $($leak -join ', ')" } elseif (-not $ok) { "got:`n$text" }); Note = $c.note }
     })
+# Who acts (ADR 0042 item 2) and nothing affected any more (ADR 0043): exact values and texts.
+function Opt($o, [string]$name, $default = $null) { if ($o.PSObject.Properties[$name]) { $o.$name } else { $default } }
+function Row($id, $ok, $got, $note) { [pscustomobject]@{ Case = $id; Result = $(if ($ok) { 'PASS' } else { 'FAIL' }); Got = "$got"; Detail = ''; Note = $note } }
+$who = Get-Content -Raw (Join-Path (Split-Path $CasesPath) 'who-acts.json') -Encoding utf8 | ConvertFrom-Json -Depth 20
+$none = Get-Content -Raw (Join-Path (Split-Path $CasesPath) 'nothing-affected.json') -Encoding utf8 | ConvertFrom-Json -Depth 20 -DateKind String
+$rows = @($rows) + @(
+    foreach ($c in $who.normalise.cases) { $g = if (Opt $c 'absent' $false) { ConvertTo-WhoActs $null } else { ConvertTo-WhoActs -Answer $c.answer }; Row $c.id ($g -ceq $c.expected) "'$g'" (Opt $c 'note' '') }
+    foreach ($c in $who.labels.cases) { $g = Format-WhoActs $c.code; Row $c.id ($g -ceq $c.expected) "'$g'" '' }
+    foreach ($c in $who.filter.cases) { $g = Test-WhoActs -Code $c.code -Filter $c.filter; Row $c.id ($g -eq $c.expected) $g '' }
+    foreach ($c in $none.applies.cases) { $g = Test-NothingAffected -PreviousAffected $c.previousAffected -CountedNow $c.countedNow; Row $c.id ($g -eq $c.expected) $g (Opt $c 'note' '') }
+    foreach ($c in $none.texts.cases) { $g = Get-NothingAffectedTexts -Closed @($c.closed); $ok = $g.summary -ceq $c.expected.summary -and $g.rationale -ceq $c.expected.rationale -and $g.action -ceq $c.expected.action; Row $c.id $ok $(if ($ok) { '' } else { "$($g.summary) | $($g.rationale) | $($g.action)" }) (Opt $c 'note' '') }
+    foreach ($c in $none.page.cases) { $g = Get-FixedTextView -Model $c.model -OverrideImpact $c.overrideImpact; $ok = $g.fixedText -eq $c.expected.fixedText -and $g.label -ceq $c.expected.label -and $g.overrideNote -ceq $c.expected.overrideNote; Row $c.id $ok $(if ($ok) { '' } else { "$($g.label) | $($g.overrideNote)" }) '' }
+)
 $rows | Format-Table Case, Result, Got, Detail, Note -AutoSize -Wrap | Out-String -Width 220
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count
 "$(@($rows).Count - $failed) passed, $failed failed, $(@($rows).Count) cases"

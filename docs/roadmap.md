@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Adopters deciding whether Change Radar is heading where they need, and contributors
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -24,10 +24,15 @@ breaks: none
 | Item | What it would do | Where it stands |
 |---|---|---|
 | One-step install | A Package Deployer package alongside the manual install, so connections, environment variables and seed data are set in one guided run | Idea; the manual install stays the reference |
-| **Regulatory register refreshes** (ADR 0028) | A new snapshot of the EYW regulatory register with each release, so the dates when provisions start to apply stay current. Regulatory change itself shipped in 0.4.0 | 0.5.1 ships `snapshot-2026-12-09` (140 rows): six Product Liability Directive rows are now in force |
+| **Regulatory register refreshes** (ADR 0028) | A new snapshot of the EYW regulatory register with each release, so the dates when provisions start to apply stay current. Regulatory change itself shipped in 0.4.0 | 0.6.0 ships the same snapshot as 0.5.1, `snapshot-2026-12-09` (140 rows), in which six Product Liability Directive rows are in force |
 | **Outcome views** (ADR 0029 to 0031) | The Radar page rebuilt around six outcomes (Keep running, Obligations, Value, Capability, Adoption, Estate) for six roles, with an Overview radar, a Home for each role, a time range, and a read-only Change Radar Viewer role | Shipped in 0.5.0 |
 | **Same item, two sources** (ADR 0028) | When a document arrives both from a feed and from the register, keep both, each with its own source, and show that they're the same item | Shipped in 0.5.0 |
-| **Recorded decisions** (ADR 0033) | An append-only decision log for confirm, dismiss and override, with who, when and why, plus a review dialog on the page; later, resourcing and enablement choices from the Capability and Adoption views | Decided; planned for 0.6 |
+| **Recorded decisions** (ADR 0033) | An append-only decision log for confirm, dismiss and override, with who, when and why, plus a review dialog on the page; later, resourcing and enablement choices from the Capability and Adoption views | Shipped in 0.6.0 for confirm, dismiss and override; a decision recorded through the page is not yet proved in a live environment (release notes, "Known limits"). The resourcing and enablement choices are not built: later |
+| **Say when a source stops** (ADR 0039) | A Teams card or an email, and a line on the Radar page, when a feed or collector has stopped (two failed mornings, or 6 hours for service health and Message Center), so a stopped source doesn't look like a quiet week | Shipped in 0.6.0; the card and the email ship switched off, and neither has yet been sent from a live environment |
+| **Say when nothing is affected any more** (ADR 0043) | When a signal's last exposure closes, its estate summary, rationale and recommended action say so, in fixed text. Up to 0.5.1 the rating dropped to None with 0 affected, but all three kept the old text, so a problem you'd fixed could still look open | Shipped in 0.6.0; the new texts have passed their tests but have not yet been written by a live run. A rating already at None before 0.6.0 keeps its old texts. Still open: what happens to an assignment and a Planner task |
+| **Large estates, and things that have gone** (ADR 0040) | Collect big estates within the daily limits by saving only what changed. Show when an app, flow or agent has gone, and stop counting it as affected | Shipped in 0.6.0, with rating made to wait for the night's matching. Tested with 10,000 made-up items in a development environment. Later: a 50,000-item test, and matching with many matches |
+| **Dates in a notice's text** (ADR 0041) | When a Message Center notice gives a later date in its text, show it beside Microsoft's own date with the sentence it came from, so a retirement months ahead doesn't look as if it has already landed | Shipped in 0.6.0 |
+| **From alert to action** (ADR 0042) | A confirmed change can be assigned, with a due date, and made into a Planner task (a handler that ships disabled); each rating says who has to act; cards say when a person has reviewed them; a guide to reading Change Radar from AI tools through the Dataverse MCP server (moved to 0.6.1); Azure updates on AI services as an optional feed | Shipped in 0.6.0, with limits (release notes, "Known limits"): no Planner task has yet been made by the handler; who acts is unproven. Later: the guide to connecting AI tools through the Dataverse MCP server, moved to 0.6.1; who acts, "Reviewed by" and the assignee in the weekly digest; the assignee and what is overdue in Ask Change Radar |
 
 ## Later (proposed, not decided or scheduled)
 

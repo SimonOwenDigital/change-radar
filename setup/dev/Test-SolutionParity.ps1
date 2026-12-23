@@ -27,7 +27,7 @@ $envId = $org.Detail.EnvironmentId
 $msPublishers = @((Get-Content -Raw $SignaturesPath | ConvertFrom-Json).pcfMicrosoftPublishers.values)
 $synthetic = 169890002
 
-$assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_name,crdr_componentid,crdr_sourceid,crdr_environmentid&`$filter=crdr_environmentid eq '$envId' and crdr_source ne $synthetic")
+$assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_name,crdr_componentid,crdr_sourceid,crdr_environmentid,crdr_gonesince&`$filter=crdr_environmentid eq '$envId' and crdr_source ne $synthetic")
 $engineAssets = @($assets | ForEach-Object { [pscustomobject]@{ assetid = $_.crdr_assetid; environmentid = $_.crdr_environmentid; componentid = $_.crdr_componentid; sourceid = $_.crdr_sourceid } })
 $oids = @($engineAssets | ForEach-Object { Get-SolutionObjectId $_ } | Where-Object { $_ } | Sort-Object -Unique)
 $components = [Collections.Generic.List[object]]::new()
@@ -62,5 +62,9 @@ foreach ($s in $stale) { $problems.Add("solution $($s.crdr_uniquename) stored bu
 "engine: $($exp.Count) memberships in $(@($want.uniquename | Sort-Object -Unique).Count) solutions; stored: $($got.Count) memberships in $($solutions.Count) solutions"
 $inNone = @($engineAssets | Where-Object { @($want.assetid) -notcontains $_.assetid })
 "not in a solution: $($inNone.Count) ($(@($inNone | ForEach-Object { $name[$_.assetid] }) -join ', '))"
+# ADR 0040: an item that has gone from the tenant is kept. It is compared like any other: its memberships go when Dataverse no longer lists its component.
+$goneIds = @($assets | Where-Object crdr_gonesince | ForEach-Object crdr_assetid)
+$goneIn = @($exp | Where-Object { $goneIds -contains ($_ -split '\|')[0] })
+"gone from the tenant: $($goneIds.Count), of which still in a solution: $(@($goneIn | ForEach-Object { ($_ -split '\|')[0] } | Sort-Object -Unique).Count)$(if ($goneIn.Count) { ' (' + (@($goneIn | ForEach-Object { $p = $_ -split '\|'; "'$($name[$p[0]])' in $($p[1])" }) -join ', ') + ')' })"
 if ($problems.Count) { $problems | ForEach-Object { "DIFF $_" }; "MISMATCH: $($problems.Count) difference(s)."; exit 1 }
 'PARITY: memberships and solutions match the engine.'

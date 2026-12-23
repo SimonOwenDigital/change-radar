@@ -49,6 +49,11 @@
             <Title LCID="1033" Title="Assessments" />
           </Titles>
         </SubArea>
+        <SubArea Id="sub_decisions" Entity="crdr_decision" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
+          <Titles>
+            <Title LCID="1033" Title="Decisions" />
+          </Titles>
+        </SubArea>
       </Group>
       <Group Id="group_review" IsProfile="false" IntroducedVersion="7.0.0.0">
         <Titles>

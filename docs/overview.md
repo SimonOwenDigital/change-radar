@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Solution brief
 
 > **For:** sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look. **Kind:** explanation.
-> **Status:** describes release 0.5.1. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
+> **Status:** describes release 0.6.0; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview)
 
@@ -43,12 +43,12 @@ It can also show **what's changing in law** for AI and data (EU, UK and US feder
 
 ## How it works
 
-Each night Change Radar collects Microsoft's announcements and refreshes its copy of your estate. An AI prompt describes each new or changed announcement in a fixed vocabulary; rules then match it against your assets, with no AI involved; a second prompt rates the impact, and rules add weight for production assets and near deadlines. Service health is checked every 15 minutes. The results appear on one page in a model-driven app, as cards in Teams for what's urgent, and as a digest every Monday. People confirm, dismiss and override; every rating is labelled as an AI assessment.
+Each night Change Radar collects Microsoft's announcements and refreshes its copy of your estate. An AI prompt describes each new or changed announcement in a fixed vocabulary; rules then match it against your assets, with no AI involved; a second prompt rates the impact, and rules add weight for production assets and near deadlines. Service health is checked every 15 minutes. The results appear on one page in a model-driven app, as cards in Teams for what's urgent, and as a digest every Monday. People confirm, dismiss and override; every rating is labelled as an AI assessment. Each decision is recorded with who, when and why, and a confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it.
 
 ## What it reads, and never writes
 
 - **Reads:** Microsoft's announcements (service health and Message Center through Microsoft Graph; the public roadmap, Learn pages, blogs and licensing guides) and metadata about your apps, flows, agents and prompts.
-- **Writes:** only its own tables, in its own environment. It never changes your estate.
+- **Writes:** only its own tables, in its own environment. It never changes your estate. One optional handler, which ships switched off, makes Planner tasks for assigned changes in a plan you name.
 - **Sends:** nothing outside Microsoft's cloud. There is no telemetry. Alerts go only to the Teams chats, channels or email addresses you choose, and they ship switched off.
 
 ## Who it's for

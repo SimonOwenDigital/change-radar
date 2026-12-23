@@ -1,0 +1,86 @@
+{
+  "description": "Expected behaviour of the 'Create a Planner task' handler (ADR 0042 item 1), written by hand from the record and the agreed mock-up (docs/decisions/mockups/0.6-mockups.html, sections 1 and 3) before the engine or the flow. engine/ChangeRadar.Handlers.psm1 (Get-PlannerPlan, Get-PlannerStep, Get-PlannerTask, Get-PlannerLine), the handler flow's expressions (engine/Invoke-PlannerFlowTests.ps1) and the Radar page's copy of Get-PlannerLine must agree. Every person and every id here is made up.",
+  "plan": {
+    "note": "The plan is named in the environment variable crdr_plannerplan as '<group id>/<plan id>', with '/<bucket id>' after it when tasks should go to one bucket. Anything else means the handler has not been set up.",
+    "cases": [
+      { "id": "plan-01", "value": "11111111-0000-0000-0000-000000000001/planAAAA", "expected": { "configured": true, "groupId": "11111111-0000-0000-0000-000000000001", "planId": "planAAAA", "bucketId": "" } },
+      { "id": "plan-02", "value": "11111111-0000-0000-0000-000000000001/planAAAA/bucketBBBB", "expected": { "configured": true, "groupId": "11111111-0000-0000-0000-000000000001", "planId": "planAAAA", "bucketId": "bucketBBBB" } },
+      { "id": "plan-03", "value": " 11111111-0000-0000-0000-000000000001 / planAAAA ", "expected": { "configured": true, "groupId": "11111111-0000-0000-0000-000000000001", "planId": "planAAAA", "bucketId": "" }, "note": "spaces around the parts are dropped" },
+      { "id": "plan-04", "value": "", "expected": { "configured": false, "groupId": "", "planId": "", "bucketId": "" }, "note": "no value at all: not set" },
+      { "id": "plan-07", "value": "not set", "expected": { "configured": false, "groupId": "not set", "planId": "", "bucketId": "" }, "note": "as shipped: the variable's default names no plan (a flow can't be saved while its variable has no value and no default)" },
+      { "id": "plan-05", "value": "planAAAA", "expected": { "configured": false, "groupId": "planAAAA", "planId": "", "bucketId": "" }, "note": "a plan with no group: not set up" },
+      { "id": "plan-06", "value": "/planAAAA", "expected": { "configured": false, "groupId": "", "planId": "planAAAA", "bucketId": "" } }
+    ]
+  },
+  "step": {
+    "note": "What the handler does for one 'assigned' decision. assigneeId is the change's current assignee (the newest 'assigned' decision in the live estate); taskId is the task already made for the change, kept on the signal. It never makes a second task and never deletes one.",
+    "cases": [
+      { "id": "step-01", "configured": true, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "taskId": "", "expected": "create", "note": "the first assignment makes the task" },
+      { "id": "step-02", "configured": true, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "taskId": "taskCCCC", "expected": "update", "note": "a reassignment updates the task it made" },
+      { "id": "step-03", "configured": true, "assigneeId": "", "taskId": "taskCCCC", "expected": "update", "note": "assigned to nobody: the task stays, and the person is taken off it" },
+      { "id": "step-04", "configured": true, "assigneeId": "", "taskId": "", "expected": "nobody", "note": "a date with no person, and no task yet: nothing to make" },
+      { "id": "step-05", "configured": false, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "taskId": "", "expected": "not_configured", "note": "switched on without a plan: nothing is written, and the run says why" },
+      { "id": "step-06", "configured": false, "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "taskId": "taskCCCC", "expected": "not_configured" }
+    ]
+  },
+  "task": {
+    "note": "What the task carries: the title, the change's summary, the due date, the assignee and a link back (ADR 0042 item 1; Simon, 22 December 2026: \"yes add the summary to the task\"). Which text is the summary is proposed here: the recommended action first, then why. current and previous are the newest and the one-before-newest 'assigned' decisions.",
+    "appUrl": "https://example.invalid/main.aspx?appid=00000000-0000-0000-0000-00000000000a",
+    "cases": [
+      { "id": "task-01", "note": "the mock-up's first item, assigned on confirming",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000001", "externalId": "MC1550533", "title": "Prompt actions in cloud flows need a new connection", "url": "https://example.invalid/message/MC1550533" },
+        "assessment": { "effectiveImpact": "high", "affectedCount": 5, "rationale": "Five cloud flows call prompts through the connection that is being retired.", "recommendedAction": "Ask each flow's owner to add the new connection before 31 January 2027.", "whoActs": "makers;admins", "fixedText": false },
+        "reviewed": "Reviewed by Priya Shah, 18 December 2026: confirmed",
+        "current": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2027-01-15" }, "previous": null,
+        "expected": {
+          "title": "MC1550533: Prompt actions in cloud flows need a new connection",
+          "description": "Ask each flow's owner to add the new connection before 31 January 2027.\n\nWhy: Five cloud flows call prompts through the connection that is being retired.\n\nRated High for your estate, 5 affected. Who acts: Makers, Admins.\nReviewed by Priya Shah, 18 December 2026: confirmed\nThe action and the reason were written by AI from your estate's facts.\n\nOpen in Change Radar: https://example.invalid/main.aspx?appid=00000000-0000-0000-0000-00000000000a&pagetype=entityrecord&etn=crdr_signal&id=5a5a5a5a-0000-0000-0000-000000000001\nSource: https://example.invalid/message/MC1550533\n\nMade by Change Radar's \"Create a Planner task\" handler. Change who it is assigned to, or its date, in Change Radar: this task follows.",
+          "dueDateTime": "2027-01-15T12:00:00Z", "assign": "aaaaaaaa-0000-0000-0000-000000000001", "unassign": "" } },
+      { "id": "task-02", "note": "reassigned, with a new date: the person before is taken off",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000001", "externalId": "MC1550533", "title": "Prompt actions in cloud flows need a new connection", "url": "https://example.invalid/message/MC1550533" },
+        "assessment": { "effectiveImpact": "high", "affectedCount": 5, "rationale": "Five cloud flows call prompts through the connection that is being retired.", "recommendedAction": "Ask each flow's owner to add the new connection before 31 January 2027.", "whoActs": "makers;admins", "fixedText": false },
+        "reviewed": "Reviewed by Priya Shah, 18 December 2026: confirmed",
+        "current": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000004", "assigneeName": "Jordan Reyes", "dueBy": "2027-01-08" }, "previous": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2027-01-15" },
+        "expected": { "title": "MC1550533: Prompt actions in cloud flows need a new connection", "dueDateTime": "2027-01-08T12:00:00Z", "assign": "aaaaaaaa-0000-0000-0000-000000000004", "unassign": "aaaaaaaa-0000-0000-0000-000000000001" } },
+      { "id": "task-03", "note": "the same person, a new date: nobody is taken off",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000001", "externalId": "MC1550533", "title": "Prompt actions in cloud flows need a new connection", "url": "" },
+        "assessment": null, "reviewed": "",
+        "current": { "assigneeId": "AAAAAAAA-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2027-02-01" }, "previous": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2027-01-15" },
+        "expected": {
+          "title": "MC1550533: Prompt actions in cloud flows need a new connection",
+          "description": "Open in Change Radar: https://example.invalid/main.aspx?appid=00000000-0000-0000-0000-00000000000a&pagetype=entityrecord&etn=crdr_signal&id=5a5a5a5a-0000-0000-0000-000000000001\n\nMade by Change Radar's \"Create a Planner task\" handler. Change who it is assigned to, or its date, in Change Radar: this task follows.",
+          "dueDateTime": "2027-02-01T12:00:00Z", "assign": "AAAAAAAA-0000-0000-0000-000000000001", "unassign": "" } },
+      { "id": "task-04", "note": "assigned to nobody, with no date: the person before is taken off, and no date is sent",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000001", "externalId": "MC1550533", "title": "Prompt actions in cloud flows need a new connection", "url": "" },
+        "assessment": null, "reviewed": "",
+        "current": { "assigneeId": null, "assigneeName": null, "dueBy": null }, "previous": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000001", "assigneeName": "Sam Taylor", "dueBy": "2027-01-15" },
+        "expected": { "title": "MC1550533: Prompt actions in cloud flows need a new connection", "dueDateTime": "", "assign": "", "unassign": "aaaaaaaa-0000-0000-0000-000000000001" } },
+      { "id": "task-05", "note": "fixed text (ADR 0043): not labelled as AI, and no 'who acts'",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000003", "externalId": "MC1560001", "title": "Canvas apps: an old embedding option retires", "url": "" },
+        "assessment": { "effectiveImpact": "none", "affectedCount": 0, "rationale": "Rated None because nothing in your estate is affected now.", "recommendedAction": "No action needed now.", "whoActs": "", "fixedText": true },
+        "reviewed": "Fixed text from Change Radar, not AI",
+        "current": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor", "dueBy": null }, "previous": null,
+        "expected": {
+          "title": "MC1560001: Canvas apps: an old embedding option retires",
+          "description": "No action needed now.\n\nWhy: Rated None because nothing in your estate is affected now.\n\nRated None for your estate, 0 affected.\nFixed text from Change Radar, not AI\n\nOpen in Change Radar: https://example.invalid/main.aspx?appid=00000000-0000-0000-0000-00000000000a&pagetype=entityrecord&etn=crdr_signal&id=5a5a5a5a-0000-0000-0000-000000000003\n\nMade by Change Radar's \"Create a Planner task\" handler. Change who it is assigned to, or its date, in Change Radar: this task follows.",
+          "dueDateTime": "", "assign": "aaaaaaaa-0000-0000-0000-000000000003", "unassign": "" } },
+      { "id": "task-06", "note": "a title longer than Planner takes (255 characters) is cut",
+        "signal": { "id": "5a5a5a5a-0000-0000-0000-000000000004", "externalId": "MC1570002", "titleRepeat": { "text": "A long title. ", "times": 30 }, "url": "" },
+        "assessment": null, "reviewed": "",
+        "current": { "assigneeId": "aaaaaaaa-0000-0000-0000-000000000003", "assigneeName": "Lee Okafor", "dueBy": null }, "previous": null,
+        "expected": { "titleLength": 255, "dueDateTime": "", "assign": "aaaaaaaa-0000-0000-0000-000000000003", "unassign": "" } }
+    ]
+  },
+  "line": {
+    "note": "What the Radar page says. handlerOn is whether the handler's subscription is enabled: true, false, or null when the page couldn't read it. 'side' is the Planner line beside an item that is assigned; 'dialog' is the line in the review dialog.",
+    "cases": [
+      { "id": "line-01", "handlerOn": false, "taskId": "", "assigned": true, "expected": { "side": "No task: the handler is off", "dialog": "Planner: the \"Create a Planner task\" handler is off in this install, so no task is made. An Admin can switch it on." }, "note": "the mock-up" },
+      { "id": "line-02", "handlerOn": true, "taskId": "", "assigned": true, "expected": { "side": "No task yet", "dialog": "Planner: a task is made for the person you assign, in your organisation's plan." } },
+      { "id": "line-03", "handlerOn": true, "taskId": "taskCCCC", "assigned": true, "expected": { "side": "Task made", "dialog": "Planner: this change has a task. Changing the person or the date updates it." } },
+      { "id": "line-04", "handlerOn": false, "taskId": "taskCCCC", "assigned": true, "expected": { "side": "Task made; the handler is now off, so it is no longer updated", "dialog": "Planner: this change has a task, but the \"Create a Planner task\" handler is off, so the task is no longer updated. An Admin can switch it on." } },
+      { "id": "line-05", "handlerOn": true, "taskId": "", "assigned": false, "expected": { "side": "", "dialog": "Planner: a task is made for the person you assign, in your organisation's plan." }, "note": "nobody assigned: no line beside the item" },
+      { "id": "line-06", "handlerOn": null, "taskId": "", "assigned": true, "expected": { "side": "", "dialog": "" }, "note": "the page couldn't read the handler's state: it says nothing" },
+      { "id": "line-07", "handlerOn": null, "taskId": "taskCCCC", "assigned": true, "expected": { "side": "Task made", "dialog": "" } }
+    ]
+  }
+}

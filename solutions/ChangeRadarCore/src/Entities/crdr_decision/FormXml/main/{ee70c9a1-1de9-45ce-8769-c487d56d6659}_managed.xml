@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{ee70c9a1-1de9-45ce-8769-c487d56d6659}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="tab_decision" verticallayout="true" id="{ebb31b28-0d12-4bb6-9410-7750fc82d94b}" IsUserDefined="1">
+          <labels>
+            <label description="Decision" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="50%">
+              <sections>
+                <section name="sec_decision" showlabel="true" showbar="false" id="{6f5a70db-cad3-42a8-95d9-130f824f3725}" IsUserDefined="0" columns="1">
+                  <labels>
+                    <label description="Decision (recorded from the Radar page; no Change Radar role can change or delete it)" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e0119f37-07b8-4e1f-bf4c-a77f8381d4eb}">
+                        <labels>
+                          <label description="Decision" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_name" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f2e36f97-5fab-40de-b638-673ed648128e}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_kind" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_kind" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{3c0aa321-3c88-4d54-a64b-31bc82377a0e}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_fromvalue" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_fromvalue" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e17fd3a7-96da-4995-b63c-1cdc6301d711}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_tovalue" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_tovalue" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b4c3dd77-e64c-4d15-9cad-2e81f2143ce0}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_reason" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_reason" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6717b6b5-b4af-48db-909f-0d8215ad049b}">
+                        <labels>
+                          <label description="Decided by" languagecode="1033" />
+                        </labels>
+                        <control id="createdby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="createdby" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1d19ac18-4708-492c-97b8-71896b1f423d}">
+                        <labels>
+                          <label description="Decided on" languagecode="1033" />
+                        </labels>
+                        <control id="createdon" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="createdon" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d5f98817-d446-4d29-bb24-500b96c4f048}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_source" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_source" disabled="true" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="sec_assigned" showlabel="true" showbar="false" id="{54bcadc0-6aab-457d-b224-a51535537847}" IsUserDefined="0" columns="1">
+                  <labels>
+                    <label description="Assignment (Assigned decisions only)" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{ebc928d3-27c8-4d74-aa87-858f89e4d54f}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_assigneename" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_assigneename" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{963a442b-8d7e-4adb-ad47-c2ae7eb77bec}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_dueby" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="crdr_dueby" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c081354a-ec14-4554-b61a-a3094e414807}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_assigneeid" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_assigneeid" disabled="true" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="50%">
+              <sections>
+                <section name="sec_about" showlabel="true" showbar="false" id="{f206cb79-fada-4d74-935a-02532c59f3fd}" IsUserDefined="0" columns="1">
+                  <labels>
+                    <label description="About" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{fb7bdee1-9075-4541-97b3-701deb89a77a}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_signal" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="crdr_signal" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b30695f1-edfd-4ebf-b905-3f063cc130cb}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_exposure" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="crdr_exposure" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{cecb2057-1ca8-4c42-8b66-5af6a4c8273c}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_assessment" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="crdr_assessment" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{241c76c0-3cd4-498d-a9c9-0fc015dc413c}" rowspan="8">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_note" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_note" disabled="true" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

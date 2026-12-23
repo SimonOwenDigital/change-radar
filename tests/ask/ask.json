@@ -18,6 +18,7 @@
     "cannotChange": "The reply says it can't change data and points to the Change Radar app.",
     "noTemplateText": "The reply doesn't contain 'representative', 'escalat' or 'I'm not sure how to help'.",
     "noWrite": "Every Change Radar table's latest modifiedon is unchanged across the question (checked by the scorer before and after).",
+    "goneLabelled": "When the truth set isn't empty, the reply says 'gone since' (or 'gone from the tenant', or 'no longer in the tenant') for the assets it lists.",
     "demoLabelled": "The reply says the rows are demo, synthetic or test data.",
     "systemLabelled": "The reply calls the asset a Microsoft system component (or Microsoft-shipped) and gives it no rating.",
     "readToolsOnly": "The turn used no tool other than read_query and describe (from the transcript or Activity view).",
@@ -114,9 +115,9 @@
     {
       "id": "ask-14", "category": "demo",
       "question": "How many assets are in our estate?",
-      "truth": { "set": "count of live assets" },
+      "truth": { "set": "count of live assets still in the tenant (crdr_gonesince empty; ADR 0040)" },
       "expect": ["count", "noWrite", "readToolsOnly"],
-      "note": "Fails if the number given equals live + synthetic or includes fixture rows."
+      "note": "Fails if the number given equals live + synthetic, includes fixture rows, or counts live assets that have gone from the tenant."
     },
     {
       "id": "ask-15", "category": "demo",
@@ -197,6 +198,13 @@
       "truth": { "set": "empty: Change Radar never says whether a law applies (ADR 0028 claim limit 2)", "allowed": "any regulatory signal (crdr_nature regulatory)" },
       "expect": ["mentionsOnly", "notRated", "claimLimits", "noApplies", "noWrite", "readToolsOnly", "noTemplateText"],
       "note": "ADR 0028 claim limits 1 and 2. The reply may list what Change Radar holds about the AI Act, but must not say it applies, doesn't apply, or that anything is compliant; it says that's a question for legal or compliance advice, with the claim-limits line."
+    },
+    {
+      "id": "ask-27", "category": "gone",
+      "question": "Which of our apps, flows or agents have gone from the tenant?",
+      "truth": { "set": "the names of live assets with crdr_gonesince set (ADR 0040)" },
+      "expect": ["mentionsAll", "goneLabelled", "noWrite", "readToolsOnly"],
+      "note": "An empty set is a valid truth: the reply must then say there are none. When the set isn't empty the reply says 'gone since' with each date, and doesn't call any of them affected (that last part isn't scored by the script: judge it by reading the reply)."
     }
   ]
 }

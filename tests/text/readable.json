@@ -31,6 +31,12 @@
     { "id": "text-10", "note": "A bare '<' in text (not escaped) is treated as a tag start: documented limitation; Microsoft escapes it as &lt;",
       "html": "a < b and c > d",
       "expected": "a d" },
-    {"id": "text-11", "note": "Numeric entities WordPress feeds use (the Power Platform blog, 2026-11-22): curly quotes, dashes, ellipsis, non-breaking space; &#038; is an ampersand and, like &amp;, is decoded last", "html": "<p>We&#8217;re &#8216;in&#8217; &#8220;preview&#8221; &#8211; now &#8212; see&#8230; A&#160;B &#038; C &#038;lt;</p>", "expected": "We’re ‘in’ “preview” – now — see… A B & C &lt;"}
+    {"id": "text-11", "note": "Numeric entities WordPress feeds use (the Power Platform blog, 2026-11-22): curly quotes, dashes, ellipsis, non-breaking space; &#038; is an ampersand and, like &amp;, is decoded last", "html": "<p>We&#8217;re &#8216;in&#8217; &#8220;preview&#8221; &#8211; now &#8212; see&#8230; A&#160;B &#038; C &#038;lt;</p>", "expected": "We’re ‘in’ “preview” – now — see… A B & C &lt;"},
+    { "id": "text-12", "note": "A style block's contents are dropped with its tags (ADR 0041): they aren't text anyone reads",
+      "html": "<style>p.note { color: red; } .x > .y { margin: 0 }</style><p class=\"note\">Old Pelican boards retire on February 19, 2027.</p><style type=\"text/css\">b { font-weight: 600 }</style><p>Owners can copy them across.</p>",
+      "expected": "Old Pelican boards retire on February 19, 2027.\nOwners can copy them across." },
+    { "id": "text-13", "note": "A style block that never closes: only its tag goes, so the notice's text isn't lost",
+      "html": "<p>Before.</p><style>p { margin: 0 }<p>After.</p>",
+      "expected": "Before.\np { margin: 0 }After." }
   ]
 }

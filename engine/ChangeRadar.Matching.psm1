@@ -246,7 +246,7 @@ function Get-AssetFingerprints {
             Add-Facet 'auth_mode' 'user_owned_production' "inventory.properties.ownerId is user '$($owner.displayName)' and environment type is '$envType'"
         }
         foreach ($c in @(Get-OptionalProperty $p 'powerPlatformConnectors') | Where-Object { $_ }) {
-            foreach ($op in @($c.operations) | Where-Object { $_ }) {
+            foreach ($op in @(Get-OptionalProperty $c 'operations') | Where-Object { $_ }) {
                 $provider = Get-OptionalProperty $op 'connectionProvider'
                 if ($provider -eq 'Maker') { Add-Facet 'auth_mode' 'maker' "connector '$($c.connectorId)' operation '$($op.operationId)' connectionProvider = 'Maker'" }
                 elseif ($provider -eq 'User') { Add-Facet 'auth_mode' 'invoker' "connector '$($c.connectorId)' operation '$($op.operationId)' connectionProvider = 'User'" }
@@ -263,6 +263,8 @@ function Get-AssetFingerprints {
             hasAgentKit     = [bool]$kit
             # Shipped by a Microsoft publisher, e.g. a system prompt (Simon, 2026-11-22): matched and shown, never rated or alerted.
             microsoftSystem = [bool](Get-OptionalProperty $p 'microsoftSystem')
+            # When the estate flow first didn't find it (ADR 0040); empty while it's there.
+            goneSince       = Get-OptionalProperty $r 'goneSince'
             facets          = $facets.ToArray()
         }
     }
@@ -291,6 +293,8 @@ function Find-Exposures {
     [CmdletBinding()]
     param([Parameter(Mandatory)] $Signal, [Parameter(Mandatory)] $Assets, [Parameter(Mandatory)] $Estate, [Parameter(Mandatory)] $Context)
     $check = Test-SignalFingerprint -Signal $Signal -Context $Context
+    # ADR 0040: something that has gone no longer counts as affected.
+    $Assets = @($Assets | Where-Object { -not (Get-OptionalProperty $_ 'goneSince') })
     $exposures = [ordered]@{}
     $settingFindings = @()
     $notes = @()

@@ -7,20 +7,20 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab name="tab_fingerprint" verticallayout="true" id="{5b121923-9c6c-44a5-81fd-df2f5a5edbdb}" IsUserDefined="1">
+        <tab name="tab_fingerprint" verticallayout="true" id="{4cc5d97c-fdb1-409c-ad88-400dea2f143b}" IsUserDefined="1">
           <labels>
             <label description="Fingerprint" languagecode="1033" />
           </labels>
           <columns>
             <column width="50%">
               <sections>
-                <section name="sec_review" showlabel="true" showbar="false" id="{6672c86c-5d15-4a73-83dc-6bc20e324327}" IsUserDefined="0" columns="1">
+                <section name="sec_review" showlabel="true" showbar="false" id="{9a8cec27-92b5-4e93-bff8-6eaad404ef11}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Review" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{67144c71-0d80-4a31-b0e1-5caf632076a8}">
+                      <cell id="{0f914162-90fd-452d-96c8-34eaab2f6471}">
                         <labels>
                           <label description="Status (only Accepted fingerprints are matched)" languagecode="1033" />
                         </labels>
@@ -28,7 +28,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{8019f25d-804e-4fa6-b894-6013b7bb071a}">
+                      <cell id="{7b1226e9-d457-4ead-b5b4-79d160a52d65}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -36,7 +36,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{743e3027-ce94-4334-882e-55c21448daeb}">
+                      <cell id="{d55f9d94-8acd-42c8-aa8f-66fc6e70c213}">
                         <labels>
                           <label description="Extracted by (Manual for one you add)" languagecode="1033" />
                         </labels>
@@ -44,7 +44,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{0c351122-33a4-4b5c-bb8c-0be575c9af65}">
+                      <cell id="{a5b14f66-0f84-4ce5-8783-75f31f7233aa}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -52,7 +52,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{c5f7184b-7c9d-4bdb-9c2f-954b65b77076}">
+                      <cell id="{d494e6d1-e1a5-4dfb-9f6c-e49729d5b6c4}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -60,7 +60,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{b86d787a-530b-4177-a28e-1392cf097c9f}">
+                      <cell id="{41002c1c-44c8-473e-880c-f0882ea56625}">
                         <labels>
                           <label description="Modified by" languagecode="1033" />
                         </labels>
@@ -68,7 +68,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{69711ee6-2e05-4f02-ac99-63b9ea13ab1a}">
+                      <cell id="{a559ae4d-7e0e-4d02-a0de-2644b7714ed2}">
                         <labels>
                           <label description="Modified on" languagecode="1033" />
                         </labels>
@@ -81,13 +81,13 @@
             </column>
             <column width="50%">
               <sections>
-                <section name="sec_facet" showlabel="true" showbar="false" id="{419f2bda-436e-4210-9367-ec53eb24ff9d}" IsUserDefined="0" columns="1">
+                <section name="sec_facet" showlabel="true" showbar="false" id="{fbcb33ab-8fb2-4e5d-9a87-a477c01ca7a8}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Facet" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{9e69179a-99be-4d7e-8bc8-e35e67b6d44d}">
+                      <cell id="{36bea874-407c-4482-8a67-878588f35b21}">
                         <labels>
                           <label description="Group (same group = AND; manual groups M1, M2...)" languagecode="1033" />
                         </labels>
@@ -95,7 +95,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{93f622ba-9954-4750-b6f2-fb493835e54e}">
+                      <cell id="{d2fd7289-8d66-4833-9d03-f101e12e459b}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -103,7 +103,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{73f7f77d-fefe-4475-95e6-a53fc3beaabd}">
+                      <cell id="{5d6e189f-1c17-41c7-bde7-c1554126f24e}">
                         <labels>
                           <label description="Value (from the vocabulary)" languagecode="1033" />
                         </labels>
@@ -111,7 +111,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{9b442128-5c61-43c5-96ab-7ae336f8e423}">
+                      <cell id="{807564fb-dde2-465c-88f7-3c50abe408f9}">
                         <labels>
                           <label description="Name (facet: value)" languagecode="1033" />
                         </labels>

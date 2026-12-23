@@ -8,29 +8,44 @@
   "cases": [
     {
       "id": "feed-01",
-      "note": "Microsoft Copilot harness lifecycle table: all 10 rows (every retired row is within 90 days)",
+      "note": "Microsoft Copilot harness lifecycle tables, one per provider since December 2026 (OpenAI 5 rows, Anthropic 4, Mistral 1): all 10 rows, from every table that has the profile's headers (every retired row is within 90 days). The page has no Provider column any more, so no summary names one",
       "feed": "ML-CSM",
-      "sample": "../models/pages/authoring-agent-model-availability.html",
+      "sample": "../models/pages/authoring-agent-model-availability-2026-12-23.html",
       "expect": {
         "count": 10,
         "gaps": [],
         "signals": {
           "ML-CSM-claude-sonnet-4-6": {
-            "title": "Claude Sonnet 4.6 retires from Copilot Studio (Microsoft Copilot harness) on 15 February 2027",
-            "keydate": "2027-02-15",
+            "title": "Claude Sonnet 4.6 retires from Copilot Studio (Microsoft Copilot harness) on 1 February 2027",
+            "keydate": "2027-02-01",
             "horizon": "imminent",
             "actionrequired": true,
             "datelabel": "Retiring · replacement Claude Sonnet 5.5",
             "products": "Microsoft Copilot Studio",
-            "summary": "Replacement: Claude Sonnet 5.5. Provider: Anthropic. Microsoft moves agents on this model to the replacement model automatically. Nothing stops working, but answers may change.",
+            "summary": "Replacement: Claude Sonnet 5.5. Microsoft moves agents on this model to the replacement model automatically. Nothing stops working, but answers may change.",
             "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-agent-model-availability",
-            "lastchanged": "2026-11-19T01:07:00Z"
+            "lastchanged": "2026-12-22T01:04:00Z"
           },
-          "ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off": {
-            "title": "GPT-5 Chat (EU/EFTA, data movement across regions turned off) retires from Copilot Studio (Microsoft Copilot harness) on 30 November 2026",
-            "keydate": "2026-11-30",
-            "horizon": "now",
+          "ML-CSM-gpt-6-sol": {
+            "title": "GPT-6 Sol retires from Copilot Studio (Microsoft Copilot harness) on 15 February 2027",
+            "keydate": "2027-02-15",
+            "horizon": "imminent",
+            "actionrequired": true,
+            "datelabel": "Retiring · replacement GPT-6.2 Sol"
+          },
+          "ML-CSM-claude-opus-5": {
+            "title": "Claude Opus 5 retires from Copilot Studio (Microsoft Copilot harness) on 15 February 2027",
+            "keydate": "2027-02-15",
+            "horizon": "imminent",
             "actionrequired": true
+          },
+          "ML-CSM-mistral-medium-3-5": {
+            "title": "Mistral Medium 3.5 retired from Copilot Studio (Microsoft Copilot harness) on 30 November 2026",
+            "keydate": "2026-11-30",
+            "horizon": "future",
+            "actionrequired": false,
+            "datelabel": "Retired · replaced by Mistral Large 4",
+            "summary": "Replacement: Mistral Large 4."
           },
           "ML-CSM-gpt-5-chat": {
             "title": "GPT-5 Chat retired from Copilot Studio (Microsoft Copilot harness) on 12 November 2026",
@@ -130,9 +145,9 @@
       "id": "feed-05",
       "note": "Page unchanged since the last run (same git_commit_id): nothing to do",
       "feed": "ML-CSM",
-      "sample": "../models/pages/authoring-agent-model-availability.html",
+      "sample": "../models/pages/authoring-agent-model-availability-2026-12-23.html",
       "options": {
-        "lastMarker": "1e3f96ceefa0720f77481f1ebdada101337e28dc"
+        "lastMarker": "50dbb363278e18daac45107548e516dc78f3b43a"
       },
       "expect": {
         "count": 0,
@@ -149,6 +164,55 @@
         "count": 0,
         "gaps": [
           "page shape changed: no table with headers 'Lifecycle status', 'Replacement model'"
+        ]
+      }
+    },
+    {
+      "id": "feed-52",
+      "note": "A synthetic page with two tables that have the profile's headers. Both are read. A model with a qualifier in brackets keeps it in its title and id. A model in both tables is taken once, from the first table in page order (15 February, not 1 March). The cloud flow doesn't remove such a repeat yet (ADR 0013, addendum of 23 December 2026)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-two-tables-synthetic.html",
+      "expect": {
+        "count": 3,
+        "gaps": [],
+        "signals": {
+          "ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off": {
+            "title": "GPT-5 Chat (EU/EFTA, data movement across regions turned off) retires from Copilot Studio (Microsoft Copilot harness) on 30 November 2026",
+            "keydate": "2026-11-30",
+            "horizon": "now",
+            "actionrequired": true
+          },
+          "ML-CSM-claude-opus-5": {
+            "title": "Claude Opus 5 retires from Copilot Studio (Microsoft Copilot harness) on 15 February 2027",
+            "keydate": "2027-02-15",
+            "datelabel": "Retiring · replacement Claude Opus 5.5"
+          },
+          "ML-CSM-mistral-medium-3-5": {
+            "title": "Mistral Medium 3.5 retired from Copilot Studio (Microsoft Copilot harness) on 12 November 2026",
+            "keydate": "2026-11-12",
+            "actionrequired": false
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-51",
+      "note": "The page as it was on 22 November 2026, when its date column was headed 'Date' and not 'Retirement date': the table is found but no row has a date the profile can read, so every row is a gap and none is a signal, never a guess",
+      "feed": "ML-CSM",
+      "sample": "../models/pages/authoring-agent-model-availability.html",
+      "expect": {
+        "count": 0,
+        "gaps": [
+          "unreadable date '' for 'GPT-5 Chat (EU/EFTA, data movement across regions turned off)'",
+          "unreadable date '' for 'Mistral Medium 3.5'",
+          "unreadable date '' for 'Claude Opus 4.8'",
+          "unreadable date '' for 'Claude Opus 5'",
+          "unreadable date '' for 'Claude Sonnet 4.6'",
+          "unreadable date '' for 'Claude Sonnet 5'",
+          "unreadable date '' for 'GPT-5 Chat'",
+          "unreadable date '' for 'GPT-5.6 Sol'",
+          "unreadable date '' for 'GPT-5.6 Luna'",
+          "unreadable date '' for 'GPT-5.5 Chat'"
         ]
       }
     },
@@ -802,6 +866,39 @@
       "sample": "samples/no-dated-sections.html",
       "options": { "lastMarker": "0000000000000000000000000000000000000001" },
       "expect": { "count": 0, "gaps": ["page shape changed: no table with headers 'Retiring models', 'Replacement model'","page shape changed: no table with headers 'Model', 'Retirement date', 'Replacement'"], "marker": "0000000000000000000000000000000000000001" }
+    },
+    {
+      "id": "feed-50",
+      "note": "ADR 0042 item 5: Azure updates on AI services (Microsoft Release Communications, kind json). The sample is 6 of the 22 items the request returned on 2026-12-22, and one more read the same day (571821), which Microsoft changed two months after creating it: a profile dated by 'created' would fail on it. The request asks only for the 'AI + machine learning' category, changed in the last 30 days, newest first (urlContains; 2026-10-23 is 30 days before this file's 'today'). Positive: the 4 Microsoft Foundry items and the Azure AI Content Safety retirement are kept, dated by 'modified' in UTC to the second, and linked to azure.microsoft.com/updates by id. Negative: the 2 Azure Databricks items, which Microsoft puts in the same category, are left out by the profile's exclude, which reads the title (not the products field). Not tested here: the same sample on a machine whose clock is in summer time (every date in it is in November). Expected values read from the sample by hand.",
+      "feed": "AZ-AI",
+      "sample": "samples/AZ-AI.json",
+      "expect": {
+        "count": 5,
+        "gaps": [],
+        "marker": "2026-11-24T16:52:07Z",
+        "urlStartsWith": "https://www.microsoft.com/releasecommunications/api/v2/azure?$filter=productCategories/any(c:c%20eq%20'AI%20%2B%20machine%20learning')%20and%20modified%20ge%202026-10-23T00:00:00Z&",
+        "urlContains": ["&$orderby=modified%20desc", "&$top=100"],
+        "signals": {
+          "AZ-AI-577474": {
+            "title": "Retirement: Azure AI Content Safety selected features will be retired on April 30, 2027",
+            "keydate": "2026-11-23T18:11:31Z", "lastchanged": "2026-11-23T18:11:31Z", "url": "https://azure.microsoft.com/updates?id=577474",
+            "summaryStartsWith": "The following Azure AI Content Safety preview capabilities will retire on April 30, 2027: Analyze Multimodal Custom categories (rapid), including text and image Connected containers",
+            "datelabel": "Azure updates · published", "horizon": "future", "actionrequired": false, "products": "Microsoft Foundry; Azure AI services"
+          },
+          "AZ-AI-581483": {
+            "title": "Public Preview: Optimize agents from insights in Foundry Agent Service",
+            "keydate": "2026-11-24T16:52:07Z", "url": "https://azure.microsoft.com/updates?id=581483",
+            "summaryStartsWith": "Optimization from insights is in public preview in Foundry Agent Service. In the Foundry portal,"
+          },
+          "AZ-AI-581303": { "keydate": "2026-11-24T16:49:39Z", "title": "Generally Available: Use Azure Storage permissions in Azure AI Search and Foundry IQ" },
+          "AZ-AI-571821": { "keydate": "2026-11-17T21:51:16Z", "lastchanged": "2026-11-17T21:51:16Z", "title": "Generally Available: Network egress controls for hosted agents in Microsoft Foundry" },
+          "AZ-AI-581378": {
+            "keydate": "2026-11-23T20:32:57Z",
+            "summaryStartsWith": "Microsoft Foundry now lets you use model router without deploying it first. In a region that supports model router, set model to auto in a Responses or Chat Completions request"
+          }
+        },
+        "absent": ["AZ-AI-583590", "AZ-AI-582502"]
+      }
     }
   ]
 }

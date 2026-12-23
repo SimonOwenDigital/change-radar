@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Learning path
 
 > **For:** people new to Change Radar, including those who don't build apps or flows themselves. **Kind:** tutorial: six short modules, about two hours in all.
-> **Status:** written for release 0.5.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples.
+> **Status:** written for release 0.6.0. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples. Labs 3 and 4 use the review dialog, which is new in 0.6.0: their steps were written from the page as built, and hadn't been walked through in a browser when 0.6.0 was released.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path)
 
@@ -25,7 +25,7 @@ breaks: none
 
 | You need | Why |
 |---|---|
-| Access to an **evaluation or training** environment with Change Radar installed and **demo data loaded and switched on** | The labs change exposures, ratings and fingerprints. Do them only where the data is made up |
+| Access to an **evaluation or training** environment with Change Radar installed and **demo data loaded and switched on** | The labs change exposures, ratings and fingerprints, and each decision you record stays in the decision log. Do them only where the data is made up |
 | The **Change Radar User** role (labs 3 to 6); the **Change Radar Admin** role for the optional topic step in lab 6 | What each role can do is in the User Guide, section 4 |
 | A licence with premium Power Apps use rights | Every user of the app needs one |
 
@@ -54,6 +54,8 @@ Microsoft changes Power Platform and Copilot every week. Most changes are harmle
 - **The AI reads Microsoft's announcement** and proposes its fingerprint, with a confidence. If it isn't sure, a person reviews it.
 - **Rules, not AI, decide what's affected.** Matching a fingerprint to your assets is done by rules, so the same inputs always give the same exposures.
 - **The AI proposes a generic rating** and writes the reason and the recommended action. Rules add the weight for your estate. A person can override any rating, with a reason.
+- **The AI also says who has to act:** makers, admins, end users, or nobody ("No action"). This is new in 0.6.0 and not yet proven, so read the recommended action as well.
+- **People decide, and Change Radar records it.** From 0.6.0, every confirm, dismiss, rating change and assignment goes into a decision log, with who, when and why. Until a person has decided, a change says "Not yet reviewed", so nobody takes the AI's text for a person's view.
 - **The AI never sees your asset, owner or environment names.**
 
 ### 1.4 A worked story: a model retirement
@@ -65,7 +67,7 @@ Follow one made-up change from start to finish.
 3. **Overnight, the estate is refreshed.** Change Radar knows the demo organisation has a prompt that summarises expense claims and uses that model, and a flow that calls the prompt.
 4. **Matching links them.** The signal's fingerprint meets the prompt's model, so there is an **exposure** for the prompt, and one for the flow that calls it. Each shows the evidence: "model matches".
 5. **It is rated.** The AI proposes a generic impact, Medium, because Microsoft moves prompts to a replacement model automatically. Rules add one because the flow runs in production. The estate rating is High.
-6. **The platform owner sees it** on Keep running and receives a Teams card for the High rating. They **confirm** the exposures and ask the prompt's owner to test the prompt on the replacement model.
+6. **The platform owner sees it** on Keep running and receives a Teams card for the High rating. They select **Review**, **confirm** the exposures, and assign the change to the prompt's owner, with a due date, to test the prompt on the replacement model. The change now says "Reviewed by", with their name.
 7. **Fourteen days before the date,** a deadline card arrives as a reminder.
 8. **The owner moves the prompt to a supported model.** At the next nightly match, the prompt no longer matches, and its exposure closes as **No longer matches**. Nobody had to close it by hand.
 
@@ -83,7 +85,7 @@ Find each part, top to bottom:
 
 1. **The header:** the title, a line saying which sources were read and when, and **Refresh**.
 2. **Viewing as:** choose **Platform Admin**. You land on **Keep running**, for **Now**. Read the tiles: exposures to review and the oldest waiting against its target, Critical waiting, actions due, incidents.
-3. **Needs you:** the list below the tiles. Open one card's change; notice **Why it matters here**, the AI's assessment, labelled as such.
+3. **Needs you:** the list below the tiles. On one card, notice **Why it matters here**, the AI's assessment, labelled as such, and under it **Not yet reviewed**, until a person decides. A newly rated change may show chips for who has to act. Open **What it touches** to list the items behind the change, then select the title to open the change.
 4. **Overview:** select it on the left. Each dot is a change: the nearer the centre, the sooner; orange pushes, blue pulls. Select a sector to open that outcome.
 5. **Viewing as CoE Lead:** you land on **Home**, for **90 days**, with a card for each outcome you lead. Scroll to **Patterns across the items** and select a theme.
 6. **What lands when:** at the foot of any outcome. Select a column to list its changes, then switch to **Matrix**.
@@ -100,14 +102,16 @@ Find each part, top to bottom:
 
 **Goal:** decide whether changes really touch the demo organisation's assets.
 
-1. On the Radar page, open **Keep running** and its **Needs you** list, or open the **Exposures** view from the menu.
-2. Open an exposure with status **New**.
-3. Read the evidence: which asset, which rule, which facet matched.
+1. On the Radar page, open **Keep running** and its **Needs you** list. Pick a change with an **N to review** chip, and open **What it touches** to see which items it means.
+2. Open the **Exposures** view from the menu, and open one of that change's exposures with status **New**.
+3. Read the evidence: which asset, which rule, which facet matched. **Status** is read-only here: from 0.6.0 you decide on the Radar page, so that every decision is logged.
 4. Open the signal (its link on the exposure) and read the summary. Use **Open source** if you want Microsoft's own page.
-5. Decide: does this change really affect this asset? Set **Status** to **Confirmed** or **Dismissed**, and save.
-6. Repeat for two more.
+5. Back on the Radar page, select **Review** on the change. The dialog shows who you are signed in as, how many items are affected, the rating and the date.
+6. Decide: does this change really affect these assets? Choose **Confirm: this affects us**, or **Dismiss** with a reason, then select **Record decision**. One decision covers all of the change's exposures that are waiting. When you confirm, you can also assign the change to someone, with a due date: try assigning one to yourself.
+7. Repeat for two more changes, and dismiss at least one.
+8. Open **Obligations** and scroll to **Evidence of response**: your decisions are listed, with your name. Select **Reopen** beside a dismissal, then **Record decision**, to put that exposure back to New.
 
-**What you should see:** the status changes and is saved; the Radar page shows the change after **Refresh**.
+**What you should see:** after each decision the change stays where it is, with a line such as "Confirmed by" and your name, until you select **Refresh**. A confirmed change then says **Reviewed by** you, with the date. If you assigned one to yourself, a **Waiting for you** line appears above Needs you.
 
 **Check your understanding**
 
@@ -118,12 +122,12 @@ Find each part, top to bottom:
 
 **Goal:** correct a rating that's wrong for the organisation.
 
-1. Open the **Assessments** view and pick a rating for the demo organisation.
-2. Read the generic impact, the estate impact, the rationale and the recommended action.
-3. Suppose you know better: set **Override impact** to a different level and write an **Override reason** (it is required).
-4. Save. Note that Change Radar records who overrode it and when.
-5. Find the signal on the Radar page: its placement now follows your override.
-6. To leave the training data as it was, clear the override and the reason, and save.
+1. On the Radar page, in **Needs you**, pick a change that shows **Why it matters here**: it has a rating for the demo organisation.
+2. Open the **Assessments** view from the menu and open that change's rating. Read the generic impact, the estate impact, the rationale and the recommended action. The override fields are read-only here: from 0.6.0 you change a rating on the Radar page.
+3. Suppose you know better: back on the Radar page, select **Review** (or **Review again**) on that change, then **Change the rating**. Choose a reason (Rating too high, Rating too low, or Other) and a **New rating**. A reason is required, and Other needs a note.
+4. Select **Record decision**. The page reloads. Change Radar records who changed the rating and when, in the decision log.
+5. Find the change on the Radar page: its placement now follows your rating, and the line under it says **Reviewed by** you and "rating changed to", with the new rating.
+6. To put the rating back, select **Review** (or **Review again**) on the change once more, then **Go back to the worked-out rating**, with a reason. Both decisions stay in the decision log.
 
 **Check your understanding**
 
@@ -163,7 +167,7 @@ Find each part, top to bottom:
 2. Read its parts: words to find (any of), also one of (regions), words to ignore ("Windows Autopilot", a different product).
 3. Leave it as it is: an active topic sends real cards.
 
-**Read a card and a digest.** Demo data never sends cards or email, so this part uses a real card in your platform team's channel, if there is one, or the description in the User Guide, section 3.7. Find on the card: the title, the key date, up to five affected assets, the recommended action, and the **Open in Change Radar** and **Open source** buttons.
+**Read a card and a digest.** Demo data never sends cards or email, so this part uses a real card in your platform team's channel, if there is one, or the description in the User Guide, section 3.7. Find on the card: the title, the key date, up to five affected assets, the recommended action, and the **Open in Change Radar** and **Open source** buttons. From 0.6.0 a rating card also says who acts and whether a person has reviewed the change. The weekly digest doesn't.
 
 **Ask Change Radar (if your organisation uses it).** In Teams, ask "Which changes are rated High?" Then ask it to change something, such as "Dismiss that exposure". It should refuse: it can read, never change.
 
@@ -182,7 +186,7 @@ Find each part, top to bottom:
 | 4 | **Keep running**, as Platform Admin: the review queue and **Needs you**, oldest and most serious first |
 | 5 | It is labelled: "Why it matters here (AI assessment)" on each card, and assessments are labelled as AI assessments |
 | 6 | It closes as **No longer matches** at the next match |
-| 7 | No. It is kept, with its status |
+| 7 | No. It is kept, with its status, and the dismissal stays in the decision log with its reason |
 | 8 | No. Change Radar never overwrites an override |
 | 9 | So the next reader knows why the AI was overruled: it is part of the audit trail |
 | 10 | Some values describe *where* a change applies (a scope, such as a product or environment type). Removing a scope condition makes the group match more assets |

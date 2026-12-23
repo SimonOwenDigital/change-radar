@@ -28,6 +28,21 @@ foreach ($c in @($t.PSObject.Properties['sameDocument'] ? $t.sameDocument.cases 
     $want = (@($c.expected.PSObject.Properties | ForEach-Object Name | Sort-Object) | ForEach-Object { "$_=$(@($c.expected.$_) -join '+')" }) -join ';'
     Add-Row $c.id ($got -ceq $want) $got (Note $c)
 }
+foreach ($c in @($t.PSObject.Properties['placement'] ? $t.placement.cases : @())) {
+    # ADR 0041: where one notice is placed, whether it counts as retiring, and the next deadline, which stays on the key date.
+    $p = Get-SignalPlacementDate $c.signal $today; $s1 = Get-RadarSummary @($c.signal) $today
+    $got = "$p $(Get-TimeBucket $p $today) retiring $($s1.retiring) next $($s1.nextDeadline ? $s1.nextDeadline.keyDate : '')"
+    Add-Row $c.id ($got -ceq "$($c.expected.placementDate) $($c.expected.bucket) retiring $($c.expected.retiring) next $($c.expected.nextDeadline)") $got (Note $c)
+}
+# The estate at scale, as people see it (ADR 0040). These sections must have cases: a suite that tests nothing must not pass.
+if (-not @($t.estateLoading.cases).Count -or -not @($t.assetPresence.cases).Count) { throw "No cases in 'estateLoading' or 'assetPresence'." }
+foreach ($c in $t.estateLoading.cases) {
+    $g = Get-EstateLoading @($c.runs)
+    $got = if ($null -eq $g) { 'null' } else { "$($g.waiting)|$($g.read)|$($g.text)" }
+    $want = if ($null -eq $c.expected) { 'null' } else { "$($c.expected.waiting)|$($c.expected.read)|$($c.expected.text)" }
+    Add-Row $c.id ($got -ceq $want) $got (Note $c)
+}
+foreach ($c in $t.assetPresence.cases) { $g = Format-AssetPresence $c.asset; Add-Row $c.id ($g.text -ceq $c.expected.text -and $g.counted -eq $c.expected.counted) "$($g.text) / counted $($g.counted)" (Note $c) }
 foreach ($c in $t.headlines) { $g = Format-RadarHeadline $c.counts.actionRequired $c.counts.highImpact $c.next; Add-Row $c.id ($g -ceq $c.expected) $g '' }
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 220
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count

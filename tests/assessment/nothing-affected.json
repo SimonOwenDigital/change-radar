@@ -1,0 +1,46 @@
+{
+  "description": "Expected behaviour when nothing is affected any more (ADR 0043), written by hand from the record and the agreed mock-up (docs/decisions/mockups/0.6-mockups.html, section 1, the third item) before the engine or the assess flow changed. engine/ChangeRadar.Assessment.psm1 (Test-NothingAffected, Get-NothingAffectedTexts) and the assess flow's expressions (engine/Invoke-AssessFlowTests.ps1) must agree. Dates are UTC.",
+  "applies": {
+    "note": "ADR 0043 decision 1: the fixed texts are written when a signal has no counted exposures left (New or Confirmed) and had some at its last assessment. previousAffected is the assessment's affected count before this run; null means there is no assessment yet.",
+    "cases": [
+      { "id": "applies-01", "previousAffected": 3, "countedNow": 0, "expected": true, "note": "the last counted exposure has closed" },
+      { "id": "applies-02", "previousAffected": 1, "countedNow": 0, "expected": true },
+      { "id": "applies-03", "previousAffected": 0, "countedNow": 0, "expected": false, "note": "already at nothing affected: the texts and the earlier assessment are left as they are" },
+      { "id": "applies-04", "previousAffected": 2, "countedNow": 1, "expected": false, "note": "something still counts: rated in the usual way" },
+      { "id": "applies-05", "previousAffected": null, "countedNow": 0, "expected": false, "note": "never assessed: nothing to say" },
+      { "id": "applies-06", "previousAffected": 0, "countedNow": 2, "expected": false, "note": "ADR 0043 decision 5: an exposure counts again, so it is rated again in the usual way" }
+    ]
+  },
+  "texts": {
+    "note": "closed lists the signal's exposures in the estate being assessed that no longer count: status dismissed or unmatched (No longer matches), with when each was last changed. The date in the summary is the latest of them.",
+    "cases": [
+      { "id": "texts-01", "note": "all No longer matches: the mock-up's wording",
+        "closed": [ { "status": "unmatched", "closedOn": "2026-12-18T02:10:00Z" }, { "status": "unmatched", "closedOn": "2026-12-11T02:10:00Z" } ],
+        "expected": { "summary": "Nothing in your estate is affected now. The last affected item stopped matching on 18 December 2026.", "rationale": "Rated None because nothing in your estate is affected now.", "action": "No action needed now." } },
+      { "id": "texts-02", "note": "all Dismissed: a dismissal doesn't mean the problem was fixed (decision 2)",
+        "closed": [ { "status": "dismissed", "closedOn": "2026-12-18T15:30:00Z" } ],
+        "expected": { "summary": "Nothing in your estate counts as affected now. The last affected item was dismissed on 18 December 2026.", "rationale": "Rated None because nothing in your estate counts as affected now.", "action": "No action needed now." } },
+      { "id": "texts-03", "note": "some of each",
+        "closed": [ { "status": "dismissed", "closedOn": "2026-12-09T10:00:00Z" }, { "status": "unmatched", "closedOn": "2026-12-18T02:10:00Z" } ],
+        "expected": { "summary": "Nothing in your estate counts as affected now. The last affected items were dismissed or stopped matching; the last on 18 December 2026.", "rationale": "Rated None because nothing in your estate counts as affected now.", "action": "No action needed now." } },
+      { "id": "texts-04", "note": "some of each, the dismissal last: the same words, with its date",
+        "closed": [ { "status": "unmatched", "closedOn": "2026-12-01T02:10:00Z" }, { "status": "dismissed", "closedOn": "2026-12-05T09:00:00Z" } ],
+        "expected": { "summary": "Nothing in your estate counts as affected now. The last affected items were dismissed or stopped matching; the last on 5 December 2026.", "rationale": "Rated None because nothing in your estate counts as affected now.", "action": "No action needed now." } },
+      { "id": "texts-05", "note": "one item, a single-figure day: no leading zero",
+        "closed": [ { "status": "unmatched", "closedOn": "2027-01-03T02:10:00Z" } ],
+        "expected": { "summary": "Nothing in your estate is affected now. The last affected item stopped matching on 3 January 2027.", "rationale": "Rated None because nothing in your estate is affected now.", "action": "No action needed now." } },
+      { "id": "texts-06", "note": "no closed exposure can be found (its rows were deleted): the first sentence alone, with no date",
+        "closed": [],
+        "expected": { "summary": "Nothing in your estate is affected now.", "rationale": "Rated None because nothing in your estate is affected now.", "action": "No action needed now." } }
+    ]
+  },
+  "page": {
+    "note": "What the page says about an assessment whose texts are Change Radar's own. model is crdr_model; overrideImpact is a person's changed rating, which still wins (decision 4).",
+    "cases": [
+      { "id": "page-01", "model": "Change Radar: nothing affected", "overrideImpact": null, "expected": { "fixedText": true, "label": "Fixed text from Change Radar, not AI", "overrideNote": "" } },
+      { "id": "page-02", "model": "Change Radar: nothing affected", "overrideImpact": "medium", "expected": { "fixedText": true, "label": "Fixed text from Change Radar, not AI", "overrideNote": "A person changed this rating to Medium, and that still stands. The rules now give None, because nothing in your estate is affected now." } },
+      { "id": "page-03", "model": "Change Radar assessment v2", "overrideImpact": null, "expected": { "fixedText": false, "label": "", "overrideNote": "" } },
+      { "id": "page-04", "model": null, "overrideImpact": "high", "expected": { "fixedText": false, "label": "", "overrideNote": "" } }
+    ]
+  }
+}

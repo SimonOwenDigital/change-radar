@@ -1,0 +1,20 @@
+{
+  "id": "estate-gone-assets",
+  "workedExample": "ADR 0040 section 5: something that has gone no longer counts as affected",
+  "signal": {
+    "id": "TEST-GONE", "source": "manual", "title": "A change to the SharePoint connector",
+    "fingerprint": [ { "group": "A", "facet": "connector", "value": "shared_sharepointonline", "confidence": 0.95, "extractedBy": "manual" } ]
+  },
+  "estate": {
+    "inventory": [
+      { "name": "app-there", "type": "microsoft.powerapps/canvasapps", "location": "europe", "goneSince": null,
+        "properties": { "displayName": "Still there", "environmentId": "env-prod", "createdBy": "usr-maker-a", "ownerId": "usr-maker-a", "powerPlatformConnectors": [ { "connectorId": "shared_sharepointonline", "operations": [] } ] } },
+      { "name": "app-gone", "type": "microsoft.powerapps/canvasapps", "location": "europe", "goneSince": "2027-01-01T04:00:00Z",
+        "properties": { "displayName": "Deleted", "environmentId": "env-prod", "createdBy": "usr-maker-a", "ownerId": "usr-maker-a", "powerPlatformConnectors": [ { "connectorId": "shared_sharepointonline", "operations": [] } ] } }
+    ]
+  },
+  "cases": [
+    { "id": "gone-01", "kind": "positive", "assetId": "app-there", "description": "An empty gone-since date means it's there", "expect": { "match": true, "matchedFacets": ["connector"] } },
+    { "id": "gone-02", "kind": "near_miss", "assetId": "app-gone", "description": "The same app, with a gone-since date", "expect": { "match": false } }
+  ]
+}

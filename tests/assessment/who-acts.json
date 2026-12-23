@@ -1,0 +1,58 @@
+{
+  "description": "Expected behaviour of 'who acts' on a rating (ADR 0042 item 2), written by hand from the record and the agreed mock-up (docs/decisions/mockups/0.6-mockups.html, sections 1 and 4) before the engine, the flow or the prompt changed. The rating prompt returns whoActs; Change Radar stores it as codes in one fixed order (makers, admins, end_users), 'none' when the prompt says nobody needs to act, and nothing when the prompt didn't say. engine/ChangeRadar.Assessment.psm1, the assess flow's Who_acts and Rate_who_acts expressions (engine/Invoke-AssessFlowTests.ps1) and the Radar page's copy must all agree.",
+  "normalise": {
+    "note": "answer is what the prompt returned for whoActs; 'absent' means the field wasn't there (a prompt not yet updated).",
+    "cases": [
+      { "id": "who-01", "answer": ["makers", "admins"], "expected": "makers;admins", "note": "the mock-up's first item" },
+      { "id": "who-02", "answer": ["admins", "makers"], "expected": "makers;admins", "note": "one fixed order, whatever order the prompt gives" },
+      { "id": "who-03", "answer": ["Admins"], "expected": "admins", "note": "any case" },
+      { "id": "who-04", "answer": ["end users"], "expected": "end_users", "note": "a space for the underscore" },
+      { "id": "who-05", "answer": ["End-users", "admin"], "expected": "admins;end_users", "note": "a hyphen, and the singular" },
+      { "id": "who-06", "answer": ["makers", "makers"], "expected": "makers", "note": "no repeats" },
+      { "id": "who-07", "answer": ["end_users", "admins", "makers"], "expected": "makers;admins;end_users", "note": "all three" },
+      { "id": "who-08", "answer": [], "expected": "none", "note": "an empty list: nobody needs to act" },
+      { "id": "who-09", "answer": ["none"], "expected": "none" },
+      { "id": "who-10", "answer": ["no action"], "expected": "none" },
+      { "id": "who-11", "absent": true, "expected": "", "note": "the prompt didn't say: not known, which is not the same as No action" },
+      { "id": "who-12", "answer": ["finance"], "expected": "", "note": "only a group Change Radar doesn't know: not known, never No action" },
+      { "id": "who-13", "answer": "makers; admins", "expected": "makers;admins", "note": "text in place of a list" },
+      { "id": "who-14", "answer": ["makers", "finance"], "expected": "makers", "note": "an unknown group beside a known one is dropped" },
+      { "id": "who-15", "answer": "", "expected": "", "note": "empty text: not known" },
+      { "id": "who-16", "answer": "makers; end_users", "expected": "makers;end_users", "note": "the prompt's own example: text, because the AI hub's output format takes no list of plain values" },
+      { "id": "who-17", "answer": "none", "expected": "none", "note": "what the prompt is told to write when nobody needs to act" }
+    ]
+  },
+  "labels": {
+    "note": "What the card, the page and the digest show.",
+    "cases": [
+      { "id": "label-01", "code": "makers;admins", "expected": "Makers, Admins" },
+      { "id": "label-02", "code": "admins", "expected": "Admins" },
+      { "id": "label-03", "code": "makers;admins;end_users", "expected": "Makers, Admins, End users" },
+      { "id": "label-04", "code": "none", "expected": "No action" },
+      { "id": "label-05", "code": "", "expected": "" },
+      { "id": "label-06", "code": null, "expected": "" }
+    ]
+  },
+  "filter": {
+    "note": "The page's 'Who acts' filter: Everyone (''), admins, makers or end_users. An item with No action, or with nothing known, shows only under Everyone.",
+    "cases": [
+      { "id": "filter-01", "code": "makers;admins", "filter": "", "expected": true },
+      { "id": "filter-02", "code": "makers;admins", "filter": "admins", "expected": true },
+      { "id": "filter-03", "code": "makers;admins", "filter": "makers", "expected": true },
+      { "id": "filter-04", "code": "makers;admins", "filter": "end_users", "expected": false },
+      { "id": "filter-05", "code": "admins", "filter": "makers", "expected": false },
+      { "id": "filter-06", "code": "none", "filter": "", "expected": true },
+      { "id": "filter-07", "code": "none", "filter": "admins", "expected": false },
+      { "id": "filter-08", "code": "", "filter": "", "expected": true },
+      { "id": "filter-09", "code": "", "filter": "makers", "expected": false },
+      { "id": "filter-10", "code": "end_users", "filter": "end_users", "expected": true }
+    ]
+  },
+  "promptExpected": {
+    "note": "For scoring the changed prompt in the dev environment, as tests/assessment/prompt-expected.json is scored (spikes/T8). Judged by hand from each case's 'why' in that file. whoActs must hold at least one of mustIncludeOneOf, and nothing outside allowed. Not run yet: the prompt in the AI hub hasn't been changed.",
+    "cases": [
+      { "signalId": "MC1550533", "mustIncludeOneOf": ["makers", "end_users"], "allowed": ["makers", "admins", "end_users"], "why": "The people who own the flows made by scheduled prompts recreate them; an admin may need to tell them." },
+      { "signalId": "MC1551122", "mustIncludeOneOf": ["makers"], "allowed": ["makers", "admins"], "why": "Makers migrate the apps, flows and connectors that use the temporary authentication URLs." }
+    ]
+  }
+}

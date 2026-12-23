@@ -30,6 +30,8 @@ param(
     [string]$AdminConnectionId,
     [string]$TeamsConnectionId,
     [string]$OutlookConnectionId,
+    [string]$PlannerConnectionId,   # ADR 0042: the Planner connection the Create-Planner-Task handler writes with (crdr_planner)
+    [string]$PlannerPlan,           # ADR 0042: '<group id>/<plan id>' (and '/<bucket id>'); tenant data, so command line only
     [switch]$EnableEmail,      # turn on Notify-Email and Digest-Email (needs the crdr_outlook connection)
     [string]$AlertRecipient,   # user principal name that receives Change Radar cards (ADR 0011); tenant data, so command line only
     [string]$AlertDestinations, # chat:/channel:/email: entries separated by ';' (ADR 0011 addendum); tenant data, so command line only
@@ -68,17 +70,20 @@ $flowNames = [ordered]@{
     RaiseSignalEvents    = 'Change Radar: raise signal events'
     RaiseDeadlineEvents  = 'Change Radar: raise deadline events'
     DispatchEvents       = 'Change Radar: dispatch events'
+    RaiseDecisionEvents  = 'Change Radar: raise decision events'
+    CreatePlannerTask    = 'Change Radar handler: Create-Planner-Task'
     NotifyTeams          = 'Change Radar handler: Notify-Teams'
     DigestWeekly         = 'Change Radar handler: Digest-Weekly'
     NotifyEmail          = 'Change Radar handler: Notify-Email'
     DigestEmail          = 'Change Radar handler: Digest-Email'
     ReadableSummary      = 'Change Radar: readable summary'
+    CheckSources         = 'Change Radar: check sources'
     HandlerTemplate      = 'Change Radar handler: Handler template'
 }
 # ADR 0023: these live in ChangeRadarHandlers. In this dev environment a handler keeps whatever state it is in (new ones
 # arrive off); the Handlers export ships them all off whatever their state here.
-$handlerFlows = @('NotifyTeams', 'DigestWeekly', 'NotifyEmail', 'DigestEmail', 'HandlerTemplate')
-$handlerRefs = @('crdr_teams', 'crdr_outlook')
+$handlerFlows = @('NotifyTeams', 'DigestWeekly', 'NotifyEmail', 'DigestEmail', 'HandlerTemplate', 'CreatePlannerTask')
+$handlerRefs = @('crdr_teams', 'crdr_outlook', 'crdr_planner')
 # Flows that need the Power Platform for Admins V2 connection (delegated, ADR 0008). Skipped until -AdminConnectionId is given.
 $adminFlows = @('CollectEstate', 'CollectDetail')
 # Flows that post to Teams (ADR 0011). Skipped until -TeamsConnectionId is given.
@@ -122,6 +127,11 @@ $secretPath = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/prov
 $vars = @(
     @{ schema = 'crdr_tenantid'; display = 'Tenant ID'; type = 100000000; value = $tenantId; desc = 'Microsoft Entra tenant ID (GUID)' }
     @{ schema = 'crdr_readerclientid'; display = 'Reader client ID'; type = 100000000; value = $apps[0].appId; desc = 'Application (client) ID of the read-only app registration (crdr-reader)' }
+    # ADR 0042: the plan the Create-Planner-Task handler writes to. It lives in the Handlers solution and ships with no
+    # value of its own, only the default 'not set', which names no plan: a flow can't be saved while a variable it reads has
+    # neither a value nor a default (pp-lab, 23 December 2026: "Attribute 'value' was not found for environment variable
+    # 'crdr_plannerplan'"). An existing value is kept unless -PlannerPlan is given.
+    @{ schema = 'crdr_plannerplan'; display = 'Planner plan'; type = 100000000; value = $PlannerPlan; default = 'not set'; solution = $HandlersSolution; keep = (-not $PlannerPlan); desc = 'Where the Create a Planner task handler makes tasks: <group id>/<plan id>, with /<bucket id> after it for one bucket' }
     @{ schema = 'crdr_readercertificate'; display = 'Reader certificate'; type = 100000005; value = $secretPath; desc = 'Key Vault secret holding the reader certificate (PFX). Value: /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault>/secrets/<name>' }
 )
 
@@ -130,16 +140,19 @@ $steps = [System.Collections.Generic.List[object]]::new()
 function Add-Step([string]$area, [string]$name, [string]$status, [hashtable]$data, [scriptblock]$action) { $steps.Add([pscustomobject]@{ Area = $area; Name = $name; Status = $status; Data = $data; Action = $action }) }
 
 foreach ($v in $vars) {
-    $def = Get-One "environmentvariabledefinitions?`$select=environmentvariabledefinitionid&`$filter=schemaname eq '$($v.schema)'"
+    $def = Get-One "environmentvariabledefinitions?`$select=environmentvariabledefinitionid,defaultvalue&`$filter=schemaname eq '$($v.schema)'"
     $val = if ($def) { Get-One "environmentvariablevalues?`$select=environmentvariablevalueid,value&`$filter=_environmentvariabledefinitionid_value eq $($def.environmentvariabledefinitionid)" } else { $null }
-    $status = if (-not $def) { 'create' } elseif (-not $val) { 'set value' } elseif ($val.value -ne $v.value) { 'update value' } else { 'exists' }
+    $status = if (-not $def) { 'create' } elseif ($v['default'] -and "$($def.defaultvalue)" -cne $v['default']) { 'set default' } elseif ($v['keep']) { 'exists' } elseif (-not $val) { 'set value' } elseif ($val.value -ne $v.value) { 'update value' } else { 'exists' }
     Add-Step 'Environment variable' "$($v.schema) ($($v.type -eq 100000005 ? 'secret, Key Vault' : 'text'))" $status @{ vv = $v; d = $def; x = $val } {
         param($StepData); $vv = $StepData['vv']; $d = $StepData['d']; $x = $StepData['x']
         $defId = if ($d) { $d.environmentvariabledefinitionid } else {
             $body = @{ schemaname = $vv.schema; displayname = $vv.display; type = $vv.type; description = $vv.desc }
             if ($vv.type -eq 100000005) { $body.secretstore = 0 }
-            (Invoke-Dv -Method POST -Path 'environmentvariabledefinitions' -Body $body -Extra @{ 'MSCRM.SolutionUniqueName' = $SolutionUniqueName }).environmentvariabledefinitionid
+            if ($vv['default']) { $body.defaultvalue = $vv['default'] }
+            (Invoke-Dv -Method POST -Path 'environmentvariabledefinitions' -Body $body -Extra @{ 'MSCRM.SolutionUniqueName' = $(if ($vv['solution']) { $vv['solution'] } else { $SolutionUniqueName }) }).environmentvariabledefinitionid
         }
+        if ($d -and $vv['default'] -and "$($d.defaultvalue)" -cne $vv['default']) { Invoke-Dv -Method PATCH -Path "environmentvariabledefinitions($defId)" -Body @{ defaultvalue = $vv['default'] } | Out-Null }
+        if ($vv['keep'] -and -not $vv.value) { return }   # ships with its default only: no value row until someone sets one
         if ($x) { Invoke-Dv -Method PATCH -Path "environmentvariablevalues($($x.environmentvariablevalueid))" -Body @{ value = $vv.value } | Out-Null }
         else { Invoke-Dv -Method POST -Path 'environmentvariablevalues' -Body @{ schemaname = "$($vv.schema)_value"; value = $vv.value; 'EnvironmentVariableDefinitionId@odata.bind' = "/environmentvariabledefinitions($defId)" } | Out-Null }
     }
@@ -179,6 +192,18 @@ Add-Step 'Connection reference' "crdr_outlook -> Office 365 Outlook$(if (-not $O
     if ($crRef) { Invoke-Dv -Method PATCH -Path "connectionreferences($($crRef.connectionreferenceid))" -Body @{ connectionid = $cid } | Out-Null }
     else {
         $body = @{ connectionreferencelogicalname = 'crdr_outlook'; connectionreferencedisplayname = 'Change Radar Outlook'; connectorid = '/providers/Microsoft.PowerApps/apis/shared_office365'; description = 'Office 365 Outlook connection the Notify-Email and Digest-Email handlers send alerts with (Send an email (V2)), as the connection owner, to the email: entries in alert_destinations (ADR 0011 addendum). Sends only; reads nothing. Optional: email ships off.' }
+        if ($cid) { $body.connectionid = $cid }
+        Invoke-Dv -Method POST -Path 'connectionreferences' -Extra @{ 'MSCRM.SolutionUniqueName' = $HandlersSolution } -Body $body | Out-Null
+    }
+}
+# ADR 0042: the Planner connection reference, created empty in Handlers; the handler stays off until it has a connection.
+$pcr = Get-One "connectionreferences?`$select=connectionreferenceid,connectionid&`$filter=connectionreferencelogicalname eq 'crdr_planner'"
+$pcrStatus = if (-not $pcr) { 'create' } elseif ($PlannerConnectionId -and $pcr.connectionid -ne $PlannerConnectionId) { 'update' } else { 'exists' }
+Add-Step 'Connection reference' "crdr_planner -> Planner$(if (-not $PlannerConnectionId -and -not ($pcr -and $pcr.connectionid)) { ' (no connection yet)' })" $pcrStatus @{ crRef = $pcr; cid = $PlannerConnectionId } {
+    param($StepData); $crRef = $StepData['crRef']; $cid = $StepData['cid']
+    if ($crRef) { Invoke-Dv -Method PATCH -Path "connectionreferences($($crRef.connectionreferenceid))" -Body @{ connectionid = $cid } | Out-Null }
+    else {
+        $body = @{ connectionreferencelogicalname = 'crdr_planner'; connectionreferencedisplayname = 'Change Radar Planner'; connectorid = '/providers/Microsoft.PowerApps/apis/shared_planner'; description = 'Planner connection the Create-Planner-Task handler makes and updates tasks with, as the connection owner, in the plan named in crdr_plannerplan (ADR 0042). Writes outside Change Radar; the handler ships off.' }
         if ($cid) { $body.connectionid = $cid }
         Invoke-Dv -Method POST -Path 'connectionreferences' -Extra @{ 'MSCRM.SolutionUniqueName' = $HandlersSolution } -Body $body | Out-Null
     }
@@ -232,6 +257,9 @@ foreach ($file in $flowNames.Keys) {
     if (-not $turnOn -and $status -ne 'exists') { $status = "$status (off)" }
     if ($adminFlows -contains $file -and -not $adminReady) { $status = 'WAITING' }
     if ($teamsFlows -contains $file -and -not $teamsReady) { $status = 'WAITING' }
+    # Seen in pp-lab, 22 Dec 2026: Dataverse creates a flow whose connection reference has no connection, but refuses to
+    # update one ("connection references need connections created"). So a changed Planner flow waits for -PlannerConnectionId.
+    if ($file -eq 'CreatePlannerTask' -and $wf -and -not $same -and -not ($PlannerConnectionId -or ($pcr -and $pcr.connectionid))) { $status = 'WAITING' }
     $desc = ((Get-Content -Raw (Join-Path $FlowDir "$file.json") | ConvertFrom-Json -Depth 80).properties.definition.description)
     Add-Step 'Cloud flow' $name $status @{ w = $wf; cd = $clientdata; n = $name; desc = $desc; on = $turnOn; re = $recreate; sol = (Get-SolutionFor $file) } {
         param($StepData); $w = $StepData['w']; $cd = $StepData['cd']; $n = $StepData['n']; $desc = $StepData['desc']
@@ -250,7 +278,7 @@ foreach ($file in $flowNames.Keys) {
 Write-Host "`nPLAN ($ExpectedEnvironmentName, solution $SolutionUniqueName)"
 foreach ($s in $steps) { Write-Host ("  {0,-12} {1,-21} {2}" -f $s.Status, $s.Area, $s.Name) }
 $todo = @($steps | Where-Object Status -notin 'exists', 'KEEP', 'WAITING')
-Write-Host "`nTotal: $($todo.Count) to change. KEEP = existing setting differs from seed and is left alone. WAITING = needs -AdminConnectionId (Power Platform for Admins V2) or -TeamsConnectionId (Microsoft Teams)."
+Write-Host "`nTotal: $($todo.Count) to change. KEEP = existing setting differs from seed and is left alone. WAITING = needs -AdminConnectionId (Power Platform for Admins V2) or -TeamsConnectionId (Microsoft Teams); a changed Create-Planner-Task flow needs -PlannerConnectionId (Planner) before it can be updated."
 if (-not $Apply) { return }
 $i = 0
 foreach ($s in $todo) { $i++; Write-Host "[$i/$($todo.Count)] $($s.Area): $($s.Name)"; & $s.Action $s.Data }

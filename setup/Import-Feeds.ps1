@@ -8,6 +8,10 @@
     A new feed is created switched OFF, so nothing is collected or spent until you choose; -UseSeedActive creates new
     feeds with the seed's 'active' column instead (the feeds the project recommends). An existing feed's 'active' is an installer choice and is never changed, except
     for the keys passed with -Activate or -Deactivate. Never deletes; a feed no longer in the seed is reported only.
+    When a Learn page feed's profile changes, its stored marker (crdr_lastmarker) is cleared, so its next run reads the
+    page again with the new profile even if the page hasn't changed. Other kinds keep their marker. The collector
+    still skips a row it already holds for the same date (the page's date for a Learn tables feed, the section's own
+    date for a Learn sections feed), so a profile change that only words a row differently shows once that date changes.
     -Activate and -Deactivate take keys separated by commas, as a list or as one string (pwsh -File passes one string;
     install test Run 3). A key that isn't in the seed, or is in both, is refused before anything changes.
 .EXAMPLE
@@ -73,7 +77,16 @@ foreach ($f in Import-Csv $FeedsPath -Encoding utf8) {
     if (-not $cur) { $steps.Add([pscustomobject]@{ Key = $f.key; Status = 'create'; Path = 'crdr_feeds'; Method = 'POST'; Body = ($want + @{ crdr_active = $active }) }); continue }
     $diff = @($want.Keys | Where-Object { "$($cur.$_)" -ne "$($want[$_])" })
     if ([bool]$cur.crdr_active -ne $active) { $diff += 'crdr_active' }
-    if ($diff) { $steps.Add([pscustomobject]@{ Key = $f.key; Status = 'update'; Path = "crdr_feeds($($cur.crdr_feedid))"; Method = 'PATCH'; Body = ($want + @{ crdr_active = $active }); Detail = ($diff -join ', ') }) }
+    if ($diff) {
+        $body = $want + @{ crdr_active = $active }
+        # A changed profile reads the page differently, so a Learn page feed's marker is cleared and its next run reads
+        # the page again, even if the page hasn't changed since the last one (install test run 7, finding 4). Only the
+        # Learn page kinds: for web page sections and licensing guides an empty marker means a silent first run, and
+        # an RSS feed's marker guards against stale copies.
+        $again = $diff -contains 'crdr_profile' -and $f.kind -like 'learnpage_*'
+        if ($again) { $body['crdr_lastmarker'] = $null }
+        $steps.Add([pscustomobject]@{ Key = $f.key; Status = 'update'; Path = "crdr_feeds($($cur.crdr_feedid))"; Method = 'PATCH'; Body = $body; Detail = (($diff -join ', ') + $(if ($again) { ' (its page is read again on the next run)' })) })
+    }
     else { $steps.Add([pscustomobject]@{ Key = $f.key; Status = 'exists'; Path = $null; Method = $null; Body = $null }) }
 }
 foreach ($k in $current.Keys) { if ($seedKeys -notcontains $k) { $steps.Add([pscustomobject]@{ Key = $k; Status = 'not in seed (left alone)'; Path = $null; Method = $null; Body = $null }) } }

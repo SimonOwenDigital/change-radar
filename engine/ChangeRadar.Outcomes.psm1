@@ -111,8 +111,17 @@ function Get-AudienceGroup($Signal) {
     'Admins and others'
 }
 
-function Test-InOutcomeWindow($Signal, [string]$Range, [datetime]$Today) {
-    $day = ConvertTo-Day (Get-Field $Signal 'keyDate')
+function Get-OutcomePlacementDay($Signal, [datetime]$Today) {
+    <# ADR 0041, decision 5, as engine Get-PlacementDate: Microsoft's action date until it passes, then the date in the
+       text if there is one, otherwise the key date. #>
+    $key = ConvertTo-Day (Get-Field $Signal 'keyDate'); $text = ConvertTo-Day (Get-Field $Signal 'textDate')
+    if ($null -eq $text -or ((Get-Field $Signal 'actionRequired') -and $null -ne $key -and $key -ge $Today.Date)) { $key } else { $text }
+}
+
+function Test-InOutcomeWindow($Signal, [string]$Range, [datetime]$Today, [switch]$ByKeyDate) {
+    # The outcome lists and their time range use the placement date; "Needs you" and "Action due" stay on the key date
+    # (-ByKeyDate; ADR 0041, decision 6).
+    $day = if ($ByKeyDate) { ConvertTo-Day (Get-Field $Signal 'keyDate') } else { Get-OutcomePlacementDay $Signal $Today }
     if ($null -eq $day) { return $false }
     $n = ($day - $Today.Date).Days
     if (Test-IsIncident $Signal) { return $n -ge -14 }
@@ -141,7 +150,7 @@ function Get-TriageStatus($Exposures, $Targets, [datetime]$Today) {
 
 function Get-KeepRunningItems($Signals, [datetime]$Today) {
     [pscustomobject]@{
-        actionDue = @($Signals | Where-Object { (Get-Field $_ 'actionRequired') -and -not (Test-IsIncident $_) -and (Test-InOutcomeWindow $_ 'now' $Today) })
+        actionDue = @($Signals | Where-Object { (Get-Field $_ 'actionRequired') -and -not (Test-IsIncident $_) -and (Test-InOutcomeWindow $_ 'now' $Today -ByKeyDate) })
         incidents = @($Signals | Where-Object { (Test-IsIncident $_) -and (Test-InOutcomeWindow $_ 'now' $Today) })
     }
 }

@@ -70,6 +70,14 @@ $warn = foreach ($n in @($On | ForEach-Object { $_.Trim() })) {
     if ($teams -and $dest -notmatch '(^|;)\s*(chat|channel):\S') { "$($n): no chat: or channel: destination; set alert_destinations or alert_recipient (setup/Import-Config.ps1)" }
     if ($email -and -not $refs['crdr_outlook']) { "$($n): the Outlook connection reference (crdr_outlook) has no connection: the flow won't turn on" }
     if ($email -and $dest -notmatch '(^|;)\s*email:\S') { "$($n): no email: destination in alert_destinations" }
+    # ADR 0042: Create-Planner-Task needs its connection and its plan.
+    if ($n -ieq 'Create-Planner-Task' -and -not $refs['crdr_planner']) { "$($n): the Planner connection reference (crdr_planner) has no connection: the flow won't turn on" }
+    if ($n -ieq 'Create-Planner-Task') {
+        $pv = @((Invoke-Dv -Path "environmentvariabledefinitions?`$select=defaultvalue&`$filter=schemaname eq 'crdr_plannerplan'&`$expand=environmentvariabledefinition_environmentvariablevalue(`$select=value)").value) | Select-Object -First 1
+        $planValue = if ($pv) { "$(@($pv.environmentvariabledefinition_environmentvariablevalue | Where-Object { $_.value } | ForEach-Object value) | Select-Object -First 1)" } else { '' }
+        if (-not $planValue -and $pv) { $planValue = "$($pv.defaultvalue)" }
+        if (-not (Get-PlannerPlan $planValue).configured) { "$($n): the environment variable crdr_plannerplan doesn't name a plan (<group id>/<plan id>): it will make no task, and its runs will fail" }
+    }
     if (@($subRows | Where-Object { "$($_.crdr_handler)" -ieq $n -and $_.crdr_writes }).Count) { "$($n): writes outside Change Radar (see its documentation for what, where and as whom)" }
 }
 

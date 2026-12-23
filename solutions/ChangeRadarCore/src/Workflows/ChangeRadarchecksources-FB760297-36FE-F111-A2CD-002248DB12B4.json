@@ -1,0 +1,727 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Tenant ID (crdr_tenantid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Microsoft Entra tenant ID",
+            "schemaName": "crdr_tenantid"
+          },
+          "type": "String"
+        },
+        "Reader client ID (crdr_readerclientid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Application (client) ID of the crdr-reader app registration",
+            "schemaName": "crdr_readerclientid"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "schedule": {
+              "hours": [
+                "2",
+                "6",
+                "10",
+                "14",
+                "18",
+                "22"
+              ],
+              "minutes": [
+                "0"
+              ]
+            }
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Now": {
+          "type": "Compose",
+          "runAfter": {},
+          "inputs": "@formatDateTime(utcNow(), 'yyyy-MM-ddTHH:mm:ssZ')"
+        },
+        "List_config": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Now": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$select": "crdr_key,crdr_value",
+              "entityName": "crdr_configs"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Config_stopped": {
+          "type": "Query",
+          "runAfter": {
+            "List_config": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_config')?['value']",
+            "where": "@equals(item()?['crdr_key'], 'source_stopped_hours')"
+          }
+        },
+        "Config_polled": {
+          "type": "Query",
+          "runAfter": {
+            "List_config": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_config')?['value']",
+            "where": "@equals(item()?['crdr_key'], 'source_stopped_hours_polled')"
+          }
+        },
+        "Config_detail": {
+          "type": "Query",
+          "runAfter": {
+            "List_config": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_config')?['value']",
+            "where": "@equals(item()?['crdr_key'], 'detail_environments')"
+          }
+        },
+        "List_feeds": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Config_detail": [
+              "Succeeded"
+            ],
+            "Config_polled": [
+              "Succeeded"
+            ],
+            "Config_stopped": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$filter": "crdr_active eq true",
+              "$select": "crdr_key,crdr_name",
+              "entityName": "crdr_feeds"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Feed_sources": {
+          "type": "Select",
+          "runAfter": {
+            "List_feeds": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_feeds')?['value']",
+            "select": {
+              "key": "@concat('feed:', string(item()?['crdr_key']))",
+              "name": "@if(empty(item()?['crdr_name']), string(item()?['crdr_key']), item()?['crdr_name'])",
+              "polled": false
+            }
+          }
+        },
+        "Expected": {
+          "type": "Compose",
+          "runAfter": {
+            "Feed_sources": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@union(json('[{\"key\":\"service-health\",\"name\":\"Service health\",\"polled\":true},{\"key\":\"message-center\",\"name\":\"Message Center\",\"polled\":true},{\"key\":\"roadmap\",\"name\":\"Roadmap\",\"polled\":false},{\"key\":\"estate-inventory\",\"name\":\"Estate inventory\",\"polled\":false},{\"key\":\"horizons\",\"name\":\"Horizons\",\"polled\":false},{\"key\":\"fingerprint\",\"name\":\"Fingerprinting\",\"polled\":false},{\"key\":\"match\",\"name\":\"Matching\",\"polled\":false},{\"key\":\"assess\",\"name\":\"Rating\",\"polled\":false}]'), if(empty(trim(coalesce(first(body('Config_detail'))?['crdr_value'], ''))), json('[]'), json('[{\"key\":\"dataverse-detail\",\"name\":\"Dataverse detail\",\"polled\":false}]')), body('Feed_sources'))"
+        },
+        "Expected_keys": {
+          "type": "Select",
+          "runAfter": {
+            "Expected": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Expected')",
+            "select": "@item()?['key']"
+          }
+        },
+        "List_rows": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Expected_keys": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$select": "crdr_sourcestatusid,crdr_name,crdr_source,crdr_stopped,crdr_firstwatched,crdr_lastgoodrun,crdr_latesterror,crdr_stoppedon,crdr_lastreported,crdr_lastchecked",
+              "entityName": "crdr_sourcestatuses"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Checked_ticks": {
+          "type": "Select",
+          "runAfter": {
+            "List_rows": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_rows')?['value']",
+            "select": "@ticks(coalesce(item()?['crdr_lastchecked'], '2000-01-01T00:00:00Z'))"
+          }
+        },
+        "Paused": {
+          "type": "Compose",
+          "runAfter": {
+            "Checked_ticks": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@and(not(empty(body('Checked_ticks'))), greater(sub(ticks(outputs('Now')), max(union(createArray(0), body('Checked_ticks')))), mul(8, 36000000000)))"
+        },
+        "List_runs": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Paused": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$filter": "@concat('crdr_startedon ge ', formatDateTime(addHours(outputs('Now'), sub(0, add(max(int(coalesce(first(body('Config_stopped'))?['crdr_value'], '48')), int(coalesce(first(body('Config_polled'))?['crdr_value'], '6'))), 24))), 'yyyy-MM-ddTHH:mm:ssZ'))",
+              "$orderby": "crdr_startedon desc",
+              "$select": "crdr_collector,crdr_name,crdr_gaps,crdr_startedon",
+              "entityName": "crdr_collectionruns"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Runs": {
+          "type": "Select",
+          "runAfter": {
+            "List_runs": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_runs')?['value']",
+            "select": {
+              "collector": "@toLower(coalesce(item()?['crdr_collector'], ''))",
+              "name": "@coalesce(item()?['crdr_name'], '')",
+              "gaps": "@trim(coalesce(item()?['crdr_gaps'], ''))",
+              "started": "@item()?['crdr_startedon']",
+              "ticks": "@ticks(item()?['crdr_startedon'])",
+              "good": "@not(or(startsWith(toLower(coalesce(item()?['crdr_name'], '')), 'incomplete '), contains(toLower(coalesce(item()?['crdr_name'], '')), 'failed'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect failed'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: failed'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect timedout'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: timedout'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect cancelled'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: cancelled'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect aborted'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: aborted'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect skipped'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: skipped'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect not run'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'collect scope: not run'), contains(toLower(coalesce(item()?['crdr_gaps'], '')), 'page shape changed')))"
+            }
+          }
+        },
+        "Each_source": {
+          "type": "Foreach",
+          "foreach": "@outputs('Expected')",
+          "runAfter": {
+            "Runs": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Row": {
+              "type": "Query",
+              "runAfter": {},
+              "inputs": {
+                "from": "@body('List_rows')?['value']",
+                "where": "@equals(toLower(coalesce(item()?['crdr_source'], '')), toLower(items('Each_source')?['key']))"
+              }
+            },
+            "Mine": {
+              "type": "Query",
+              "runAfter": {
+                "Row": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Runs')",
+                "where": "@equals(item()?['collector'], toLower(items('Each_source')?['key']))"
+              }
+            },
+            "Good": {
+              "type": "Query",
+              "runAfter": {
+                "Mine": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Mine')",
+                "where": "@item()?['good']"
+              }
+            },
+            "Was": {
+              "type": "Compose",
+              "runAfter": {
+                "Good": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "known": "@and(not(empty(body('Row'))), not(outputs('Paused')))",
+                "was": "@and(and(not(empty(body('Row'))), not(outputs('Paused'))), equals(first(body('Row'))?['crdr_stopped'], true))",
+                "goodTicks": "@max(if(empty(first(body('Row'))?['crdr_lastgoodrun']), 0, ticks(coalesce(first(body('Row'))?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'))), coalesce(first(body('Good'))?['ticks'], 0))",
+                "lastGood": "@if(greater(coalesce(first(body('Good'))?['ticks'], 0), if(empty(first(body('Row'))?['crdr_lastgoodrun']), 0, ticks(coalesce(first(body('Row'))?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z')))), first(body('Good'))?['started'], first(body('Row'))?['crdr_lastgoodrun'])",
+                "watched": "@if(and(not(empty(body('Row'))), not(outputs('Paused'))), formatDateTime(coalesce(first(body('Row'))?['crdr_firstwatched'], outputs('Now')), 'yyyy-MM-ddTHH:mm:ssZ'), outputs('Now'))"
+              }
+            },
+            "Bad": {
+              "type": "Query",
+              "runAfter": {
+                "Was": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Mine')",
+                "where": "@and(not(item()?['good']), greater(item()?['ticks'], outputs('Was')?['goodTicks']))"
+              }
+            },
+            "State": {
+              "type": "Compose",
+              "runAfter": {
+                "Bad": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "stopped": "@and(greaterOrEquals(sub(ticks(outputs('Now')), max(outputs('Was')?['goodTicks'], ticks(outputs('Was')?['watched']))), mul(if(equals(items('Each_source')?['polled'], true), int(coalesce(first(body('Config_polled'))?['crdr_value'], '6')), int(coalesce(first(body('Config_stopped'))?['crdr_value'], '48'))), 36000000000)), or(equals(items('Each_source')?['polled'], true), outputs('Was')?['was'], greaterOrEquals(int(formatDateTime(outputs('Now'), 'HH')), 10)))",
+                "error": "@if(and(greaterOrEquals(sub(ticks(outputs('Now')), max(outputs('Was')?['goodTicks'], ticks(outputs('Was')?['watched']))), mul(if(equals(items('Each_source')?['polled'], true), int(coalesce(first(body('Config_polled'))?['crdr_value'], '6')), int(coalesce(first(body('Config_stopped'))?['crdr_value'], '48'))), 36000000000)), or(equals(items('Each_source')?['polled'], true), outputs('Was')?['was'], greaterOrEquals(int(formatDateTime(outputs('Now'), 'HH')), 10))), if(empty(body('Bad')), 'No run was recorded.', if(greater(length(coalesce(if(equals(string(coalesce(first(body('Bad'))?['gaps'], '')), ''), string(coalesce(first(body('Bad'))?['name'], '')), concat(string(first(body('Bad'))?['name']), ' | ', string(first(body('Bad'))?['gaps']))), '')), 4000), substring(if(equals(string(coalesce(first(body('Bad'))?['gaps'], '')), ''), string(coalesce(first(body('Bad'))?['name'], '')), concat(string(first(body('Bad'))?['name']), ' | ', string(first(body('Bad'))?['gaps']))), 0, 4000), coalesce(if(equals(string(coalesce(first(body('Bad'))?['gaps'], '')), ''), string(coalesce(first(body('Bad'))?['name'], '')), concat(string(first(body('Bad'))?['name']), ' | ', string(first(body('Bad'))?['gaps']))), ''))), null)",
+                "stoppedOn": "@if(and(greaterOrEquals(sub(ticks(outputs('Now')), max(outputs('Was')?['goodTicks'], ticks(outputs('Was')?['watched']))), mul(if(equals(items('Each_source')?['polled'], true), int(coalesce(first(body('Config_polled'))?['crdr_value'], '6')), int(coalesce(first(body('Config_stopped'))?['crdr_value'], '48'))), 36000000000)), or(equals(items('Each_source')?['polled'], true), outputs('Was')?['was'], greaterOrEquals(int(formatDateTime(outputs('Now'), 'HH')), 10))), if(outputs('Was')?['was'], coalesce(first(body('Row'))?['crdr_stoppedon'], outputs('Now')), outputs('Now')), null)",
+                "lastReported": "@if(and(and(greaterOrEquals(sub(ticks(outputs('Now')), max(outputs('Was')?['goodTicks'], ticks(outputs('Was')?['watched']))), mul(if(equals(items('Each_source')?['polled'], true), int(coalesce(first(body('Config_polled'))?['crdr_value'], '6')), int(coalesce(first(body('Config_stopped'))?['crdr_value'], '48'))), 36000000000)), or(equals(items('Each_source')?['polled'], true), outputs('Was')?['was'], greaterOrEquals(int(formatDateTime(outputs('Now'), 'HH')), 10))), outputs('Was')?['was']), first(body('Row'))?['crdr_lastreported'], null)"
+              }
+            },
+            "If_new_source": {
+              "type": "If",
+              "runAfter": {
+                "State": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@empty(body('Row'))",
+                  true
+                ]
+              },
+              "actions": {
+                "Add_row": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crdr_sourcestatuses",
+                      "item/crdr_firstwatched": "@outputs('Was')?['watched']",
+                      "item/crdr_lastchecked": "@outputs('Now')",
+                      "item/crdr_lastgoodrun": "@outputs('Was')?['lastGood']",
+                      "item/crdr_lastreported": "@outputs('State')?['lastReported']",
+                      "item/crdr_latesterror": "@outputs('State')?['error']",
+                      "item/crdr_name": "@if(greater(length(coalesce(string(items('Each_source')?['name']), '')), 200), substring(string(items('Each_source')?['name']), 0, 200), coalesce(string(items('Each_source')?['name']), ''))",
+                      "item/crdr_source": "@items('Each_source')?['key']",
+                      "item/crdr_stopped": "@outputs('State')?['stopped']",
+                      "item/crdr_stoppedon": "@outputs('State')?['stoppedOn']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Update_row": {
+                    "type": "OpenApiConnection",
+                    "runAfter": {},
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "UpdateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "crdr_sourcestatuses",
+                        "item/crdr_firstwatched": "@outputs('Was')?['watched']",
+                        "item/crdr_lastchecked": "@outputs('Now')",
+                        "item/crdr_lastgoodrun": "@outputs('Was')?['lastGood']",
+                        "item/crdr_lastreported": "@outputs('State')?['lastReported']",
+                        "item/crdr_latesterror": "@outputs('State')?['error']",
+                        "item/crdr_name": "@if(greater(length(coalesce(string(items('Each_source')?['name']), '')), 200), substring(string(items('Each_source')?['name']), 0, 200), coalesce(string(items('Each_source')?['name']), ''))",
+                        "item/crdr_source": "@items('Each_source')?['key']",
+                        "item/crdr_stopped": "@outputs('State')?['stopped']",
+                        "item/crdr_stoppedon": "@outputs('State')?['stoppedOn']",
+                        "recordId": "@first(body('Row'))?['crdr_sourcestatusid']"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Not_expected": {
+          "type": "Query",
+          "runAfter": {
+            "Each_source": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_rows')?['value']",
+            "where": "@not(contains(body('Expected_keys'), item()?['crdr_source']))"
+          }
+        },
+        "Each_not_expected": {
+          "type": "Foreach",
+          "foreach": "@body('Not_expected')",
+          "runAfter": {
+            "Not_expected": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Remove_row": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "DeleteRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crdr_sourcestatuses",
+                  "recordId": "@items('Each_not_expected')?['crdr_sourcestatusid']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          }
+        },
+        "List_stopped": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Each_not_expected": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$filter": "crdr_stopped eq true",
+              "$select": "crdr_sourcestatusid,crdr_name,crdr_source,crdr_stopped,crdr_firstwatched,crdr_lastgoodrun,crdr_latesterror,crdr_stoppedon,crdr_lastreported,crdr_lastchecked",
+              "entityName": "crdr_sourcestatuses"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Down": {
+          "type": "Select",
+          "runAfter": {
+            "List_stopped": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('List_stopped')?['value']",
+            "select": {
+              "id": "@item()?['crdr_sourcestatusid']",
+              "source": "@item()?['crdr_source']",
+              "name": "@coalesce(item()?['crdr_name'], '')",
+              "sortKey": "@concat(toLower(coalesce(item()?['crdr_name'], '')), decodeUriComponent('%09'), coalesce(item()?['crdr_source'], ''))",
+              "inText": "@coalesce(json('{\"service-health\":\"service health\",\"message-center\":\"Message Center\",\"roadmap\":\"the roadmap\",\"estate-inventory\":\"the estate inventory\",\"horizons\":\"horizons\",\"fingerprint\":\"fingerprinting\",\"match\":\"matching\",\"assess\":\"rating\",\"dataverse-detail\":\"Dataverse detail\"}')?[coalesce(item()?['crdr_source'], '')], item()?['crdr_name'], '')",
+              "lastGoodRun": "@if(empty(item()?['crdr_lastgoodrun']), null, formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'))",
+              "lastGood": "@if(empty(item()?['crdr_lastgoodrun']), '', formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'dddd d MMMM, HH:mm'))",
+              "latestError": "@if(greater(length(coalesce(item()?['crdr_latesterror'], '')), 300), substring(item()?['crdr_latesterror'], 0, 300), coalesce(item()?['crdr_latesterror'], ''))",
+              "since": "@if(and(not(empty(item()?['crdr_lastgoodrun'])), greater(ticks(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z')), ticks(coalesce(item()?['crdr_firstwatched'], '2000-01-01T00:00:00Z')))), formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'), formatDateTime(coalesce(item()?['crdr_firstwatched'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'))",
+              "isNew": "@equals(ticks(coalesce(item()?['crdr_stoppedon'], '2000-01-01T00:00:00Z')), ticks(outputs('Now')))",
+              "reported": "@if(empty(item()?['crdr_lastreported']), 0, ticks(coalesce(item()?['crdr_lastreported'], '2000-01-01T00:00:00Z')))"
+            }
+          }
+        },
+        "Sorted": {
+          "type": "Compose",
+          "runAfter": {
+            "Down": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@if(empty(body('Down')), body('Down'), sort(body('Down'), 'sortKey'))"
+        },
+        "New_ones": {
+          "type": "Query",
+          "runAfter": {
+            "Sorted": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('Down')",
+            "where": "@item()?['isNew']"
+          }
+        },
+        "Reported_ticks": {
+          "type": "Select",
+          "runAfter": {
+            "New_ones": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('Down')",
+            "select": "@item()?['reported']"
+          }
+        },
+        "Since_days": {
+          "type": "Select",
+          "runAfter": {
+            "Reported_ticks": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('Down')",
+            "select": "@item()?['since']"
+          }
+        },
+        "In_text": {
+          "type": "Select",
+          "runAfter": {
+            "Since_days": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Sorted')",
+            "select": "@item()?['inText']"
+          }
+        },
+        "Reason": {
+          "type": "Compose",
+          "runAfter": {
+            "In_text": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@if(not(empty(body('New_ones'))), 'new', if(and(not(empty(body('Down'))), or(equals(max(union(createArray(0), body('Reported_ticks'))), 0), greaterOrEquals(sub(ticks(outputs('Now')), max(union(createArray(0), body('Reported_ticks')))), mul(167, 36000000000)))), 'reminder', ''))"
+        },
+        "Names": {
+          "type": "Compose",
+          "runAfter": {
+            "Reason": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@if(greater(length(body('In_text')), 3), concat(join(take(body('In_text'), 3), ', '), ' and ', string(sub(length(body('In_text')), 3)), ' more'), if(lessOrEquals(length(body('In_text')), 1), join(body('In_text'), ''), concat(join(take(body('In_text'), max(sub(length(body('In_text')), 1), 0)), ', '), ' and ', string(last(body('In_text'))))))"
+        },
+        "Listed": {
+          "type": "Select",
+          "runAfter": {
+            "Names": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@take(outputs('Sorted'), 20)",
+            "select": {
+              "source": "@item()?['source']",
+              "name": "@item()?['name']",
+              "lastGoodRun": "@item()?['lastGoodRun']",
+              "lastGood": "@item()?['lastGood']",
+              "latestError": "@item()?['latestError']"
+            }
+          }
+        },
+        "If_event": {
+          "type": "If",
+          "runAfter": {
+            "Listed": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@not(equals(outputs('Reason'), ''))",
+              true
+            ]
+          },
+          "actions": {
+            "Stopped_event_payload": {
+              "type": "Compose",
+              "runAfter": {},
+              "inputs": {
+                "reason": "@outputs('Reason')",
+                "count": "@length(body('Down'))",
+                "names": "@outputs('Names')",
+                "since": "@formatDateTime(coalesce(first(sort(body('Since_days'))), outputs('Now')), 'dddd d MMMM')",
+                "sources": "@body('Listed')",
+                "more": "@max(0, sub(length(body('Down')), 20))"
+              }
+            },
+            "Stopped_event": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Stopped_event_payload": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crdr_events",
+                  "item/crdr_correlationid": "@if(greater(length(coalesce(concat('sources-', outputs('Now')), '')), 100), substring(concat('sources-', outputs('Now')), 0, 100), coalesce(concat('sources-', outputs('Now')), ''))",
+                  "item/crdr_eventtype": 169890013,
+                  "item/crdr_name": "@if(greater(length(coalesce(concat('collection.stopped | ', outputs('Reason'), ' | ', outputs('Names')), '')), 200), substring(concat('collection.stopped | ', outputs('Reason'), ' | ', outputs('Names')), 0, 200), coalesce(concat('collection.stopped | ', outputs('Reason'), ' | ', outputs('Names')), ''))",
+                  "item/crdr_payloadjson": "@string(outputs('Stopped_event_payload'))",
+                  "item/crdr_raisedon": "@utcNow()"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Each_reported": {
+              "type": "Foreach",
+              "foreach": "@body('Down')",
+              "runAfter": {
+                "Stopped_event": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Mark_reported": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crdr_sourcestatuses",
+                      "item/crdr_lastreported": "@outputs('Now')",
+                      "recordId": "@items('Each_reported')?['id']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      },
+      "description": "Change Radar: check every 4 hours that each source is still running (each feed that is switched on, service health, Message Center, roadmap, estate inventory, horizons, fingerprint, match, assess, and Dataverse detail if set up), keep one crdr_sourcestatus row for each, and raise collection.stopped when one stops and every 7 days while any is still stopped (ADR 0039). Reads and writes Change Radar's own tables only."
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

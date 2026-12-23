@@ -2,7 +2,7 @@
 <Role id="{b54f1008-01e8-f111-84ea-002248db5401}" name="Change Radar Admin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <IsCustomizable>1</IsCustomizable>
   <IsAutoAssigned>0</IsAutoAssigned>
-  <Description>Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write). The connection owner whose Dataverse connection the flows use can hold this role instead of System Administrator.</Description>
+  <Description>Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write), except the decision log, where it creates and reads rows but can't change or delete them (ADR 0033: the log is append-only for every role). The connection owner whose Dataverse connection the flows use can hold this role instead of System Administrator.</Description>
   <RolePrivileges>
     <RolePrivilege name="prvAppendcrdr_alertlog" level="Global" />
     <RolePrivilege name="prvAppendcrdr_assessment" level="Global" />
@@ -10,6 +10,7 @@
     <RolePrivilege name="prvAppendcrdr_assetfingerprint" level="Global" />
     <RolePrivilege name="prvAppendcrdr_collectionrun" level="Global" />
     <RolePrivilege name="prvAppendcrdr_config" level="Global" />
+    <RolePrivilege name="prvAppendcrdr_decision" level="Global" />
     <RolePrivilege name="prvAppendcrdr_event" level="Global" />
     <RolePrivilege name="prvAppendcrdr_exposure" level="Global" />
     <RolePrivilege name="prvAppendcrdr_facetvalue" level="Global" />
@@ -21,6 +22,7 @@
     <RolePrivilege name="prvAppendcrdr_signalversion" level="Global" />
     <RolePrivilege name="prvAppendcrdr_solution" level="Global" />
     <RolePrivilege name="prvAppendcrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvAppendcrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvAppendcrdr_subscription" level="Global" />
     <RolePrivilege name="prvAppendcrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvAppendcrdr_watch" level="Global" />
@@ -30,6 +32,7 @@
     <RolePrivilege name="prvAppendTocrdr_assetfingerprint" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_collectionrun" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_config" level="Global" />
+    <RolePrivilege name="prvAppendTocrdr_decision" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_event" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_exposure" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_facetvalue" level="Global" />
@@ -41,6 +44,7 @@
     <RolePrivilege name="prvAppendTocrdr_signalversion" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_solution" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvAppendTocrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_subscription" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_watch" level="Global" />
@@ -50,6 +54,7 @@
     <RolePrivilege name="prvCreatecrdr_assetfingerprint" level="Global" />
     <RolePrivilege name="prvCreatecrdr_collectionrun" level="Global" />
     <RolePrivilege name="prvCreatecrdr_config" level="Global" />
+    <RolePrivilege name="prvCreatecrdr_decision" level="Global" />
     <RolePrivilege name="prvCreatecrdr_event" level="Global" />
     <RolePrivilege name="prvCreatecrdr_exposure" level="Global" />
     <RolePrivilege name="prvCreatecrdr_facetvalue" level="Global" />
@@ -61,6 +66,7 @@
     <RolePrivilege name="prvCreatecrdr_signalversion" level="Global" />
     <RolePrivilege name="prvCreatecrdr_solution" level="Global" />
     <RolePrivilege name="prvCreatecrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvCreatecrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvCreatecrdr_subscription" level="Global" />
     <RolePrivilege name="prvCreatecrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvCreatecrdr_watch" level="Global" />
@@ -82,6 +88,7 @@
     <RolePrivilege name="prvDeletecrdr_signalversion" level="Global" />
     <RolePrivilege name="prvDeletecrdr_solution" level="Global" />
     <RolePrivilege name="prvDeletecrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvDeletecrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvDeletecrdr_subscription" level="Global" />
     <RolePrivilege name="prvDeletecrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvDeletecrdr_watch" level="Global" />
@@ -91,6 +98,7 @@
     <RolePrivilege name="prvReadcrdr_assetfingerprint" level="Global" />
     <RolePrivilege name="prvReadcrdr_collectionrun" level="Global" />
     <RolePrivilege name="prvReadcrdr_config" level="Global" />
+    <RolePrivilege name="prvReadcrdr_decision" level="Global" />
     <RolePrivilege name="prvReadcrdr_event" level="Global" />
     <RolePrivilege name="prvReadcrdr_exposure" level="Global" />
     <RolePrivilege name="prvReadcrdr_facetvalue" level="Global" />
@@ -102,6 +110,7 @@
     <RolePrivilege name="prvReadcrdr_signalversion" level="Global" />
     <RolePrivilege name="prvReadcrdr_solution" level="Global" />
     <RolePrivilege name="prvReadcrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvReadcrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvReadcrdr_subscription" level="Global" />
     <RolePrivilege name="prvReadcrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvReadcrdr_watch" level="Global" />
@@ -129,6 +138,7 @@
     <RolePrivilege name="prvWritecrdr_signalversion" level="Global" />
     <RolePrivilege name="prvWritecrdr_solution" level="Global" />
     <RolePrivilege name="prvWritecrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvWritecrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvWritecrdr_subscription" level="Global" />
     <RolePrivilege name="prvWritecrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvWritecrdr_watch" level="Global" />

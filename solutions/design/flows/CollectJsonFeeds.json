@@ -738,7 +738,7 @@
           }
         }
       },
-      "description": "Change Radar: collect the active JSON feeds (crdr_feed kind json), such as EU acts linked to the AI Act (Publications Office SPARQL) or US Federal Register AI rules: one informational regulatory signal per item, kept by the profile keywords (ADR 0028)."
+      "description": "Change Radar: collect the active JSON feeds (crdr_feed kind json), such as EU acts linked to the AI Act (Publications Office SPARQL), US Federal Register AI rules or Azure updates on AI services: one signal per item, kept or left out by the profile keywords. Regulatory sources are informational and unrated (ADR 0028); Azure updates are rated (ADR 0042)."
     },
     "templateName": ""
   },

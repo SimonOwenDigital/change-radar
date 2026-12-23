@@ -1,0 +1,127 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Tenant ID (crdr_tenantid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Microsoft Entra tenant ID",
+            "schemaName": "crdr_tenantid"
+          },
+          "type": "String"
+        },
+        "Reader client ID (crdr_readerclientid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Application (client) ID of the crdr-reader app registration",
+            "schemaName": "crdr_readerclientid"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "When_an_assignment_is_recorded": {
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "crdr_decision",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "crdr_kind eq 169890005"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "type": "OpenApiConnectionWebhook"
+        }
+      },
+      "actions": {
+        "Signal": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$select": "crdr_externalid",
+              "entityName": "crdr_signals",
+              "recordId": "@triggerOutputs()?['body/_crdr_signal_value']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Raise_assigned_payload": {
+          "type": "Compose",
+          "runAfter": {
+            "Signal": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "externalId": "@body('Signal')?['crdr_externalid']",
+            "estate": "@json('{\"169890000\":\"live\",\"169890001\":\"fixture\",\"169890002\":\"synthetic\"}')?[string(triggerOutputs()?['body/crdr_source'])]",
+            "decisionId": "@triggerOutputs()?['body/crdr_decisionid']",
+            "assigneeId": "@triggerOutputs()?['body/crdr_assigneeid']",
+            "assigneeName": "@triggerOutputs()?['body/crdr_assigneename']",
+            "dueBy": "@triggerOutputs()?['body/crdr_dueby']"
+          }
+        },
+        "Raise_assigned": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Raise_assigned_payload": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crdr_events",
+              "item/crdr_correlationid": "@if(greater(length(coalesce(concat('decision.assigned|', triggerOutputs()?['body/crdr_decisionid']), '')), 100), substring(concat('decision.assigned|', triggerOutputs()?['body/crdr_decisionid']), 0, 100), coalesce(concat('decision.assigned|', triggerOutputs()?['body/crdr_decisionid']), ''))",
+              "item/crdr_eventtype": 169890014,
+              "item/crdr_name": "@if(greater(length(coalesce(concat('decision.assigned | ', coalesce(body('Signal')?['crdr_externalid'], ''), ' | ', if(equals(string(coalesce(triggerOutputs()?['body/crdr_assigneename'], '')), ''), 'Nobody', string(triggerOutputs()?['body/crdr_assigneename']))), '')), 200), substring(concat('decision.assigned | ', coalesce(body('Signal')?['crdr_externalid'], ''), ' | ', if(equals(string(coalesce(triggerOutputs()?['body/crdr_assigneename'], '')), ''), 'Nobody', string(triggerOutputs()?['body/crdr_assigneename']))), 0, 200), coalesce(concat('decision.assigned | ', coalesce(body('Signal')?['crdr_externalid'], ''), ' | ', if(equals(string(coalesce(triggerOutputs()?['body/crdr_assigneename'], '')), ''), 'Nobody', string(triggerOutputs()?['body/crdr_assigneename']))), ''))",
+              "item/crdr_payloadjson": "@string(outputs('Raise_assigned_payload'))",
+              "item/crdr_raisedon": "@utcNow()",
+              "item/crdr_signal@odata.bind": "@concat('/crdr_signals(', triggerOutputs()?['body/_crdr_signal_value'], ')')"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "description": "Change Radar: raise decision.assigned when the review dialog records an assignment in the decision log (ADR 0042 item 1). Writes one crdr_event row; nothing outside Change Radar."
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -12,7 +12,7 @@ const m = /\/\/ ENGINE:BEGIN\r?\n([\s\S]*?)\/\/ ENGINE:END/.exec(page);
 if (!m) { console.error('ENGINE markers not found in radar-home.tsx'); process.exit(2); }
 const dir = mkdtempSync(join(tmpdir(), 'radar-parity-'));
 const mod = join(dir, 'engine.mts');
-writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument };\n');
+writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument, getEstateLoading, formatAssetPresence, getPlacementDate, getSignalPlacementDate, textDateLine, getStoppedLine, joinSourceNames, formatSourceDay, toUtcMs, SOURCE_IN_TEXT, decisionKindLabel, decisionReasonLabel, getDecisionReasons, getRatingChoices, testReviewInput, getReviewPlan, getAssignmentView, formatWaitingLine, getDecisionMismatches, selectRecentDecisions, formatWhoActs, testWhoActs, getReviewState, getFixedTextView, getPlannerLine };\n');
 const e = await import(pathToFileURL(mod).href);
 
 const spec = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'radar', 'radar.json'), 'utf8'));
@@ -33,6 +33,10 @@ for (const k of Object.keys(spec.summary.expected)) check(`summary.${k}`, s[k], 
 for (const c of spec.regulatory.cases) check(c.id, e.getRegulatoryItems(spec.regulatory.signals, today, c.showOlder, c.jurisdiction, c.timeFrame || '', c.sector || '').map((s) => s.id), c.expected);
 for (const c of spec.sectorLabels || []) check(c.id, e.sectorLabel(c.code), c.expected);
 for (const c of (spec.sameDocument || { cases: [] }).cases) check(c.id, e.getSameDocument(c.signals), c.expected);
+// The estate at scale, as people see it (ADR 0040). The sections must have cases.
+if (!spec.estateLoading?.cases?.length || !spec.assetPresence?.cases?.length) { console.error("No cases in 'estateLoading' or 'assetPresence'."); process.exit(2); }
+for (const c of spec.estateLoading.cases) check(c.id, e.getEstateLoading(c.runs), c.expected);
+for (const c of spec.assetPresence.cases) check(c.id, e.formatAssetPresence(c.asset), c.expected);
 for (const c of spec.headlines) check(c.id, e.formatRadarHeadline(c.counts.actionRequired, c.counts.highImpact, c.next), c.expected);
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const dayOf = (s) => { const [a, b, c] = s.split('-').map(Number); return Date.UTC(a, b - 1, c); };
@@ -90,6 +94,15 @@ for (const c of out.windows) check(c.id, e.inOutcomeWindow(c.signal, c.range, ou
 for (const c of out.workingDays) check(c.id, e.getWorkingDays(dayOf(c.from), outToday), c.expected);
 for (const c of out.triage) check(c.id, e.getTriageStatus(c.exposures, c.targets, outToday), c.expected);
 for (const c of out.keepRunning) { const g = e.getKeepRunningItems(c.signals, outToday); check(c.id, { actionDue: g.actionDue.map((s) => s.id), incidents: g.incidents.map((s) => s.id) }, c.expected); }
+// "Needs you" (outcomeNeeds) sits outside the ENGINE block and has no engine twin. It is run here from the page's own text,
+// so that it stays on the key date (ADR 0041, decision 6).
+const needsText = /const RATING_RANK[\s\S]*?\r?\nfunction outcomeNeeds[\s\S]*?\r?\n}\r?\n/.exec(page);
+if (!needsText) { console.error('outcomeNeeds not found in radar-home.tsx'); process.exit(2); }
+const needsMod = join(dir, 'needs.mts');
+writeFileSync(needsMod, m[1] + '\n' + needsText[0] + '\nexport { outcomeNeeds };\n');
+const needs = await import(pathToFileURL(needsMod).href);
+if (!(out.needs || []).length) { console.error('no "needs" cases in outcomes.json'); process.exit(2); }
+for (const c of out.needs) check(c.id, needs.outcomeNeeds({ items: c.items }, c.range, outToday).map((s) => s.id), c.expected);
 for (const c of out.personas) check(c.id, e.getPersonaDefaults(c.persona), c.expected);
 for (const c of out.configRows.fromRows) {
   const g = e.outcomeConfigFromRows(c.rows);
@@ -103,6 +116,69 @@ check(out.configRows.roundTrip.id, { rules: back.rules, map: back.map, problems:
 for (const c of out.triageTargets) check(c.id, e.getTriageTargets(c.config), c.expected);
 for (const c of out.agenda.bins) { const g = e.getAgendaBins(c.range, outToday); check(c.id, { granularity: g.granularity, count: g.bins.length, first: iso(g.bins[0]), last: iso(g.bins[g.bins.length - 1]) }, c.expected); }
 for (const c of out.agenda.itemBin) check(c.id, iso(e.getAgendaItemBin(dayOf(c.keyDate), c.range, outToday)), c.expected);
+// The date a notice gives in its text (ADR 0041): where a notice is placed and the line that shows both dates, against
+// tests/dates/text-dates.json and the 'placement' cases of tests/radar/radar.json, which engine/ChangeRadar.Radar.psm1 and
+// engine/ChangeRadar.Text.psm1 pass. The rule that finds the date runs in the flows, not on the page.
+const td = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'dates', 'text-dates.json'), 'utf8'));
+for (const c of td.placement) {
+  const t = dayOf(c.today || td.today); const p = e.getPlacementDate(c.keyDate, c.actionRequired, c.textDate, t);
+  check(c.id, { placementDate: p, bucket: e.getTimeBucket(p, t) }, { placementDate: c.placementDate, bucket: c.bucket });
+}
+for (const c of td.lines.cases) check(c.id, e.textDateLine(c.keyDate, c.actionRequired, c.textDate), c.expected);
+for (const c of (spec.placement || { cases: [] }).cases) {
+  const p = e.getSignalPlacementDate(c.signal, today); const sum = e.getRadarSummary([c.signal], today);
+  check(c.id, { placementDate: p, bucket: e.getTimeBucket(p, today), retiring: sum.retiring, nextDeadline: sum.nextDeadline ? sum.nextDeadline.keyDate : null },
+    { placementDate: c.expected.placementDate, bucket: c.expected.bucket, retiring: c.expected.retiring, nextDeadline: c.expected.nextDeadline });
+}
+// Say when a source stops (ADR 0039): the line above "Needs you" and its table, against tests/sources/sources.json, the cases
+// engine/ChangeRadar.Sources.psm1 passes. The names inside a sentence must be the engine's (the 'expected' case lists every fixed source).
+const src = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'sources', 'sources.json'), 'utf8'));
+for (const c of src.lines.cases) {
+  const g = e.getStoppedLine(c.rows.map((r) => ({ ...r, stopped: r.state === 'stopped' })), Date.parse(c.now));
+  const got = { kind: g.kind, lead: g.lead, text: g.text }; const want = { kind: c.expected.kind, lead: c.expected.lead, text: c.expected.text };
+  if (c.expected.table) { got.table = g.sources.map((s) => [s.name, s.lastGood, s.latestError]); want.table = c.expected.table; }
+  check('sources.' + c.id, got, want);
+}
+for (const c of src.names.cases) check('sources.' + c.id, e.joinSourceNames(c.names), c.expected);
+for (const c of src.inText || []) check('sources.' + c.id, e.SOURCE_IN_TEXT[c.source] || c.name, c.expected);
+// The decision log and the review dialog (ADR 0033, ADR 0042 item 1): the cases engine/ChangeRadar.Decisions.psm1 passes.
+const dec = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'decisions', 'decisions.json'), 'utf8'));
+const decToday = dayOf(dec.today);
+for (const c of dec.reasons.cases) check(c.id, e.getDecisionReasons(c.kind).map((r) => e.decisionReasonLabel(r)), c.expected);
+for (const c of dec.ratingChoices.cases) check(c.id, e.getRatingChoices(c.current), c.expected);
+for (const c of dec.validate.cases) check(c.id, e.testReviewInput(c.review, c.context), c.expected);
+for (const c of dec.plan.cases) {
+  const signal = c.signal ? { id: c.signal.id, title: c.signal.titleRepeat ? c.signal.titleRepeat.text.repeat(c.signal.titleRepeat.times) : c.signal.title } : dec.plan.signal;
+  const g = e.getReviewPlan(signal, c.exposures || dec.plan.exposures, 'assessment' in c ? c.assessment : dec.plan.assessment, c.source, c.review, c.assignment || null);
+  if (c.expected.nameLength) { check(c.id, { decisionCount: g.decisions.length, nameLength: g.decisions[0].name.length }, { decisionCount: c.expected.decisionCount, nameLength: c.expected.nameLength }); continue; }
+  // Each expected decision lists what it checks; an assignment's three fields are checked only where the case gives them.
+  const want = c.expected.decisions || [];
+  const shaped = g.decisions.map((d, i) => (want[i] ? Object.fromEntries(Object.keys(want[i]).map((k) => [k, d[k] === undefined ? null : d[k]])) : d));
+  check(c.id, { error: g.error, decisions: shaped, updates: g.updates }, { error: c.expected.error || '', decisions: want, updates: c.expected.updates || [] });
+}
+for (const c of dec.assignment.cases) {
+  const g = e.getAssignmentView(c.decisions, c.source, decToday, c.me || '');
+  check(c.id, Object.fromEntries(Object.keys(c.expected).map((k) => [k, g[k]])), c.expected);
+}
+for (const c of dec.waiting.cases) check(c.id, e.formatWaitingLine(c.mine, c.late), c.expected);
+for (const c of dec.mismatches.cases) check(c.id, e.getDecisionMismatches(c.exposures, c.decisions), c.expected);
+for (const c of dec.recent.cases) check(c.id, e.selectRecentDecisions(dec.recent.decisions, c.source, c.kind, c.days, decToday).map((d) => d.id), c.expected);
+for (const k of Object.keys(dec.labels.kinds)) check('kind-' + k, e.decisionKindLabel(k), dec.labels.kinds[k]);
+for (const k of Object.keys(dec.labels.reasons)) check('reason-' + k, e.decisionReasonLabel(k), dec.labels.reasons[k]);
+// Who acts, 'Reviewed by' and nothing affected any more (ADR 0042 items 2 and 3, ADR 0043): the cases the engine passes.
+const who = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'assessment', 'who-acts.json'), 'utf8'));
+for (const c of who.labels.cases) check(c.id, e.formatWhoActs(c.code), c.expected);
+for (const c of who.filter.cases) check(c.id, e.testWhoActs(c.code, c.filter), c.expected);
+const rev = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'decisions', 'review.json'), 'utf8'));
+for (const c of rev.cases) {
+  const g = e.getReviewState(c.decisions, c.source, !!c.fixedText);
+  check(c.id, { state: g.state, text: g.text, short: g.short, earlier: g.earlier }, { state: c.expected.state, text: c.expected.text, short: c.expected.short, earlier: c.expected.earlier || '' });
+}
+const none = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'assessment', 'nothing-affected.json'), 'utf8'));
+for (const c of none.page.cases) check(c.id, e.getFixedTextView(c.model, c.overrideImpact), c.expected);
+// The Planner line (ADR 0042 item 1): the cases engine/ChangeRadar.Handlers.psm1 passes.
+const plannerCases = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'handlers', 'planner.json'), 'utf8'));
+for (const c of plannerCases.line.cases) check('planner-' + c.id, e.getPlannerLine(c.handlerOn, c.taskId, c.assigned), c.expected);
 for (const f of fails) console.log('FAIL ' + f);
 console.log(`${n - fails.length} of ${n} passed.`);
 process.exit(fails.length ? 1 : 0);

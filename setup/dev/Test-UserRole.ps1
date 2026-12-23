@@ -10,6 +10,9 @@
                status (each written back with the value it already has, so nothing changes)
       allowed  see the Change Radar app (app module)
       refused  update a setting (crdr_config), a feed, a rule; create a rule, a subscription, a vocabulary value, a signal
+      refused  change or delete a row of the decision log (ADR 0033: append-only), when the log has a row. Creating a
+               decision is allowed by the role but isn't tried here, because the row could never be removed again:
+               record one on the Radar page in the test environment instead.
     A refused create that unexpectedly succeeds is deleted at once and reported as a failure. Writes nothing else.
 .EXAMPLE
     ./setup/dev/Test-UserRole.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>'
@@ -72,6 +75,12 @@ $fd = First 'crdr_feeds' 'crdr_feedid,crdr_active'
 Add-Result 'update a feed' 'refused' (Send 'PATCH' "crdr_feeds($($fd.crdr_feedid))" @{ crdr_active = [bool]$fd.crdr_active }).Status 'same value'
 $ru = First 'crdr_rules' 'crdr_ruleid,crdr_active'
 Add-Result 'update a rule' 'refused' (Send 'PATCH' "crdr_rules($($ru.crdr_ruleid))" @{ crdr_active = [bool]$ru.crdr_active }).Status 'same value'
+# The decision log is append-only (ADR 0033): no Change Radar role changes a row. A delete is not tried here: if the role
+# were wrong it would destroy evidence. setup/Test-Install.ps1 checks that no Change Radar role holds the delete privilege.
+$dc = First 'crdr_decisions' 'crdr_decisionid,crdr_note'
+if ($dc) {
+    Add-Result 'change a decision' 'refused' (Send 'PATCH' "crdr_decisions($($dc.crdr_decisionid))" @{ crdr_note = $dc.crdr_note }).Status 'same value'
+}
 foreach ($c in @(
         @{ Case = 'create a rule'; Set = 'crdr_rules'; Key = 'crdr_ruleid'; Body = @{ crdr_name = '[TEST] role test' } },
         @{ Case = 'create a subscription'; Set = 'crdr_subscriptions'; Key = 'crdr_subscriptionid'; Body = @{ crdr_name = '[TEST] role test'; crdr_eventtype = $base; crdr_handler = 'none'; crdr_enabled = $false } },

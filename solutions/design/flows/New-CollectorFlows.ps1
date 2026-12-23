@@ -92,7 +92,10 @@ $envParams = [ordered]@{
     'Reader client ID (crdr_readerclientid)' = @{ defaultValue = ''; type = 'String'; metadata = @{ schemaName = 'crdr_readerclientid'; description = 'Application (client) ID of the crdr-reader app registration' } }
 }
 
-function New-Flow([string]$Description, [hashtable]$Trigger, [Collections.Specialized.OrderedDictionary]$Actions, [hashtable]$ExtraReferences = @{}, [string]$TriggerName = 'Recurrence') {
+function New-Flow([string]$Description, [hashtable]$Trigger, [Collections.Specialized.OrderedDictionary]$Actions, [hashtable]$ExtraReferences = @{}, [string]$TriggerName = 'Recurrence', [Collections.Specialized.OrderedDictionary]$ExtraParameters = $null) {
+    # ExtraParameters: environment variables only this flow reads (the Planner plan), so no other flow depends on them.
+    $flowParams = $envParams
+    if ($ExtraParameters) { $flowParams = [ordered]@{}; foreach ($k in $envParams.Keys) { $flowParams[$k] = $envParams[$k] }; foreach ($k in $ExtraParameters.Keys) { $flowParams[$k] = $ExtraParameters[$k] } }
     $refs = [ordered]@{ shared_commondataserviceforapps = [ordered]@{ runtimeSource = 'embedded'; connection = @{ connectionReferenceLogicalName = 'crdr_dataverse' }; api = @{ name = 'shared_commondataserviceforapps' } } }
     foreach ($k in $ExtraReferences.Keys) { $refs[$k] = [ordered]@{ runtimeSource = 'embedded'; connection = @{ connectionReferenceLogicalName = $ExtraReferences[$k] }; api = @{ name = $k } } }
     [ordered]@{
@@ -100,7 +103,7 @@ function New-Flow([string]$Description, [hashtable]$Trigger, [Collections.Specia
             connectionReferences = $refs
             definition           = [ordered]@{
                 '$schema' = 'https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#'
-                contentVersion = '1.0.0.0'; parameters = $envParams
+                contentVersion = '1.0.0.0'; parameters = $flowParams
                 triggers = @{ $TriggerName = $Trigger }
                 actions = $Actions
                 description = $Description
@@ -401,8 +404,10 @@ $tp = "items('Each_table')"
 $tt = [ordered]@{}
 $tt['Header_test'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@concat('count(/table/thead/tr/th[normalize-space(.)=''', join(${tp}?['requires'], ''' or normalize-space(.)='''), '''])')" }
 $tt['Match'] = [ordered]@{ type = 'Query'; runAfter = (After 'Header_test'); inputs = @{ from = "@body('Tables')"; where = "@equals(int(xpath(item(), outputs('Header_test'))), length(${tp}?['requires']))" } }
+# Every table with the profile's headers is read, in page order (engine Get-LifecycleSignals): a page can split one list
+# into several tables, as the Microsoft Copilot harness page has since December 2026 (one retirements table per provider).
 $found = [ordered]@{}
-$found['T'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@first(body('Match'))" }
+$found['T'] = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = "@items('Each_match')" }
 function ColIndex([string]$name) {
     $h = "coalesce(${tp}?['columns']?['$name'], '')"
     "if(equals($h, ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', $h, ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', $h, ''')][1]/preceding-sibling::th)'))), 1)))"
@@ -419,7 +424,8 @@ $found['Rows'] = [ordered]@{ type = 'Select'; runAfter = (After 'Cols'); inputs 
         select = "@if(equals(coalesce(${tp}?['split'], ''), ''), concat($(Cell 'model'), $rest), concat(replace($(Cell 'model'), ${tp}?['split'], concat($rest, '$sepRec')), $rest))" } }
 $found['Add_records'] = [ordered]@{ type = 'AppendToStringVariable'; runAfter = (After 'Rows'); inputs = @{ name = 'records'; value = "@concat(join(body('Rows'), '$sepRec'), '$sepRec')" } }
 $notFound = [ordered]@{ Note_gap = [ordered]@{ type = 'AppendToArrayVariable'; runAfter = @{}; inputs = @{ name = 'gaps'; value = "@concat('page shape changed: no table with headers ''', join(${tp}?['requires'], ''', '''), '''')" } } }
-$tt['If_found'] = [ordered]@{ type = 'If'; runAfter = (After 'Match'); expression = @{ equals = @("@empty(body('Match'))", $false) }; actions = $found; else = @{ actions = $notFound } }
+$eachMatch = [ordered]@{ Each_match = [ordered]@{ type = 'Foreach'; foreach = "@body('Match')"; runAfter = @{}; runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $found } }
+$tt['If_found'] = [ordered]@{ type = 'If'; runAfter = (After 'Match'); expression = @{ equals = @("@empty(body('Match'))", $false) }; actions = $eachMatch; else = @{ actions = $notFound } }
 $ltc['Each_table'] = [ordered]@{ type = 'Foreach'; foreach = "@if(outputs('Changed_page'), coalesce(outputs('Profile')?['tables'], json('[]')), json('[]'))"; runAfter = (After 'Tables'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $tt }
 $ltc['Records'] = [ordered]@{ type = 'Query'; runAfter = (After 'Each_table'); inputs = @{ from = "@split(variables('records'), '$sepRec')"; where = "@not(equals(trim(first(split(item(), '" + [char]0x00B6 + "'))), ''))" } }
 # One shaped signal per record "model¶status¦date¦replacement¦harness¦tier¦extension¦provider" (engine Get-LifecycleSignals).
@@ -650,7 +656,7 @@ $jsc['Marker'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Dates'); input
 $jsc['Shape'] = [ordered]@{ type = 'Query'; runAfter = (After 'Marker'); inputs = @{ from = "@body('Shaped')"; where = '@true' } }
 Add-UpsertAndLog $jsc 'Shape' $src.feed 'Shape' $feedFilter $profileCreate
 Add-FeedLoop $js $feedKind.json $jsc "if(empty(outputs('Marker')), coalesce(items('Each_feed')?['crdr_lastmarker'], ''), outputs('Marker'))" 'feed'
-$flows['CollectJsonFeeds'] = New-Flow 'Change Radar: collect the active JSON feeds (crdr_feed kind json), such as EU acts linked to the AI Act (Publications Office SPARQL) or US Federal Register AI rules: one informational regulatory signal per item, kept by the profile keywords (ADR 0028).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('45') }) $js
+$flows['CollectJsonFeeds'] = New-Flow 'Change Radar: collect the active JSON feeds (crdr_feed kind json), such as EU acts linked to the AI Act (Publications Office SPARQL), US Federal Register AI rules or Azure updates on AI services: one signal per item, kept or left out by the profile keywords. Regulatory sources are informational and unrated (ADR 0028); Azure updates are rated (ADR 0042).' (Recurrence 'Day' 1 @{ hours = @('5'); minutes = @('45') }) $js
 
 # ---------- Web page sections (ADR 0018 Book of News, ADR 0019 Learn licensing pages; spike T11) ----------
 # Mirrors engine Get-WebSectionSignals with split/join only (WDL has no regex, and substring() fails at the end of a text):
@@ -1035,19 +1041,6 @@ $scalar = 'union(' + (@(
     ) -join ', ') + ')'
 $productList = "if(and(equals(${raw}?['type'], 'microsoft.copilotstudio/agents'), contains($(JsonLit @($sig.agentBuilderCreatedIn)), coalesce(${p}?['createdIn'], '-'))), createArray('$($sig.agentBuilderProduct)'), coalesce($(JsonLit $sig.productByType)?[${raw}?['type']], json('[]')))"
 
-$esActions = [ordered]@{}
-$esActions['Init_rows'] = [ordered]@{ type = 'InitializeVariable'; runAfter = @{}; inputs = @{ variables = @(@{ name = 'Rows'; type = 'array'; value = @() }) } }
-$esActions['Init_skip'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_rows'); inputs = @{ variables = @(@{ name = 'SkipToken'; type = 'string'; value = '' }) } }
-$esActions['Init_more'] = [ordered]@{ type = 'InitializeVariable'; runAfter = (After 'Init_skip'); inputs = @{ variables = @(@{ name = 'More'; type = 'boolean'; value = $true }) } }
-$es = [ordered]@{}
-$es['Pages'] = [ordered]@{ type = 'Until'; runAfter = @{}; expression = "@equals(variables('More'), false)"; limit = @{ count = 100; timeout = 'PT1H' }
-    actions = [ordered]@{
-        Query_page = PpAdmin 'QueryResources' ([ordered]@{ 'api-version' = '2024-10-01'; 'body/TableName' = 'PowerPlatformResources'; 'body/Clauses' = $clauses; 'body/Options/Top' = 1000; 'body/Options/SkipToken' = "@variables('SkipToken')" })
-        Merge_rows = [ordered]@{ type = 'Compose'; runAfter = (After 'Query_page'); inputs = "@union(variables('Rows'), coalesce(body('Query_page')?['data'], json('[]')))" }
-        Set_rows   = [ordered]@{ type = 'SetVariable'; runAfter = (After 'Merge_rows'); inputs = @{ name = 'Rows'; value = "@outputs('Merge_rows')" } }
-        Set_skip   = [ordered]@{ type = 'SetVariable'; runAfter = (After 'Set_rows'); inputs = @{ name = 'SkipToken'; value = "@coalesce(body('Query_page')?['skipToken'], '')" } }
-        Set_more   = [ordered]@{ type = 'SetVariable'; runAfter = (After 'Set_skip'); inputs = @{ name = 'More'; value = "@not(empty(variables('SkipToken')))" } }
-    } }
 $evOpt = [ordered]@{}; foreach ($v in $schema.choices.eventtype) { $evOpt[$v] = Get-Opt 'eventtype' $v }
 function New-EventActions([string]$Prefix, [hashtable]$RunAfter, [string]$Type, [string]$SignalExpr, [string]$ExposureExpr, [string]$AssessmentExpr, [Collections.Specialized.OrderedDictionary]$Payload, [string]$CorrExpr, [string]$NameExpr, [string]$AssetExpr) {
     $a = [ordered]@{}
@@ -1080,71 +1073,313 @@ function Add-ModelChangeEvent([Collections.Specialized.OrderedDictionary]$action
         expression = @{ and = @(@{ equals = @("@empty(body('${Prefix}_old'))", $false) }, @{ equals = @("@empty(body('${Prefix}_new'))", $false) }, @{ not = @{ equals = @("@$was", "@$now") } }) }
         actions = $raise; else = @{ actions = @{} } }
 }
-$es['Shape'] = [ordered]@{ type = 'Select'; runAfter = (After 'Pages'); inputs = @{ from = "@variables('Rows')"; select = [ordered]@{
-            sourceid = "@concat(coalesce(item()?['properties']?['environmentId'], ''), '|', item()?['name'], '|')"
-            name = "@$(Trunc "coalesce(item()?['properties']?['displayName'], item()?['name'])" 400)"
-            type = "@item()?['type']"; envid = "@coalesce(item()?['properties']?['environmentId'], '')"; envname = "@item()?['environmentName']"
-            envtypeRaw = "@item()?['environmentType']"; envmanaged = "@toLower(coalesce(string(item()?['environmentManaged']), ''))"; envtypeLabel = "@$(JsonLit $sig.environmentTypeBySku)?[coalesce(item()?['environmentType'], '-')]"
-            envtype = "@$(JsonLit $envTypeOpt)?[coalesce(item()?['environmentType'], '-')]"
-            componentid = "@if(equals(item()?['type'], 'microsoft.powerapps/canvasapps'), item()?['name'], coalesce(item()?['properties']?['appModuleId'], item()?['properties']?['workflowEntityId'], ''))"
-            owner = "@item()?['properties']?['ownerId']"; lastmodified = "@item()?['properties']?['lastModifiedAt']"; raw = '@item()'
-        } } }
-Add-ModelMap $es
-$es['List_assets'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_sourceid,crdr_source,crdr_resourcetype'; '$filter' = "crdr_source ne $syntheticSource" }) (After 'Shape') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+# ---------- the run (ADR 0040; engine Invoke-EstateNight) ----------
+# 1. Read: the inventory and the stored list, part by part (the first character of an item's name), paging by key, so no
+#    list nears the 100,000 rows a flow can page through and nothing added or removed shifts a page.
+# 2. Compare in bulk: union() keeps the first list's order and adds only what it lacks, so whatever follows the first list
+#    is the difference. An unchanged item costs no actions of its own.
+# 3. Save new and changed items up to the night's limit. The first write empties the saved copy, the last one fills it.
+# 4. Mark what's gone, only after a complete read, and only if two look-ups ten minutes apart don't find it either.
+function Wdl([string]$s) { "'" + $s.Replace("'", "''") + "'" }
+function Set-Var([string]$name, $value, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'SetVariable'; runAfter = $runAfter; inputs = [ordered]@{ name = $name; value = $value } } }
+function Add-To([string]$name, $value, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'IncrementVariable'; runAfter = $runAfter; inputs = [ordered]@{ name = $name; value = $value } } }
+function Push-To([string]$name, $value, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'AppendToArrayVariable'; runAfter = $runAfter; inputs = [ordered]@{ name = $name; value = $value } } }
+function Comp($value, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'Compose'; runAfter = $runAfter; inputs = $value } }
+function Sel([string]$from, $select, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'Select'; runAfter = $runAfter; inputs = [ordered]@{ from = $from; select = $select } } }
+function Where-Rows([string]$from, [string]$where, [hashtable]$runAfter = @{}) { [ordered]@{ type = 'Query'; runAfter = $runAfter; inputs = [ordered]@{ from = $from; where = $where } } }
+function IfTrue([string]$cond, $actions, [hashtable]$runAfter = @{}, $else = [ordered]@{}) { [ordered]@{ type = 'If'; runAfter = $runAfter; expression = [ordered]@{ equals = @("@$cond", $true) }; actions = $actions; else = [ordered]@{ actions = $else } } }
+# The data of a query that may have failed: an empty list, never an error.
+function DataOf([string]$action) { "if(equals(actions('$action')?['status'], 'Succeeded'), coalesce(actions('$action')?['outputs']?['body']?['data'], json('[]')), json('[]'))" }
+# A query by key asks for at most 500 items, so it has answered only if there's no second page to fetch.
+function Answered([string]$action) { "if(equals(actions('$action')?['status'], 'Succeeded'), empty(coalesce(actions('$action')?['outputs']?['body']?['skipToken'], '')), false)" }
+# What a failed query said, as text: a gateway answers in HTML or plain text, and reading a property of text is an error.
+function ErrorOf([string]$action) { "if(equals(actions('$action')?['status'], 'Succeeded'), 'the answer was cut short', string(coalesce(actions('$action')?['outputs']?['body'], actions('$action')?['error'], 'no message')))" }
+# Text inside a quoted value in the inventory's query language (tried live, 2026-12-16).
+function Quoted([string]$expr) { "concat('''', replace(replace($expr, '\', '\\'), '''', '\'''), '''')" }
+function InvQuery($queryClauses, [hashtable]$runAfter = @{}) {
+    PpAdmin 'QueryResources' ([ordered]@{ 'api-version' = '2024-10-01'; 'body/TableName' = 'PowerPlatformResources'; 'body/Clauses' = @($queryClauses); 'body/Options/Top' = 1000; 'body/Options/SkipToken' = '' }) $runAfter
+}
+$allRows = @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+
+$hexChars = '0123456789abcdef'
+$parts = @($hexChars.ToCharArray() | ForEach-Object { "$_" }) + 'other'
+$partClause = [ordered]@{ '$type' = 'extend'; FieldName = 'part'; Expression = "iff(indexof('$hexChars', substring(tolower(name), 0, 1)) >= 0, substring(tolower(name), 0, 1), 'other')" }
+$keyClause = [ordered]@{ '$type' = 'extend'; FieldName = 'sortKey'; Expression = "strcat(tolower(tostring(properties.environmentId)), '|', tolower(name))" }
+$sortClause = [ordered]@{ '$type' = 'orderby'; FieldNamesAscDesc = [ordered]@{ sortKey = 'asc' } }
+$countClause = [ordered]@{ '$type' = 'summarize'; SummarizeClauseExpression = [ordered]@{ OperatorName = 'count'; OperatorFieldName = 'n'; FieldList = @('part') } }
+$thisPart = "items('Parts')"
+$afterClauses = @(
+    [ordered]@{ '$type' = 'extend'; FieldName = 'after'; Expression = "@{concat('strcmp(sortKey, ', $(Quoted "variables('Last')"), ')')}" }
+    [ordered]@{ '$type' = 'where'; FieldName = 'after'; Operator = '>'; Values = @('0') })
+
+# An item's id in lower case ('env|name|'), its details, and the copy saved with it (engine Get-CollectedCopy).
+$idOf = "concat(toLower(coalesce(item()?['properties']?['environmentId'], '')), '|', toLower(item()?['name']), '|')"
+$pr = "item()?['properties']"
+# The inventory returns the same connectors, and the properties inside them, in a different order from one read to the next
+# (seen in pp-lab, 2026-12-16), so nested values are cut at their commas and brackets and sorted (engine Get-Unordered).
+function Unordered([string]$expr) { $x = "string(coalesce($expr, ''))"; foreach ($b in '{', '}', '[', ']') { $x = "replace($x, '$b', ',')" }; "join(sort(split($x, ',')), ',')" }
+$copied = @("item()?['type']", "item()?['environmentName']", "item()?['environmentType']", "item()?['environmentManaged']") +
+    @('displayName', 'ownerId', 'lastModifiedAt', 'appModuleId', 'workflowEntityId', 'createdIn', 'harness', 'orchestration' | ForEach-Object { "${pr}?['$_']" }) +
+    @('channels', 'trigger', 'powerPlatformConnectors' | ForEach-Object { Unordered "${pr}?['$_']" }) +
+    @("${pr}?['componentsCounts']?['knowledge']", (Unordered "${pr}?['componentsCounts']?['knowledgeByType']"))
+$shape = [ordered]@{
+    sourceid = "@concat(coalesce(item()?['properties']?['environmentId'], ''), '|', item()?['name'], '|')"
+    name = "@$(Trunc "coalesce(item()?['properties']?['displayName'], item()?['name'])" 400)"
+    type = "@item()?['type']"; envid = "@coalesce(item()?['properties']?['environmentId'], '')"; envname = "@item()?['environmentName']"
+    envtypeRaw = "@item()?['environmentType']"; envmanaged = "@toLower(coalesce(string(item()?['environmentManaged']), ''))"; envtypeLabel = "@$(JsonLit $sig.environmentTypeBySku)?[coalesce(item()?['environmentType'], '-')]"
+    envtype = "@$(JsonLit $envTypeOpt)?[coalesce(item()?['environmentType'], '-')]"
+    componentid = "@if(equals(item()?['type'], 'microsoft.powerapps/canvasapps'), item()?['name'], coalesce(item()?['properties']?['appModuleId'], item()?['properties']?['workflowEntityId'], ''))"
+    owner = "@item()?['properties']?['ownerId']"; lastmodified = "@item()?['properties']?['lastModifiedAt']"; raw = '@item()'
+}
 $assetFields = [ordered]@{
     'item/crdr_name' = "@${it}?['name']"; 'item/crdr_resourcetype' = "@${it}?['type']"; 'item/crdr_environmentid' = "@${it}?['envid']"
     'item/crdr_environmentname' = "@${it}?['envname']"; 'item/crdr_environmenttype' = "@${it}?['envtype']"; 'item/crdr_ownerobjectid' = "@${it}?['owner']"
-    'item/crdr_lastmodified' = "@${it}?['lastmodified']"; 'item/crdr_lastseen' = '@utcNow()'; 'item/crdr_componentid' = "@${it}?['componentid']"
+    'item/crdr_lastmodified' = "@${it}?['lastmodified']"; 'item/crdr_componentid' = "@${it}?['componentid']"
+    # The first write empties the copy; Save_copy fills it once everything else is written. Both dates are empty while an item is there.
+    'item/crdr_collectedkey' = '@null'; 'item/crdr_lastseen' = '@null'; 'item/crdr_gonesince' = '@null'
 }
-$cf = "items('Create_fingerprints')"
-$es['Upsert'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Shape')"; runAfter = [ordered]@{ List_assets = @('Succeeded'); Model_xml = @('Succeeded') }; runtimeConfiguration = @{ concurrency = @{ repetitions = 10 } }
+$connectorFacet = [ordered]@{ facet = 'connector'; value = "@item()?['connectorId']"; evidence = "@concat('inventory.properties.powerPlatformConnectors[].connectorId = ''', item()?['connectorId'], '''')" }
+$productFacet = [ordered]@{ facet = 'product'; value = '@item()'; evidence = "@if(equals(${raw}?['type'], 'microsoft.copilotstudio/agents'), concat('inventory.type = ''', ${raw}?['type'], ''', createdIn = ''', coalesce(${p}?['createdIn'], ''), ''''), concat('inventory.type = ''', ${raw}?['type'], ''''))" }
+# The version of the rules is a hash of everything a row or a facet is made from, so a release that changes them makes
+# every item count as changed once, and nobody has to remember to raise a number.
+$rulesText = (@(@($shape, $assetFields, $connectorFacet, $productFacet, $facetOpt) | ForEach-Object { $_ | ConvertTo-Json -Depth 10 -Compress }) + $scalar + $productList + $conns + $detailFacets + $detailPrefix + $copied) -join "`n"
+$rulesVersion = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($rulesText))).Substring(0, 12).ToLowerInvariant()
+# The id a copy starts with. It ends where the rules' version begins, as a name may hold a '|' of its own.
+$idInCopy = "first(split(item(), '$rulesVersion|'))"
+$copyOf = "concat($idOf, '$rulesVersion|', $(ModelLookup "${pr}?['model']"), '|', string(createArray($((@($copied | ForEach-Object { "coalesce($_, '')" })) -join ', '))))"
+
+$esActions = [ordered]@{}; $prev = $null
+foreach ($v in @('Last', 'string', ''), @('Reading', 'string', ''), @('Problem', 'string', ''), @('Copies', 'array', @()), @('New', 'array', @()), @('Changed', 'array', @()), @('Missing', 'array', @()),
+    @('NotRead', 'array', @()), @('EmptyParts', 'array', @()), @('Errors', 'array', @()), @('Found', 'array', @()), @('LookUpFailed', 'boolean', $false),
+    @('Read', 'integer', 0), @('Counted', 'integer', 0), @('Stored', 'integer', 0), @('There', 'integer', 0), @('AlreadyMissing', 'integer', 0), @('Back', 'integer', 0), @('BackFailed', 'integer', 0),
+    @('Tried', 'integer', 0), @('Failed', 'integer', 0), @('Marking', 'integer', 0), @('MarkFailed', 'integer', 0), @('GoneWaiting', 'integer', 0)) {
+    $esActions["Init_$($v[0])"] = [ordered]@{ type = 'InitializeVariable'; runAfter = $(if ($prev) { After $prev } else { @{} }); inputs = @{ variables = @([ordered]@{ name = $v[0]; type = $v[1]; value = $v[2] }) } }
+    $prev = "Init_$($v[0])"
+}
+$lastInit = $prev
+
+$es = [ordered]@{}
+$es['List_config'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value' })
+Add-ConfigQuery $es 'Config_max_changes' 'estate_max_changes_per_run'
+Add-ConfigQuery $es 'Config_gone_percent' 'estate_gone_limit_percent'
+# A limit of 0 means no limit, as for the other settings.
+$maxSetting = ConfigInt 'Config_max_changes' $config['estate_max_changes_per_run']
+$es['Limits'] = Comp ([ordered]@{ max = "@if(greater($maxSetting, 0), $maxSetting, 1000000000)"; percent = "@$(ConfigInt 'Config_gone_percent' $config['estate_gone_limit_percent'])" }) @{ Config_max_changes = @('Succeeded'); Config_gone_percent = @('Succeeded') }
+# Run names tell complete runs from others. Runs written before 0.6 say ', assets written N' when they were good: the last
+# of those is the upgrade baseline, and it never moves.
+$runs = { param($mark) [ordered]@{ entityName = 'crdr_collectionruns'; '$select' = 'crdr_startedon'; '$filter' = "crdr_collector eq 'estate-inventory' and contains(crdr_name,'$mark')"; '$orderby' = 'crdr_startedon desc'; '$top' = 1 } }
+$es['Last_complete'] = Dv 'ListRecords' (& $runs ': complete, ') (After 'Limits')
+$es['Before_upgrade'] = Dv 'ListRecords' (& $runs ', assets written ') (After 'Last_complete')
+$es['Dates'] = Comp ([ordered]@{ start = "@trigger()?['startTime']"
+        last = "@coalesce(first(body('Last_complete')?['value'])?['crdr_startedon'], first(body('Before_upgrade')?['value'])?['crdr_startedon'], '')"
+        upgradeTicks = "@if(empty(body('Before_upgrade')?['value']), 0, ticks(coalesce(first(body('Before_upgrade')?['value'])?['crdr_startedon'], '2000-01-01T00:00:00Z')))"
+        day = "@div(sub(ticks(trigger()?['startTime']), ticks('2000-01-01T00:00:00Z')), 864000000000)" }) (After 'Before_upgrade')
+# Last seen before the last good run of the version before 0.6: already missing then.
+function OldDate([string]$row) { "and(not(empty(${row}?['crdr_lastseen'])), less(ticks(coalesce(${row}?['crdr_lastseen'], '9999-12-31T00:00:00Z')), outputs('Dates')?['upgradeTicks']))" }
+Add-ModelMap $es (After 'Dates')
+$es['Count_parts'] = InvQuery ($clauses + $partClause + $countClause) (After 'Model_xml')
+$es['Part_counts'] = Comp "@$(DataOf 'Count_parts')" (After 'Count_parts' $allStates)
+
+$pa = [ordered]@{}
+$pa['Reset_last'] = Set-Var 'Last' "@string('')"
+$pa['Reset_reading'] = Set-Var 'Reading' 'reading' (After 'Reset_last')
+$pa['Reset_copies'] = Set-Var 'Copies' @() (After 'Reset_reading')
+# A part ends on an empty page, not a short one. A failed page ends it too, and the part counts as not read.
+$partWhere = [ordered]@{ '$type' = 'where'; FieldName = 'part'; Operator = '=='; Values = @("@concat('''', $thisPart, '''')") }
+$pa['Pages'] = [ordered]@{ type = 'Until'; runAfter = (After 'Reset_copies'); expression = "@not(equals(variables('Reading'), 'reading'))"; limit = @{ count = 200; timeout = 'PT1H' }
     actions = [ordered]@{
-        Find_asset = [ordered]@{ type = 'Query'; runAfter = @{}; inputs = @{ from = "@body('List_assets')?['value']"; where = "@equals(item()?['crdr_sourceid'], ${it}?['sourceid'])" } }
-        Is_new = [ordered]@{ type = 'If'; runAfter = (After 'Find_asset'); expression = @{ equals = @("@empty(body('Find_asset'))", $true) }
-            actions = [ordered]@{ Create_asset = Dv 'CreateRecord' ([ordered]@{ entityName = 'crdr_assets'; 'item/crdr_sourceid' = "@${it}?['sourceid']"; 'item/crdr_source' = $liveSource } + $assetFields) }
-            else = @{ actions = [ordered]@{ Update_asset = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@first(body('Find_asset'))?['crdr_assetid']" } + $assetFields) } } }
-        Asset_id = [ordered]@{ type = 'Compose'; runAfter = (After 'Is_new'); inputs = "@coalesce(actions('Create_asset')?['outputs']?['body']?['crdr_assetid'], first(body('Find_asset'))?['crdr_assetid'])" }
-        Connector_ids = [ordered]@{ type = 'Select'; runAfter = (After 'Asset_id'); inputs = @{ from = "@$conns"; select = "@item()?['connectorId']" } }
-        Connector_facets = [ordered]@{ type = 'Select'; runAfter = (After 'Connector_ids'); inputs = @{ from = "@$conns"; select = [ordered]@{ facet = 'connector'; value = "@item()?['connectorId']"; evidence = "@concat('inventory.properties.powerPlatformConnectors[].connectorId = ''', item()?['connectorId'], '''')" } } }
-        Product_facets = [ordered]@{ type = 'Select'; runAfter = (After 'Connector_facets'); inputs = @{ from = "@$productList"; select = [ordered]@{ facet = 'product'; value = '@item()'; evidence = "@if(equals(${raw}?['type'], 'microsoft.copilotstudio/agents'), concat('inventory.type = ''', ${raw}?['type'], ''', createdIn = ''', coalesce(${p}?['createdIn'], ''), ''''), concat('inventory.type = ''', ${raw}?['type'], ''''))" } } }
-        All_facets = [ordered]@{ type = 'Compose'; runAfter = (After 'Product_facets'); inputs = "@union(body('Product_facets'), $scalar, body('Connector_facets'))" }
-        Desired_names = [ordered]@{ type = 'Select'; runAfter = (After 'All_facets'); inputs = @{ from = "@outputs('All_facets')"; select = "@concat(item()?['facet'], ': ', item()?['value'])" } }
-        List_fingerprints = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assetfingerprints'; '$select' = 'crdr_assetfingerprintid,crdr_name,crdr_evidence'; '$filter' = "@concat('_crdr_asset_value eq ', outputs('Asset_id'))" }) (After 'Desired_names')
-        Existing_names = [ordered]@{ type = 'Select'; runAfter = (After 'List_fingerprints'); inputs = @{ from = "@body('List_fingerprints')?['value']"; select = "@item()?['crdr_name']" } }
-        To_create = [ordered]@{ type = 'Query'; runAfter = (After 'Existing_names'); inputs = @{ from = "@outputs('All_facets')"; where = "@not(contains(body('Existing_names'), concat(item()?['facet'], ': ', item()?['value'])))" } }
-        To_delete = [ordered]@{ type = 'Query'; runAfter = (After 'To_create'); inputs = @{ from = "@body('List_fingerprints')?['value']"; where = "@and(not(contains(body('Desired_names'), item()?['crdr_name'])), not(contains($detailFacets, item()?['crdr_name'])), not(startsWith(coalesce(item()?['crdr_evidence'], ''), '$detailPrefix')))" } }
-        Create_fingerprints = [ordered]@{ type = 'Foreach'; foreach = "@body('To_create')"; runAfter = (After 'To_delete')
-            actions = @{ Create_fingerprint = Dv 'CreateRecord' ([ordered]@{ entityName = 'crdr_assetfingerprints'
-                        'item/crdr_name' = "@$(Trunc "concat(${cf}?['facet'], ': ', ${cf}?['value'])" 200)"
-                        'item/crdr_asset@odata.bind' = "@concat('/crdr_assets(', outputs('Asset_id'), ')')"
-                        'item/crdr_facet' = "@$(JsonLit $facetOpt)?[${cf}?['facet']]"
-                        'item/crdr_value' = "@${cf}?['value']"
-                        'item/crdr_evidence' = "@$(Trunc "${cf}?['evidence']" 1000)" }) } }
-        Delete_fingerprints = [ordered]@{ type = 'Foreach'; foreach = "@body('To_delete')"; runAfter = (After 'Create_fingerprints')
-            actions = @{ Delete_fingerprint = Dv 'DeleteRecord' ([ordered]@{ entityName = 'crdr_assetfingerprints'; recordId = "@items('Delete_fingerprints')?['crdr_assetfingerprintid']" }) } }
+        Query_page = InvQuery ($clauses + $partClause + $partWhere + $keyClause + $afterClauses + $sortClause)
+        Page_rows = Comp "@$(DataOf 'Query_page')" (After 'Query_page' $allStates)
+        Page_copies = Sel "@outputs('Page_rows')" "@$copyOf" (After 'Page_rows')
+        More_copies = Comp "@union(variables('Copies'), body('Page_copies'))" (After 'Page_copies')
+        Set_copies = Set-Var 'Copies' "@outputs('More_copies')" (After 'More_copies')
+        Set_last = Set-Var 'Last' "@coalesce(last(outputs('Page_rows'))?['sortKey'], '')" (After 'Set_copies')
+        Set_reading = Set-Var 'Reading' "@if(not(equals(actions('Query_page')?['status'], 'Succeeded')), concat('failed: ', $(ErrorOf 'Query_page')), if(empty(outputs('Page_rows')), 'done', 'reading'))" (After 'Set_last')
     } }
+$pa['If_not_read'] = IfTrue "not(equals(variables('Reading'), 'done'))" ([ordered]@{
+        Note_part = Push-To 'NotRead' "@$thisPart"
+        Note_error = Push-To 'Errors' "@concat('part ', $thisPart, ' ', $(Trunc "variables('Reading')" 300))" (After 'Note_part')
+    }) (After 'Pages' @('Succeeded', 'Failed', 'TimedOut'))
+# Only what the inventory finds: no synthetic rows, no prompts (the detail flow finds them), no estates loaded by script.
+$inventoryOnly = "crdr_source ne $syntheticSource and crdr_resourcetype ne 'microsoft.aibuilder/prompts' and " + (@($excludedTypes | ForEach-Object { "crdr_resourcetype ne $_" }) -join ' and ') + " and not startswith(crdr_sourceid,'synthetic/') and not startswith(crdr_sourceid,'fixture/') and "
+$otherNames = @($hexChars.ToCharArray() | ForEach-Object { "not contains(crdr_sourceid,'|$_')" }) -join ' and '
+$pa['Stored'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_sourceid,crdr_collectedkey,crdr_lastseen,crdr_gonesince'
+        '$filter' = "@concat($(Wdl $inventoryOnly), if(equals($thisPart, 'other'), $(Wdl $otherNames), concat('contains(crdr_sourceid,''|', $thisPart, ''')')))"; '$orderby' = 'crdr_sourceid' }) (After 'If_not_read') $allRows
+$storedRows = "@body('Stored')?['value']"; $storedId = "toLower(item()?['crdr_sourceid'])"
+# An empty copy is compared as the bare id, so no text in the list repeats and none of those can match.
+$pa['Stored_copies'] = Sel $storedRows "@if(empty(item()?['crdr_collectedkey']), $storedId, item()?['crdr_collectedkey'])" (After 'Stored')
+$pa['Stored_ids'] = Sel $storedRows "@$storedId" (After 'Stored_copies')
+$pa['Ids_read'] = Sel "@variables('Copies')" "@$idInCopy" (After 'Stored_ids')
+$pa['Read_ids'] = Comp "@union(body('Ids_read'), body('Ids_read'))" (After 'Ids_read')   # union with itself takes repeats out
+$pa['Different'] = Comp "@skip(union(body('Stored_copies'), variables('Copies')), length(body('Stored_copies')))" (After 'Read_ids')
+$pa['Different_ids'] = Sel "@outputs('Different')" "@$idInCopy" (After 'Different')
+$pa['More_new'] = Comp "@union(variables('New'), skip(union(body('Stored_ids'), body('Different_ids')), length(body('Stored_ids'))))" (After 'Different_ids')
+$pa['Set_new'] = Set-Var 'New' "@outputs('More_new')" (After 'More_new')
+$pa['More_changed'] = Comp "@union(variables('Changed'), intersection(body('Stored_ids'), body('Different_ids')))" (After 'Set_new')
+$pa['Set_changed'] = Set-Var 'Changed' "@outputs('More_changed')" (After 'More_changed')
+$pa['There_rows'] = Where-Rows $storedRows "@empty(item()?['crdr_gonesince'])" (After 'Set_changed')
+$pa['There_ids'] = Sel "@body('There_rows')" "@$storedId" (After 'There_rows')
+$pa['More_missing'] = Comp "@union(variables('Missing'), skip(union(outputs('Read_ids'), body('There_ids')), length(outputs('Read_ids'))))" (After 'There_ids')
+$pa['Set_missing'] = Set-Var 'Missing' "@outputs('More_missing')" (After 'More_missing')
+# Few rows: marked as gone, or already missing before an upgrade.
+$pa['Marked_or_old'] = Where-Rows $storedRows "@or(not(empty(item()?['crdr_gonesince'])), $(OldDate 'item()'))" (After 'Set_missing')
+$pa['Back_rows'] = Where-Rows "@body('Marked_or_old')" "@contains(outputs('Read_ids'), $storedId)" (After 'Marked_or_old')
+$pa['Already_missing'] = Where-Rows "@body('Marked_or_old')" "@and(empty(item()?['crdr_gonesince']), not(contains(outputs('Read_ids'), $storedId)))" (After 'Back_rows')
+$pa['This_count'] = Where-Rows "@outputs('Part_counts')" "@equals(item()?['part'], $thisPart)" (After 'Already_missing')
+$countHere = "int(coalesce(first(body('This_count'))?['n'], 0))"
+$prev = 'This_count'
+foreach ($n in @('Read', "length(outputs('Read_ids'))"), @('Counted', $countHere), @('Stored', "length(body('Stored_ids'))"), @('There', "length(body('There_ids'))"), @('AlreadyMissing', "length(body('Already_missing'))"), @('Back', "length(body('Back_rows'))")) {
+    $pa["Add_$($n[0])"] = Add-To $n[0] "@$($n[1])" (After $prev); $prev = "Add_$($n[0])"
+}
+$pa['If_empty_part'] = IfTrue "and(greater($countHere, 1), empty(outputs('Read_ids')))" ([ordered]@{ Note_empty = Push-To 'EmptyParts' "@$thisPart" }) (After $prev)
+# Seen tonight, so cleared whatever else happens, and outside the night's limit. One that can't be cleared waits for tomorrow.
+$pa['Each_back'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Back_rows')"; runAfter = (After 'If_empty_part')
+    actions = [ordered]@{
+        Clear_dates = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@items('Each_back')?['crdr_assetid']"; 'item/crdr_gonesince' = '@null'; 'item/crdr_lastseen' = '@null' })
+        Clear_failed = Add-To 'BackFailed' 1 (After 'Clear_dates' @('Failed', 'TimedOut'))
+    } }
+$es['Parts'] = [ordered]@{ type = 'Foreach'; foreach = "@$(JsonLit $parts)"; runAfter = (After 'Part_counts'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $pa }
+
+# Was the inventory read completely (engine Get-ReadProblem)?
+$off = "max(sub(variables('Counted'), variables('Read')), sub(variables('Read'), variables('Counted')))"
+$es['Read_problem'] = Comp ("@if(not(empty(variables('NotRead'))), concat('parts not read to the end: ', join(variables('NotRead'), ', ')), " +
+    "if(not(equals(actions('Count_parts')?['status'], 'Succeeded')), 'the inventory''s own count didn''t work', " +
+    "if(and(equals(variables('Read'), 0), greater(variables('Stored'), 0)), 'the inventory returned nothing', " +
+    "if(not(empty(variables('EmptyParts'))), concat('parts read as empty: ', join(variables('EmptyParts'), ', ')), " +
+    "if(and(greater($off, 5), greater(mul($off, 100), variables('Counted'))), concat('read ', string(variables('Read')), ' items, the inventory counts ', string(variables('Counted'))), '')))))") (After 'Parts')
+$es['Set_problem'] = Set-Var 'Problem' "@outputs('Read_problem')" (After 'Read_problem')
+
+# What tonight saves (engine Get-SaveSplit, Select-Rotated): at least a fifth of the limit is kept for changed items, and each
+# night starts one night's worth further on in the list.
+function Rotated([string]$list, [string]$take) { $from = "mod(mul(outputs('Dates')?['day'], $take), max(length($list), 1))"; "take(union(skip($list, $from), take($list, $from)), $take)" }
+$maxSaves = "outputs('Limits')?['max']"
+$es['Take_changed'] = Comp "@min(length(variables('Changed')), max(div(add($maxSaves, 4), 5), sub($maxSaves, length(variables('New')))))" (After 'Set_problem')
+$es['Take_new'] = Comp "@min(length(variables('New')), sub($maxSaves, outputs('Take_changed')))" (After 'Take_changed')
+$es['To_save'] = Comp "@union($(Rotated "variables('New')" "outputs('Take_new')"), $(Rotated "variables('Changed')" "outputs('Take_changed')"))" (After 'Take_new')
+# Their details are read again by key (environment and name, so 500 asked for is 500 at most), so the lists above hold only
+# ids and a large tenant fits in memory. Only an outermost loop runs side by side, so the items are dealt into up to nine
+# batches of at least 25 (above about 4,500 items, into batches of 500), and three batches are saved at once. More could pass
+# Dataverse's 6,000 calls in 5 minutes for a user: a new item makes about 10. Inside the batches, variables are only ever added to: setting or reading one wouldn't be safe. The key is the id without its last '|'.
+$keysOf = "@$(Quoted 'substring(item(), 0, sub(length(item()), 1))')"
+$byKey = { param($from) @($keyClause, [ordered]@{ '$type' = 'where'; FieldName = 'sortKey'; Operator = 'in~'; Values = "@body('$from')" }) }
+$cf = "items('Create_fingerprints')"
+$one = [ordered]@{
+    Find_asset = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_source'; '$filter' = "@concat('crdr_sourceid eq ''', replace(${it}?['sourceid'], '''', ''''''), '''')"; '$top' = 1 })
+    Is_new = [ordered]@{ type = 'If'; runAfter = (After 'Find_asset'); expression = @{ equals = @("@empty(body('Find_asset')?['value'])", $true) }
+        actions = [ordered]@{ Create_asset = Dv 'CreateRecord' ([ordered]@{ entityName = 'crdr_assets'; 'item/crdr_sourceid' = "@${it}?['sourceid']"; 'item/crdr_source' = $liveSource } + $assetFields) }
+        else = @{ actions = [ordered]@{ Update_asset = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@first(body('Find_asset')?['value'])?['crdr_assetid']" } + $assetFields) } } }
+    Asset_id = Comp "@coalesce(actions('Create_asset')?['outputs']?['body']?['crdr_assetid'], first(body('Find_asset')?['value'])?['crdr_assetid'])" (After 'Is_new')
+    Connector_ids = [ordered]@{ type = 'Select'; runAfter = (After 'Asset_id'); inputs = @{ from = "@$conns"; select = "@item()?['connectorId']" } }
+    Connector_facets = [ordered]@{ type = 'Select'; runAfter = (After 'Connector_ids'); inputs = @{ from = "@$conns"; select = $connectorFacet } }
+    Product_facets = [ordered]@{ type = 'Select'; runAfter = (After 'Connector_facets'); inputs = @{ from = "@$productList"; select = $productFacet } }
+    All_facets = [ordered]@{ type = 'Compose'; runAfter = (After 'Product_facets'); inputs = "@union(body('Product_facets'), $scalar, body('Connector_facets'))" }
+    Desired_names = [ordered]@{ type = 'Select'; runAfter = (After 'All_facets'); inputs = @{ from = "@outputs('All_facets')"; select = "@concat(item()?['facet'], ': ', item()?['value'])" } }
+    List_fingerprints = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assetfingerprints'; '$select' = 'crdr_assetfingerprintid,crdr_name,crdr_evidence'; '$filter' = "@concat('_crdr_asset_value eq ', outputs('Asset_id'))" }) (After 'Desired_names')
+    Existing_names = [ordered]@{ type = 'Select'; runAfter = (After 'List_fingerprints'); inputs = @{ from = "@body('List_fingerprints')?['value']"; select = "@item()?['crdr_name']" } }
+    To_create = [ordered]@{ type = 'Query'; runAfter = (After 'Existing_names'); inputs = @{ from = "@outputs('All_facets')"; where = "@not(contains(body('Existing_names'), concat(item()?['facet'], ': ', item()?['value'])))" } }
+    To_delete = [ordered]@{ type = 'Query'; runAfter = (After 'To_create'); inputs = @{ from = "@body('List_fingerprints')?['value']"; where = "@and(not(contains(body('Desired_names'), item()?['crdr_name'])), not(contains($detailFacets, item()?['crdr_name'])), not(startsWith(coalesce(item()?['crdr_evidence'], ''), '$detailPrefix')))" } }
+    Create_fingerprints = [ordered]@{ type = 'Foreach'; foreach = "@body('To_create')"; runAfter = (After 'To_delete')
+        actions = @{ Create_fingerprint = Dv 'CreateRecord' ([ordered]@{ entityName = 'crdr_assetfingerprints'
+                    'item/crdr_name' = "@$(Trunc "concat(${cf}?['facet'], ': ', ${cf}?['value'])" 200)"
+                    'item/crdr_asset@odata.bind' = "@concat('/crdr_assets(', outputs('Asset_id'), ')')"
+                    'item/crdr_facet' = "@$(JsonLit $facetOpt)?[${cf}?['facet']]"
+                    'item/crdr_value' = "@${cf}?['value']"
+                    'item/crdr_evidence' = "@$(Trunc "${cf}?['evidence']" 1000)" }) } }
+    Delete_fingerprints = [ordered]@{ type = 'Foreach'; foreach = "@body('To_delete')"; runAfter = (After 'Create_fingerprints')
+        actions = @{ Delete_fingerprint = Dv 'DeleteRecord' ([ordered]@{ entityName = 'crdr_assetfingerprints'; recordId = "@items('Delete_fingerprints')?['crdr_assetfingerprintid']" }) } }
+}
 # A known model replaced by another on an existing asset: asset.modelchanged (live or fixture; never synthetic here).
-Add-ModelChangeEvent $es['Upsert'].actions 'Model_change' (After 'Delete_fingerprints') "body('List_fingerprints')?['value']" "outputs('All_facets')" "outputs('Asset_id')" "${it}?['name']" "coalesce(${rtMap}?[${it}?['type']], ${it}?['type'])" "coalesce(${it}?['envname'], '')" "if(equals(first(body('Find_asset'))?['crdr_source'], $fixtureSource), 'fixture', 'live')"
+Add-ModelChangeEvent $one 'Model_change' (After 'Delete_fingerprints') "body('List_fingerprints')?['value']" "outputs('All_facets')" "outputs('Asset_id')" "${it}?['name']" "coalesce(${rtMap}?[${it}?['type']], ${it}?['type'])" "coalesce(${it}?['envname'], '')" "if(equals(first(body('Find_asset')?['value'])?['crdr_source'], $fixtureSource), 'fixture', 'live')"
+# Last, so an item that fails part way is done again the next night. A copy too long for its column fails here, never cut short.
+$one['Save_copy'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@outputs('Asset_id')"; 'item/crdr_collectedkey' = "@${it}?['copy']" }) (After 'Model_change_if')
+$batchOk = Answered 'Read_batch'
+$es['Batches'] = [ordered]@{ type = 'Foreach'; foreach = "@chunk(outputs('To_save'), min(500, max(25, add(div(length(outputs('To_save')), 9), 1))))"; runAfter = (After 'To_save'); runtimeConfiguration = @{ concurrency = @{ repetitions = 3 } }
+    actions = [ordered]@{
+        Batch_keys = Sel "@items('Batches')" $keysOf
+        Read_batch = InvQuery ($clauses + (& $byKey 'Batch_keys')) (After 'Batch_keys')
+        Batch_rows = Comp "@if($batchOk, union($(DataOf 'Read_batch'), json('[]')), json('[]'))" (After 'Read_batch' $allStates)
+        Shape = Sel "@outputs('Batch_rows')" ([ordered]@{ id = "@$idOf"; copy = "@$copyOf" } + $shape) (After 'Batch_rows')
+        Due = Where-Rows "@body('Shape')" "@contains(items('Batches'), item()?['id'])" (After 'Shape')
+        Add_tried = Add-To 'Tried' "@if($batchOk, length(body('Due')), length(items('Batches')))" (After 'Due')
+        If_batch_failed = IfTrue "not($batchOk)" ([ordered]@{
+                Batch_failed = Add-To 'Failed' "@length(items('Batches'))"
+                Note_batch = Push-To 'Errors' "@concat('reading items to save: ', $(Trunc (ErrorOf 'Read_batch') 300))" (After 'Batch_failed') }) (After 'Add_tried')
+        Upsert = [ordered]@{ type = 'Foreach'; foreach = "@body('Due')"; runAfter = (After 'If_batch_failed')
+            actions = [ordered]@{
+                Save_item = [ordered]@{ type = 'Scope'; runAfter = @{}; actions = $one }
+                # One item that can't be saved doesn't stop the others.
+                Save_failed = Add-To 'Failed' 1 (After 'Save_item' @('Failed', 'TimedOut'))
+            } }
+    } }
+$es['Too_many_failed'] = Comp "@and(greater(variables('Failed'), 5), greater(mul(variables('Failed'), 10), variables('Tried')))" (After 'Batches')
+
+# Gone (engine Invoke-EstateNight): the safety limit first, then two look-ups. Items already missing before an upgrade are
+# marked but don't count towards the limit. It is a share of what was stored before tonight's saves.
+$missingNew = "sub(length(variables('Missing')), variables('AlreadyMissing'))"; $storedNew = "sub(variables('There'), variables('AlreadyMissing'))"
+$lookUps = [ordered]@{}
+$lookUps['Chosen'] = Comp "@$(Rotated "variables('Missing')" "min($maxSaves, length(variables('Missing')))")"
+$lookUps['Set_gone_waiting'] = Set-Var 'GoneWaiting' "@sub(length(variables('Missing')), length(outputs('Chosen')))" (After 'Chosen')
+$prev = 'Set_gone_waiting'
+foreach ($n in 1, 2) {
+    if ($n -eq 2) { $lookUps['Wait_ten_minutes'] = [ordered]@{ type = 'Wait'; runAfter = (After $prev); inputs = @{ interval = [ordered]@{ count = 10; unit = 'Minute' } } }; $prev = 'Wait_ten_minutes' }
+    $lookUps["Look_up_$n"] = [ordered]@{ type = 'Foreach'; foreach = "@chunk(outputs('Chosen'), 500)"; runAfter = (After $prev); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }
+        actions = [ordered]@{
+            "Keys_$n" = Sel "@items('Look_up_$n')" $keysOf
+            "Ask_$n" = InvQuery ($clauses + (& $byKey "Keys_$n")) (After "Keys_$n")
+            "Rows_$n" = Comp "@$(DataOf "Ask_$n")" (After "Ask_$n" $allStates)
+            "Ids_$n" = Sel "@outputs('Rows_$n')" "@$idOf" (After "Rows_$n")
+            "More_found_$n" = Comp "@union(variables('Found'), body('Ids_$n'))" (After "Ids_$n")
+            "Set_found_$n" = Set-Var 'Found' "@outputs('More_found_$n')" (After "More_found_$n")
+            "If_ask_failed_$n" = IfTrue "not($(Answered "Ask_$n"))" ([ordered]@{
+                    "Set_failed_$n" = Set-Var 'LookUpFailed' $true
+                    "Note_look_up_$n" = Push-To 'Errors' "@concat('look-up ${n}: ', $(Trunc (ErrorOf "Ask_$n") 300))" (After "Set_failed_$n") }) (After "Set_found_$n")
+        } }
+    $prev = "Look_up_$n"
+}
+$mark = [ordered]@{}
+$mark['To_mark'] = Comp "@skip(union(variables('Found'), outputs('Chosen')), length(variables('Found')))"
+$mark['Set_marking'] = Set-Var 'Marking' "@length(outputs('To_mark'))" (After 'To_mark')
+$goneRow = "first(body('Gone_row')?['value'])"
+$mark['Mark'] = [ordered]@{ type = 'Foreach'; foreach = "@outputs('To_mark')"; runAfter = (After 'Set_marking'); runtimeConfiguration = @{ concurrency = @{ repetitions = 10 } }
+    actions = [ordered]@{
+        Gone_row = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_lastseen'; '$filter' = "@concat('crdr_sourceid eq ''', replace(items('Mark'), '''', ''''''), '''')"; '$top' = 1 })
+        # Last seen: the last complete run, unless it was already missing before the upgrade, or there's no run to take a date from.
+        Mark_gone = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@${goneRow}?['crdr_assetid']"; 'item/crdr_gonesince' = "@outputs('Dates')?['start']"
+                'item/crdr_lastseen' = "@if(or(empty(outputs('Dates')?['last']), $(OldDate $goneRow)), ${goneRow}?['crdr_lastseen'], outputs('Dates')?['last'])" }) (After 'Gone_row')
+        Mark_failed = Add-To 'MarkFailed' 1 (After 'Mark_gone' @('Failed', 'TimedOut', 'Skipped'))
+    } }
+$lookUps['If_look_up_failed'] = IfTrue "variables('LookUpFailed')" ([ordered]@{ Problem_look_up = Set-Var 'Problem' 'a look-up of missing items didn''t work' }) (After $prev) $mark
+$es['If_complete'] = IfTrue "and(empty(variables('Problem')), not(outputs('Too_many_failed')), greater(length(variables('Missing')), 0))" ([ordered]@{
+        If_over_limit = IfTrue "and(greater($missingNew, 20), greater(mul($missingNew, 100), mul($storedNew, outputs('Limits')?['percent'])))" ([ordered]@{
+                Problem_limit = Set-Var 'Problem' "@concat(string($missingNew), ' of ', string($storedNew), ' items look gone, over the ', string(outputs('Limits')?['percent']), '% safety limit')" }) @{} $lookUps
+    }) (After 'Too_many_failed')
 # Rows of a type left out above, written before it was: environment group rules, from 2026-12-11 until 0.5.1. They are
 # Change Radar's own rows and were never assets, so remove them. No other asset is ever deleted here.
-$es['Never_assets'] = [ordered]@{ type = 'Query'; runAfter = (After 'Upsert'); inputs = @{ from = "@body('List_assets')?['value']"; where = "@contains($excludedNames, toLower(coalesce(item()?['crdr_resourcetype'], '-')))" } }
+$es['Never_listed'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assets'; '$select' = 'crdr_assetid,crdr_resourcetype'; '$filter' = "crdr_source ne $syntheticSource and (" + (@($excludedTypes | ForEach-Object { "crdr_resourcetype eq $_" }) -join ' or ') + ')' }) (After 'If_complete') $allRows
+$es['Never_assets'] = [ordered]@{ type = 'Query'; runAfter = (After 'Never_listed'); inputs = @{ from = "@body('Never_listed')?['value']"; where = "@contains($excludedNames, toLower(coalesce(item()?['crdr_resourcetype'], '-')))" } }
 $es['Remove_never_assets'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Never_assets')"; runAfter = (After 'Never_assets')
     actions = @{ Remove_never_asset = Dv 'DeleteRecord' ([ordered]@{ entityName = 'crdr_assets'; recordId = "@items('Remove_never_assets')?['crdr_assetid']" }) } }
-$esActions['Collect'] = [ordered]@{ type = 'Scope'; runAfter = (After 'Init_more'); actions = $es }
-$esOk = "equals(actions('Collect')?['status'], 'Succeeded')"
+$esActions['Collect'] = [ordered]@{ type = 'Scope'; runAfter = (After $lastInit); actions = $es }
+
+# A run that read nothing at all (an expired sign-in, say) has failed; one that read some of it is incomplete.
+$collected = "equals(actions('Collect')?['status'], 'Succeeded')"
+$esActions['Outcome'] = Comp "@if(or(not($collected), equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), equals(length(variables('NotRead')), $($parts.Count))), 'failed', if(empty(variables('Problem')), 'complete', 'incomplete'))" (After 'Collect' $allStates)
+$runCounts = "concat('read ', string(variables('Read')), ', saved ', string(sub(variables('Tried'), variables('Failed'))), ', not saved ', string(variables('Failed')), ', waiting ', string(sub(add(length(variables('New')), length(variables('Changed'))), variables('Tried'))), ', back ', string(sub(variables('Back'), variables('BackFailed'))), ', gone ', string(sub(variables('Marking'), variables('MarkFailed'))), ', gone waiting ', string(variables('GoneWaiting')))"
+$why = "if(not($collected), concat('Collect scope ', coalesce(actions('Collect')?['status'], 'not run')), if(equals(coalesce(actions('Too_many_failed')?['outputs'], false), true), 'too many saves failed', variables('Problem')))"
+$isOutcome = { param($o) "equals(outputs('Outcome'), '$o')" }
 $esActions['Record_run'] = Dv 'CreateRecord' ([ordered]@{
         entityName = 'crdr_collectionruns'
-        'item/crdr_name' = "@concat('estate-inventory ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), ': resources ', string(length(variables('Rows'))), if($esOk, concat(', assets written ', string(length(coalesce(actions('Shape')?['outputs']?['body'], json('[]'))))), ', FAILED: assets written not confirmed'))"
+        'item/crdr_name' = "@$(Trunc "concat(if($(& $isOutcome 'incomplete'), 'INCOMPLETE ', ''), 'estate-inventory ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if($(& $isOutcome 'complete'), ': complete, ', concat(if($(& $isOutcome 'failed'), ': FAILED: ', ': '), $why, '. ')), $runCounts)" 200)"
         'item/crdr_collector' = 'estate-inventory'; 'item/crdr_accesstier' = $tier.full; 'item/crdr_startedon' = "@trigger()?['startTime']"
-        # A failed run must not look like a successful write (observed 2026-11-20): count only when Collect succeeded.
-        'item/crdr_itemcount' = "@if($esOk, length(variables('Rows')), 0)"
-        'item/crdr_gaps' = "@if($esOk, 'Not collected yet: owner kind (user or service principal), Dataverse detail, Copilot Studio Kit (ADR 0008).', concat('Query_page ', coalesce(actions('Query_page')?['status'], 'not run'), '. ', string(coalesce(outputs('Query_page')?['body']?['error']?['message'], outputs('Query_page')?['body']?['message'], '')), ' Collect scope: ', actions('Collect')?['status']))"
-    }) (After 'Collect' $allStates)
+        # A failed run must not look like a successful one (observed 2026-11-20).
+        'item/crdr_itemcount' = "@if($(& $isOutcome 'failed'), 0, variables('Read'))"
+        'item/crdr_gaps' = "@$(Trunc "concat(if($(& $isOutcome 'complete'), '', concat($why, '. ')), $runCounts, ', not cleared ', string(variables('BackFailed')), ', not marked ', string(variables('MarkFailed')), '. ', if(empty(variables('Errors')), '', concat('Errors: ', join(variables('Errors'), '; '), '. ')), 'Not collected yet: owner kind (user or service principal), Dataverse detail, Copilot Studio Kit (ADR 0008).')" 4000)"
+    }) (After 'Outcome')
 $esActions['Fail_if_collect_failed'] = [ordered]@{ type = 'If'; runAfter = (After 'Record_run' $allStates)
-    expression = @{ not = @{ equals = @("@actions('Collect')?['status']", 'Succeeded') } }
-    actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'CollectFailed'; message = 'Estate inventory failed: see the Collect scope and the crdr_collectionrun row.' } } } }
+    expression = @{ equals = @("@outputs('Outcome')", 'failed') }
+    actions = @{ Terminate = @{ type = 'Terminate'; runAfter = @{}; inputs = @{ runStatus = 'Failed'; runError = @{ code = 'CollectFailed'; message = 'Estate inventory failed: see the crdr_collectionrun row.' } } } }
     else = @{ actions = @{} } }
-$flows['CollectEstate'] = New-Flow 'Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence (ADR 0008).' (Recurrence 'Day' 1 @{ hours = @('4'); minutes = @('0') }) $esActions @{ shared_powerplatformadminv2 = 'crdr_powerplatformadmin' }
+$flows['CollectEstate'] = New-Flow 'Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence, saving only what changed and marking what has gone (ADR 0008, ADR 0040).' (Recurrence 'Day' 1 @{ hours = @('4'); minutes = @('0') }) $esActions @{ shared_powerplatformadminv2 = 'crdr_powerplatformadmin' }
 
 # ---------- Dataverse detail (ADR 0008 addendum 2) ----------
 # Per environment in crdr_config detail_environments, as the reader app (read-only role):
@@ -1653,7 +1888,7 @@ $cl = [ordered]@{}
 $cl['Clause_values'] = [ordered]@{ type = 'Query'; runAfter = @{}; inputs = @{ from = "@body('Group_rows')"; where = "@equals(item()?['crdr_facet'], ${clI}?['crdr_signalfacet'])" } }
 $cl['Value_filters'] = [ordered]@{ type = 'Select'; runAfter = (After 'Clause_values'); inputs = @{ from = "@body('Clause_values')"; select = "@concat('crdr_value eq ''', replace(item()?['crdr_value'], '''', ''''''), '''')" } }
 $cl['Clause_hits'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assetfingerprints'; '$select' = '_crdr_asset_value,crdr_name,crdr_evidence'
-        '$filter' = "@concat('crdr_facet eq ', string(${clI}?['crdr_assetfacet']), ' and (', join(body('Value_filters'), ' or '), ')', if($mxDemoOff, ' and crdr_asset/crdr_source ne $syntheticSource', ''))" }) (After 'Value_filters') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+        '$filter' = "@concat('crdr_facet eq ', string(${clI}?['crdr_assetfacet']), ' and (', join(body('Value_filters'), ' or '), ') and crdr_asset/crdr_gonesince eq null', if($mxDemoOff, ' and crdr_asset/crdr_source ne $syntheticSource', ''))" }) (After 'Value_filters') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
 $cl['Clause_assets'] = [ordered]@{ type = 'Select'; runAfter = (After 'Clause_hits'); inputs = @{ from = "@body('Clause_hits')?['value']"; select = "@item()?['_crdr_asset_value']" } }
 $cl['Tagged_hits'] = [ordered]@{ type = 'Select'; runAfter = (After 'Clause_assets'); inputs = @{ from = "@body('Clause_hits')?['value']"; select = [ordered]@{ asset = "@item()?['_crdr_asset_value']"; text = "@concat(item()?['crdr_name'], ' [', coalesce(item()?['crdr_evidence'], ''), '] (', ${clI}?['crdr_rulecode'], ')')" } } }
 $cl['Next_cand'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Tagged_hits'); inputs = "@if(variables('First'), union(body('Clause_assets'), body('Clause_assets')), intersection(variables('Cand'), body('Clause_assets')))" }
@@ -1767,7 +2002,19 @@ $exOpen = @{ new = Get-Opt 'exposurestatus' 'new'; confirmed = Get-Opt 'exposure
 $nl = "decodeUriComponent('%0A')"
 $as = [ordered]@{}
 $asActions = [ordered]@{}
-$asActions['List_config'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value' })
+# Rating waits for the night's matching (ADR 0040, section 7): matching writes its run row when it ends, so rating looks
+# for one started since midnight UTC, every five minutes for up to two hours, then goes on whether it found one or not.
+# The pause is inside a condition, so a night when matching has already ended costs one look-up and no wait. It also
+# pauses when the look-up itself fails, so a failing look-up is tried again at the same pace, not 30 times at once.
+# A match run that fails still writes its row (its Record_run runs whatever happened), so it doesn't hold rating.
+$asWaited = "if(empty(body('Matching_today')?['value']), 'Rated without tonight''s matching: no match run was found within two hours. ', '')"
+$asActions['Wait_for_matching'] = [ordered]@{ type = 'Until'; runAfter = @{}; expression = "@greater(length(coalesce(body('Matching_today')?['value'], json('[]'))), 0)"; limit = @{ count = 30; timeout = 'PT2H' }
+    actions = [ordered]@{
+        Matching_today  = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_collectionruns'; '$select' = 'crdr_collectionrunid'; '$filter' = "crdr_collector eq 'match' and crdr_startedon ge @{startOfDay(utcNow())}"; '$top' = 1 })
+        No_matching_yet = [ordered]@{ type = 'If'; runAfter = (After 'Matching_today' @('Succeeded', 'Failed', 'TimedOut')); expression = @{ equals = @("@empty(body('Matching_today')?['value'])", $true) }
+            actions = [ordered]@{ Pause = [ordered]@{ type = 'Wait'; runAfter = @{}; inputs = @{ interval = [ordered]@{ count = 5; unit = 'Minute' } } } }; else = @{ actions = @{} } }
+    } }
+$asActions['List_config'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value' }) (After 'Wait_for_matching' $allStates)
 Add-ConfigQuery $asActions 'Config_max' 'estate_impact_max'
 Add-ConfigQuery $asActions 'Config_scope' 'rating_scope'
 Add-ConfigQuery $asActions 'Config_ratemax' 'rating_max_per_run'
@@ -1860,6 +2107,15 @@ $ex1 = "first(body('Existing'))"
 $work['Needs_prompt'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Summary'); inputs = "@or(empty(body('Existing')), not(equals(coalesce(${ex1}?['crdr_exposuresummary'], ''), outputs('Summary'))), equals(string(coalesce(${ex1}?['crdr_genericimpact'], '')), ''), greater(ticks(coalesce(body('Signal')?['crdr_lastchanged'], '1900-01-01T00:00:00Z')), ticks(coalesce(${ex1}?['crdr_assessedon'], '1900-01-01T00:00:00Z'))))" }
 function Score([string]$g) { "min($asMax, max(1, add(add($g, if(outputs('Counts')?['production'], 1, 0)), if(outputs('Action_bonus'), 1, 0))))" }
 $scoreFields = [ordered]@{ 'item/crdr_affectedcount' = "@add($na, $ns)"; 'item/crdr_unknownenvcount' = "@outputs('Counts')?['unknown']"; 'item/crdr_productionbonus' = "@outputs('Counts')?['production']"; 'item/crdr_actionbonus' = "@outputs('Action_bonus')"; 'item/crdr_exposuresummary' = "@outputs('Summary')" }
+# Who acts (ADR 0042 item 2; engine ConvertTo-WhoActs, tests/assessment/who-acts.json): the prompt's whoActs as codes in one
+# fixed order, 'none' when it says nobody needs to act (an empty list, 'none' or 'no action'), '' when it didn't say.
+# A prompt that doesn't return whoActs yet gives '', so an install whose prompt hasn't been changed still rates.
+function WhoActs([string]$answer) {
+    $flat = "replace(replace(toLower(string(coalesce(${answer}?['whoActs'], ''))), ' ', '_'), '-', '_')"
+    $one = { param($mark, $code) "if(contains($flat, '$mark'), createArray('$code'), json('[]'))" }
+    $codes = "join(union($(& $one 'maker' 'makers'), $(& $one 'admin' 'admins'), $(& $one 'end_user' 'end_users')), ';')"
+    "if(equals($codes, ''), if(or(equals($flat, '[]'), contains($flat, 'none'), contains($flat, 'no_action')), 'none', ''), $codes)"
+}
 # Prompt path
 $pr = [ordered]@{}
 $pr['Run_assessment_prompt'] = [ordered]@{ type = 'OpenApiConnection'; runAfter = @{}
@@ -1879,15 +2135,15 @@ $pr['Valid'] = [ordered]@{ type = 'If'; runAfter = (After 'Generic_value'); expr
         Prompt_fields = [ordered]@{ type = 'Compose'; runAfter = @{}; inputs = [ordered]@{
                 genericimpact = "@coalesce(body('Signal')?['crdr_genericimpact'], add($base, outputs('Generic_value')))"; estateimpact = "@add($base, $(Score "sub(coalesce(body('Signal')?['crdr_genericimpact'], add($base, outputs('Generic_value'))), $base)"))"; nature = "@coalesce(body('Signal')?['crdr_nature'], $(JsonLit $natOpt)?[$natureKey])"
                 rationale = "@$(Trunc "string(coalesce(outputs('Answer')?['rationale'], ''))" 10000)"; action = "@$(Trunc "string(coalesce(outputs('Answer')?['recommendedAction'], ''))" 4000)"
-                model = "@$(Trunc $asPrompt 100)" } }
+                model = "@$(Trunc $asPrompt 100)"; whoacts = "@$(WhoActs "outputs('Answer')")" } }
         Is_new_assessment = [ordered]@{ type = 'If'; runAfter = (After 'Prompt_fields'); expression = @{ equals = @("@empty(body('Existing'))", $true) }
             actions = @{ Create_assessment = Dv 'CreateRecord' (([ordered]@{ entityName = 'crdr_assessments'
                         'item/crdr_name' = "@$(Trunc "concat(body('Signal')?['crdr_externalid'], ' | ', ${srcI}?['n'])" 400)"; 'item/crdr_signal@odata.bind' = "@concat('/crdr_signals(', $sid, ')')"; 'item/crdr_source' = "@${srcI}?['o']"
                         'item/crdr_genericimpact' = "@outputs('Prompt_fields')?['genericimpact']"; 'item/crdr_estateimpact' = "@outputs('Prompt_fields')?['estateimpact']"; 'item/crdr_nature' = "@outputs('Prompt_fields')?['nature']"
-                        'item/crdr_rationale' = "@outputs('Prompt_fields')?['rationale']"; 'item/crdr_recommendedaction' = "@outputs('Prompt_fields')?['action']"; 'item/crdr_model' = "@outputs('Prompt_fields')?['model']"; 'item/crdr_assessedon' = '@utcNow()' }) + $scoreFields) }
+                        'item/crdr_rationale' = "@outputs('Prompt_fields')?['rationale']"; 'item/crdr_recommendedaction' = "@outputs('Prompt_fields')?['action']"; 'item/crdr_model' = "@outputs('Prompt_fields')?['model']"; 'item/crdr_whoacts' = "@outputs('Prompt_fields')?['whoacts']"; 'item/crdr_assessedon' = '@utcNow()' }) + $scoreFields) }
             else = @{ actions = @{ Update_assessed = Dv 'UpdateRecord' (([ordered]@{ entityName = 'crdr_assessments'; recordId = "@${ex1}?['crdr_assessmentid']"
                             'item/crdr_genericimpact' = "@outputs('Prompt_fields')?['genericimpact']"; 'item/crdr_estateimpact' = "@outputs('Prompt_fields')?['estateimpact']"; 'item/crdr_nature' = "@outputs('Prompt_fields')?['nature']"
-                            'item/crdr_rationale' = "@outputs('Prompt_fields')?['rationale']"; 'item/crdr_recommendedaction' = "@outputs('Prompt_fields')?['action']"; 'item/crdr_model' = "@outputs('Prompt_fields')?['model']"; 'item/crdr_assessedon' = '@utcNow()' }) + $scoreFields) } } }
+                            'item/crdr_rationale' = "@outputs('Prompt_fields')?['rationale']"; 'item/crdr_recommendedaction' = "@outputs('Prompt_fields')?['action']"; 'item/crdr_model' = "@outputs('Prompt_fields')?['model']"; 'item/crdr_whoacts' = "@outputs('Prompt_fields')?['whoacts']"; 'item/crdr_assessedon' = '@utcNow()' }) + $scoreFields) } } }
         Count_prompted = [ordered]@{ type = 'IncrementVariable'; runAfter = (After 'Is_new_assessment'); inputs = @{ name = 'Prompted'; value = 1 } } }
     else = @{ actions = @{ Count_invalid = @{ type = 'IncrementVariable'; runAfter = @{}; inputs = @{ name = 'Invalid'; value = 1 } } } } }
 # Rescore path: inputs unchanged, so keep the prompt's answer and recompute the score (the action date can move it).
@@ -1903,9 +2159,39 @@ $capGate = [ordered]@{ Under_cap = [ordered]@{ type = 'If'; runAfter = @{}; expr
         else = @{ actions = @{ Count_deferred = @{ type = 'IncrementVariable'; runAfter = @{}; inputs = @{ name = 'Deferred'; value = 1 } } } } } }
 $work['Prompt_or_rescore'] = [ordered]@{ type = 'If'; runAfter = (After 'Needs_prompt'); expression = @{ equals = @("@outputs('Needs_prompt')", $true) }; actions = $capGate; else = @{ actions = $rs } }
 
+# Nothing is affected any more (ADR 0043; engine Test-NothingAffected and Get-NothingAffectedTexts,
+# tests/assessment/nothing-affected.json). When the assessment still counts affected items and nothing counts now, the flow
+# writes the three texts itself (no prompt call) and keeps the earlier ones. The newest Dismissed and the newest No longer
+# matches exposure give the wording and its date (modifiedon: when the row was last changed). An override is left alone.
+# Afterwards the affected count is 0, so later runs take the plain Clear, which writes no text.
+# Both if() branches are evaluated, so a missing date falls back to 1900 and is never shown.
+$fixedModel = 'Change Radar: nothing affected'
+$noneFields = [ordered]@{ 'item/crdr_estateimpact' = $impOpt['none']; 'item/crdr_affectedcount' = 0; 'item/crdr_unknownenvcount' = 0; 'item/crdr_productionbonus' = $false; 'item/crdr_actionbonus' = $false }
+$lastClosed = { param([string]$status, [hashtable]$runAfter) Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_exposures'; '$select' = 'crdr_exposureid,modifiedon'
+            '$filter' = "@concat('_crdr_signal_value eq ', $sid, ' and crdr_source eq ', string(${srcI}?['o']), ' and crdr_status eq $(Get-Opt 'exposurestatus' $status)')"; '$orderby' = 'modifiedon desc'; '$top' = 1 }) $runAfter }
+$ld = "first(body('Last_dismissed')?['value'])?['modifiedon']"; $lu = "first(body('Last_unmatched')?['value'])?['modifiedon']"
+$ldSafe = "coalesce($ld, '1900-01-01T00:00:00Z')"; $luSafe = "coalesce($lu, '1900-01-01T00:00:00Z')"
+$anyD = "not(empty($ld))"; $anyU = "not(empty($lu))"
+$lastDay = "formatDateTime(if(greater(ticks($ldSafe), ticks($luSafe)), $ldSafe, $luSafe), 'd MMMM yyyy')"
+$nowWords = "if($anyD, 'counts as affected now', 'is affected now')"
+$howClosed = "if(and($anyD, $anyU), concat(' The last affected items were dismissed or stopped matching; the last on ', $lastDay, '.'), if($anyD, concat(' The last affected item was dismissed on ', $lastDay, '.'), if($anyU, concat(' The last affected item stopped matching on ', $lastDay, '.'), '')))"
+$nothing = [ordered]@{
+    Earlier = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_assessments'; recordId = "@${ex1}?['crdr_assessmentid']"; '$select' = 'crdr_estateimpact,crdr_exposuresummary,crdr_rationale,crdr_recommendedaction,crdr_assessedon' })
+    Last_dismissed = & $lastClosed 'dismissed' (After 'Earlier')
+    Last_unmatched = & $lastClosed 'unmatched' (After 'Last_dismissed')
+    Nothing_texts = [ordered]@{ type = 'Compose'; runAfter = (After 'Last_unmatched'); inputs = [ordered]@{
+            summary = "@concat('Nothing in your estate ', $nowWords, '.', $howClosed)"
+            rationale = "@concat('Rated None because nothing in your estate ', $nowWords, '.')"
+            action = 'No action needed now.' } }
+    Nothing_affected = Dv 'UpdateRecord' (([ordered]@{ entityName = 'crdr_assessments'; recordId = "@${ex1}?['crdr_assessmentid']"
+                'item/crdr_exposuresummary' = "@outputs('Nothing_texts')?['summary']"; 'item/crdr_rationale' = "@outputs('Nothing_texts')?['rationale']"; 'item/crdr_recommendedaction' = "@outputs('Nothing_texts')?['action']"
+                'item/crdr_model' = $fixedModel; 'item/crdr_assessedon' = '@utcNow()'; 'item/crdr_whoacts' = ''
+                'item/crdr_earlierimpact' = "@body('Earlier')?['crdr_estateimpact']"; 'item/crdr_earliersummary' = "@body('Earlier')?['crdr_exposuresummary']"; 'item/crdr_earlierrationale' = "@body('Earlier')?['crdr_rationale']"
+                'item/crdr_earlieraction' = "@body('Earlier')?['crdr_recommendedaction']"; 'item/crdr_earlierassessedon' = "@body('Earlier')?['crdr_assessedon']" }) + $noneFields) (After 'Nothing_texts') }
 $clear = [ordered]@{
-    Clear = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_assessments'; recordId = "@${ex1}?['crdr_assessmentid']"; 'item/crdr_estateimpact' = $impOpt['none']; 'item/crdr_affectedcount' = 0; 'item/crdr_unknownenvcount' = 0; 'item/crdr_productionbonus' = $false; 'item/crdr_actionbonus' = $false })
-    Count_cleared = [ordered]@{ type = 'IncrementVariable'; runAfter = (After 'Clear'); inputs = @{ name = 'Cleared'; value = 1 } } }
+    Was_affected = [ordered]@{ type = 'If'; runAfter = @{}; expression = @{ greater = @("@int(coalesce(${ex1}?['crdr_affectedcount'], 0))", 0) }; actions = $nothing
+        else = @{ actions = [ordered]@{ Clear = Dv 'UpdateRecord' (([ordered]@{ entityName = 'crdr_assessments'; recordId = "@${ex1}?['crdr_assessmentid']" }) + $noneFields) } } }
+    Count_cleared = [ordered]@{ type = 'IncrementVariable'; runAfter = (After 'Was_affected'); inputs = @{ name = 'Cleared'; value = 1 } } }
 $src['Exposed_or_cleared'] = [ordered]@{ type = 'If'; runAfter = (After 'Existing'); expression = @{ equals = @("@empty(body('Src_rows'))", $false) }; actions = $work
     else = @{ actions = [ordered]@{ Had_assessment = [ordered]@{ type = 'If'; runAfter = @{}; expression = @{ equals = @("@empty(body('Existing'))", $false) }; actions = $clear; else = @{ actions = @{} } } } } }
 # demo_data off (ADR 0022): the synthetic source is not assessed, so no credits are spent on demo data.
@@ -1953,7 +2239,7 @@ $rate['Rate_valid'] = [ordered]@{ type = 'If'; runAfter = (After 'Rate_tokens');
         Save_rating = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@${ri}?['crdr_signalid']"
                 'item/crdr_genericimpact' = "@add($base, $rg)"; 'item/crdr_nature' = "@$rn"; 'item/crdr_impacttype' = "@$rt"
                 'item/crdr_risk' = "@$(Trunc "string(coalesce(${ra}?['risk'], ''))" 1000)"; 'item/crdr_opportunity' = "@$(Trunc "string(coalesce(${ra}?['opportunity'], ''))" 1000)"
-                'item/crdr_audience' = "@$(Trunc "string(coalesce(${ra}?['audience'], ''))" 200)"; 'item/crdr_theme' = "@${ra}?['theme']"
+                'item/crdr_audience' = "@$(Trunc "string(coalesce(${ra}?['audience'], ''))" 200)"; 'item/crdr_whoacts' = "@$(WhoActs $ra)"; 'item/crdr_theme' = "@${ra}?['theme']"
                 'item/crdr_ratingconfidence' = "@$(Trunc "toLower(string(coalesce(${ra}?['confidence'], '')))" 20)"; 'item/crdr_ratedon' = '@utcNow()' })
         Count_rated = [ordered]@{ type = 'IncrementVariable'; runAfter = (After 'Save_rating'); inputs = @{ name = 'Rated'; value = 1 } } }
     else = @{ actions = @{ Count_rate_invalid = @{ type = 'IncrementVariable'; runAfter = @{}; inputs = @{ name = 'Invalid'; value = 1 } } } } }
@@ -1992,7 +2278,7 @@ $asActions['Record_run'] = Dv 'CreateRecord' ([ordered]@{
         'item/crdr_name' = "@$(Trunc "concat('assess ', formatDateTime(trigger()?['startTime'], 'yyyy-MM-dd HH:mm'), if($asOk, ': ', ': FAILED: '), 'rated ', string(variables('Rated')), ', signals ', string(variables('Signals')), ', prompted ', string(variables('Prompted')), ' rescored ', string(variables('Rescored')), ' deferred ', string(variables('Deferred')), ' cleared ', string(variables('Cleared')), ' invalid ', string(variables('Invalid')), ', rule themes ', string(variables('Themed')), ', tokens ', string(variables('Tokens')))" 200)"
         'item/crdr_collector' = 'assess'; 'item/crdr_accesstier' = $tier.full; 'item/crdr_startedon' = "@trigger()?['startTime']"
         'item/crdr_itemcount' = "@if($asOk, add(variables('Prompted'), variables('Rescored')), 0)"
-        'item/crdr_gaps' = "@if($asOk, concat('Prompt ''', $asPrompt, '''. Only signals with open exposures are assessed (ADR 0010). Invalid prompt answers are skipped and retried on the next run. Signals over assessment_max_per_run are deferred to the next run. Caps this run: rating ', string(outputs('Cap_rate')), ', assessment ', string(outputs('Cap_assess')), ' (0 = none).'), concat('Collect scope: ', actions('Collect')?['status'], '. Check the prompt exists (assessment_prompt_name) and Copilot credit capacity.'))"
+        'item/crdr_gaps' = "@if($asOk, concat($asWaited, 'Prompt ''', $asPrompt, '''. Only signals with open exposures are assessed (ADR 0010). Invalid prompt answers are skipped and retried on the next run. Signals over assessment_max_per_run are deferred to the next run. Caps this run: rating ', string(outputs('Cap_rate')), ', assessment ', string(outputs('Cap_assess')), ' (0 = none).'), concat('Collect scope: ', actions('Collect')?['status'], '. Check the prompt exists (assessment_prompt_name) and Copilot credit capacity.'))"
     }) (After 'Collect' $allStates)
 $asActions['Fail_if_collect_failed'] = [ordered]@{ type = 'If'; runAfter = (After 'Record_run' $allStates)
     expression = @{ not = @{ equals = @("@actions('Collect')?['status']", 'Succeeded') } }
@@ -2043,11 +2329,16 @@ $NL = "decodeUriComponent('%0A')"
 Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'engine' 'ChangeRadar.Watch.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'engine' 'ChangeRadar.Text.psm1') -Force
 function New-ReadableActions([string]$SourceExpr, [hashtable]$Names, [hashtable]$RunAfter) {
-    $r = "replace(replace($SourceExpr, decodeUriComponent('%0D'), ' '), $NL, ' ')"
+    # A style block's contents go with its tags (ADR 0041): everything from '<style' up to the next '</style>'; one that
+    # never closes keeps its contents. $Names.styles is optional, so a caller that doesn't name it keeps its own action names.
+    $styles = if ($Names.ContainsKey('styles')) { $Names.styles } else { "$($Names.breaks)_styles" }
+    $flat = "replace(replace($SourceExpr, decodeUriComponent('%0D'), ' '), $NL, ' ')"
+    $r = "concat(first(split($flat, '<style')), join(body('$styles'), ''))"
     foreach ($t in '</p>', '</li>', '</div>', '</tr>', '</h1>', '</h2>', '</h3>', '</h4>', '</h5>', '</h6>', '<br />', '<br/>', '<br>') { $r = "replace($r, '$t', $NL)" }
     $r = "replace($r, '<li>', '" + [char]0x2022 + " ')"
     $a = [ordered]@{}
-    $a[$Names.breaks] = [ordered]@{ type = 'Compose'; runAfter = $RunAfter; inputs = "@$r" }
+    $a[$styles] = [ordered]@{ type = 'Select'; runAfter = $RunAfter; inputs = @{ from = "@skip(split($flat, '<style'), 1)"; select = "@if(contains(item(), '</style>'), join(skip(split(item(), '</style>'), 1), '</style>'), concat('<style', item()))" } }
+    $a[$Names.breaks] = [ordered]@{ type = 'Compose'; runAfter = (After $styles); inputs = "@$r" }
     $a[$Names.parts] = [ordered]@{ type = 'Select'; runAfter = (After $Names.breaks); inputs = @{ from = "@skip(split(outputs('$($Names.breaks)'), '<'), 1)"; select = "@if(contains(item(), '>'), join(skip(split(item(), '>'), 1), '>'), concat('<', item()))" } }   # no substring: '>' as the last character would put its start index out of range
     $dec = "concat(first(split(outputs('$($Names.breaks)'), '<')), join(body('$($Names.parts)'), ''))"
     # The engine's table (ChangeRadar.Text Get-ReadableEntities), so the two can't drift; single quotes doubled for WDL.
@@ -2060,6 +2351,43 @@ function New-ReadableActions([string]$SourceExpr, [hashtable]$Names, [hashtable]
     $a[$Names.readable] = [ordered]@{ type = 'Compose'; runAfter = (After $Names.decoded); inputs = "@trim($tidy)" }
     $a
 }
+# ---------- The date a notice gives in its text (ADR 0041; engine Get-TextDate), as a reusable set of actions ----------
+# No pattern matching: every day from the day after the key date to 1,095 days after today is written out as Microsoft
+# writes it ('March 9, 2027') and the ones the text contains are kept. Each is paired with each sentence, and a pair counts
+# when the sentence holds the date and an ending word, or 'before', 'prior to' or 'until' directly in front of the date.
+# Sentences with a word to skip are left out first. The pick: the first date still to come, or the last when all have passed.
+# $TextExpr: the readable text. $KeyExpr: the key date. $AppliesExpr: a Message Center notice with a key date.
+# Gives outputs('<Prefix>_day') ('yyyy-MM-dd', or '' when there is none) and body('<Prefix>_picked') (its sentences, first first).
+# Every part stays safe on any input, whether or not the flow engine works out both branches of an if(). At most 100,000 date and sentence pairs are read.
+$textWords = Get-TextDateWords
+function New-TextDateActions([string]$Prefix, [string]$TextExpr, [string]$KeyExpr, [string]$AppliesExpr, [hashtable]$RunAfter) {
+    $text = "coalesce($TextExpr, '')"
+    $key = "formatDateTime(coalesce($KeyExpr, '2000-01-01'), 'yyyy-MM-dd')"
+    $today = "formatDateTime(utcNow(), 'yyyy-MM-dd')"
+    $n = "min(100000, div(sub(ticks(formatDateTime(addDays(utcNow(), $($textWords.days)), 'yyyy-MM-dd')), ticks($key)), 864000000000))"
+    $on = "and($AppliesExpr, not(empty($text)), greater($n, 0))"
+    $low = "toLower(item())"
+    $skip = @($textWords.skip | ForEach-Object { "contains($low, '$_')" }) -join ', '
+    $sLow = "toLower(string(item()?['sentence']))"; $wLow = "toLower(string(item()?['written']))"
+    $ending = @($textWords.ending | ForEach-Object { "contains($sLow, '$_')" }) + @($textWords.actBy | ForEach-Object { "contains($sLow, concat('$_ ', $wLow))" })
+    $one = "trim(item())"
+    $F = "length(body('${Prefix}_found'))"; $S = "length(body('${Prefix}_sentences'))"; $pairs = "min(100000, mul($F, $S))"
+    $a = [ordered]@{}
+    $a["${Prefix}_days"] = [ordered]@{ type = 'Select'; runAfter = $RunAfter; inputs = [ordered]@{ from = "@take(range(1, max($n, 1)), if($on, $n, 0))"
+            select = [ordered]@{ day = "@formatDateTime(addDays($key, item()), 'yyyy-MM-dd')"; written = "@formatDateTime(addDays($key, item()), 'MMMM d, yyyy')" } } }
+    $a["${Prefix}_found"] = Where-Rows "@body('${Prefix}_days')" "@contains($text, item()?['written'])" (After "${Prefix}_days")
+    $a["${Prefix}_split"] = Sel "@split(replace(replace($text, decodeUriComponent('%0D'), ''), '. ', concat('.', $NL)), $NL)" "@trim(if(startsWith($one, '$([char]0x2022)'), substring(concat($one, ' '), min(1, length($one))), $one))" (After "${Prefix}_found")
+    $a["${Prefix}_sentences"] = Where-Rows "@body('${Prefix}_split')" "@and(not(empty(item())), not(or($skip)))" (After "${Prefix}_split")
+    $a["${Prefix}_pairs"] = [ordered]@{ type = 'Select'; runAfter = (After "${Prefix}_sentences"); inputs = [ordered]@{ from = "@take(range(0, max($pairs, 1)), $pairs)"
+            select = [ordered]@{ day = "@body('${Prefix}_found')[div(item(), max($S, 1))]?['day']"; written = "@body('${Prefix}_found')[div(item(), max($S, 1))]?['written']"; sentence = "@body('${Prefix}_sentences')[mod(item(), max($S, 1))]" } } }
+    $a["${Prefix}_counted"] = Where-Rows "@body('${Prefix}_pairs')" "@and(contains(string(item()?['sentence']), string(item()?['written'])), or($($ending -join ', ')))" (After "${Prefix}_pairs")
+    $a["${Prefix}_upcoming"] = Where-Rows "@body('${Prefix}_counted')" "@greaterOrEquals(ticks(item()?['day']), ticks($today))" (After "${Prefix}_counted")
+    $a["${Prefix}_day"] = Comp "@string(coalesce(if(empty(body('${Prefix}_upcoming')), last(body('${Prefix}_counted'))?['day'], first(body('${Prefix}_upcoming'))?['day']), ''))" (After "${Prefix}_upcoming")
+    $a["${Prefix}_picked"] = Where-Rows "@body('${Prefix}_counted')" "@equals(item()?['day'], outputs('${Prefix}_day'))" (After "${Prefix}_day")
+    $a
+}
+function TextDateValue([string]$Prefix) { "if(equals(outputs('${Prefix}_day'), ''), null, outputs('${Prefix}_day'))" }
+function TextDateSentence([string]$Prefix) { "if(equals(outputs('${Prefix}_day'), ''), null, $(Trunc "string(first(body('${Prefix}_picked'))?['sentence'])" 4000))" }
 # Watch list text (engine ChangeRadar.Watch ConvertTo-WatchText): lower case, punctuation to spaces, spaces collapsed, padded.
 function WatchLit([string]$c) {
     if ($c -eq "`r") { return "decodeUriComponent('%0D')" }
@@ -2188,7 +2516,7 @@ $setLoop['Is_new_setting']['else']['actions']['If_setting_was_unmatched'] = [ord
 # Existing exposures must carry their status (the match flow reads it already).
 
 # 3. Assessment events, inside the assess flow (created, or estate impact changed) and the override flow.
-$as['Assessments'].inputs.parameters['$select'] = 'crdr_assessmentid,_crdr_signal_value,crdr_source,crdr_exposuresummary,crdr_assessedon,crdr_genericimpact,crdr_estateimpact,crdr_overrideimpact'
+$as['Assessments'].inputs.parameters['$select'] = 'crdr_assessmentid,_crdr_signal_value,crdr_source,crdr_exposuresummary,crdr_assessedon,crdr_genericimpact,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount'
 $exOverride = "${impNameJ}?[string(${ex1}?['crdr_overrideimpact'])]"
 $asPayload = { param($newEstateOpt) [ordered]@{ externalId = "@body('Signal')?['crdr_externalid']"; estate = "@${srcI}?['n']"; estateImpact = "@${impNameJ}?[string($newEstateOpt)]"
         overrideImpact = "@$exOverride"; effectiveImpact = "@coalesce($exOverride, ${impNameJ}?[string($newEstateOpt)])" } }
@@ -2349,8 +2677,8 @@ $nt['Event'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_events'; recordId = 
 $nt['Type'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Event'); inputs = "@${evNameJ}?[string(body('Event')?['crdr_eventtype'])]" }
 $nt['Payload'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Type'); inputs = "@json(coalesce(body('Event')?['crdr_payloadjson'], '{}'))" }
 $nsid = "coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000')"  # no signal: asset.modelchanged
-$nt['Signal'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$top' = 1; '$select' = 'crdr_externalid,crdr_title,crdr_products,crdr_keydate,crdr_url,crdr_jurisdiction,crdr_datelabel'; '$expand' = 'crdr_feed($select=crdr_profile)'; '$filter' = "@concat('crdr_signalid eq ', $nsid)" }) (After 'Payload')
-$nt['Assessment_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assessments'; '$top' = 1; '$select' = 'crdr_assessmentid,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount,crdr_recommendedaction'
+$nt['Signal'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$top' = 1; '$select' = 'crdr_externalid,crdr_title,crdr_products,crdr_keydate,crdr_url,crdr_jurisdiction,crdr_datelabel,crdr_actionrequired,crdr_textdate'; '$expand' = 'crdr_feed($select=crdr_profile)'; '$filter' = "@concat('crdr_signalid eq ', $nsid)" }) (After 'Payload')
+$nt['Assessment_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assessments'; '$top' = 1; '$select' = 'crdr_assessmentid,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount,crdr_recommendedaction,crdr_whoacts,crdr_model'
         '$filter' = "@if(empty(body('Event')?['_crdr_assessment_value']), concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource'), concat('crdr_assessmentid eq ', body('Event')?['_crdr_assessment_value']))" }) (After 'Signal')
 $nt['Asset_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_exposures'; '$select' = '_crdr_asset_value'; '$expand' = 'crdr_asset($select=crdr_name)'
         '$filter' = "@concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource and (crdr_status eq $($exOpen.new) or crdr_status eq $($exOpen.confirmed)) and _crdr_asset_value ne null')" }) (After 'Assessment_rows') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
@@ -2368,7 +2696,11 @@ $sigLink = "concat($appBase, '&pagetype=entityrecord&etn=crdr_signal&id=', $nsid
 # ADR 0017 (engine Get-AlertCard): a prompt's callers from the payload, labelled and sorted like other asset names.
 $nt['Caller_keys'] = [ordered]@{ type = 'Select'; runAfter = (After 'Asset_names'); inputs = @{ from = "@coalesce(outputs('Payload')?['callers'], json('[]'))"; select = [ordered]@{ k = "@toLower($(AssetLabel "string(item())"))"; n = "@$(AssetLabel "string(item())")" } } }
 $nt['Caller_names'] = [ordered]@{ type = 'Select'; runAfter = (After 'Caller_keys'); inputs = @{ from = "@if(empty(body('Caller_keys')), body('Caller_keys'), sort(body('Caller_keys'), 'k'))"; select = "@item()?['n']" } }
-$nt['Fields'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Caller_names'); inputs = [ordered]@{
+# ADR 0039 (engine Get-AlertCard, collection.stopped): the first five stopped sources from the payload, one sentence each.
+$srcItem = "concat(string(item()?['name']), ': ', if(equals(string(coalesce(item()?['lastGood'], '')), ''), 'no good run seen', concat('last good run ', string(item()?['lastGood']))), '. Latest error: ', string(coalesce(item()?['latestError'], '')))"
+$nt['Source_lines'] = [ordered]@{ type = 'Select'; runAfter = (After 'Caller_names'); inputs = @{ from = "@take(coalesce(outputs('Payload')?['sources'], json('[]')), 5)"; select = "@$srcItem" } }
+$nt['Source_names'] = [ordered]@{ type = 'Select'; runAfter = (After 'Source_lines'); inputs = @{ from = "@take(coalesce(outputs('Payload')?['sources'], json('[]')), 5)"; select = "@string(item()?['name'])" } }
+$nt['Fields'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Source_names'); inputs = [ordered]@{
         heading = "@if(equals($t, 'incident.opened'), concat('Incident: ', $title), if(equals($t, 'incident.resolved'), concat('Resolved: ', $title), if(equals($t, 'assessment.rated'), concat($(& $cap $effN), ' for your estate: ', $title), concat('Action due in ', string(outputs('Payload')?['daysLeft']), ' days: ', $title))))"
         why = "@if(equals($t, 'incident.opened'), concat('Service incident affecting ', first(body('Signal')?['value'])?['crdr_products'], ' (', $ext, ').'), if(equals($t, 'incident.resolved'), concat('Service incident affecting ', first(body('Signal')?['value'])?['crdr_products'], ' (', $ext, ') is resolved.'), if(equals($t, 'assessment.rated'), concat($ext, ' affects ', $cnt, ' of your assets', if(equals($ovN, ''), '', concat(' (rated ', $(& $cap $ovN), ' by override; estate rating ', $(& $cap $estN), ')')), '.'), concat($ext, ' requires action by ', $kdS, ' and affects ', $cnt, ' of your assets.'))))"
         assets = "@take(body('Asset_names'), 5)"
@@ -2376,6 +2708,31 @@ $nt['Fields'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Caller_names');
         keyDate = "@$kdS"
         action = "@if(equals($t, 'incident.opened'), 'Follow the incident in the Microsoft 365 admin centre and tell affected users.', if(equals($t, 'incident.resolved'), 'No action needed. Check the post-incident report in the admin centre if users were affected.', if(equals($t, 'assessment.rated'), string(coalesce(${A}?['crdr_recommendedaction'], '')), if(equals(string(coalesce(${A}?['crdr_recommendedaction'], '')), ''), 'Open the signal and check the affected assets.', ${A}?['crdr_recommendedaction']))))"
         links = [ordered]@{ app = "@if(equals($t, 'assessment.rated'), concat($appBase, '&pagetype=entityrecord&etn=crdr_assessment&id=', ${A}?['crdr_assessmentid']), $sigLink)"; source = "@coalesce(first(body('Signal')?['value'])?['crdr_url'], '')" } } }
+# ADR 0042 items 2 and 3, on rating cards only (engine Format-WhoActs and Get-ReviewState; tests/assessment/who-acts.json and
+# tests/decisions/review.json, run on these expressions by engine/Invoke-AssessFlowTests.ps1).
+# Who acts: the assessment's codes as words. Reviewed: the newest confirm, dismiss or reopen (a reopen means waiting again)
+# and the newest rating change (taking it off again cancels it), whichever is newer; none gives 'Not yet reviewed'.
+# Fixed text (ADR 0043) says so instead. Both if() branches are evaluated, so every part is safe when a row is missing.
+$dk = @{}; foreach ($v in $schema.choices.decisionkind) { $dk[$v] = Get-Opt 'decisionkind' $v }
+$reasonLabels = (Get-Content -Raw (Join-Path $PSScriptRoot '..' 'labels.json') -Encoding utf8 | ConvertFrom-Json -Depth 20).choices.decisionreason.values
+$reasonName = [ordered]@{}; foreach ($v in $schema.choices.decisionreason) { $reasonName["$(Get-Opt 'decisionreason' $v)"] = $reasonLabels.$v }
+$reasonNameJ = JsonLit $reasonName
+$reviewList = { param([string[]]$kinds, [hashtable]$runAfter) Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_decisions'; '$top' = 1; '$select' = 'crdr_kind,crdr_tovalue,crdr_reason,createdon'; '$expand' = 'createdby($select=fullname)'; '$orderby' = 'createdon desc'
+            '$filter' = "@concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource and (', '$(@($kinds | ForEach-Object { "crdr_kind eq $($dk[$_])" }) -join ' or ')', ')')" }) $runAfter }
+$nt['Review_exposure'] = & $reviewList @('exposure_confirmed', 'exposure_dismissed', 'exposure_reopened') (After 'Source_names')
+$nt['Review_rating'] = & $reviewList @('rating_overridden', 'override_removed') (After 'Review_exposure')
+$rvE = "first(body('Review_exposure')?['value'])"; $rvR = "first(body('Review_rating')?['value'])"
+$rvEon = "and(not(empty($rvE)), not(equals(${rvE}?['crdr_kind'], $($dk.exposure_reopened))))"
+$rvRon = "and(not(empty($rvR)), equals(${rvR}?['crdr_kind'], $($dk.rating_overridden)))"
+$rvUseR = "and($rvRon, or(not($rvEon), greater(ticks(coalesce(${rvR}?['createdon'], '1900-01-01T00:00:00Z')), ticks(coalesce(${rvE}?['createdon'], '1900-01-01T00:00:00Z')))))"
+$rvWho = { param($lead, $x) "if(equals(trim(string(coalesce(${x}?['createdby']?['fullname'], ''))), ''), '$lead', concat('$lead by ', trim(string(coalesce(${x}?['createdby']?['fullname'], '')))))" }
+$rvDay = { param($x) "formatDateTime(coalesce(${x}?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy')" }
+$rvWhy = { param($x) "if(equals(string(coalesce(${reasonNameJ}?[string(coalesce(${x}?['crdr_reason'], ''))], '')), ''), '', concat(' (', string(coalesce(${reasonNameJ}?[string(coalesce(${x}?['crdr_reason'], ''))], '')), ')'))" }
+$reviewText = "if($rvUseR, concat($(& $rvWho 'Reviewed' $rvR), ', ', $(& $rvDay $rvR), ': rating changed to ', string(coalesce(${rvR}?['crdr_tovalue'], '')), $(& $rvWhy $rvR)), if($rvEon, if(equals(${rvE}?['crdr_kind'], $($dk.exposure_dismissed)), concat($(& $rvWho 'Dismissed' $rvE), ', ', $(& $rvDay $rvE), $(& $rvWhy $rvE)), concat($(& $rvWho 'Reviewed' $rvE), ', ', $(& $rvDay $rvE), ': confirmed')), 'Not yet reviewed: written by AI from your estate''s facts'))"
+$whoCode = "string(coalesce(${A}?['crdr_whoacts'], ''))"
+$nt['Fields'].inputs['whoActs'] = "@if(equals($t, 'assessment.rated'), if(equals($whoCode, 'none'), 'No action', replace(replace(replace(replace($whoCode, 'makers', 'Makers'), 'admins', 'Admins'), 'end_users', 'End users'), ';', ', ')), '')"
+$nt['Fields'].inputs['reviewed'] = "@if(equals($t, 'assessment.rated'), if(equals(string(coalesce(${A}?['crdr_model'], '')), '$fixedModel'), 'Fixed text from Change Radar, not AI', $reviewText), '')"
+$nt['Fields'].runAfter = (After 'Review_rating')
 # asset.modelchanged (ADR 0013, engine Get-AlertCard): no signal; heading, why, assets, action and link from the payload.
 $mc = "equals($t, 'asset.modelchanged')"
 $P = "outputs('Payload')"
@@ -2418,6 +2775,24 @@ $regFields = [ordered]@{
     action  = "'Read it at its primary source.'"
 }
 foreach ($k in $regFields.Keys) { $nt['Fields'].inputs[$k] = "@if($isReg, $($regFields[$k]), $($nt['Fields'].inputs[$k].Substring(1)))" }
+# ADR 0039, decisions 5 and 6 (engine Get-AlertCard): collection.stopped has no signal; one card for every stopped source,
+# from the payload the Check sources flow wrote (engine Get-StoppedEvent).
+$cs = "equals($t, 'collection.stopped')"
+$csNames = "string(coalesce(${P}?['names'], ''))"; $csCount = "coalesce(${P}?['count'], 0)"
+$csFields = [ordered]@{
+    heading = "if(equals(string(coalesce(${P}?['reason'], '')), 'reminder'), concat('Still stopped: ', $csNames), if(equals($csCount, 1), concat('1 source has stopped: ', $csNames), concat(string($csCount), ' sources have stopped: ', $csNames)))"
+    why     = "concat('No good run since ', string(coalesce(${P}?['since'], '')), '. A source that has stopped looks the same as a quiet week: no new changes.', if(empty(body('Source_lines')), '', concat(' ', join(body('Source_lines'), ' '))))"
+    assets  = "body('Source_names')"
+    more    = "max(0, sub($csCount, 5))"
+    action  = "'Open Keep running in Change Radar to see which, and why. Then open the flow''s run history in Power Automate to find the failing step.'"
+}
+foreach ($k in $csFields.Keys) { $nt['Fields'].inputs[$k] = "@if($cs, $($csFields[$k]), $($nt['Fields'].inputs[$k].Substring(1)))" }
+$nt['Fields'].inputs['links']['app'] = "@if($cs, $appBase, $($nt['Fields'].inputs['links']['app'].Substring(1)))"
+# ADR 0041, decision 4 (engine Format-TextDateLine): a notice whose text gives a date of its own shows both dates on rating,
+# deadline and watch list cards. Nothing calls the second a deadline.
+$tdDay = { param($x) "formatDateTime(coalesce($x, '2000-01-01'), 'd MMMM yyyy')" }
+$tdOn = "and(or(equals($t, 'assessment.rated'), equals($t, 'deadline.approaching'), equals($t, 'watch.matched'), equals($t, 'watch.updated')), not(empty(${rs1}?['crdr_keydate'])), not(empty(${rs1}?['crdr_textdate'])))"
+$nt['Fields'].inputs['textLine'] = "@if($tdOn, if(equals(${rs1}?['crdr_actionrequired'], true), concat('Action required by ', $(& $tdDay "${rs1}?['crdr_keydate']"), '. The text also gives ', $(& $tdDay "${rs1}?['crdr_textdate']"), '.'), concat('Published ', $(& $tdDay "${rs1}?['crdr_keydate']"), '. The text gives ', $(& $tdDay "${rs1}?['crdr_textdate']"), '.')), '')"
 $f = "outputs('Fields')"
 function Fact([string]$title, [string]$valueExpr) { "addProperty(addProperty(json('{}'), 'title', '$title'), 'value', $valueExpr)" }
 function OpenUrl([string]$title, [string]$urlExpr) { "addProperty(addProperty(addProperty(json('{}'), 'type', 'Action.OpenUrl'), 'title', '$title'), 'url', $urlExpr)" }
@@ -2430,7 +2805,9 @@ $nt['Card'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Fields'); inputs 
         body = @(
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['heading']"; weight = 'Bolder'; size = 'Medium'; wrap = $true }
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['why']"; wrap = $true }
-            [ordered]@{ type = 'FactSet'; facts = "@union(createArray($(Fact 'Key date' "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])")), $affectedFact)" }
+            [ordered]@{ type = 'TextBlock'; text = "@${f}?['textLine']"; wrap = $true; isVisible = "@not(equals(${f}?['textLine'], ''))" }
+            [ordered]@{ type = 'FactSet'; facts = "@union(createArray($(Fact 'Key date' "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])")), $affectedFact, if(equals(${f}?['whoActs'], ''), json('[]'), createArray($(Fact 'Who acts' "${f}?['whoActs']"))))" }
+            [ordered]@{ type = 'TextBlock'; text = "@${f}?['reviewed']"; isSubtle = $true; wrap = $true; isVisible = "@not(equals(${f}?['reviewed'], ''))" }
             [ordered]@{ type = 'TextBlock'; text = "@$(AlertActionTitle $t)"; weight = 'Bolder'; spacing = 'Medium' }
             [ordered]@{ type = 'TextBlock'; text = "@${f}?['action']"; wrap = $true }
             [ordered]@{ type = 'TextBlock'; text = "@$footer"; isSubtle = $true; size = 'Small'; wrap = $true })
@@ -2471,6 +2848,94 @@ $ht['Mark_succeeded'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_handle
 $ht['Mark_failed'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_handlerruns'; recordId = "@$runId"; 'item/crdr_outcome' = (Get-Opt 'handleroutcome' 'failed')
         'item/crdr_detail' = "@$(Trunc "concat('Failed: ', string(coalesce(first(result('Handle'))?['error']?['message'], 'see the flow run')))" 4000)"; 'item/crdr_ranon' = '@utcNow()' }) (After 'Handle' @('Failed', 'TimedOut'))
 $flows['HandlerTemplate'] = New-Flow 'Change Radar handler Handler template: a starting point for your own handler (ADR 0023). Triggers on its own queued handler runs, reads the event, does its work in the Handle scope and marks the run Succeeded or Failed. Ships off, with no subscriptions; copy it rather than editing it. Writes nothing outside Change Radar.' (DataverseTrigger 'crdr_handlerrun' 1 $null "startswith(crdr_name,'Handler template |')") $ht @{} 'When_a_Handler_template_run_is_queued'
+
+# ---------- decision.assigned and the 'Create a Planner task' handler (ADR 0042 item 1) ----------
+# Raise: when the page records an 'assigned' decision, one decision.assigned event. Its payload carries the estate, so the
+# dispatcher queues handlers for the live estate only, as for every other event.
+$dcB = { param($c) "triggerOutputs()?['body/$c']" }
+$dc = [ordered]@{}
+$dc['Signal'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@$(& $dcB '_crdr_signal_value')"; '$select' = 'crdr_externalid' })
+$dcWho = "if(equals(string(coalesce($(& $dcB 'crdr_assigneename'), '')), ''), 'Nobody', string($(& $dcB 'crdr_assigneename')))"
+$dcPayload = [ordered]@{ externalId = "@body('Signal')?['crdr_externalid']"; estate = "@${srcNameJ}?[string($(& $dcB 'crdr_source'))]"; decisionId = "@$(& $dcB 'crdr_decisionid')"
+    assigneeId = "@$(& $dcB 'crdr_assigneeid')"; assigneeName = "@$(& $dcB 'crdr_assigneename')"; dueBy = "@$(& $dcB 'crdr_dueby')" }
+Add-Actions $dc (New-EventActions 'Raise_assigned' (After 'Signal') 'decision.assigned' (& $dcB '_crdr_signal_value') $null $null $dcPayload "concat('decision.assigned|', $(& $dcB 'crdr_decisionid'))" "concat('decision.assigned | ', coalesce(body('Signal')?['crdr_externalid'], ''), ' | ', $dcWho)")
+$flows['RaiseDecisionEvents'] = New-Flow 'Change Radar: raise decision.assigned when the review dialog records an assignment in the decision log (ADR 0042 item 1). Writes one crdr_event row; nothing outside Change Radar.' (DataverseTrigger 'crdr_decision' 1 $null "crdr_kind eq $(Get-Opt 'decisionkind' 'assigned')") $dc @{} 'When_an_assignment_is_recorded'
+
+# Handler (engine Get-PlannerPlan, Get-PlannerStep, Get-PlannerTask; tests/handlers/planner.json, run on these expressions by
+# engine/Invoke-PlannerFlowTests.ps1). One task for each assigned change, in the plan named in the environment variable
+# crdr_plannerplan ('<group id>/<plan id>', with '/<bucket id>' after it for one bucket), as the account behind the Planner
+# connection (crdr_planner). It reads the change's newest assignment, not the event's, so a run always leaves the task as
+# the log now says. The task's id is saved on the signal straight after it is made, before its description is written, so a
+# later failure can never lead to a second task. It never deletes a task. One run at a time (the trigger's concurrency),
+# so two assignments made together can't both make a task. Ships off, with its subscription disabled (writes = yes).
+# The Planner actions' parameter names are the connector's own, read from its definition in the development environment on
+# 23 December 2026 (engine/Invoke-PlannerFlowTests.ps1 holds the list): CreateTask_V3 takes the group id in its body. The
+# flow saves there with these names. UNPROVEN until a task is made: that Planner accepts the values.
+$plannerVar = 'Planner plan (crdr_plannerplan)'
+$plannerParams = [ordered]@{ $plannerVar = @{ defaultValue = ''; type = 'String'; metadata = @{ schemaName = 'crdr_plannerplan'; description = 'Where the Create a Planner task handler makes tasks: <group id>/<plan id>, with /<bucket id> after it for one bucket' } } }
+$plannerApi = '/providers/Microsoft.PowerApps/apis/shared_planner'
+function Planner([string]$op, [hashtable]$params, [hashtable]$runAfter = @{}) {
+    [ordered]@{ type = 'OpenApiConnection'; runAfter = $runAfter; inputs = [ordered]@{ host = [ordered]@{ connectionName = 'shared_planner'; operationId = $op; apiId = $plannerApi }; parameters = $params; authentication = $auth } }
+}
+$ppParts = "split(string(coalesce(parameters('$plannerVar'), '')), '/')"
+$ppPart = { param([int]$i) "trim(string(coalesce(first(skip($ppParts, $i)), '')))" }   # a part that isn't there is '', never an error
+$pl = [ordered]@{}
+$pl['Event'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_events'; recordId = "@$(& $hrB '_crdr_event_value')"; '$select' = 'crdr_eventtype,crdr_name,crdr_payloadjson,_crdr_signal_value' })
+$pl['Plan'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Event'); inputs = [ordered]@{ groupId = "@$(& $ppPart 0)"; planId = "@$(& $ppPart 1)"; bucketId = "@$(& $ppPart 2)"
+        configured = "@and(not(equals($(& $ppPart 0), '')), not(equals($(& $ppPart 1), '')))" } }
+$pl['Config_app'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value'; '$filter' = "crdr_key eq 'app_url'"; '$top' = 1 }) (After 'Plan')
+$pl['Signal'] = Dv 'GetItem' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@$nsid"; '$select' = 'crdr_externalid,crdr_title,crdr_url,crdr_plannertaskid' }) (After 'Config_app')
+$pl['Assessment_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_assessments'; '$top' = 1; '$select' = 'crdr_assessmentid,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount,crdr_rationale,crdr_recommendedaction,crdr_whoacts,crdr_model'
+        '$filter' = "@concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource')" }) (After 'Signal')
+$pl['Review_exposure'] = & $reviewList @('exposure_confirmed', 'exposure_dismissed', 'exposure_reopened') (After 'Assessment_rows')
+$pl['Review_rating'] = & $reviewList @('rating_overridden', 'override_removed') (After 'Review_exposure')
+# The newest assignment, and the one before it (for the person to take off the task).
+$pl['Assigned_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_decisions'; '$top' = 2; '$select' = 'crdr_assigneeid,crdr_assigneename,crdr_dueby,createdon'; '$orderby' = 'createdon desc'
+        '$filter' = "@concat('_crdr_signal_value eq ', $nsid, ' and crdr_source eq $liveSource and crdr_kind eq $($dk.assigned)')" }) (After 'Review_rating')
+$pNow = "first(body('Assigned_rows')?['value'])"; $pWas = "first(skip(body('Assigned_rows')?['value'], 1))"
+$pNowId = "string(coalesce(${pNow}?['crdr_assigneeid'], ''))"; $pWasId = "string(coalesce(${pWas}?['crdr_assigneeid'], ''))"
+$pTaskId = "string(coalesce(body('Signal')?['crdr_plannertaskid'], ''))"
+$pTitle = Trunc "concat(string(coalesce(body('Signal')?['crdr_externalid'], '')), ': ', string(coalesce(body('Signal')?['crdr_title'], '')))" 255
+$pAction = "trim(string(coalesce(${A}?['crdr_recommendedaction'], '')))"; $pWhy = "trim(string(coalesce(${A}?['crdr_rationale'], '')))"
+$pFixed = "equals(string(coalesce(${A}?['crdr_model'], '')), '$fixedModel')"
+$pWho = "if(equals($whoCode, 'none'), 'No action', replace(replace(replace(replace($whoCode, 'makers', 'Makers'), 'admins', 'Admins'), 'end_users', 'End users'), ';', ', '))"
+$pReviewed = "if($pFixed, 'Fixed text from Change Radar, not AI', $reviewText)"
+$pUrl = "string(coalesce(body('Signal')?['crdr_url'], ''))"
+$pLink = "concat(string(coalesce(first(body('Config_app')?['value'])?['crdr_value'], '')), '&pagetype=entityrecord&etn=crdr_signal&id=', $nsid)"
+$pMade = "Made by Change Radar''s `"Create a Planner task`" handler. Change who it is assigned to, or its date, in Change Radar: this task follows."
+$pImpact = "string(coalesce($(JsonLit ([ordered]@{ none = 'None'; low = 'Low'; medium = 'Medium'; high = 'High'; critical = 'Critical' }))?[$effN], ''))"
+$pRated = "concat('Rated ', $pImpact, ' for your estate, ', string(coalesce(${A}?['crdr_affectedcount'], 0)), ' affected.', if(equals($pWho, ''), '', concat(' Who acts: ', $pWho, '.')), $nl, $pReviewed, if($pFixed, '', concat($nl, 'The action and the reason were written by AI from your estate''s facts.')))"
+$pDescription = "concat(if(empty($A), '', concat(if(equals($pAction, ''), '', concat($pAction, $nl, $nl)), if(equals($pWhy, ''), '', concat('Why: ', $pWhy, $nl, $nl)), $pRated, $nl, $nl)), 'Open in Change Radar: ', $pLink, if(equals($pUrl, ''), '', concat($nl, 'Source: ', $pUrl)), $nl, $nl, '$pMade')"
+$pl['Task'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Assigned_rows'); inputs = [ordered]@{
+        step = "@if(not(outputs('Plan')?['configured']), 'not_configured', if(not(equals($pTaskId, '')), 'update', if(equals($pNowId, ''), 'nobody', 'create')))"
+        title = "@$pTitle"; description = "@$pDescription"
+        dueDateTime = "@if(empty(${pNow}?['crdr_dueby']), '', concat(substring(string(${pNow}?['crdr_dueby']), 0, 10), 'T12:00:00Z'))"
+        assign = "@$pNowId"; unassign = "@if(or(equals($pWasId, ''), equals(toLower($pWasId), toLower($pNowId))), '', $pWasId)" } }
+$T = "outputs('Task')"
+# An empty value is left out of a call (null), so a task's date or people are changed only when there is something to send.
+$orNull = { param($x) "@if(equals($x, ''), null, $x)" }
+$plCreate = [ordered]@{
+    Create_task = Planner 'CreateTask_V3' ([ordered]@{ 'body/groupId' = "@outputs('Plan')?['groupId']"; 'body/planId' = "@outputs('Plan')?['planId']"; 'body/title' = "@${T}?['title']"
+            'body/bucketId' = (& $orNull "outputs('Plan')?['bucketId']"); 'body/dueDateTime' = (& $orNull "${T}?['dueDateTime']"); 'body/assignments' = "@${T}?['assign']" })
+    Save_task_id = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@$nsid"; 'item/crdr_plannertaskid' = "@body('Create_task')?['id']" }) (After 'Create_task')
+    Describe_new_task = Planner 'UpdateTaskDetails_V2' ([ordered]@{ id = "@body('Create_task')?['id']"; 'body/description' = "@${T}?['description']" }) (After 'Save_task_id') }
+$plUpdate = [ordered]@{
+    Update_task = Planner 'UpdateTask_V2' ([ordered]@{ id = "@$pTaskId"; 'body/title' = "@${T}?['title']"; 'body/dueDateTime' = (& $orNull "${T}?['dueDateTime']")
+            'body/assignments' = (& $orNull "${T}?['assign']"); 'body/unassignedUsers' = (& $orNull "${T}?['unassign']") })
+    Describe_task = Planner 'UpdateTaskDetails_V2' ([ordered]@{ id = "@$pTaskId"; 'body/description' = "@${T}?['description']" }) (After 'Update_task') }
+$pl['If_create'] = [ordered]@{ type = 'If'; runAfter = (After 'Task'); expression = @{ equals = @("@${T}?['step']", 'create') }; actions = $plCreate; else = @{ actions = @{} } }
+$pl['If_update'] = [ordered]@{ type = 'If'; runAfter = (After 'If_create'); expression = @{ equals = @("@${T}?['step']", 'update') }; actions = $plUpdate; else = @{ actions = @{} } }
+$plDetail = "if(equals(${T}?['step'], 'not_configured'), 'No task made: the environment variable crdr_plannerplan must hold <group id>/<plan id>.', if(equals(${T}?['step'], 'nobody'), 'No task made: nobody is assigned.', if(equals(${T}?['step'], 'create'), concat('Task made: ', string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], ''))), concat('Task updated: ', $pTaskId))))"
+$plScope = [ordered]@{}
+$plScope['Handle'] = [ordered]@{ type = 'Scope'; runAfter = @{}; actions = $pl }
+# Not set up is a fault the Admin must see, so the handler run is Failed; the flow run itself still ends Succeeded.
+$plScope['Mark_run'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_handlerruns'; recordId = "@$runId"; 'item/crdr_outcome' = "@if(equals(${T}?['step'], 'not_configured'), $(Get-Opt 'handleroutcome' 'failed'), $(Get-Opt 'handleroutcome' 'succeeded'))"
+        'item/crdr_detail' = "@$(Trunc $plDetail 4000)"; 'item/crdr_ranon' = '@utcNow()' }) (After 'Handle')
+$plScope['Mark_failed'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_handlerruns'; recordId = "@$runId"; 'item/crdr_outcome' = (Get-Opt 'handleroutcome' 'failed')
+        'item/crdr_detail' = "@$(Trunc "concat('Failed: ', string(coalesce(first(result('Handle'))?['error']?['message'], 'see the flow run')), if(equals(string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], '')), ''), '', if(equals(actions('Save_task_id')?['status'], 'Succeeded'), ' The task was made; no second one will be.', concat(' The task was made in Planner (id ', string(actions('Create_task')?['outputs']?['body']?['id']), ') but its id could not be saved. Put that id in Planner task on the signal''s form, or the next assignment makes a second task.'))))" 4000)"; 'item/crdr_ranon' = '@utcNow()' }) (After 'Handle' @('Failed', 'TimedOut'))
+$plTrigger = DataverseTrigger 'crdr_handlerrun' 1 $null "startswith(crdr_name,'Create-Planner-Task |')"
+$plTrigger['runtimeConfiguration'] = @{ concurrency = @{ runs = 1 } }
+$flows['CreatePlannerTask'] = New-Flow 'Change Radar handler Create-Planner-Task: for a queued handler run, make one Planner task for the assigned change, or update the task it made before, in the plan named in the environment variable crdr_plannerplan, as the account behind the Planner connection (crdr_planner). Never makes a second task for a change and never deletes one. Writes outside Change Radar (writes = yes; ADR 0042). Ships off, with its subscription disabled.' $plTrigger $plScope @{ shared_planner = 'crdr_planner' } 'When_a_Create_Planner_Task_run_is_queued' $plannerParams
 
 $flows['NotifyEmail'] = New-Flow 'Change Radar handler Notify-Email: email the spec §7 card for a queued handler run to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook), then log it. Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled.' (DataverseTrigger 'crdr_handlerrun' 1 $null "startswith(crdr_name,'Notify-Email |')") $ne @{ shared_office365 = 'crdr_outlook' } 'When_a_Notify_Email_run_is_queued'
 
@@ -2554,7 +3019,126 @@ $flows['DigestEmail'] = New-Flow "Change Radar handler Digest-Email: every $dige
 # filtering attributes, so it never re-triggers itself.
 $rd = New-ReadableActions "coalesce(triggerOutputs()?['body/crdr_summary'], '')" @{ breaks = 'Breaks'; parts = 'Parts'; decoded = 'Decoded'; readable = 'Readable' } @{}
 $rd['Write_readable'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@triggerOutputs()?['body/crdr_signalid']"; 'item/crdr_summarytext' = "@$(Trunc "outputs('Readable')" 20000)" }) (After 'Readable')
-$flows['ReadableSummary'] = New-Flow 'Change Radar: write a readable plain-text copy of a signal''s summary (crdr_summarytext) whenever the summary is written (engine ConvertTo-ReadableText).' (DataverseTrigger 'crdr_signal' 4 'crdr_summary' $null) $rd @{} 'When_a_summary_is_written'
+# ADR 0041: then the date a Message Center notice gives only in its text (engine Get-TextDate), from the text just written.
+# The key date is in the filtering attributes too, because the rule depends on it. Neither column this writes is.
+$mcSource = Get-Opt 'signalsource' 'graph_mc'
+$rdText = Trunc "outputs('Readable')" 20000
+Add-Actions $rd (New-TextDateActions 'Text' $rdText "triggerOutputs()?['body/crdr_keydate']" "and(equals(triggerOutputs()?['body/crdr_source'], $mcSource), not(empty(triggerOutputs()?['body/crdr_keydate'])))" (After 'Write_readable'))
+$rd['Write_text_date'] = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@triggerOutputs()?['body/crdr_signalid']"; 'item/crdr_textdate' = "@$(TextDateValue 'Text')"; 'item/crdr_textdatesource' = "@$(TextDateSentence 'Text')" }) (After 'Text_picked')
+$flows['ReadableSummary'] = New-Flow 'Change Radar: write a readable plain-text copy of a signal''s summary (crdr_summarytext) whenever the summary or the key date is written (engine ConvertTo-ReadableText), then the date a Message Center notice gives only in its text (crdr_textdate, with its sentence; engine Get-TextDate, ADR 0041).' (DataverseTrigger 'crdr_signal' 4 'crdr_summary,crdr_keydate' $null) $rd @{} 'When_a_summary_is_written'
+
+# ADR 0041: the daily horizon flow runs the rule again for the notices whose stored date has passed, so a notice that gives
+# several dates moves on to the next. Added here because the actions are defined above; the flow itself is built earlier.
+$hp = "items('Each_passed')"
+$hzPassed = New-TextDateActions 'Text' "${hp}?['crdr_summarytext']" "${hp}?['crdr_keydate']" "not(empty(${hp}?['crdr_keydate']))" @{}
+$hzPassed['If_date_moved'] = IfTrue "not(equals(outputs('Text_day'), if(empty(${hp}?['crdr_textdate']), '', formatDateTime(coalesce(${hp}?['crdr_textdate'], '2000-01-01'), 'yyyy-MM-dd'))))" ([ordered]@{
+        Update_text_date = Dv 'UpdateRecord' ([ordered]@{ entityName = 'crdr_signals'; recordId = "@${hp}?['crdr_signalid']"; 'item/crdr_textdate' = "@$(TextDateValue 'Text')"; 'item/crdr_textdatesource' = "@$(TextDateSentence 'Text')" }) }) (After 'Text_picked')
+$hzScope['Get_passed'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_signals'; '$select' = 'crdr_signalid,crdr_keydate,crdr_summarytext,crdr_textdate'
+        '$filter' = "@concat('crdr_source eq $mcSource and crdr_textdate lt ', formatDateTime(utcNow(), 'yyyy-MM-dd'))" }) (After 'Update') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$hzScope['Each_passed'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Get_passed')?['value']"; runAfter = (After 'Get_passed'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $hzPassed }
+
+# ---------- Check sources (ADR 0039; engine ChangeRadar.Sources Invoke-SourceCheck and Get-StoppedEvent) ----------
+# Every 4 hours: one crdr_sourcestatus row for each source expected to run, from the collection runs; rows for sources no
+# longer expected are removed; one collection.stopped event when a source newly stops, and again every 7 days while any
+# is still stopped. Reads and writes Change Radar's own tables only. It records no collection run of its own: if it stops,
+# the Radar page says the sources haven't been checked (crdr_lastchecked).
+# The table's set name is crdr_sourcestatuses (Dataverse adds 'es' after 's'; seen in pp-lab on 22 December 2026).
+Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'engine' 'ChangeRadar.Sources.psm1') -Force
+$scSet = 'crdr_sourcestatuses'
+$scConst = Get-SourceCheckConstants
+$scFixed = @(Get-SourceCatalogue | Where-Object key -ne 'dataverse-detail' | ForEach-Object { [ordered]@{ key = $_.key; name = $_.name; polled = [bool]$_.polled } })
+$scDetail = @(Get-SourceCatalogue | Where-Object key -eq 'dataverse-detail' | ForEach-Object { [ordered]@{ key = $_.key; name = $_.name; polled = [bool]$_.polled } })
+$scInText = [ordered]@{}; foreach ($s in Get-SourceCatalogue) { $scInText[$s.key] = $s.inText }
+$hourTicks = '36000000000'
+$scNow = "outputs('Now')"; $scNowT = "ticks(outputs('Now'))"
+$sc = [ordered]@{}
+$sc['Now'] = Comp "@formatDateTime(utcNow(), 'yyyy-MM-ddTHH:mm:ssZ')"
+$sc['List_config'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_configs'; '$select' = 'crdr_key,crdr_value' }) (After 'Now')
+Add-ConfigQuery $sc 'Config_stopped' 'source_stopped_hours'
+Add-ConfigQuery $sc 'Config_polled' 'source_stopped_hours_polled'
+Add-ConfigQuery $sc 'Config_detail' 'detail_environments'
+$scStopped = ConfigInt 'Config_stopped' $config['source_stopped_hours']; $scPolled = ConfigInt 'Config_polled' $config['source_stopped_hours_polled']
+$sc['List_feeds'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_feeds'; '$select' = 'crdr_key,crdr_name'; '$filter' = 'crdr_active eq true' }) ([ordered]@{ Config_stopped = @('Succeeded'); Config_polled = @('Succeeded'); Config_detail = @('Succeeded') }) @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$sc['Feed_sources'] = Sel "@body('List_feeds')?['value']" ([ordered]@{ key = "@concat('feed:', string(item()?['crdr_key']))"; name = "@if(empty(item()?['crdr_name']), string(item()?['crdr_key']), item()?['crdr_name'])"; polled = $false }) (After 'List_feeds')
+$sc['Expected'] = Comp "@union($(JsonLit $scFixed), if(empty(trim(coalesce(first(body('Config_detail'))?['crdr_value'], ''))), json('[]'), $(JsonLit $scDetail)), body('Feed_sources'))" (After 'Feed_sources')
+$sc['Expected_keys'] = Sel "@outputs('Expected')" "@item()?['key']" (After 'Expected')
+$scCols = 'crdr_sourcestatusid,crdr_name,crdr_source,crdr_stopped,crdr_firstwatched,crdr_lastgoodrun,crdr_latesterror,crdr_stoppedon,crdr_lastreported,crdr_lastchecked'
+$sc['List_rows'] = Dv 'ListRecords' ([ordered]@{ entityName = $scSet; '$select' = $scCols }) (After 'Expected_keys') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$sc['Checked_ticks'] = Sel "@body('List_rows')?['value']" "@ticks(coalesce(item()?['crdr_lastchecked'], '2000-01-01T00:00:00Z'))" (After 'List_rows')
+# The checks themselves paused (more than 8 hours since the newest): every count starts again (decision 4).
+$sc['Paused'] = Comp "@and(not(empty(body('Checked_ticks'))), greater(sub($scNowT, max(union(createArray(0), body('Checked_ticks')))), mul($($scConst.pausedHours), $hourTicks)))" (After 'Checked_ticks')
+$sc['List_runs'] = Dv 'ListRecords' ([ordered]@{ entityName = 'crdr_collectionruns'; '$select' = 'crdr_collector,crdr_name,crdr_gaps,crdr_startedon'; '$orderby' = 'crdr_startedon desc'
+        '$filter' = "@concat('crdr_startedon ge ', formatDateTime(addHours($scNow, sub(0, add(max($scStopped, $scPolled), 24))), 'yyyy-MM-ddTHH:mm:ssZ'))" }) (After 'Paused') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+# Engine Get-RunVerdict: a run is good unless its name or gaps say otherwise (a followed redirect is still good).
+$rn = "toLower(coalesce(item()?['crdr_name'], ''))"; $rg = "toLower(coalesce(item()?['crdr_gaps'], ''))"
+$scBad = @("startsWith($rn, 'incomplete ')", "contains($rn, 'failed')") + @($scConst.scopeStates | ForEach-Object { "contains($rg, 'collect $_')"; "contains($rg, 'collect scope: $_')" }) + @("contains($rg, 'page shape changed')")
+$sc['Runs'] = Sel "@body('List_runs')?['value']" ([ordered]@{ collector = "@toLower(coalesce(item()?['crdr_collector'], ''))"; name = "@coalesce(item()?['crdr_name'], '')"; gaps = "@trim(coalesce(item()?['crdr_gaps'], ''))"
+        started = "@item()?['crdr_startedon']"; ticks = "@ticks(item()?['crdr_startedon'])"; good = "@not(or($($scBad -join ', ')))" }) (After 'List_runs')
+$so = "items('Each_source')"; $row = "first(body('Row'))"; $c1 = "outputs('Was')"; $c2 = "outputs('State')"
+$se = [ordered]@{}
+$se['Row'] = Where-Rows "@body('List_rows')?['value']" "@equals(toLower(coalesce(item()?['crdr_source'], '')), toLower(${so}?['key']))"
+$se['Mine'] = Where-Rows "@body('Runs')" "@equals(item()?['collector'], toLower(${so}?['key']))" (After 'Row')
+$se['Good'] = Where-Rows "@body('Mine')" "@item()?['good']" (After 'Mine')
+$rowGood = "if(empty(${row}?['crdr_lastgoodrun']), 0, ticks(coalesce(${row}?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z')))"
+$runGood = "coalesce(first(body('Good'))?['ticks'], 0)"
+$known = "and(not(empty(body('Row'))), not(outputs('Paused')))"
+$se['Was'] = Comp ([ordered]@{
+        known = "@$known"
+        was = "@and($known, equals(${row}?['crdr_stopped'], true))"
+        goodTicks = "@max($rowGood, $runGood)"
+        lastGood = "@if(greater($runGood, $rowGood), first(body('Good'))?['started'], ${row}?['crdr_lastgoodrun'])"
+        watched = "@if($known, formatDateTime(coalesce(${row}?['crdr_firstwatched'], $scNow), 'yyyy-MM-ddTHH:mm:ssZ'), $scNow)" }) (After 'Good')
+$limit = "mul(if(equals(${so}?['polled'], true), $scPolled, $scStopped), $hourTicks)"
+$over = "greaterOrEquals(sub($scNowT, max(${c1}?['goodTicks'], ticks(${c1}?['watched']))), $limit)"
+# Daily sources are judged once the morning's runs have finished; one already stopped stays stopped overnight.
+$se['Bad'] = Where-Rows "@body('Mine')" "@and(not(item()?['good']), greater(item()?['ticks'], ${c1}?['goodTicks']))" (After 'Was')
+$badText = "if(equals(string(coalesce(first(body('Bad'))?['gaps'], '')), ''), string(coalesce(first(body('Bad'))?['name'], '')), concat(string(first(body('Bad'))?['name']), ' | ', string(first(body('Bad'))?['gaps'])))"
+$stoppedX = "and($over, or(equals(${so}?['polled'], true), ${c1}?['was'], greaterOrEquals(int(formatDateTime($scNow, 'HH')), $($scConst.judgedFromHour))))"
+$se['State'] = Comp ([ordered]@{
+        stopped = "@$stoppedX"
+        error = "@if($stoppedX, if(empty(body('Bad')), '$($scConst.noRun)', $(Trunc $badText 4000)), null)"
+        stoppedOn = "@if($stoppedX, if(${c1}?['was'], coalesce(${row}?['crdr_stoppedon'], $scNow), $scNow), null)"
+        lastReported = "@if(and($stoppedX, ${c1}?['was']), ${row}?['crdr_lastreported'], null)" }) (After 'Bad')
+$scItem = [ordered]@{ 'item/crdr_name' = "@$(Trunc "string(${so}?['name'])" 200)"; 'item/crdr_source' = "@${so}?['key']"; 'item/crdr_stopped' = "@${c2}?['stopped']"; 'item/crdr_firstwatched' = "@${c1}?['watched']"
+    'item/crdr_lastgoodrun' = "@${c1}?['lastGood']"; 'item/crdr_latesterror' = "@${c2}?['error']"; 'item/crdr_stoppedon' = "@${c2}?['stoppedOn']"; 'item/crdr_lastreported' = "@${c2}?['lastReported']"; 'item/crdr_lastchecked' = "@$scNow" }
+$se['If_new_source'] = IfTrue "empty(body('Row'))" ([ordered]@{ Add_row = Dv 'CreateRecord' ([ordered]@{ entityName = $scSet } + $scItem) }) (After 'State') ([ordered]@{
+        Update_row = Dv 'UpdateRecord' ([ordered]@{ entityName = $scSet; recordId = "@${row}?['crdr_sourcestatusid']" } + $scItem) })
+$sc['Each_source'] = [ordered]@{ type = 'Foreach'; foreach = "@outputs('Expected')"; runAfter = (After 'Runs'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $se }
+$sc['Not_expected'] = Where-Rows "@body('List_rows')?['value']" "@not(contains(body('Expected_keys'), item()?['crdr_source']))" (After 'Each_source')
+$sc['Each_not_expected'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Not_expected')"; runAfter = (After 'Not_expected'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }
+    actions = [ordered]@{ Remove_row = Dv 'DeleteRecord' ([ordered]@{ entityName = $scSet; recordId = "@items('Each_not_expected')?['crdr_sourcestatusid']" }) } }
+# The event: every stopped source in one (decision 5), from the rows as this check left them.
+$sc['List_stopped'] = Dv 'ListRecords' ([ordered]@{ entityName = $scSet; '$select' = $scCols; '$filter' = 'crdr_stopped eq true' }) (After 'Each_not_expected') @{ runtimeConfiguration = @{ paginationPolicy = @{ minimumItemCount = 100000 } } }
+$lg = "item()?['crdr_lastgoodrun']"; $fw = "item()?['crdr_firstwatched']"; $iso = { param($x) "formatDateTime(coalesce($x, '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ')" }
+$sc['Down'] = Sel "@body('List_stopped')?['value']" ([ordered]@{
+        id = "@item()?['crdr_sourcestatusid']"; source = "@item()?['crdr_source']"; name = "@coalesce(item()?['crdr_name'], '')"
+        sortKey = "@concat(toLower(coalesce(item()?['crdr_name'], '')), decodeUriComponent('%09'), coalesce(item()?['crdr_source'], ''))"
+        inText = "@coalesce($(JsonLit $scInText)?[coalesce(item()?['crdr_source'], '')], item()?['crdr_name'], '')"
+        lastGoodRun = "@if(empty($lg), null, $(& $iso $lg))"
+        lastGood = "@if(empty($lg), '', formatDateTime(coalesce($lg, '2000-01-01T00:00:00Z'), 'dddd d MMMM, HH:mm'))"
+        latestError = "@$(Trunc "item()?['crdr_latesterror']" 300)"
+        since = "@if(and(not(empty($lg)), greater(ticks(coalesce($lg, '2000-01-01T00:00:00Z')), ticks(coalesce($fw, '2000-01-01T00:00:00Z')))), $(& $iso $lg), $(& $iso $fw))"
+        isNew = "@equals(ticks(coalesce(item()?['crdr_stoppedon'], '2000-01-01T00:00:00Z')), $scNowT)"
+        reported = "@if(empty(item()?['crdr_lastreported']), 0, ticks(coalesce(item()?['crdr_lastreported'], '2000-01-01T00:00:00Z')))" }) (After 'List_stopped')
+$sc['Sorted'] = Comp "@if(empty(body('Down')), body('Down'), sort(body('Down'), 'sortKey'))" (After 'Down')
+$sc['New_ones'] = Where-Rows "@body('Down')" "@item()?['isNew']" (After 'Sorted')
+$sc['Reported_ticks'] = Sel "@body('Down')" "@item()?['reported']" (After 'New_ones')
+$sc['Since_days'] = Sel "@body('Down')" "@item()?['since']" (After 'Reported_ticks')
+$sc['In_text'] = Sel "@outputs('Sorted')" "@item()?['inText']" (After 'Since_days')
+$lastRep = "max(union(createArray(0), body('Reported_ticks')))"
+$sc['Reason'] = Comp "@if(not(empty(body('New_ones'))), 'new', if(and(not(empty(body('Down'))), or(equals($lastRep, 0), greaterOrEquals(sub($scNowT, $lastRep), mul($($scConst.remindHours), $hourTicks)))), 'reminder', ''))" (After 'In_text')
+# Engine Join-SourceNames: 'A', 'A and B', 'A, B and C'; past three, the first three 'and N more'.
+$nm = "body('In_text')"; $nn = "length($nm)"
+$sc['Names'] = Comp "@if(greater($nn, 3), concat(join(take($nm, 3), ', '), ' and ', string(sub($nn, 3)), ' more'), if(lessOrEquals($nn, 1), join($nm, ''), concat(join(take($nm, max(sub($nn, 1), 0)), ', '), ' and ', string(last($nm)))))" (After 'Reason')
+$sc['Listed'] = Sel "@take(outputs('Sorted'), 20)" ([ordered]@{ source = "@item()?['source']"; name = "@item()?['name']"; lastGoodRun = "@item()?['lastGoodRun']"; lastGood = "@item()?['lastGood']"; latestError = "@item()?['latestError']" }) (After 'Names')
+$scEvent = New-EventActions 'Stopped_event' @{} 'collection.stopped' $null $null $null ([ordered]@{
+        reason = "@outputs('Reason')"; count = "@length(body('Down'))"; names = "@outputs('Names')"
+        since = "@formatDateTime(coalesce(first(sort(body('Since_days'))), $scNow), 'dddd d MMMM')"
+        sources = "@body('Listed')"; more = "@max(0, sub(length(body('Down')), 20))" }) "concat('sources-', $scNow)" "concat('collection.stopped | ', outputs('Reason'), ' | ', outputs('Names'))" $null
+$scEvent['Each_reported'] = [ordered]@{ type = 'Foreach'; foreach = "@body('Down')"; runAfter = (After 'Stopped_event'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }
+    actions = [ordered]@{ Mark_reported = Dv 'UpdateRecord' ([ordered]@{ entityName = $scSet; recordId = "@items('Each_reported')?['id']"; 'item/crdr_lastreported' = "@$scNow" }) } }
+$sc['If_event'] = IfTrue "not(equals(outputs('Reason'), ''))" $scEvent (After 'Listed')
+$flows['CheckSources'] = New-Flow 'Change Radar: check every 4 hours that each source is still running (each feed that is switched on, service health, Message Center, roadmap, estate inventory, horizons, fingerprint, match, assess, and Dataverse detail if set up), keep one crdr_sourcestatus row for each, and raise collection.stopped when one stops and every 7 days while any is still stopped (ADR 0039). Reads and writes Change Radar''s own tables only.' (Recurrence 'Day' 1 @{ hours = @('2', '6', '10', '14', '18', '22'); minutes = @('0') }) $sc
 
 # ---------- write ----------
 # Plain hashtables enumerate in a different order in every process (string hashing is randomised),

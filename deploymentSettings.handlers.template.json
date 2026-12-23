@@ -1,10 +1,20 @@
 {
-  "EnvironmentVariables": [],
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "crdr_plannerplan",
+      "Value": "not set"
+    }
+  ],
   "ConnectionReferences": [
     {
       "LogicalName": "crdr_outlook",
       "ConnectionId": "",
       "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+    },
+    {
+      "LogicalName": "crdr_planner",
+      "ConnectionId": "",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_planner"
     },
     {
       "LogicalName": "crdr_teams",

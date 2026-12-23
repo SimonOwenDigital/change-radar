@@ -1,0 +1,8 @@
+{
+  "label": "Azure updates",
+  "sinceDays": 30,
+  "items": "value",
+  "fields": { "id": "id", "title": "title", "date": "modified", "link": "id", "summary": "description" },
+  "linkPrefix": "https://azure.microsoft.com/updates?id=",
+  "exclude": ["databricks"]
+}

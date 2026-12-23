@@ -26,6 +26,7 @@
     <RolePrivilege name="prvReadcrdr_signalversion" level="Global" />
     <RolePrivilege name="prvReadcrdr_solution" level="Global" />
     <RolePrivilege name="prvReadcrdr_solutionmember" level="Global" />
+    <RolePrivilege name="prvReadcrdr_sourcestatus" level="Global" />
     <RolePrivilege name="prvReadcrdr_subscription" level="Global" />
     <RolePrivilege name="prvReadcrdr_tenantsetting" level="Global" />
     <RolePrivilege name="prvReadcrdr_watch" level="Global" />

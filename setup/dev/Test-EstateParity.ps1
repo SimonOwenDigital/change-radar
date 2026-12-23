@@ -8,7 +8,7 @@
        resources in a fixture solution into a separate fixture estate (spec §15.2).
     3. Fingerprints both estates with engine/ChangeRadar.Matching.psm1 (Get-AssetFingerprints).
     4. Reads crdr_asset and crdr_assetfingerprint rows from the dev environment (read-only), by source.
-    5. Compares per source (live, fixture), asset by asset (source id = environment id | resource name |) and facet by
+    5. Checks that no item in the inventory is marked as gone (ADR 0040), and compares per source (live, fixture), asset by asset (source id = environment id | resource name |) and facet by
        facet ('facet: value'), and checks that no asset carries the wrong source.
 
     Facets the engine can produce but no flow writes yet (owner-based auth modes, SharePoint tempauth, kit
@@ -60,7 +60,7 @@ foreach ($pair in @(@('live', $liveExport), @('fixture', $fixtureExport))) {
         $expectedKeys[$key] = $source
     }
     $value = Get-SourceValue $source
-    $assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_sourceid,crdr_name&`$filter=crdr_source eq $value")
+    $assets = @(Get-All "crdr_assets?`$select=crdr_assetid,crdr_sourceid,crdr_name,crdr_resourcetype,crdr_gonesince&`$filter=crdr_source eq $value")
     $fpRows = @(Get-All "crdr_assetfingerprints?`$select=crdr_name,_crdr_asset_value&`$filter=crdr_asset/crdr_source eq $value")
     $byAsset = @{}; foreach ($f in $fpRows) { $byAsset[$f._crdr_asset_value] = @($byAsset[$f._crdr_asset_value]) + $f.crdr_name }
     $actual = @{}; foreach ($a in $assets) { $actual[$a.crdr_sourceid] = @(@($byAsset[$a.crdr_assetid]) | Where-Object { $_ } | Sort-Object -Unique) }
@@ -70,8 +70,11 @@ foreach ($pair in @(@('live', $liveExport), @('fixture', $fixtureExport))) {
             $problems.Add("[$source] $($expected[$k].name): $($x.InputObject) $(if ($x.SideIndicator -eq '<=') { 'expected by engine, not written by the flows' } else { 'written by the flows, not expected by engine' })")
         }
     }
-    $stale = @($actual.Keys | Where-Object { -not $expected.ContainsKey($_) })
-    "${source}: engine $($expected.Count) assets, $(@($expected.Values | ForEach-Object { $_.facets }).Count) facets; Dataverse $($actual.Count) assets, $($fpRows.Count) fingerprints$(if ($stale) { "; $($stale.Count) in Dataverse but not in inventory now (left in place, lastseen shows when)" })"
+    # An item that's there must not be marked as gone. One that isn't should be, unless it's waiting for its turn or the last run was incomplete.
+    foreach ($a in $assets | Where-Object { $_.crdr_gonesince -and $expected.ContainsKey($_.crdr_sourceid) }) { $problems.Add("[$source] marked as gone, but in the inventory: $($a.crdr_name)") }
+    $stale = @($assets | Where-Object { -not $expected.ContainsKey($_.crdr_sourceid) })
+    $unmarked = @($stale | Where-Object { -not $_.crdr_gonesince -and $_.crdr_resourcetype -ne 'microsoft.aibuilder/prompts' })
+    "${source}: engine $($expected.Count) assets, $(@($expected.Values | ForEach-Object { $_.facets }).Count) facets; Dataverse $($actual.Count) assets, $($fpRows.Count) fingerprints$(if ($stale) { "; $($stale.Count) in Dataverse but not in inventory now, $($unmarked.Count) of them not marked as gone (ADR 0040; prompts not counted)" })"
 }
 if ($problems.Count) { "MISMATCHES ($($problems.Count)):"; $problems | ForEach-Object { "  $_" }; exit 1 }
 'PARITY: the flows and the engine agree on every asset, facet and source.'

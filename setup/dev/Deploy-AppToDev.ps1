@@ -53,7 +53,7 @@ $schema = Get-Content -Raw $SchemaPath | ConvertFrom-Json -Depth 50
 $base = [int]"$($schema.publisher.optionValuePrefix)0000"
 function Get-Opt([string]$choice, [string]$value) { $base + [array]::IndexOf(@($schema.choices.$choice), $value) }
 $meta = @{}
-$appTables = 'crdr_signal', 'crdr_collectionrun', 'crdr_config', 'crdr_signalversion', 'crdr_asset', 'crdr_assetfingerprint', 'crdr_signalfingerprint', 'crdr_exposure', 'crdr_tenantsetting', 'crdr_rule', 'crdr_facetvalue', 'crdr_assessment', 'crdr_watch', 'crdr_feed', 'crdr_subscription'
+$appTables = 'crdr_signal', 'crdr_collectionrun', 'crdr_config', 'crdr_signalversion', 'crdr_asset', 'crdr_assetfingerprint', 'crdr_signalfingerprint', 'crdr_exposure', 'crdr_tenantsetting', 'crdr_rule', 'crdr_facetvalue', 'crdr_assessment', 'crdr_watch', 'crdr_feed', 'crdr_subscription', 'crdr_decision'
 foreach ($e in $appTables) { $meta[$e] = Invoke-Dv -Path "EntityDefinitions(LogicalName='$e')?`$select=ObjectTypeCode,MetadataId,EntitySetName" }
 
 # ---------- definitions ----------
@@ -86,8 +86,10 @@ $views = [ordered]@{
     'Recent collection runs' = @{ entity = 'crdr_collectionrun'; desc = 'Collector runs, newest first, with access tier and gaps.'; xml = New-ViewXml 'crdr_collectionrun' 'crdr_collectionrunid' @(@('crdr_name', 420), @('crdr_collector', 130), @('crdr_accesstier', 100), @('crdr_itemcount', 90), @('crdr_gaps', 300)) 'crdr_startedon' $true '' }
     # Phase 2 demo (ADR 0008): every app, flow and agent with its source label; fingerprints carry the evidence.
     # Default view for Assets: live and fixture only; the synthetic estate (hundreds of rows) has its own view (spec §15.2).
-    'Estate assets'          = @{ entity = 'crdr_asset'; default = $true; desc = 'Every collected app, flow and agent in the tenant (live, plus fixtures labelled as such), by type, with environment and source.'; xml = New-ViewXml 'crdr_asset' 'crdr_assetid' $assetCols @('crdr_resourcetype', 'crdr_name') $false "<condition attribute=`"crdr_source`" operator=`"ne`" value=`"$(Get-Opt 'assetsource' 'synthetic')`" />" }
-    'Synthetic assets'       = @{ entity = 'crdr_asset'; desc = 'The generated synthetic estate (source = synthetic), for demos only. Never mixed with live assets in a rating.'; xml = New-ViewXml 'crdr_asset' 'crdr_assetid' ($assetCols[0..3] + @(, @('crdr_syntheticorg', 200))) @('crdr_resourcetype', 'crdr_name') $false "<condition attribute=`"crdr_source`" operator=`"eq`" value=`"$(Get-Opt 'assetsource' 'synthetic')`" />" }
+    'Estate assets'          = @{ entity = 'crdr_asset'; default = $true; desc = 'Every collected app, flow and agent in the tenant (live, plus fixtures labelled as such), by type, with environment and source. What has gone is in Gone from the tenant. Last seen is filled only for prompts and estates loaded by script (ADR 0040).'; xml = New-ViewXml 'crdr_asset' 'crdr_assetid' $assetCols @('crdr_resourcetype', 'crdr_name') $false "<condition attribute=`"crdr_source`" operator=`"ne`" value=`"$(Get-Opt 'assetsource' 'synthetic')`" /><condition attribute=`"crdr_gonesince`" operator=`"null`" />" }
+    # ADR 0040: something that has gone leaves the default list and is listed here, with when it went. Last seen is the last complete run that found it.
+    'Gone from the tenant'   = @{ entity = 'crdr_asset'; desc = 'Apps, flows and agents the estate collection no longer finds, newest first. They no longer count as affected (ADR 0040). Never deleted.'; xml = New-ViewXml 'crdr_asset' 'crdr_assetid' @(@('crdr_name', 300), @('crdr_resourcetype', 230), @('crdr_environmentname', 150), @('crdr_gonesince', 130), @('crdr_lastseen', 130), @('crdr_source', 90)) 'crdr_gonesince' $true "<condition attribute=`"crdr_gonesince`" operator=`"not-null`" />" }
+    'Synthetic assets'      = @{ entity = 'crdr_asset'; desc = 'The generated synthetic estate (source = synthetic), for demos only. Never mixed with live assets in a rating.'; xml = New-ViewXml 'crdr_asset' 'crdr_assetid' ($assetCols[0..3] + @(, @('crdr_syntheticorg', 200))) @('crdr_resourcetype', 'crdr_name') $false "<condition attribute=`"crdr_source`" operator=`"eq`" value=`"$(Get-Opt 'assetsource' 'synthetic')`" />" }
     'Asset fingerprints'     = @{ entity = 'crdr_assetfingerprint'; desc = 'Facets of an asset with the evidence for each.'; xml = New-ViewXml 'crdr_assetfingerprint' 'crdr_assetfingerprintid' @(@('crdr_name', 260), @('crdr_evidence', 600)) 'crdr_name' $false '' }
     # Phase 3 review queue (ADR 0009): fingerprints below fingerprint_confidence_threshold wait here; only accepted ones match.
     'Fingerprints to review' = @{ entity = 'crdr_signalfingerprint'; desc = 'Signal fingerprints the LLM was unsure of (confidence below fingerprint_confidence_threshold). Open one and set Status to Accepted or Rejected; only accepted fingerprints are matched.'; xml = New-ViewXml 'crdr_signalfingerprint' 'crdr_signalfingerprintid' @(@('crdr_name', 240), @('sig.crdr_externalid', 110), @('crdr_signal', 300), @('crdr_group', 60), @('crdr_confidence', 90), @('crdr_reason', 500)) 'crdr_confidence' $false "<condition attribute=`"crdr_status`" operator=`"eq`" value=`"$(Get-Opt 'fingerprintstatus' 'review')`" />" }
@@ -103,6 +105,8 @@ $views = [ordered]@{
     # ADR 0015: the watch list. Topics, and the signals on the list (watched by a topic or by hand).
     'Watch list'             = @{ entity = 'crdr_watch'; default = $true; desc = 'Watch list topics: a new or changed signal whose title or summary matches one goes on the watch list and raises a card.'; xml = New-ViewXml 'crdr_watch' 'crdr_watchid' @(@('crdr_name', 240), @('crdr_active', 70), @('crdr_anyof', 220), @('crdr_alsooneof', 300), @('crdr_ignorephrases', 200), @('crdr_products', 160)) 'crdr_name' $false '' }
     'Watched signals'        = @{ entity = 'crdr_signal'; desc = 'Signals on the watch list: any change to them raises a card (ADR 0015).'; xml = New-ViewXml 'crdr_signal' 'crdr_signalid' @(@('crdr_title', 420), @('crdr_externalid', 110), @('crdr_watch', 200), @('crdr_watchedon', 130), @('crdr_datelabel', 200), @('crdr_keydate', 110), @('crdr_lastchanged', 130)) 'crdr_lastchanged' $true "<condition attribute=`"crdr_watched`" operator=`"eq`" value=`"1`" />" }
+    # ADR 0033 section 4: the decision log, newest first, for an audit pack (Export to Excel). Who and when are the platform's own columns.
+    'Decisions'              = @{ entity = 'crdr_decision'; default = $true; desc = 'The decision log, newest first: every confirm, dismiss, rating change and assignment made on the Radar page, with who decided, when and why. Filter by date or kind, and use Export to Excel for an audit pack (ADR 0033).'; xml = New-ViewXml 'crdr_decision' 'crdr_decisionid' @(@('createdon', 130), @('crdr_kind', 140), @('crdr_fromvalue', 150), @('crdr_tovalue', 150), @('crdr_name', 380), @('crdr_reason', 150), @('crdr_note', 260), @('createdby', 150), @('crdr_source', 90)) 'createdon' $true '' }
     'Exposures of a signal'  = @{ entity = 'crdr_exposure'; desc = 'Used by the signal form: every exposure of the signal, whatever its status, by source.'; xml = New-ViewXml 'crdr_exposure' 'crdr_exposureid' @(@('crdr_name', 320), @('crdr_source', 90), @('crdr_status', 130), @('crdr_matchedfacets', 220)) @('crdr_source', 'crdr_name') $false '' }
 }
 $palette = '91,151,213; 237,125,49; 160,116,166; 255,192,0; 68,114,196; 112,173,71; 37,94,145; 158,72,14; 99,99,99; 153,115,0; 38,68,120; 67,104,43'
@@ -196,7 +200,8 @@ Add-Step 'Form' 'Asset main form: details and Fingerprints list (crdr_asset)' 'u
     $fieldRow = { param($col, $label, $kind) "<row><cell id=`"$(& $g)`"><labels><label description=`"$(Esc $label)`" languagecode=`"$lcid`" /></labels><control id=`"$col`" classid=`"$($cls[$kind])`" datafieldname=`"$col`" disabled=`"true`" /></cell></row>" }
     $fields = @(@('crdr_name', 'Name', 'text'), @('crdr_resourcetype', 'Resource type', 'text'), @('crdr_environmentname', 'Environment', 'text'), @('crdr_environmenttype', 'Environment type', 'choice'),
         @('crdr_source', 'Source', 'choice'), @('crdr_syntheticorg', 'Synthetic or fixture organisation', 'text'), @('crdr_solutionuniquename', 'Solution', 'text'),
-        @('crdr_componentid', 'Component ID', 'text'), @('crdr_sourceid', 'Source ID', 'text'), @('crdr_lastseen', 'Last seen', 'date'))
+        @('crdr_componentid', 'Component ID', 'text'), @('crdr_sourceid', 'Source ID', 'text'),
+        @('crdr_gonesince', 'Gone since (empty: in the tenant)', 'date'), @('crdr_lastseen', 'Last seen (prompts and loaded estates; for something gone, the last run that found it)', 'date'))
     $rowsXml = ($fields | ForEach-Object { & $fieldRow $_[0] $_[1] $_[2] }) -join ''
     $grid = "<row><cell id=`"$(& $g)`" showlabel=`"true`" rowspan=`"10`" colspan=`"1`" auto=`"false`"><labels><label description=`"Fingerprints`" languagecode=`"$lcid`" /></labels>" +
         "<control id=`"fingerprints`" classid=`"{E7A81278-8635-4d9e-8D4D-59480B391C5B}`" indicationOfSubgrid=`"true`"><parameters><ViewId>{$($script:ids['view:Asset fingerprints'])}</ViewId><IsUserView>false</IsUserView>" +
@@ -267,8 +272,9 @@ $forms = [ordered]@{
             @(@{ name = 'tab_signal'; label = 'Signal'; columns = @(
                         @{ width = '40%'; sections = @(@{ name = 'sec_details'; label = 'Details'; fields = @(
                                         @('crdr_title', 'Title', 'text', $false), @('crdr_source', 'Source', 'choice', $false), @('crdr_externalid', 'External ID', 'text', $false),
-                                        @('crdr_horizon', 'Horizon', 'choice', $false), @('crdr_datelabel', 'Date', 'text', $false), @('crdr_keydate', 'Key date', 'date', $false),
+                                        @('crdr_horizon', 'Horizon', 'choice', $false), @('crdr_datelabel', 'Date', 'text', $false), @('crdr_keydate', 'Key date', 'date', $false), @('crdr_textdate', 'Date in the text', 'date', $false), @('crdr_textdatesource', 'Sentence the date came from', 'memo', $false),
                                         @('crdr_products', 'Products', 'text', $false), @('crdr_actionrequired', 'Action required', 'bool', $false), @('crdr_url', 'Link', 'url', $false),
+                                        @('crdr_plannertaskid', 'Planner task (set by the Create a Planner task handler; clear it only if the task was deleted in Planner)', 'text', $true),
                                         @('crdr_firstseen', 'First seen', 'date', $false), @('crdr_lastchanged', 'Last changed', 'date', $false), @('crdr_fingerprintedon', 'Fingerprinted on', 'date', $false)) }
                                 @{ name = 'sec_watch'; label = 'Watch list (changes to a watched signal raise a card)'; fields = @(
                                         @('crdr_watched', 'Watched', 'bool', $true), @('crdr_watch', 'Watched because of', 'lookup', $false), @('crdr_watchedon', 'Watched on', 'date', $false)) }) }
@@ -293,27 +299,39 @@ $forms = [ordered]@{
                                         @('crdr_anyof', 'Any of these words (one must appear)', 'text', $true), @('crdr_alsooneof', 'And one of these words (optional)', 'text', $true),
                                         @('crdr_ignorephrases', 'Ignore these phrases (removed before checking, e.g. Windows Autopilot)', 'text', $true), @('crdr_products', 'Products (optional; one must be in the signal''s products)', 'text', $true)) }) }
                         @{ width = '40%'; sections = @(@{ name = 'sec_about'; label = 'About'; fields = @(, @('crdr_description', 'Description', 'memo', $true)) }) }) }) } }
-    crdr_exposure          = @{ desc = 'Exposure main form: what matched and why; set Status to Confirmed or Dismissed'; tabs = {
+    crdr_exposure          = @{ desc = 'Exposure main form: what matched and why. Status is read-only: confirm or dismiss on the Radar page, so the decision is logged (ADR 0033)'; tabs = {
             @(@{ name = 'tab_exposure'; label = 'Exposure'; columns = @(
                         @{ width = '40%'; sections = @(@{ name = 'sec_exposure'; label = 'Exposure'; fields = @(
-                                        @('crdr_status', 'Status', 'choice', $true), @('crdr_signal', 'Signal', 'lookup', $false), @('crdr_asset', 'Asset', 'lookup', $false),
+                                        @('crdr_status', 'Status (decided on the Radar page)', 'choice', $false), @('crdr_signal', 'Signal', 'lookup', $false), @('crdr_asset', 'Asset', 'lookup', $false),
                                         @('crdr_tenantsetting', 'Tenant setting', 'lookup', $false), @('crdr_source', 'Source', 'choice', $false), @('crdr_group', 'Fingerprint group', 'text', $false),
                                         @('crdr_matchedfacets', 'Matched facets', 'text', $false), @('crdr_rules', 'Rules', 'text', $false), @('modifiedby', 'Modified by', 'lookup', $false), @('modifiedon', 'Modified on', 'date', $false)) }) }
                         @{ width = '60%'; sections = @(@{ name = 'sec_evidence'; label = 'Evidence'; fields = @(, @('crdr_evidencetext', 'Evidence', 'memo', $false)) }) }) }) } }
-    crdr_assessment        = @{ desc = 'Assessment main form: rating and its parts, LLM rationale and action, override with a required reason'; script = 'crdr_/scripts/assessment.js'; onLoad = 'ChangeRadar.Assessment.onLoad'; tabs = {
+    crdr_assessment        = @{ desc = 'Assessment main form: rating and its parts, LLM rationale and action. The override is read-only: change the rating on the Radar page, so the decision is logged (ADR 0033)'; script = 'crdr_/scripts/assessment.js'; onLoad = 'ChangeRadar.Assessment.onLoad'; tabs = {
             @(@{ name = 'tab_assessment'; label = 'Assessment'; columns = @(
                         @{ width = '40%'; sections = @(
-                                @{ name = 'sec_override'; label = 'Override (replaces the estate impact; None dismisses it)'; fields = @(
-                                        @('crdr_overrideimpact', 'Override impact', 'choice', $true), @('crdr_overridereason', 'Override reason (required with an override)', 'memo', $true),
+                                @{ name = 'sec_override'; label = 'Override (replaces the estate impact). Set on the Radar page: Review, then Change the rating'; fields = @(
+                                        @('crdr_overrideimpact', 'Override impact', 'choice', $false), @('crdr_overridereason', 'Override reason', 'memo', $false),
                                         @('crdr_overriddenby', 'Override set or cleared by', 'lookup', $false), @('crdr_overriddenon', 'Override set or cleared on', 'date', $false)) }
                                 @{ name = 'sec_rating'; label = 'Rating: generic impact + 1 production + 1 action within 30 days, capped'; fields = @(
                                         @('crdr_estateimpact', 'Estate impact', 'choice', $false), @('crdr_genericimpact', 'Generic impact (LLM)', 'choice', $false), @('crdr_nature', 'Nature (LLM)', 'choice', $false),
                                         @('crdr_productionbonus', 'Production bonus', 'bool', $false), @('crdr_actionbonus', 'Action bonus', 'bool', $false), @('crdr_affectedcount', 'Affected count', 'int', $false),
                                         @('crdr_unknownenvcount', 'Assets with unknown environment', 'int', $false), @('crdr_source', 'Source', 'choice', $false), @('crdr_signal', 'Signal', 'lookup', $false),
-                                        @('crdr_assessedon', 'Assessed on', 'date', $false), @('crdr_model', 'Prompt', 'text', $false)) }) }
+                                        @('crdr_assessedon', 'Assessed on', 'date', $false), @('crdr_model', 'Prompt, or Change Radar''s own fixed text', 'text', $false), @('crdr_whoacts', 'Who acts (LLM)', 'text', $false)) }) }
                         @{ width = '60%'; sections = @(
                                 @{ name = 'sec_llm'; label = 'Assessment written by the LLM: an assessment, not fact'; fields = @(@('crdr_rationale', 'Rationale', 'memo', $false), @('crdr_recommendedaction', 'Recommended action', 'memo', $false)) }
-                                @{ name = 'sec_summary'; label = 'What the prompt was told (no names leave the estate)'; fields = @(, @('crdr_exposuresummary', 'Estate summary', 'memo', $false)) }) }) }) } }
+                                @{ name = 'sec_summary'; label = 'What the prompt was told (no names leave the estate)'; fields = @(, @('crdr_exposuresummary', 'Estate summary', 'memo', $false)) }
+                                @{ name = 'sec_earlier'; label = 'Earlier assessment: kept when nothing was affected any more (ADR 0043)'; fields = @(
+                                        @('crdr_earlierassessedon', 'Earlier assessment on', 'date', $false), @('crdr_earlierimpact', 'Earlier estate impact', 'choice', $false), @('crdr_earliersummary', 'Earlier estate summary', 'memo', $false),
+                                        @('crdr_earlierrationale', 'Earlier rationale (LLM)', 'memo', $false), @('crdr_earlieraction', 'Earlier recommended action (LLM)', 'memo', $false)) }) }) }) } }
+    crdr_decision          = @{ desc = 'Decision main form: one row of the decision log, read-only (ADR 0033: the log is append-only)'; tabs = {
+            @(@{ name = 'tab_decision'; label = 'Decision'; columns = @(
+                        @{ width = '50%'; sections = @(@{ name = 'sec_decision'; label = 'Decision (recorded from the Radar page; no Change Radar role can change or delete it)'; fields = @(
+                                        @('crdr_name', 'Decision', 'text', $false), @('crdr_kind', 'Kind', 'choice', $false), @('crdr_fromvalue', 'From', 'text', $false), @('crdr_tovalue', 'To', 'text', $false),
+                                        @('crdr_reason', 'Reason', 'choice', $false), @('createdby', 'Decided by', 'lookup', $false), @('createdon', 'Decided on', 'date', $false), @('crdr_source', 'Source', 'choice', $false)) }
+                                @{ name = 'sec_assigned'; label = 'Assignment (Assigned decisions only)'; fields = @(
+                                        @('crdr_assigneename', 'Assigned to', 'text', $false), @('crdr_dueby', 'Due by', 'date', $false), @('crdr_assigneeid', 'Assigned to (Entra object id)', 'text', $false)) }) }
+                        @{ width = '50%'; sections = @(@{ name = 'sec_about'; label = 'About'; fields = @(
+                                        @('crdr_signal', 'Signal', 'lookup', $false), @('crdr_exposure', 'Exposure', 'lookup', $false), @('crdr_assessment', 'Assessment', 'lookup', $false), @('crdr_note', 'Note', 'memo', $false)) }) }) }) } }
 }
 foreach ($e in $forms.Keys) {
     $f = Get-One "systemforms?`$select=formid&`$filter=objecttypecode eq '$e' and type eq 2 and name eq 'Information'"
@@ -351,7 +369,9 @@ Add-Step 'App' 'Change Radar (crdr_ChangeRadar), site map, components' ($app ? '
     # Assessments is linked by Url (either form works). The played app's menu can lag a publish by over an hour (2026-11-21: 80 minutes, unaffected by hard refresh or publishing from the editor).
     (& $sub 'sub_signals' 'Entity="crdr_signal"' 'Signals') +
     (& $sub 'sub_watched' "Url=`"/main.aspx?pagetype=entitylist&amp;etn=crdr_signal&amp;viewid=$($script:ids['view:Watched signals'])&amp;viewtype=1039`"" 'Watched signals') + (& $sub 'sub_watchlist' 'Entity="crdr_watch"' 'Watch list') +
-    (& $sub 'sub_exposures' 'Entity="crdr_exposure"' 'Exposures') + (& $sub 'sub_assessments' "Url=`"/main.aspx?pagetype=entitylist&amp;etn=crdr_assessment&amp;viewid=$($script:ids['view:Assessments'])&amp;viewtype=1039`"" 'Assessments') + '</Group>' +
+    (& $sub 'sub_exposures' 'Entity="crdr_exposure"' 'Exposures') + (& $sub 'sub_assessments' "Url=`"/main.aspx?pagetype=entitylist&amp;etn=crdr_assessment&amp;viewid=$($script:ids['view:Assessments'])&amp;viewtype=1039`"" 'Assessments') +
+    # The decision log (ADR 0033 section 4): its default view is Decisions, newest first.
+    (& $sub 'sub_decisions' 'Entity="crdr_decision"' 'Decisions') + '</Group>' +
     "<Group Id=`"group_review`" IsProfile=`"false`" IntroducedVersion=`"7.0.0.0`"><Titles><Title LCID=`"$lcid`" Title=`"Review`" /></Titles>" + $genPages['group_review'] +
     (& $sub 'sub_review' "Url=`"/main.aspx?pagetype=entitylist&amp;etn=crdr_signalfingerprint&amp;viewid=$($script:ids['view:Fingerprints to review'])&amp;viewtype=1039`"" 'Fingerprints to review') +
     (& $sub 'sub_fingerprints' 'Entity="crdr_signalfingerprint"' 'Signal fingerprints') + '</Group>' +

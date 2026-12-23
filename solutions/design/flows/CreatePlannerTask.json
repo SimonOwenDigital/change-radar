@@ -1,0 +1,465 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_planner": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crdr_planner"
+        },
+        "api": {
+          "name": "shared_planner"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Tenant ID (crdr_tenantid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Microsoft Entra tenant ID",
+            "schemaName": "crdr_tenantid"
+          },
+          "type": "String"
+        },
+        "Reader client ID (crdr_readerclientid)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Application (client) ID of the crdr-reader app registration",
+            "schemaName": "crdr_readerclientid"
+          },
+          "type": "String"
+        },
+        "Planner plan (crdr_plannerplan)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Where the Create a Planner task handler makes tasks: <group id>/<plan id>, with /<bucket id> after it for one bucket",
+            "schemaName": "crdr_plannerplan"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "When_a_Create_Planner_Task_run_is_queued": {
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "crdr_handlerrun",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "startswith(crdr_name,'Create-Planner-Task |')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          },
+          "type": "OpenApiConnectionWebhook"
+        }
+      },
+      "actions": {
+        "Handle": {
+          "type": "Scope",
+          "runAfter": {},
+          "actions": {
+            "Event": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$select": "crdr_eventtype,crdr_name,crdr_payloadjson,_crdr_signal_value",
+                  "entityName": "crdr_events",
+                  "recordId": "@triggerOutputs()?['body/_crdr_event_value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Plan": {
+              "type": "Compose",
+              "runAfter": {
+                "Event": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "groupId": "@trim(string(coalesce(first(skip(split(string(coalesce(parameters('Planner plan (crdr_plannerplan)'), '')), '/'), 0)), '')))",
+                "planId": "@trim(string(coalesce(first(skip(split(string(coalesce(parameters('Planner plan (crdr_plannerplan)'), '')), '/'), 1)), '')))",
+                "bucketId": "@trim(string(coalesce(first(skip(split(string(coalesce(parameters('Planner plan (crdr_plannerplan)'), '')), '/'), 2)), '')))",
+                "configured": "@and(not(equals(trim(string(coalesce(first(skip(split(string(coalesce(parameters('Planner plan (crdr_plannerplan)'), '')), '/'), 0)), ''))), '')), not(equals(trim(string(coalesce(first(skip(split(string(coalesce(parameters('Planner plan (crdr_plannerplan)'), '')), '/'), 1)), ''))), '')))"
+              }
+            },
+            "Config_app": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Plan": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_key eq 'app_url'",
+                  "$select": "crdr_key,crdr_value",
+                  "$top": 1,
+                  "entityName": "crdr_configs"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Signal": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Config_app": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$select": "crdr_externalid,crdr_title,crdr_url,crdr_plannertaskid",
+                  "entityName": "crdr_signals",
+                  "recordId": "@coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Assessment_rows": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Signal": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "@concat('_crdr_signal_value eq ', coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'), ' and crdr_source eq 169890000')",
+                  "$select": "crdr_assessmentid,crdr_estateimpact,crdr_overrideimpact,crdr_affectedcount,crdr_rationale,crdr_recommendedaction,crdr_whoacts,crdr_model",
+                  "$top": 1,
+                  "entityName": "crdr_assessments"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Review_exposure": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Assessment_rows": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$expand": "createdby($select=fullname)",
+                  "$filter": "@concat('_crdr_signal_value eq ', coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'), ' and crdr_source eq 169890000 and (', 'crdr_kind eq 169890000 or crdr_kind eq 169890001 or crdr_kind eq 169890002', ')')",
+                  "$orderby": "createdon desc",
+                  "$select": "crdr_kind,crdr_tovalue,crdr_reason,createdon",
+                  "$top": 1,
+                  "entityName": "crdr_decisions"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Review_rating": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Review_exposure": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$expand": "createdby($select=fullname)",
+                  "$filter": "@concat('_crdr_signal_value eq ', coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'), ' and crdr_source eq 169890000 and (', 'crdr_kind eq 169890003 or crdr_kind eq 169890004', ')')",
+                  "$orderby": "createdon desc",
+                  "$select": "crdr_kind,crdr_tovalue,crdr_reason,createdon",
+                  "$top": 1,
+                  "entityName": "crdr_decisions"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Assigned_rows": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Review_rating": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "@concat('_crdr_signal_value eq ', coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'), ' and crdr_source eq 169890000 and crdr_kind eq 169890005')",
+                  "$orderby": "createdon desc",
+                  "$select": "crdr_assigneeid,crdr_assigneename,crdr_dueby,createdon",
+                  "$top": 2,
+                  "entityName": "crdr_decisions"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Task": {
+              "type": "Compose",
+              "runAfter": {
+                "Assigned_rows": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "step": "@if(not(outputs('Plan')?['configured']), 'not_configured', if(not(equals(string(coalesce(body('Signal')?['crdr_plannertaskid'], '')), '')), 'update', if(equals(string(coalesce(first(body('Assigned_rows')?['value'])?['crdr_assigneeid'], '')), ''), 'nobody', 'create')))",
+                "title": "@if(greater(length(coalesce(concat(string(coalesce(body('Signal')?['crdr_externalid'], '')), ': ', string(coalesce(body('Signal')?['crdr_title'], ''))), '')), 255), substring(concat(string(coalesce(body('Signal')?['crdr_externalid'], '')), ': ', string(coalesce(body('Signal')?['crdr_title'], ''))), 0, 255), coalesce(concat(string(coalesce(body('Signal')?['crdr_externalid'], '')), ': ', string(coalesce(body('Signal')?['crdr_title'], ''))), ''))",
+                "description": "@concat(if(empty(first(body('Assessment_rows')?['value'])), '', concat(if(equals(trim(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_recommendedaction'], ''))), ''), '', concat(trim(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_recommendedaction'], ''))), decodeUriComponent('%0A'), decodeUriComponent('%0A'))), if(equals(trim(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_rationale'], ''))), ''), '', concat('Why: ', trim(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_rationale'], ''))), decodeUriComponent('%0A'), decodeUriComponent('%0A'))), concat('Rated ', string(coalesce(json('{\"none\":\"None\",\"low\":\"Low\",\"medium\":\"Medium\",\"high\":\"High\",\"critical\":\"Critical\"}')?[if(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(first(body('Assessment_rows')?['value'])?['crdr_overrideimpact'])], '')), ''), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(first(body('Assessment_rows')?['value'])?['crdr_estateimpact'])], '')), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(first(body('Assessment_rows')?['value'])?['crdr_overrideimpact'])], '')))], '')), ' for your estate, ', string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_affectedcount'], 0)), ' affected.', if(equals(if(equals(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_whoacts'], '')), 'none'), 'No action', replace(replace(replace(replace(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_whoacts'], '')), 'makers', 'Makers'), 'admins', 'Admins'), 'end_users', 'End users'), ';', ', ')), ''), '', concat(' Who acts: ', if(equals(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_whoacts'], '')), 'none'), 'No action', replace(replace(replace(replace(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_whoacts'], '')), 'makers', 'Makers'), 'admins', 'Admins'), 'end_users', 'End users'), ';', ', ')), '.')), decodeUriComponent('%0A'), if(equals(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_model'], '')), 'Change Radar: nothing affected'), 'Fixed text from Change Radar, not AI', if(and(and(not(empty(first(body('Review_rating')?['value']))), equals(first(body('Review_rating')?['value'])?['crdr_kind'], 169890003)), or(not(and(not(empty(first(body('Review_exposure')?['value']))), not(equals(first(body('Review_exposure')?['value'])?['crdr_kind'], 169890002)))), greater(ticks(coalesce(first(body('Review_rating')?['value'])?['createdon'], '1900-01-01T00:00:00Z')), ticks(coalesce(first(body('Review_exposure')?['value'])?['createdon'], '1900-01-01T00:00:00Z'))))), concat(if(equals(trim(string(coalesce(first(body('Review_rating')?['value'])?['createdby']?['fullname'], ''))), ''), 'Reviewed', concat('Reviewed by ', trim(string(coalesce(first(body('Review_rating')?['value'])?['createdby']?['fullname'], ''))))), ', ', formatDateTime(coalesce(first(body('Review_rating')?['value'])?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy'), ': rating changed to ', string(coalesce(first(body('Review_rating')?['value'])?['crdr_tovalue'], '')), if(equals(string(coalesce(json('{\"169890000\":\"Not in use\",\"169890001\":\"Sandbox only\",\"169890002\":\"Already handled\",\"169890003\":\"Owner accepts the risk\",\"169890004\":\"Rating too high\",\"169890005\":\"Rating too low\",\"169890006\":\"Other\"}')?[string(coalesce(first(body('Review_rating')?['value'])?['crdr_reason'], ''))], '')), ''), '', concat(' (', string(coalesce(json('{\"169890000\":\"Not in use\",\"169890001\":\"Sandbox only\",\"169890002\":\"Already handled\",\"169890003\":\"Owner accepts the risk\",\"169890004\":\"Rating too high\",\"169890005\":\"Rating too low\",\"169890006\":\"Other\"}')?[string(coalesce(first(body('Review_rating')?['value'])?['crdr_reason'], ''))], '')), ')'))), if(and(not(empty(first(body('Review_exposure')?['value']))), not(equals(first(body('Review_exposure')?['value'])?['crdr_kind'], 169890002))), if(equals(first(body('Review_exposure')?['value'])?['crdr_kind'], 169890001), concat(if(equals(trim(string(coalesce(first(body('Review_exposure')?['value'])?['createdby']?['fullname'], ''))), ''), 'Dismissed', concat('Dismissed by ', trim(string(coalesce(first(body('Review_exposure')?['value'])?['createdby']?['fullname'], ''))))), ', ', formatDateTime(coalesce(first(body('Review_exposure')?['value'])?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy'), if(equals(string(coalesce(json('{\"169890000\":\"Not in use\",\"169890001\":\"Sandbox only\",\"169890002\":\"Already handled\",\"169890003\":\"Owner accepts the risk\",\"169890004\":\"Rating too high\",\"169890005\":\"Rating too low\",\"169890006\":\"Other\"}')?[string(coalesce(first(body('Review_exposure')?['value'])?['crdr_reason'], ''))], '')), ''), '', concat(' (', string(coalesce(json('{\"169890000\":\"Not in use\",\"169890001\":\"Sandbox only\",\"169890002\":\"Already handled\",\"169890003\":\"Owner accepts the risk\",\"169890004\":\"Rating too high\",\"169890005\":\"Rating too low\",\"169890006\":\"Other\"}')?[string(coalesce(first(body('Review_exposure')?['value'])?['crdr_reason'], ''))], '')), ')'))), concat(if(equals(trim(string(coalesce(first(body('Review_exposure')?['value'])?['createdby']?['fullname'], ''))), ''), 'Reviewed', concat('Reviewed by ', trim(string(coalesce(first(body('Review_exposure')?['value'])?['createdby']?['fullname'], ''))))), ', ', formatDateTime(coalesce(first(body('Review_exposure')?['value'])?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy'), ': confirmed')), 'Not yet reviewed: written by AI from your estate''s facts'))), if(equals(string(coalesce(first(body('Assessment_rows')?['value'])?['crdr_model'], '')), 'Change Radar: nothing affected'), '', concat(decodeUriComponent('%0A'), 'The action and the reason were written by AI from your estate''s facts.'))), decodeUriComponent('%0A'), decodeUriComponent('%0A'))), 'Open in Change Radar: ', concat(string(coalesce(first(body('Config_app')?['value'])?['crdr_value'], '')), '&pagetype=entityrecord&etn=crdr_signal&id=', coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000')), if(equals(string(coalesce(body('Signal')?['crdr_url'], '')), ''), '', concat(decodeUriComponent('%0A'), 'Source: ', string(coalesce(body('Signal')?['crdr_url'], '')))), decodeUriComponent('%0A'), decodeUriComponent('%0A'), 'Made by Change Radar''s \"Create a Planner task\" handler. Change who it is assigned to, or its date, in Change Radar: this task follows.')",
+                "dueDateTime": "@if(empty(first(body('Assigned_rows')?['value'])?['crdr_dueby']), '', concat(substring(string(first(body('Assigned_rows')?['value'])?['crdr_dueby']), 0, 10), 'T12:00:00Z'))",
+                "assign": "@string(coalesce(first(body('Assigned_rows')?['value'])?['crdr_assigneeid'], ''))",
+                "unassign": "@if(or(equals(string(coalesce(first(skip(body('Assigned_rows')?['value'], 1))?['crdr_assigneeid'], '')), ''), equals(toLower(string(coalesce(first(skip(body('Assigned_rows')?['value'], 1))?['crdr_assigneeid'], ''))), toLower(string(coalesce(first(body('Assigned_rows')?['value'])?['crdr_assigneeid'], ''))))), '', string(coalesce(first(skip(body('Assigned_rows')?['value'], 1))?['crdr_assigneeid'], '')))"
+              }
+            },
+            "If_create": {
+              "type": "If",
+              "runAfter": {
+                "Task": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@outputs('Task')?['step']",
+                  "create"
+                ]
+              },
+              "actions": {
+                "Create_task": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_planner",
+                      "operationId": "CreateTask_V3",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                    },
+                    "parameters": {
+                      "body/assignments": "@outputs('Task')?['assign']",
+                      "body/bucketId": "@if(equals(outputs('Plan')?['bucketId'], ''), null, outputs('Plan')?['bucketId'])",
+                      "body/dueDateTime": "@if(equals(outputs('Task')?['dueDateTime'], ''), null, outputs('Task')?['dueDateTime'])",
+                      "body/groupId": "@outputs('Plan')?['groupId']",
+                      "body/planId": "@outputs('Plan')?['planId']",
+                      "body/title": "@outputs('Task')?['title']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Save_task_id": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Create_task": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crdr_signals",
+                      "item/crdr_plannertaskid": "@body('Create_task')?['id']",
+                      "recordId": "@coalesce(body('Event')?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Describe_new_task": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Save_task_id": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_planner",
+                      "operationId": "UpdateTaskDetails_V2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                    },
+                    "parameters": {
+                      "body/description": "@outputs('Task')?['description']",
+                      "id": "@body('Create_task')?['id']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "If_update": {
+              "type": "If",
+              "runAfter": {
+                "If_create": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@outputs('Task')?['step']",
+                  "update"
+                ]
+              },
+              "actions": {
+                "Update_task": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_planner",
+                      "operationId": "UpdateTask_V2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                    },
+                    "parameters": {
+                      "body/assignments": "@if(equals(outputs('Task')?['assign'], ''), null, outputs('Task')?['assign'])",
+                      "body/dueDateTime": "@if(equals(outputs('Task')?['dueDateTime'], ''), null, outputs('Task')?['dueDateTime'])",
+                      "body/title": "@outputs('Task')?['title']",
+                      "body/unassignedUsers": "@if(equals(outputs('Task')?['unassign'], ''), null, outputs('Task')?['unassign'])",
+                      "id": "@string(coalesce(body('Signal')?['crdr_plannertaskid'], ''))"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Describe_task": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Update_task": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_planner",
+                      "operationId": "UpdateTaskDetails_V2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                    },
+                    "parameters": {
+                      "body/description": "@outputs('Task')?['description']",
+                      "id": "@string(coalesce(body('Signal')?['crdr_plannertaskid'], ''))"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
+        "Mark_run": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Handle": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crdr_handlerruns",
+              "item/crdr_detail": "@if(greater(length(coalesce(if(equals(outputs('Task')?['step'], 'not_configured'), 'No task made: the environment variable crdr_plannerplan must hold <group id>/<plan id>.', if(equals(outputs('Task')?['step'], 'nobody'), 'No task made: nobody is assigned.', if(equals(outputs('Task')?['step'], 'create'), concat('Task made: ', string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], ''))), concat('Task updated: ', string(coalesce(body('Signal')?['crdr_plannertaskid'], '')))))), '')), 4000), substring(if(equals(outputs('Task')?['step'], 'not_configured'), 'No task made: the environment variable crdr_plannerplan must hold <group id>/<plan id>.', if(equals(outputs('Task')?['step'], 'nobody'), 'No task made: nobody is assigned.', if(equals(outputs('Task')?['step'], 'create'), concat('Task made: ', string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], ''))), concat('Task updated: ', string(coalesce(body('Signal')?['crdr_plannertaskid'], '')))))), 0, 4000), coalesce(if(equals(outputs('Task')?['step'], 'not_configured'), 'No task made: the environment variable crdr_plannerplan must hold <group id>/<plan id>.', if(equals(outputs('Task')?['step'], 'nobody'), 'No task made: nobody is assigned.', if(equals(outputs('Task')?['step'], 'create'), concat('Task made: ', string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], ''))), concat('Task updated: ', string(coalesce(body('Signal')?['crdr_plannertaskid'], '')))))), ''))",
+              "item/crdr_outcome": "@if(equals(outputs('Task')?['step'], 'not_configured'), 169890002, 169890000)",
+              "item/crdr_ranon": "@utcNow()",
+              "recordId": "@triggerOutputs()?['body/crdr_handlerrunid']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Mark_failed": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Handle": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crdr_handlerruns",
+              "item/crdr_detail": "@if(greater(length(coalesce(concat('Failed: ', string(coalesce(first(result('Handle'))?['error']?['message'], 'see the flow run')), if(equals(string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], '')), ''), '', if(equals(actions('Save_task_id')?['status'], 'Succeeded'), ' The task was made; no second one will be.', concat(' The task was made in Planner (id ', string(actions('Create_task')?['outputs']?['body']?['id']), ') but its id could not be saved. Put that id in Planner task on the signal''s form, or the next assignment makes a second task.')))), '')), 4000), substring(concat('Failed: ', string(coalesce(first(result('Handle'))?['error']?['message'], 'see the flow run')), if(equals(string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], '')), ''), '', if(equals(actions('Save_task_id')?['status'], 'Succeeded'), ' The task was made; no second one will be.', concat(' The task was made in Planner (id ', string(actions('Create_task')?['outputs']?['body']?['id']), ') but its id could not be saved. Put that id in Planner task on the signal''s form, or the next assignment makes a second task.')))), 0, 4000), coalesce(concat('Failed: ', string(coalesce(first(result('Handle'))?['error']?['message'], 'see the flow run')), if(equals(string(coalesce(actions('Create_task')?['outputs']?['body']?['id'], '')), ''), '', if(equals(actions('Save_task_id')?['status'], 'Succeeded'), ' The task was made; no second one will be.', concat(' The task was made in Planner (id ', string(actions('Create_task')?['outputs']?['body']?['id']), ') but its id could not be saved. Put that id in Planner task on the signal''s form, or the next assignment makes a second task.')))), ''))",
+              "item/crdr_outcome": 169890002,
+              "item/crdr_ranon": "@utcNow()",
+              "recordId": "@triggerOutputs()?['body/crdr_handlerrunid']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "description": "Change Radar handler Create-Planner-Task: for a queued handler run, make one Planner task for the assigned change, or update the task it made before, in the plan named in the environment variable crdr_plannerplan, as the account behind the Planner connection (crdr_planner). Never makes a second task for a change and never deletes one. Writes outside Change Radar (writes = yes; ADR 0042). Ships off, with its subscription disabled."
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

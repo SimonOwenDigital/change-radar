@@ -65,6 +65,10 @@ if ($bad) { $bad | ForEach-Object { "Differs from the generator: $_" }; throw 'F
 
 # 3. Every role's table privileges name the solution's own tables, and every role reads all of them (install test
 #    finding 6: a dev-only fixture table in the Reader role was dropped at import, and a new table was missing).
+#    The one exception is the decision log: the Reader role must hold no privilege on it (ADR 0033 section 2), as
+#    setup/Test-Install.ps1 checks in an installed environment.
+$readerRole = 'Change Radar Reader'
+$readerNoAccess = @('crdr_decision')
 $tables = @(@(if (Test-Path "$work/src/Entities") { Get-ChildItem "$work/src/Entities" -Directory }) | ForEach-Object { $_.Name.ToLowerInvariant() } | Where-Object { $_ -like 'crdr_*' })
 $roleFiles = @(if (Test-Path "$work/src/Roles") { Get-ChildItem "$work/src/Roles" -Filter *.xml })
 $roleBad = foreach ($r in $roleFiles) {
@@ -72,8 +76,12 @@ $roleBad = foreach ($r in $roleFiles) {
     $own = @($names | ForEach-Object { if ($_ -match '^prv(?:Create|Read|Write|Delete|Append|AppendTo|Assign|Share)(crdr_\w+)$') { $Matches[1].ToLowerInvariant() } })
     foreach ($t in @($own | Where-Object { $tables -notcontains $_ } | Select-Object -Unique)) { "$($r.BaseName): privilege on $t, which isn't in the solution" }
     $reads = @($names | Where-Object { $_ -like 'prvReadcrdr_*' } | ForEach-Object { $_.Substring(7).ToLowerInvariant() })
-    foreach ($t in @($tables | Where-Object { $reads -notcontains $_ })) { "$($r.BaseName): no read on $t" }
+    $roleName = [string]([xml](Get-Content $r.FullName -Raw)).Role.name
+    $closed = @(if ($roleName -eq $readerRole) { $readerNoAccess })
+    foreach ($t in @($tables | Where-Object { $closed -notcontains $_ -and $reads -notcontains $_ })) { "$($r.BaseName): no read on $t" }
+    foreach ($t in @($own | Where-Object { $closed -contains $_ } | Select-Object -Unique)) { "$($r.BaseName): holds a privilege on $t, which $readerRole must not have (ADR 0033 section 2)" }
 }
+if ($roleFiles -and $SolutionName -eq 'ChangeRadarCore' -and -not @($roleFiles | Where-Object { [string]([xml](Get-Content $_.FullName -Raw)).Role.name -eq $readerRole })) { $roleBad = @($roleBad | Where-Object { $_ }) + "No role named '$readerRole' was found, so its decision-log exception couldn't be checked" }
 # 4. ADR 0023: Core holds no handler and no Teams or Outlook connection reference; Handlers ships every flow off
 #    (a managed import brings a flow in the state it was exported in), whatever state it is in here.
 if ($SolutionName -eq 'ChangeRadarCore') {
@@ -92,7 +100,7 @@ if ($SolutionName -eq 'ChangeRadarHandlers') {
 }
 
 if ($roleBad) { $roleBad | ForEach-Object { Write-Host $_ }; throw 'Role privileges differ from the solution''s tables; src left unchanged.' }
-if ($roleFiles) { "Roles: $($roleFiles.Count) roles, each reads all $($tables.Count) tables and names no others." } else { 'Roles: none in this solution.' }
+if ($roleFiles) { "Roles: $($roleFiles.Count) roles, each reads every one of the $($tables.Count) tables it may and names no others; $readerRole reads all but $($readerNoAccess -join ', '), and holds nothing on it." } else { 'Roles: none in this solution.' }
 
 if (-not $Apply) { "Dry run: src unchanged. Re-run with -Apply to replace it. Export kept in $work."; return }
 

@@ -51,4 +51,5 @@ pwsh -File engine/Invoke-MatchingTests.ps1
 | MC1550533 scheduled prompts | 1 (T5 placeholder signature) | 2 |
 | MC1557754 / MC1558033 Copilot Credits | 1 (policy absent) | 2 (policy present; Copilot agent exists) |
 | TEST-KNOWLEDGE agent knowledge (inventory) | 2 (SharePoint; public websites) | 3 (zero knowledge; not reported; canvas app on SharePoint) |
+| TEST-GONE gone assets (ADR 0040) | 1 | 1 (the same app, deleted) |
 | Engine guards | 2 (rejected value, review queue) | 1 |
