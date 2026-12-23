@@ -24,6 +24,7 @@ The file-based estate adapter (spec §15.1 layer A) reads one JSON file per esta
   ],
   "inventory": [                       // PowerPlatformResources rows, same field paths as the real table
     { "name": "<id>", "type": "microsoft.powerapps/canvasapps", "location": "europe",
+      "goneSince": "...",               // optional, local engine only (ADR 0040): an item with a date is left out of matching. Import-Estate.ps1 ignores it
       "properties": { "displayName": "...", "environmentId": "<env id>", "createdAt": "...", "createdBy": "<id>",
                       "ownerId": "<id>", "lastModifiedAt": "...",
                       "powerPlatformConnectors": [ { "connectorId": "shared_sharepointonline",

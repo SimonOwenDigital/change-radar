@@ -4,6 +4,7 @@
     plain objects: no tenant access. The event, dispatcher and handler flows must behave the same (checked by parity).
 #>
 Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'ChangeRadar.Text.psm1')   # Format-TextDateLine (ADR 0041)
 
 $script:Levels = @('none', 'low', 'medium', 'high', 'critical')
 $script:OpenStatuses = @('new', 'confirmed')
@@ -151,8 +152,21 @@ function Get-AlertCard {
                   else { "Re-test it and the $(if ($n -eq 1) { 'flow that calls' } else { 'flows that call' }) it with your usual inputs, and check the results before people notice a change." }
         return [pscustomobject]@{ heading = "Model changed: $name now uses $to"
             why = $why
-            assets = @($all | Select-Object -First 5); more = [math]::Max(0, $all.Count - 5); keyDate = ''; action = $action
+            assets = @($all | Select-Object -First 5); more = [math]::Max(0, $all.Count - 5); keyDate = ''; action = $action; textLine = ''
             links = [pscustomobject]@{ app = "$AppUrl&pagetype=entityrecord&etn=crdr_asset&id=$(Get-Prop $Event 'assetId')"; source = '' } }
+    }
+    if ($type -eq 'collection.stopped') {
+        # ADR 0039, decisions 5 and 6: one card for every stopped source, made from the event alone (Get-StoppedEvent in
+        # ChangeRadar.Sources.psm1). Five sources are described; the Keep running page lists them all.
+        $count = [int](Get-Prop $Event 'count'); $names = "$(Get-Prop $Event 'names')"
+        $heading = if ((Get-Prop $Event 'reason') -eq 'reminder') { "Still stopped: $names" } elseif ($count -eq 1) { "1 source has stopped: $names" } else { "$count sources have stopped: $names" }
+        $first = @(@(Get-Prop $Event 'sources') | Where-Object { $_ } | Select-Object -First 5)
+        $each = @($first | ForEach-Object { $g = "$(Get-Prop $_ 'lastGood')"; "$(Get-Prop $_ 'name'): $(if ($g) { "last good run $g" } else { 'no good run seen' }). Latest error: $(Get-Prop $_ 'latestError')" })
+        return [pscustomobject]@{ heading = $heading
+            why = (@("No good run since $(Get-Prop $Event 'since'). A source that has stopped looks the same as a quiet week: no new changes.") + $each) -join ' '
+            assets = @($first | ForEach-Object { "$(Get-Prop $_ 'name')" }); more = [math]::Max(0, $count - 5); keyDate = ''
+            action = "Open Keep running in Change Radar to see which, and why. Then open the flow's run history in Power Automate to find the failing step."
+            textLine = ''; links = [pscustomobject]@{ app = $AppUrl; source = '' } }
     }
     if ($null -eq $Signal) { throw "Event type '$type' needs a signal." }
     $title = Get-Prop $Signal 'title'; $ext = Get-Prop $Signal 'externalId'
@@ -213,7 +227,10 @@ function Get-AlertCard {
     # ADR 0013 step 5: a model retirement's feed profile says what Microsoft does (migrationNote); rating and deadline cards say it too.
     $note = "$(Get-Prop $Signal 'migrationNote')"
     if ($note -and $type -in 'assessment.rated', 'deadline.approaching') { $why = "$why $note" }
-    [pscustomobject]@{ heading = $heading; why = $why; assets = $shown; more = $more; keyDate = $keyDate; action = $action
+    # ADR 0041, decision 4: a notice whose text gives a later date than its key date shows both, on rating, deadline and watch
+    # list cards. The deadline itself stays on the key date.
+    $textLine = if ($type -in 'assessment.rated', 'deadline.approaching', 'watch.matched', 'watch.updated') { Format-TextDateLine -KeyDate (Get-Prop $Signal 'keyDate') -ActionRequired (Get-Prop $Signal 'actionRequired') -TextDate (Get-Prop $Signal 'textDate') } else { '' }
+    [pscustomobject]@{ heading = $heading; why = $why; assets = $shown; more = $more; keyDate = $keyDate; action = $action; textLine = $textLine
         links = [pscustomobject]@{ app = $app; source = "$(Get-Prop $Signal 'url')" } }
 }
 
@@ -286,6 +303,7 @@ function Get-AlertEmail {
     $more = [int](Get-Prop $Card 'more')
     $kd = "$(Get-Prop $Card 'keyDate')"; if (-not $kd) { $kd = 'none' }
     $facts = "Key date: $(& $h $kd)"
+    $textLine = "$(Get-Prop $Card 'textLine')"; if ($textLine) { $facts += "<br>$(& $h $textLine)" }
     if ($assets.Count) { $facts += "<br>Affected: $(& $h ($assets -join ', '))$(if ($more -gt 0) { " and $more more" })" }
     $links = Get-Prop $Card 'links'
     $linkHtml = "<a href=`"$(& $h (Get-Prop $links 'app'))`">Open in Change Radar</a>"

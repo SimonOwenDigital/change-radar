@@ -39,22 +39,27 @@ function Get-Wanted($role) {
     foreach ($k in $verbs.Keys) {
         $spec = if ($role.PSObject.Properties[$k]) { $role.$k } else { @() }
         $list = if ("$spec" -eq 'all') { $tables } else { @($spec | ForEach-Object { "$($prefix)_$_" }) }
+        # "except" takes tables out of a verb, so "all" can leave one out: nobody holds write or delete on the decision log (ADR 0033).
+        $not = if ($role.PSObject.Properties['except'] -and $role.except.PSObject.Properties[$k]) { @($role.except.$k | ForEach-Object { "$($prefix)_$_" }) } else { @() }
+        $list = @($list | Where-Object { $not -notcontains $_ })
         foreach ($t in $list) { "prv$($verbs[$k])$t" }
     }
 }
 
 $plan = foreach ($role in $design.roles) {
-    $existing = @(Get-All "roles?`$select=roleid,name&`$filter=name eq '$($role.name.Replace("'", "''"))' and _businessunitid_value eq $rootBu")
+    $existing = @(Get-All "roles?`$select=roleid,name,description&`$filter=name eq '$($role.name.Replace("'", "''"))' and _businessunitid_value eq $rootBu")
     $have = if ($existing) { @(Get-All "roles($($existing[0].roleid))/roleprivileges_association?`$select=name" | ForEach-Object name) } else { @() }
     $want = @(Get-Wanted $role | Sort-Object -Unique)
     $missing = @($want | Where-Object { $have -notcontains $_ })
     $unknown = @($missing | Where-Object { -not $allPrivs.ContainsKey($_) })
     $extra = @($have | Where-Object { $_ -like "prv*$($prefix)_*" -and $want -notcontains $_ })
-    [pscustomobject]@{ Role = $role; Id = $(if ($existing) { $existing[0].roleid }); Missing = @($missing | Where-Object { $allPrivs.ContainsKey($_) }); Unknown = $unknown; Extra = $extra; Want = $want.Count }
+    [pscustomobject]@{ Role = $role; Id = $(if ($existing) { $existing[0].roleid }); Missing = @($missing | Where-Object { $allPrivs.ContainsKey($_) }); Unknown = $unknown; Extra = $extra; Want = $want.Count
+        # The description ships in the solution, so an existing role's is brought into line with the design too.
+        Describe = [bool]($existing -and "$($existing[0].description)" -cne "$($role.description)") }
 }
 Write-Host "`nPLAN ($ExpectedEnvironmentName / $SolutionUniqueName): security roles from $RolesPath"
 foreach ($p in $plan) {
-    Write-Host ("  {0,-20} {1}: {2} privileges wanted, {3} to add{4}{5}" -f $p.Role.name, $(if ($p.Id) { 'exists' } else { 'create' }), $p.Want, $p.Missing.Count, $(if ($p.Unknown) { "; UNKNOWN: $($p.Unknown -join ', ')" } else { '' }), $(if ($p.Extra) { "; has but not designed (left alone): $($p.Extra -join ', ')" } else { '' }))
+    Write-Host ("  {0,-20} {1}: {2} privileges wanted, {3} to add{4}{5}{6}" -f $p.Role.name, $(if ($p.Id) { 'exists' } else { 'create' }), $p.Want, $p.Missing.Count, $(if ($p.Unknown) { "; UNKNOWN: $($p.Unknown -join ', ')" } else { '' }), $(if ($p.Extra) { "; has but not designed (left alone): $($p.Extra -join ', ')" } else { '' }), $(if ($p.Describe) { '; description to update' } else { '' }))
 }
 if (@($plan | Where-Object { $_.Unknown }).Count) { throw 'Some designed privileges do not exist in this environment. Nothing changed.' }
 if (-not $Apply) { Write-Host "`nPlan only. Nothing was changed. Re-run with -Apply."; return }
@@ -65,6 +70,10 @@ foreach ($p in $plan) {
         Invoke-Dv POST 'roles' @{ name = $p.Role.name; description = $p.Role.description; 'businessunitid@odata.bind' = "/businessunits($rootBu)" } | Out-Null
         $id = @(Get-All "roles?`$select=roleid&`$filter=name eq '$($p.Role.name.Replace("'", "''"))' and _businessunitid_value eq $rootBu")[0].roleid
         Write-Host "Created $($p.Role.name)"
+    }
+    if ($p.Describe) {
+        Invoke-Dv PATCH "roles($id)" @{ description = $p.Role.description } | Out-Null
+        Write-Host "  $($p.Role.name): description updated"
     }
     if ($p.Missing.Count) {
         Invoke-Dv POST "roles($id)/Microsoft.Dynamics.CRM.AddPrivilegesRole" @{ Privileges = @($p.Missing | ForEach-Object { @{ '@odata.type' = 'Microsoft.Dynamics.CRM.RolePrivilege'; PrivilegeId = $allPrivs[$_]; Depth = 'Global' } }) } | Out-Null

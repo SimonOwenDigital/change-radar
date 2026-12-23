@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Security reviewers, the Centre of Excellence, data protection and IT risk
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Security and data handling
 
 > **For:** security reviewers, the Centre of Excellence, data protection and IT risk. **Kind:** reference.
-> **Status:** as built in release 0.5.1, and proved by install tests in a separate environment (fresh installs, and an upgrade for each release since; `install-test-log.md`). It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
+> **Status:** as built in release 0.6.0. Releases are proved by install tests in a separate environment (fresh installs, and an upgrade for each release since; `install-test-log.md`); where a part of 0.6.0 has not yet been seen working in a live environment, this document says so. It answers one question: what does Change Radar read, write, store and send, as whom, and at what cost? Every identity and permission here is one the install creates; nothing else is needed.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=permissions-and-data)
 
@@ -25,11 +25,11 @@ breaks: none
 
 | Question | Answer |
 |---|---|
-| What does it read? | Microsoft's change announcements (service health and Message Center through Microsoft Graph; the public roadmap, Learn pages, blogs and licensing guides), and metadata about the organisation's apps, flows, agents and prompts (the Power Platform inventory, and solution and prompt detail in the environments you name) |
-| What does it write? | Only its own tables, in its own environment. Nothing in the estate is changed |
-| What does it store? | Signals, the estate's metadata (names, types, environments, connectors, models, owners' Entra object ids), what each change touches, ratings and their reasons, events, run logs and an alert log. No business data from inside apps or flows |
-| What does it send, and where? | AI prompts run by Microsoft in the environment's AI Builder service receive Microsoft's announcement text and facet counts, never asset, owner or environment names. Alerts, if you switch them on, go only to the Teams chats, channels and email addresses you set |
-| As whom? | A reader app (read-only Graph and Dataverse permissions, certificate in Key Vault), and a connection owner whose connections the flows use |
+| What does it read? | Microsoft's change announcements (service health and Message Center through Microsoft Graph; the public roadmap, Learn pages, blogs and licensing guides), and metadata about the organisation's apps, flows, agents and prompts (the Power Platform inventory, and solution and prompt detail in the environments you name). When someone assigns a change, the page also searches the names of people in the tenant's directory, as the person signed in |
+| What does it write? | Only its own tables, in its own environment. Nothing in the estate is changed. One optional handler, Create-Planner-Task, makes and updates Planner tasks in one plan you name; it ships switched off (section 6) |
+| What does it store? | Signals, the estate's metadata (names, types, environments, connectors, models, owners' Entra object ids), what each change touches, ratings and their reasons, the decisions people record (who decided, and who a change is assigned to), events, run logs and an alert log. No business data from inside apps or flows |
+| What does it send, and where? | AI prompts run by Microsoft in the environment's AI Builder service receive Microsoft's announcement text and facet counts, never asset, owner or environment names. Alerts, if you switch them on, go only to the Teams chats, channels and email addresses you set. Planner tasks, if you switch that handler on, go only to the plan you set |
+| As whom? | A reader app (read-only Graph and Dataverse permissions, certificate in Key Vault), and a connection owner whose connections the flows use. Planner tasks, if that handler is on, are made as the account behind the Planner connection |
 | Anything outside Microsoft's cloud? | Nothing is sent. Public pages are read with a plain request that identifies itself (the `feed_user_agent` setting). If you switch on the regulatory feeds (ADR 0028; all ship off), it also reads official EU, UK and US government sites; the request carries only the search terms and dates in the feed's address, and the User-Agent you set (with the contact details legislation.gov.uk asks for). There is no telemetry |
 
 ## 2. Identities and permissions
@@ -43,11 +43,12 @@ breaks: none
 | **Connection owner** (a named admin or service account) | Query Power Platform resources, delegated; the account is a **Global Reader** (or a Power Platform administrator) | Power Platform inventory, tenant-wide | The estate inventory, and the type and managed state of each detail environment. The inventory API accepts only a signed-in user, not a service principal | Delete the connection |
 | | Write Change Radar's own tables (System Administrator in the Change Radar environment today) | The Change Radar environment | The flows record signals, exposures, ratings and events | Delete the connection; the flows stop |
 | | Post cards to Teams; send email (Office 365 Outlook) | The destinations in `alert_destinations` | Alerts, only from handlers that are switched on | Switch the handler off (`Set-Handlers.ps1 -Off`), or delete the connection |
-| **People** | **Change Radar User**: read every table; set an exposure's status, an override, a signal's Watched flag and a fingerprint's review status. **Change Radar Admin**: configure settings, rules, vocabulary, feeds and subscriptions. **Change Radar Viewer** (from 0.5.0, ADR 0033): read every table and change nothing, for people who follow the outcome views without triaging | Change Radar's tables | Using and running it | Remove the role |
+| | Create and update Planner tasks (Planner connection; none is created by the install) | The one plan named in `crdr_plannerplan` | A task for each assigned change, only when the Create-Planner-Task handler is switched on (section 6) | Switch the handler off (`Set-Handlers.ps1 -Off`), or delete the connection |
+| **People** | **Change Radar User**: read every table; set an exposure's status, an override, a signal's Watched flag (and clear its Planner task id, section 6) and a fingerprint's review status; add rows to the decision log. **Change Radar Admin**: the same, and configure settings, rules, vocabulary, feeds and subscriptions. No Change Radar role can change or delete a row of the decision log (ADR 0033); a System Administrator still can, and Dataverse auditing records it when the environment's auditing is on. **Change Radar Viewer** (from 0.5.0, ADR 0033): read every table and change nothing, for people who follow the outcome views without triaging. When assigning a change, the Radar page searches the tenant's directory by name (Dataverse's read-only table of Microsoft Entra users) and reads the chosen person's own security roles, as the person signed in (built; the search has not yet been tried from the page in a live environment) | Change Radar's tables | Using and running it | Remove the role |
 | **People asking Ask Change Radar** (optional) | Read, **as themselves**, through the Dataverse MCP tool with only `read_query` and `describe` switched on | Change Radar's tables | Questions in Teams and Microsoft 365 Copilot. Without a Change Radar role, they get no data (tested) | Stop sharing the agent |
 | **Dataverse service principal** | Key Vault Secrets User | The reader's Key Vault only | Dataverse reads the reader's certificate through a secret environment variable | Remove the role assignment |
 
-The **User** role was tested with a real account holding only Basic User and Change Radar User: 32 of 32 checks passed, including refusals (HTTP 403) to change settings, feeds or rules.
+The **User** role was tested at the first clean install with a real account holding only Basic User and Change Radar User: 32 of 32 checks passed, including refusals (HTTP 403) to change settings, feeds or rules. That test has not been run again on 0.6.0, where it has more checks; the install check read the roles' privileges instead (install test, run 7).
 
 ## 3. The reader's Dataverse role
 
@@ -55,7 +56,7 @@ Organisation-level **read** on the tables below. `setup/New-ReaderIdentity.ps1` 
 
 | Privilege | Tables it reads | Why |
 |---|---|---|
-| `prvReadcrdr_*` | Change Radar's own tables | Its configuration and records |
+| `prvReadcrdr_*` | Change Radar's own tables, except the decision log (`crdr_decision`), which the reader can't read (ADR 0033) | Its configuration and records |
 | `prvReadSolution`, `prvReadPublisher` | Solutions and publishers | Which solutions hold each asset, and whether Microsoft or a maker published them |
 | `prvReadbot`, `prvReadbotcomponent` | Agents and their components | Agent detail |
 | `prvReadWorkflow`, `prvReadconnectionreference` | Flows and connection references | Component detail; which flows call a prompt |
@@ -68,21 +69,21 @@ Organisation-level **read** on the tables below. `setup/New-ReaderIdentity.ps1` 
 
 ## 4. What is stored
 
-All data stays in Change Radar's own Dataverse environment, in twenty tables prefixed `crdr_`, owned by the organisation.
+All data stays in Change Radar's own Dataverse environment, in twenty-two tables prefixed `crdr_`, owned by the organisation.
 
 | Data | Examples | Personal data? |
 |---|---|---|
 | Signals and their versions | Message Center posts, roadmap items, incidents, retirements | No. Message Center text is published to your tenant by Microsoft, so treat it as internal |
 | The estate | Asset names, types, environments, connectors, models, solution membership | **Yes, indirectly:** each asset records its owner's **Entra object id** (not a name or email), and asset names sometimes contain a person's name |
 | What changes touch | Fingerprints, exposures, matched rules and evidence | No |
-| Ratings and decisions | Assessments, rationale, recommended action, overrides with reasons | **Yes:** who overrode a rating (a Dataverse user), and the standard created by and modified by fields on every row |
+| Ratings and decisions | Assessments, rationale, recommended action, overrides with reasons; the decision log (each confirm, dismiss, rating change and assignment, with its reason, note and date) | **Yes:** who decided (a Dataverse user); for an assignment, the name and Microsoft Entra object id of the person assigned, who can be anyone in the tenant, and the due date; and the standard created by and modified by fields on every row |
 | Alerts | The alert log: what was sent, to which destination, when | **Yes:** the chats, channels and email addresses you set |
 | Settings | `alert_destinations`, `alert_recipient` | **Yes:** addresses or user ids of the people who receive alerts |
-| Run logs | Collection runs, handler runs, events | No |
+| Run logs | Collection runs, handler runs, events, source statuses | No |
 
 The [Data Protection](data-protection.md) screening covers the personal data in detail.
 
-**Retention.** Change Radar keeps the estate current: it replaces fingerprints and solution memberships as the estate changes. It doesn't delete history. Signals and their versions, exposures (a resolved one is closed, not deleted), assessments, events, run logs and the alert log are kept until you delete them. Set your own retention with a Dataverse bulk delete job; a starting point is 13 months for run logs, handler runs, events and the alert log, and the life of the installation for signals, exposures and assessments, which are the audit trail of decisions.
+**Retention.** Change Radar keeps the estate current: it replaces fingerprints and solution memberships as the estate changes. It doesn't delete history. An app, flow or agent that has gone from the tenant is kept, marked "Gone since", with its owner's Entra object id. Signals and their versions, exposures (a resolved one is closed, not deleted), assessments, the decision log, events, run logs and the alert log are kept until you delete them. Set your own retention with a Dataverse bulk delete job; a starting point is 13 months for run logs, handler runs, events and the alert log, and the life of the installation for signals, exposures, assessments and the decision log, which together are the audit trail of decisions.
 
 ## 5. What is sent, and where
 
@@ -92,8 +93,9 @@ The [Data Protection](data-protection.md) screening covers the personal data in 
 | **Rating prompt** | The same | The signal, and counts and facets of what it touches, for example "3 cloud flows, 2 in production, matched on capability scheduled_prompt" | Asset, owner or environment names |
 | **Licensing guide text recognition** | AI Builder | Microsoft's public licensing guide PDF | Anything from the tenant |
 | **Ask Change Radar** (optional) | Copilot Studio, Microsoft-operated model | The question, and the rows the asker's role allows the agent to read | Data the asker's role doesn't allow |
-| **Alerts** (when switched on) | Teams chats and channels, email addresses in `alert_destinations` | Signal title, key date, up to five affected asset names, the recommended action | Anything to a destination you didn't set |
-| **Public page reads** | Microsoft's public sites (roadmap, Learn, blogs, Book of News, licensing guides) | A plain GET or HEAD request identifying itself with the `feed_user_agent` setting (without it, `change-radar-collector/0.4` and the project's address); the roadmap collector sends `change-radar-collector/0.1` | Anything from the tenant |
+| **Alerts** (when switched on) | Teams chats and channels, email addresses in `alert_destinations` | Signal title, key date, up to five affected asset names, the recommended action, who acts, and the name of the person who reviewed it. For a stopped source: the sources' names and what their last runs recorded | Anything to a destination you didn't set |
+| **Planner tasks** (only if the Create-Planner-Task handler is switched on; it ships off) | Microsoft Planner: the one plan you set | The change's reference and title, the recommended action and its reason, the rating, how many are affected, who acts, the reviewer's name, the person assigned and the due date, and links (section 6) | Asset or environment names; anything to a plan you didn't set |
+| **Public page reads** | Microsoft's public sites (roadmap, Learn, blogs, Book of News, licensing guides; Azure updates if you switch that feed on) | A plain GET or HEAD request identifying itself with the `feed_user_agent` setting (without it, `change-radar-collector/0.4` and the project's address); the roadmap collector sends `change-radar-collector/0.1` | Anything from the tenant |
 | **Regulatory feed reads** (only if switched on; all ship off) | `publications.europa.eu`, `digital-strategy.ec.europa.eu`, `www.legislation.gov.uk`, `www.federalregister.gov` | A plain GET (or a SPARQL query for the EU feeds) with the same User-Agent | Anything from the tenant |
 
 **Where the AI runs.** Prompts run on Microsoft-operated models through AI Builder in the environment's region. Microsoft states that prompt inputs and outputs aren't used to train foundation models and aren't available to other customers or to the model's maker (Learn, 2026-11-24, [AI Builder architecture](https://learn.microsoft.com/ai-builder/ai-builder-architecture)). Where a model isn't deployed in the environment's region, Microsoft may process the prompt in another region only if an administrator has allowed data movement across regions for the environment (Learn, 2026-11-24, [Move data across regions](https://learn.microsoft.com/power-platform/admin/geographical-availability-copilot)). Check the model's availability for your region before you install. The [AI Use Statement](ai-use.md) covers the AI in detail.
@@ -106,13 +108,15 @@ Nothing, unless you switch on a handler. Every handler ships switched off.
 
 | Handler | Sends | Where | As whom |
 |---|---|---|---|
-| Notify-Teams | One card per incident, High or Critical rating, deadline at 14 and 3 days, model change and watch list match | Each `chat:` and `channel:` entry in `alert_destinations`, plus `alert_recipient` | The Flow bot, through the installer's Teams connection |
+| Notify-Teams | One card per incident, High or Critical rating, deadline at 14 and 3 days, model change and watch list match, and one when a source stops (ADR 0039). A rating card says who acts, and whether a person has reviewed the change: when someone has, it carries that person's name and the date, from the decision log. No rating card with these lines, and no stopped-source card, has yet been sent from a live environment | Each `chat:` and `channel:` entry in `alert_destinations`, plus `alert_recipient` | The Flow bot, through the installer's Teams connection |
 | Digest-Weekly | One card each Monday: new and changed signals, newly exposed assets, ratings, model changes, watch list items | The same | The same |
 | Notify-Email, Digest-Email | The same as email | Each `email:` entry | The owner of the Office 365 Outlook connection: email comes from that mailbox |
+| Create-Planner-Task | **It writes:** one Planner task for each change that is assigned to someone in the review dialog. The task carries the change's reference and title; its summary (the recommended action, the reason for the rating, the rating, how many items are affected, who acts, and who reviewed it); the due date; the person assigned; and links back to the change and to its source. A later assignment updates the same task: its title, description, due date and the person assigned. It saves the task's id as soon as the task is made, so that it never makes a second task for a change; if that save fails, the handler run says so and gives the id to put on the signal. It never deletes or completes a task. No task has yet been made with it in any environment: try it in a test environment first | The one plan named in the environment variable `crdr_plannerplan` (a group and a plan, and a bucket if you name one). Everyone who can see that plan can read the tasks | The account behind the Planner connection (`crdr_planner`): tasks are created and changed in that account's name, and it must be a member of the plan's group |
 
 - **Live estate only:** demo and test data is never posted or sent.
 - **Choose destinations with care.** Asset names leave Dataverse only to the destinations you set. A channel is seen by everyone in its team, and email can be forwarded.
 - With no destination set, nothing is sent and the handler run records why.
+- **Create-Planner-Task is the only handler that changes data in another service.** It asks Planner to make a task, to update a task it made, and to write that task's description; it asks for nothing else. With no plan set it writes nothing, and its handler run is marked Failed and says why. The person assigned can be anyone in the tenant, with or without a Change Radar role; Planner decides whether they can see the plan.
 - A handler you write yourself that changes anything outside Change Radar must ship switched off and say what it writes, where and as whom (the Extend guide).
 
 ## 7. Security by design
@@ -133,7 +137,8 @@ Nothing, unless you switch on a handler. Every handler ships switched off.
 | The reader's credential is compromised | Certificate in Key Vault; two read-only Graph permissions; a Dataverse role that only reads (plus two SharePoint defaults every role gets); single tenant. Revoke by removing consent or the certificate |
 | The connection owner's account is compromised | It is a Global Reader: it can read, not change, the tenant. Use a dedicated account with strong authentication and conditional access |
 | Someone reads data they shouldn't | Dataverse security roles; the agent reads as the user; no role, no data |
-| Alert content reaches the wrong people | Destinations set by an admin; handlers off by default; demo data never sent |
+| Alert content reaches the wrong people | Destinations set by an admin; handlers off by default; demo data never sent. A Planner task goes only to the plan you name and carries no asset or environment names |
+| A record of a decision is changed afterwards | No Change Radar role can change or delete a row of the decision log; the table is set to be audited (section 2) |
 | An AI rating is wrong and drives a bad decision | See the [AI Use Statement](ai-use.md): matching by rules, AI ratings labelled and overridable |
 | Uncontrolled AI spend | Per-run caps, a monthly ceiling and a credit estimate (Requirements) |
 

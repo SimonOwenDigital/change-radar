@@ -7,32 +7,32 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab name="tab_assessment" verticallayout="true" id="{589318db-54c8-4be1-a105-80b46607fe04}" IsUserDefined="1">
+        <tab name="tab_assessment" verticallayout="true" id="{db2d1a7d-9826-4c56-96f3-4c29e41fb274}" IsUserDefined="1">
           <labels>
             <label description="Assessment" languagecode="1033" />
           </labels>
           <columns>
             <column width="40%">
               <sections>
-                <section name="sec_override" showlabel="true" showbar="false" id="{5ad8d5f0-a27f-4e10-8d7a-4f85f23602bc}" IsUserDefined="0" columns="1">
+                <section name="sec_override" showlabel="true" showbar="false" id="{7a26196e-e538-4f40-8038-9e227dcce750}" IsUserDefined="0" columns="1">
                   <labels>
-                    <label description="Override (replaces the estate impact; None dismisses it)" languagecode="1033" />
+                    <label description="Override (replaces the estate impact). Set on the Radar page: Review, then Change the rating" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{a89f846a-7422-4162-a995-66739c6a6cf9}">
+                      <cell id="{4c8710d5-1a68-4368-8d5d-586227116660}">
                         <labels>
                           <label description="Override impact" languagecode="1033" />
                         </labels>
-                        <control id="crdr_overrideimpact" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_overrideimpact" disabled="false" />
+                        <control id="crdr_overrideimpact" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_overrideimpact" disabled="true" />
                       </cell>
                     </row>
                     <row>
-                      <cell id="{6f543871-4b57-4e84-8909-f8954786c65f}" rowspan="8">
+                      <cell id="{da2ac5ec-8519-48b4-8cc0-66c3be3ac63f}" rowspan="8">
                         <labels>
-                          <label description="Override reason (required with an override)" languagecode="1033" />
+                          <label description="Override reason" languagecode="1033" />
                         </labels>
-                        <control id="crdr_overridereason" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_overridereason" disabled="false" />
+                        <control id="crdr_overridereason" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_overridereason" disabled="true" />
                       </cell>
                     </row>
                     <row />
@@ -43,7 +43,7 @@
                     <row />
                     <row />
                     <row>
-                      <cell id="{343a7a42-c5b6-4947-a345-8eaec7e9b2f0}">
+                      <cell id="{fc6e8ab8-dfd7-45c3-989e-b2eac286382c}">
                         <labels>
                           <label description="Override set or cleared by" languagecode="1033" />
                         </labels>
@@ -51,7 +51,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{513c5708-79bf-4376-869f-9f00f8ff93c7}">
+                      <cell id="{79b14440-3561-43af-9005-e405780a9895}">
                         <labels>
                           <label description="Override set or cleared on" languagecode="1033" />
                         </labels>
@@ -60,13 +60,13 @@
                     </row>
                   </rows>
                 </section>
-                <section name="sec_rating" showlabel="true" showbar="false" id="{5b1d515e-7dca-4ca5-a867-204f8b1c6b44}" IsUserDefined="0" columns="1">
+                <section name="sec_rating" showlabel="true" showbar="false" id="{664dfe40-aba1-455b-a426-d34909ca56e0}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Rating: generic impact + 1 production + 1 action within 30 days, capped" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{0962f944-4429-4a7d-93f1-39b189831cbc}">
+                      <cell id="{e6cf6f76-5f65-4e7f-a849-3de7881a3926}">
                         <labels>
                           <label description="Estate impact" languagecode="1033" />
                         </labels>
@@ -74,7 +74,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{83b9024d-51b8-4f09-b2bf-401e6e830d62}">
+                      <cell id="{4f5b7522-55bd-40b4-b16b-83144c9e4a01}">
                         <labels>
                           <label description="Generic impact (LLM)" languagecode="1033" />
                         </labels>
@@ -82,7 +82,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{fa99efca-7f18-417d-b247-d1c83557dc73}">
+                      <cell id="{e4fd79be-3b3a-4f71-bf60-f631a887c905}">
                         <labels>
                           <label description="Nature (LLM)" languagecode="1033" />
                         </labels>
@@ -90,7 +90,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{1304adbb-c5d3-4f73-8c0d-8dd62e8e60eb}">
+                      <cell id="{404a9566-2e3a-430c-9a50-de13f9e86a2d}">
                         <labels>
                           <label description="Production bonus" languagecode="1033" />
                         </labels>
@@ -98,7 +98,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{528132a5-7f6f-40ef-a459-a36df00d397a}">
+                      <cell id="{6771e50a-9d56-48e0-bcc2-65c24d4eb7fa}">
                         <labels>
                           <label description="Action bonus" languagecode="1033" />
                         </labels>
@@ -106,7 +106,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{3c186bda-5a79-411b-a099-a7b39afd310c}">
+                      <cell id="{c4831c6d-7a8a-4f5a-8309-be86fd7ee25c}">
                         <labels>
                           <label description="Affected count" languagecode="1033" />
                         </labels>
@@ -114,7 +114,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{ff211b38-2378-4f90-8f34-b4365a27f2fc}">
+                      <cell id="{f8740fc3-e778-453c-9963-2818154b42da}">
                         <labels>
                           <label description="Assets with unknown environment" languagecode="1033" />
                         </labels>
@@ -122,7 +122,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{b9f75d55-3bdf-474a-8ebc-ee72d62923d3}">
+                      <cell id="{9495e30a-3787-44c0-87f9-d89206aa58e1}">
                         <labels>
                           <label description="Source" languagecode="1033" />
                         </labels>
@@ -130,7 +130,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{34eba375-3dab-4e34-8a0f-0873e7694fdf}">
+                      <cell id="{a55d9903-d183-4c42-93f3-ef4d1deeb1cb}">
                         <labels>
                           <label description="Signal" languagecode="1033" />
                         </labels>
@@ -138,7 +138,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{2c4cbd6c-3a9e-428a-97a5-2ffb0dedbdde}">
+                      <cell id="{0864d772-f99f-4fe9-9f38-f762aa11a81e}">
                         <labels>
                           <label description="Assessed on" languagecode="1033" />
                         </labels>
@@ -146,11 +146,19 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{b0be47b6-a610-4d35-a9fc-558bc4b780e2}">
+                      <cell id="{0ac35758-e257-4fa5-b367-d3afa58d2c76}">
                         <labels>
-                          <label description="Prompt" languagecode="1033" />
+                          <label description="Prompt, or Change Radar's own fixed text" languagecode="1033" />
                         </labels>
                         <control id="crdr_model" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_model" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d217f624-489c-4720-895e-94c1e32f20dd}">
+                        <labels>
+                          <label description="Who acts (LLM)" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_whoacts" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_whoacts" disabled="true" />
                       </cell>
                     </row>
                   </rows>
@@ -159,13 +167,13 @@
             </column>
             <column width="60%">
               <sections>
-                <section name="sec_llm" showlabel="true" showbar="false" id="{517c2d06-0beb-4da6-a73f-be0dbd561c5b}" IsUserDefined="0" columns="1">
+                <section name="sec_llm" showlabel="true" showbar="false" id="{36996122-f421-4775-8845-a1e45b78d197}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Assessment written by the LLM: an assessment, not fact" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{a938831d-5013-4d53-a5d2-449b28f077aa}" rowspan="8">
+                      <cell id="{14ff1165-cfae-4d0b-b82c-a41c338b8ec7}" rowspan="8">
                         <labels>
                           <label description="Rationale" languagecode="1033" />
                         </labels>
@@ -180,7 +188,7 @@
                     <row />
                     <row />
                     <row>
-                      <cell id="{5faf8a38-0657-4e80-8dc0-4430f94427a9}" rowspan="8">
+                      <cell id="{ab95c394-23b3-4e9c-9610-03f2f09aab5c}" rowspan="8">
                         <labels>
                           <label description="Recommended action" languagecode="1033" />
                         </labels>
@@ -196,17 +204,85 @@
                     <row />
                   </rows>
                 </section>
-                <section name="sec_summary" showlabel="true" showbar="false" id="{fbb76ebd-a278-4a8a-bf6b-67537dd92d6f}" IsUserDefined="0" columns="1">
+                <section name="sec_summary" showlabel="true" showbar="false" id="{7c67e16c-83e2-4685-b5b2-ae77d0ad1a49}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="What the prompt was told (no names leave the estate)" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{ed16d794-93dc-4452-83a4-a4987d69e797}" rowspan="8">
+                      <cell id="{37c141cc-7f7c-4fac-ae43-0c637247d2fd}" rowspan="8">
                         <labels>
                           <label description="Estate summary" languagecode="1033" />
                         </labels>
                         <control id="crdr_exposuresummary" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_exposuresummary" disabled="true" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+                <section name="sec_earlier" showlabel="true" showbar="false" id="{56248ee9-7efe-47ce-bcfb-0bc839ed08a3}" IsUserDefined="0" columns="1">
+                  <labels>
+                    <label description="Earlier assessment: kept when nothing was affected any more (ADR 0043)" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{0be9a052-b90c-462f-9eed-16d8cf162363}">
+                        <labels>
+                          <label description="Earlier assessment on" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_earlierassessedon" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="crdr_earlierassessedon" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b6c79e1-689a-4fd5-a0fd-159cd0b41a44}">
+                        <labels>
+                          <label description="Earlier estate impact" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_earlierimpact" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_earlierimpact" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4677f92e-fff5-4593-814f-932cdf725321}" rowspan="8">
+                        <labels>
+                          <label description="Earlier estate summary" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_earliersummary" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_earliersummary" disabled="true" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row>
+                      <cell id="{31bc9dfe-a01b-4c52-ba92-46f75b786250}" rowspan="8">
+                        <labels>
+                          <label description="Earlier rationale (LLM)" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_earlierrationale" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_earlierrationale" disabled="true" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row>
+                      <cell id="{e9fe046e-a61b-4658-8164-46f6256ffa27}" rowspan="8">
+                        <labels>
+                          <label description="Earlier recommended action (LLM)" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_earlieraction" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_earlieraction" disabled="true" />
                       </cell>
                     </row>
                     <row />
@@ -224,12 +300,12 @@
         </tab>
       </tabs>
       <formLibraries>
-        <Library name="crdr_/scripts/assessment.js" libraryUniqueId="{959966fe-1d16-4a59-97a4-fd1f5ebe617c}" />
+        <Library name="crdr_/scripts/assessment.js" libraryUniqueId="{a4406371-2c08-463d-aaeb-99d778fe7743}" />
       </formLibraries>
       <events>
         <event name="onload" application="false" active="false">
           <Handlers>
-            <Handler functionName="ChangeRadar.Assessment.onLoad" libraryName="crdr_/scripts/assessment.js" handlerUniqueId="{97383406-59fd-46ed-8bc8-1cedd7a8c85b}" enabled="true" parameters="" passExecutionContext="true" />
+            <Handler functionName="ChangeRadar.Assessment.onLoad" libraryName="crdr_/scripts/assessment.js" handlerUniqueId="{2e5f6d4e-39a2-49f6-9c9e-02e737f8439f}" enabled="true" parameters="" passExecutionContext="true" />
           </Handlers>
         </event>
       </events>

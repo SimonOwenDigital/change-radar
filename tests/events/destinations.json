@@ -58,7 +58,19 @@
           "links": { "app": "{appUrl}&pagetype=entityrecord&etn=crdr_signal&id=r1", "source": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj" } },
         "expected": {
           "subject": "Applies from 2 December 2026 · EYW register · in 3 days",
-          "html": "<p><strong>Applies from 2 December 2026 · EYW register · in 3 days</strong></p><p>Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions. Jurisdiction: EU.</p><p>Key date: 2026-12-02</p><p><strong>Next step</strong><br>Read it at its primary source.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=r1\">Open in Change Radar</a> · <a href=\"https://eur-lex.europa.eu/eli/reg/2026/1744/oj\">Open source</a></p><p style=\"color:#666666;font-size:small\">Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</p>" } }
+          "html": "<p><strong>Applies from 2 December 2026 · EYW register · in 3 days</strong></p><p>Art. 5(1a), Regulation (EU) 2024/1689 (AI Act): Conditions. Jurisdiction: EU.</p><p>Key date: 2026-12-02</p><p><strong>Next step</strong><br>Read it at its primary source.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=r1\">Open in Change Radar</a> · <a href=\"https://eur-lex.europa.eu/eli/reg/2026/1744/oj\">Open source</a></p><p style=\"color:#666666;font-size:small\">Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</p>" } },
+      { "id": "mail-td-01", "type": "deadline.approaching",
+        "card": { "heading": "Action due in 14 days: Pelican boards have a new home", "why": "MC900001 requires action by 2026-12-29 and affects 1 of your assets.", "assets": ["Sales board"], "more": 0, "keyDate": "2026-12-29", "action": "Open the signal and check the affected assets.", "textLine": "Action required by 29 December 2026. The text also gives 19 February 2027.",
+          "links": { "app": "{appUrl}&pagetype=entityrecord&etn=crdr_signal&id=s9", "source": "" } },
+        "expected": {
+          "subject": "Action due in 14 days: Pelican boards have a new home",
+          "html": "<p><strong>Action due in 14 days: Pelican boards have a new home</strong></p><p>MC900001 requires action by 2026-12-29 and affects 1 of your assets.</p><p>Key date: 2026-12-29<br>Action required by 29 December 2026. The text also gives 19 February 2027.<br>Affected: Sales board</p><p><strong>Recommended action</strong><br>Open the signal and check the affected assets.</p><p><a href=\"{appUrl}&amp;pagetype=entityrecord&amp;etn=crdr_signal&amp;id=s9\">Open in Change Radar</a></p><p style=\"color:#666666;font-size:small\">From Change Radar.</p>" } },
+      { "id": "mail-src-01", "type": "collection.stopped",
+        "card": { "heading": "1 source has stopped: Release notes", "why": "No good run since Friday 18 December. A source that has stopped looks the same as a quiet week: no new changes. Release notes: no good run seen. Latest error: No run was recorded.", "assets": ["Release notes"], "more": 0, "keyDate": "", "action": "Open Keep running in Change Radar to see which, and why. Then open the flow's run history in Power Automate to find the failing step.", "textLine": "",
+          "links": { "app": "{appUrl}", "source": "" } },
+        "expected": {
+          "subject": "1 source has stopped: Release notes",
+          "html": "<p><strong>1 source has stopped: Release notes</strong></p><p>No good run since Friday 18 December. A source that has stopped looks the same as a quiet week: no new changes. Release notes: no good run seen. Latest error: No run was recorded.</p><p>Key date: none<br>Affected: Release notes</p><p><strong>Recommended action</strong><br>Open Keep running in Change Radar to see which, and why. Then open the flow's run history in Power Automate to find the failing step.</p><p><a href=\"{appUrl}\">Open in Change Radar</a></p><p style=\"color:#666666;font-size:small\">From Change Radar.</p>" } }
     ]
   }
 }

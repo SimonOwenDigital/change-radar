@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="crdr_decisionreason" localizedName="Decision reason" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>0.5.1.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Decision reason" languagecode="1033" />
+  </displaynames>
+  <options>
+    <option value="169890000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Not in use" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Sandbox only" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Already handled" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Owner accepts the risk" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Rating too high" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890005" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Rating too low" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890006" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Other" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

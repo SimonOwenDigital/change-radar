@@ -7,13 +7,13 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 ---
 
 # Change Radar: Architecture Definition
 
 > **For:** platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar. **Kind:** explanation and reference.
-> **As built:** release 0.5.1. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
+> **As built:** release 0.6.0. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture)
 
@@ -50,7 +50,7 @@ The document follows the structure of TOGAF's Architecture Development Method (A
 
 ### 1.4 Status and evidence
 
-Releases are built and proved in a development environment and by install tests in a separate environment: fresh installs from the release files (runs 1 and 2), and an upgrade for each release since 0.3.0 (run 2 onwards; `install-test-log.md`). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved.
+Releases are built and proved in a development environment and by install tests in a separate environment: fresh installs from the release files (runs 1 and 2), and an upgrade for each release since 0.3.0 (run 2 onwards; `install-test-log.md`). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved. Some parts of 0.6.0 are built and pass their tests but have not yet been seen working in a live environment, among them a Planner task, a decision recorded through the Radar page, a card for a stopped source, and "who acts"; the release notes list them under "Known limits".
 
 ## 2. Architecture vision
 
@@ -70,7 +70,7 @@ Change Radar answers three questions, continuously, for the estate it's installe
 2. **Does it touch anything we run?** Each change is matched against the actual estate: environments, solutions, apps, flows, agents, prompts, connectors, models and settings.
 3. **So what?** The impact is rated for this estate, not a generic one, the affected assets are named with the evidence, and the right people are told what to do.
 
-It does this **read-only against the tenant**, inside the organisation's own Microsoft cloud, with every rating labelled as an AI assessment and every match backed by evidence.
+It does this **read-only against the tenant** (the one exception, a handler that makes Planner tasks, arrives switched off: section 2.4), inside the organisation's own Microsoft cloud, with every rating labelled as an AI assessment and every match backed by evidence.
 
 ### 2.3 Stakeholders and concerns
 
@@ -88,7 +88,7 @@ It does this **read-only against the tenant**, inside the organisation's own Mic
 
 ![Figure 1. Change Radar in context: what Microsoft is changing, your estate, and the people who act](diagrams/01-context.svg)
 
-Change Radar sits between two things it doesn't own: **what Microsoft is changing** (signals) and **what you run** (the estate, or landscape). It reads both, and writes only to its own tables. People see the results on the Radar page and in Teams, and act on them; their corrections flow back into the next cycle.
+Change Radar sits between two things it doesn't own: **what Microsoft is changing** (signals) and **what you run** (the estate, or landscape). It reads both, and writes only to its own tables; the one exception is an optional handler that makes Planner tasks, which arrives switched off (section 6.4). People see the results on the Radar page and in Teams, and act on them; their corrections flow back into the next cycle.
 
 ### 2.5 Outcomes
 
@@ -110,7 +110,7 @@ These principles constrain every design decision. They come from the build speci
 | **Act through events** | Every meaningful change raises an event; actions subscribe to events. | New actions can be added without touching the core. | A dispatcher routes events to handlers; handlers live in their own solution. |
 | **Official sources first** | Use Microsoft's APIs and documentation; fall back to public pages honestly. | Accuracy and supportability. | Graph for service health and Message Center; public sources are read as an identified client (the `feed_user_agent` setting). Regulatory sources are official legislation and regulators only (ADR 0028). |
 | **Don't rebuild what Microsoft ships** | Use platform inventory and services where they exist. | Less to maintain. | Estate inventory comes from the Power Platform inventory; prompts run on AI Builder. |
-| **People stay in and on the loop** | People review uncertain AI output before it's used, and can correct anything afterwards. | AI is fallible; accountability stays with people. | Low-confidence fingerprints wait for review; exposures can be confirmed or dismissed; ratings can be overridden. |
+| **People stay in and on the loop** | People review uncertain AI output before it's used, and can correct anything afterwards. | AI is fallible; accountability stays with people. | Low-confidence fingerprints wait for review; exposures can be confirmed or dismissed; ratings can be overridden; each decision is kept in a decision log. |
 | **Live and synthetic data never mix** | Demo and test data are labelled and never combined with live data in one rating. | Demonstrations must not distort real decisions. | Every asset, exposure and assessment carries a source; the page shows one estate at a time. |
 | **Cost is bounded** | AI use is capped per run and predictable. | Credits are a real and limited budget. | Per-run caps, a catch-up period for new installs, a credit estimate and a measured cost per call. |
 
@@ -129,8 +129,8 @@ The work Change Radar supports is a loop: change arrives, it's understood and re
 | 3. Relate | Compare each fingerprint with what every asset uses | Rules, no AI | Exposures |
 | 4. Judge | Rate the impact: generic (for any estate) and for this estate | AI prompt; people can override | Ratings and assessments |
 | 5. Inform | Show it on the Radar, post cards, send the digest, answer questions | Automated | Events and alerts |
-| 6. Act | Decide, assign, remediate, communicate | People | Changes to the estate (outside Change Radar) |
-| 7. Learn | Confirm or dismiss exposures, override ratings, tune vocabulary, rules, sources and caps | People | A better next cycle |
+| 6. Act | Decide, assign, remediate, communicate | People | Changes to the estate (outside Change Radar); the assignment, in the decision log |
+| 7. Learn | Confirm or dismiss exposures, override ratings, tune vocabulary, rules, sources and caps | People | A better next cycle; the decision log |
 
 ### 4.2 The change management process
 
@@ -138,11 +138,11 @@ Figure 3 shows the same loop as a process across the roles involved, and when ea
 
 ![Figure 3. The change management process by role: Microsoft, Change Radar, platform owner and admins, solution owners, leadership](diagrams/03-process.svg)
 
-**Each night (04:00 to 07:00 UTC),** Change Radar collects signals and refreshes its copy of the estate, fingerprints new and changed signals, matches them against the estate, rates them, and raises events. Service health is collected every 15 minutes, so an incident reaches Teams within the quarter hour.
+**Each night (04:00 to 07:00 UTC),** Change Radar collects signals and refreshes its copy of the estate, fingerprints new and changed signals, matches them against the estate, rates them, and raises events. Rating starts at 06:30 and waits up to two hours for that night's matching to finish. Service health is collected every 15 minutes, so an incident reaches Teams within the quarter hour. Every four hours a check looks for any source that has stopped (ADR 0039).
 
-**Each working day,** the platform owner or an admin triages on the Radar page's **Keep running** view: the review queue against a target, and what needs them, oldest and most serious first. They confirm or dismiss exposures, override a rating where the AI is wrong, review fingerprints below the confidence threshold, and decide who acts. Cards in Teams bring incidents, High or Critical ratings and approaching deadlines to them without opening the app.
+**Each working day,** the platform owner or an admin triages on the Radar page's **Keep running** view: the review queue against a target, and what needs them, oldest and most serious first. They confirm or dismiss exposures, override a rating where the AI is wrong, review fingerprints below the confidence threshold, and decide who acts. Each confirm, dismissal and rating change is made in the page's review dialog and kept in the decision log, with who, when and why (ADR 0033). Cards in Teams bring incidents, High or Critical ratings, approaching deadlines and stopped sources to them without opening the app.
 
-**When an action is assigned,** the solution owner or maker remediates: updates a flow, moves a prompt to a supported model, changes a connector or a setting. They can ask Ask Change Radar what a change means for their apps. At the next nightly match, an exposure whose asset no longer matches closes by itself.
+**When an action is assigned,** the solution owner or maker remediates: updates a flow, moves a prompt to a supported model, changes a connector or a setting. The assignment, to anyone in the tenant and with a due date, is kept in the decision log; if the Create-Planner-Task handler is switched on, it also becomes a Planner task (ADR 0042). They can ask Ask Change Radar what a change means for their apps. At the next nightly match, an exposure whose asset no longer matches, or has gone from the tenant, closes by itself.
 
 **Every Monday,** the weekly digest summarises the week's new and changed signals, exposures and ratings, and leadership sees the Overview: everything coming in the next 12 months, by outcome and by when.
 
@@ -167,7 +167,7 @@ Figure 4 maps what Change Radar can do into five capability areas, marked by whe
 |---|---|---|---|
 | Platform owner | Head of the Power Platform service or CoE | Owns Change Radar; triages; decides | Change Radar Admin |
 | Admin | Power Platform or Microsoft 365 admin | Triage, review, configuration | Change Radar Admin or User |
-| Solution owner, maker | Owner of apps, flows or agents | Remediates their assets | Change Radar User; Ask Change Radar |
+| Solution owner, maker | Owner of apps, flows or agents | Remediates their assets | Change Radar User; Ask Change Radar. A change can be assigned to someone with no Change Radar role, who can't open it |
 | CoE Lead, governance and compliance, architect, business sponsor, FinOps | The people who follow the outcome views without triaging | Plan, assure, set direction, budget | Change Radar Viewer |
 | Leadership | Head of digital, IT leadership | Reviews the weekly picture | Digest; Change Radar Viewer to open the app |
 | Connection owner | A named admin or service account | The account the flows run as | Owns the connections (section 8) |
@@ -183,15 +183,15 @@ The matrix maps each process stage to the application components that carry it o
 | Describe | Fingerprint signals (AI prompt), Learn page tables (rule fingerprints), Fingerprint review page |
 | Relate | Match exposures; vocabulary and rules (data) |
 | Judge | Assess signals (AI prompt), Record override, Radar page |
-| Inform | Raise deadline events, Dispatch events, Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, Radar page, Ask Change Radar |
-| Act | Outside Change Radar (the organisation's own change process) |
-| Learn | Radar page and app forms (confirm, dismiss, override), configuration (settings, vocabulary, rules, feeds), Set-Handlers |
+| Inform | Raise deadline events, Check sources, Dispatch events, Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, Radar page, Ask Change Radar |
+| Act | Radar page (assign), Raise decision events, Create-Planner-Task. The work itself is outside Change Radar (the organisation's own change process) |
+| Learn | Radar page (confirm, dismiss, change a rating, assign; the app's forms show these read-only), configuration (settings, vocabulary, rules, feeds), Set-Handlers |
 
 ## 5. Data architecture
 
 ### 5.1 Conceptual data model
 
-Change Radar keeps its data in twenty Dataverse tables, all prefixed `crdr_` and organisation-owned, in its own environment. Figure 5 shows them in five groups. The central idea is the **exposure**: the meeting point of one change and one asset (or one tenant setting).
+Change Radar keeps its data in twenty-two Dataverse tables, all prefixed `crdr_` and organisation-owned, in its own environment. Figure 5 shows them in six groups; 0.6.0 adds two, the decision log and the source statuses. The central idea is the **exposure**: the meeting point of one change and one asset (or one tenant setting).
 
 ![Figure 5. Conceptual data model: signals, estate, matching, vocabulary and rules, events, and running it](diagrams/05-data.svg)
 
@@ -199,25 +199,27 @@ Change Radar keeps its data in twenty Dataverse tables, all prefixed `crdr_` and
 
 | Group | Entity | Holds | Written by |
 |---|---|---|---|
-| Signals | Signal | One change Microsoft is making: title, source, dates, horizon, ratings | Collectors; Assess signals |
+| Signals | Signal | One change Microsoft is making: title, source, dates (and a date given only in a notice's text, ADR 0041), horizon, ratings, who acts | Collectors; Assess signals; Readable summary |
 | | Signal version | Each version of a signal, and which fields changed | Collectors |
 | | Signal fingerprint | What a signal touches, as facet values, with confidence and status | Fingerprint signals; rules; people (review) |
 | | Feed | A public source and how to read it | Seed data; admins |
 | | Watch | A topic people follow | Admins |
-| Estate | Asset | An app, flow, agent or prompt, with its environment and source | Estate collectors |
+| Estate | Asset | An app, flow, agent or prompt, with its environment and source, and since when it has gone from the tenant (ADR 0040) | Estate collectors |
 | | Asset fingerprint | What an asset uses: connectors, capabilities, models | Estate collectors |
 | | Solution, Solution member | Solutions and which assets they hold | Dataverse detail |
 | | Tenant setting | A setting Change Radar can't read, entered by an admin | Admins |
 | Matching and rating | Facet value | The shared vocabulary | Seed data; admins |
 | | Rule | How a signal facet joins an asset facet | Seed data; admins |
 | | Exposure | This change touches this asset (or setting): the matched group and evidence | Match exposures; people (confirm, dismiss) |
-| | Assessment | The impact rating for an estate, with rationale and recommended action | Assess signals; people (override) |
+| | Assessment | The impact rating for an estate, with rationale, recommended action and who acts | Assess signals; people (override) |
+| | Decision | The decision log: each confirm, dismissal, rating change and assignment, with its reason; who and when come from Dataverse. No Change Radar role can change or delete a row (ADR 0033) | People, through the Radar page's review dialog |
 | Events and alerts | Event | Something happened, such as `exposure.found` | Event flows |
 | | Subscription | Which events go to which handler | Seed data; Set-Handlers |
 | | Handler run | One handler's action on one event, and its outcome | Dispatch events; handlers |
 | | Alert log | What was sent, to whom, when | Handlers |
 | Running it | Config | Settings, including credit caps and the demo data switch | Seed data; admins |
 | | Collection run | Each run of each collector, with counts and gaps | Every collector |
+| | Source status | Whether each source is still running, and since when it has stopped (ADR 0039) | Check sources |
 
 ### 5.3 Sources and lineage
 
@@ -229,14 +231,18 @@ Change Radar keeps its data in twenty Dataverse tables, all prefixed `crdr_` and
 | Product blogs (RSS), Book of News, licensing guide change logs | RSS feeds, web page sections, licensing guides (text recognition) | Signals (licensing and announcements are information only, never rated) |
 | Power Platform inventory | Collect estate inventory, and Collect Dataverse detail for its environment's type and managed state, as the connection owner (delegated) | Assets, asset fingerprints |
 | Dataverse of each detail environment (solutions, components, prompts, callers) | Collect Dataverse detail, as the reader app | Assets (prompts), fingerprints, solutions, members |
-| Admins | The app | Tenant settings, vocabulary, rules, feeds, watches, overrides |
+| Azure updates on AI services (Microsoft Release Communications; feed `AZ-AI`, arrives off) | JSON feeds | Signals, rated (ADR 0042) |
+| Admins | The app | Tenant settings, vocabulary, rules, feeds, watches |
+| People with the User or Admin role | The Radar page's review dialog | Decisions (confirm, dismiss, change a rating, assign), and the status or override each one sets |
+| The tenant's directory (Dataverse's read-only table of Microsoft Entra users) | The Radar page, as the person signed in, when someone assigns a change | The assigned person's name and Entra object id, in the decision log |
 
 ### 5.4 Classification, residency and labelling
 
 - **Residency.** All data stays in the organisation's Dataverse. Change Radar sends nothing to any service outside Microsoft's cloud, and has no telemetry.
 - **Content.** Signals are public or tenant-published Microsoft content. Estate data is metadata about the organisation's apps, flows, agents and prompts (names, types, environments, connectors, models, owners' solution membership), not business data inside them.
 - **Source labels.** Every asset, exposure and assessment carries a **source**: `live` (the real estate), `fixture` (test resources in a development environment) or `synthetic` (the demo organisation). They are never mixed in one rating. The Radar page shows one estate at a time: the demo organisation while demo data is on, the live estate while it's off.
-- **History.** Signals keep their versions; collection runs, handler runs and the alert log form an audit trail.
+- **Personal data.** The decision log names who decided and, for an assignment, the person assigned, who can be anyone in the tenant. Security and Data Handling, section 4, lists the rest.
+- **History.** Signals keep their versions; collection runs, handler runs and the alert log form an audit trail, and the decision log records who decided what, when and why. An app, flow or agent that has gone from the tenant is kept and marked "Gone since"; it is never deleted.
 
 ## 6. Application architecture
 
@@ -248,8 +254,8 @@ Change Radar is three Power Platform solutions. Figure 6 shows their components 
 
 | Solution | Holds | Required? |
 |---|---|---|
-| `ChangeRadarCore` | 20 tables, 20 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 4 security roles, 3 environment variables, 2 connection references | Yes |
-| `ChangeRadarHandlers` | Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, a Handler template, and the Teams and Outlook connection references. Every handler arrives switched off | For alerts |
+| `ChangeRadarCore` | 22 tables, 22 cloud flows, 2 AI Builder prompts, the model-driven app with the Radar and Fingerprint review pages, 4 security roles, 3 environment variables, 2 connection references | Yes |
+| `ChangeRadarHandlers` | Notify-Teams, Digest-Weekly, Notify-Email, Digest-Email, Create-Planner-Task, a Handler template, the Teams, Outlook and Planner connection references, and 1 environment variable (the Planner plan). Every handler arrives switched off | For alerts and Planner tasks |
 | `ChangeRadarAsk` | The Copilot Studio agent Ask Change Radar and its Dataverse connection reference | Optional |
 
 Handlers depend on Core; Core never depends on Handlers. Core installed alone gives the Radar and the app, with no alerts and no Ask.
@@ -260,17 +266,18 @@ Handlers depend on Core; Core never depends on Handlers. Core installed alone gi
 |---|---|---|---|
 | Collect service health, Message Center | Cloud flows | Every 15 minutes, hourly | Read Graph service announcements; write signals and versions |
 | Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals. Learn table and section feeds follow a moved page on the same site; web page and RSS feeds fail and name the new address. The stored address is never changed (ADR 0038) |
-| Collect estate inventory | Cloud flow | Daily, 04:00 | Read the tenant-wide Power Platform inventory; write assets and fingerprints |
+| Collect estate inventory | Cloud flow | Daily, 04:00 | Read the tenant-wide Power Platform inventory; write assets and fingerprints, saving only what changed (at most 1,000 items a night by default) and marking what has gone (ADR 0040) |
 | Collect Dataverse detail | Cloud flow | Daily, 04:30 | Read solutions, components, prompts and their callers in each detail environment, and the environment's type and managed state from the inventory |
 | Fingerprint signals | Cloud flow with an AI Builder prompt | Daily, 05:30 | Describe new and changed signals in the vocabulary; capped per run |
 | Recompute horizons | Cloud flow | Daily, 06:00 | Place each signal in Now, Imminent or Future |
-| Match exposures | Cloud flow, rules only | Daily, 06:00 | Compare fingerprints with assets; open, update or close exposures |
-| Assess signals | Cloud flow with an AI Builder prompt | Daily, 06:30 | Rate generic and estate impact; capped per run |
-| Raise signal events, Raise deadline events, Record override, Readable summary | Cloud flows | Dataverse triggers; daily at 07:00 for deadlines | Raise events; record who overrode a rating; write plain-text summaries |
+| Match exposures | Cloud flow, rules only | Daily, 06:00 | Compare fingerprints with assets; open, update or close exposures. Assets that have gone are left out |
+| Assess signals | Cloud flow with an AI Builder prompt | Daily, 06:30 | Wait up to two hours for the night's match run, then rate generic and estate impact and say who acts; capped per run. When nothing is affected any more it writes fixed text, without the prompt (ADR 0043) |
+| Check sources | Cloud flow, rules only | Every 4 hours, from 02:00 | Keep a status for each source, and raise an event when one stops and every 7 days while any is still stopped (ADR 0039) |
+| Raise signal events, Raise deadline events, Raise decision events, Record override, Readable summary | Cloud flows | Dataverse triggers; daily at 07:00 for deadlines | Raise events, among them one for each assignment; record who overrode a rating; write plain-text summaries and find a date given only in a notice's text |
 | Dispatch events | Cloud flow | A new event | Create a queued handler run for each matching, enabled subscription |
-| Handlers | Cloud flows (ChangeRadarHandlers) | A queued run (Notify) or Monday 08:00 (Digest) | Post a card or send an email; mark the run Succeeded or Failed |
-| Change Radar app | Model-driven app | People | Forms, views and operations for every table |
-| Radar page | Generative page | People | Overview, Home and six outcome views for six roles; what lands when (chart or matrix); filters and the Solution lens; demo data switch |
+| Handlers | Cloud flows (ChangeRadarHandlers) | A queued run (Notify, Create-Planner-Task) or Monday 08:00 (Digest) | Post a card, send an email, or make or update a Planner task; mark the run Succeeded or Failed |
+| Change Radar app | Model-driven app | People | Forms, views and operations for every table, with a Decisions view and a "Gone from the tenant" view; an exposure's status and a rating's override are read-only on the forms |
+| Radar page | Generative page | People | Overview, Home and six outcome views for six roles; what lands when (chart or matrix); filters and the Solution lens; the review dialog (confirm, dismiss, change a rating, assign); who acts and "Reviewed by" on each rated change; a line when a source has stopped or the estate is still loading; demo data switch |
 | Fingerprint review page | Generative page | People | Accept or reject fingerprints below the threshold |
 | Ask Change Radar | Copilot Studio agent | People, in Teams or Microsoft 365 Copilot | Answer questions from Change Radar's tables, as the person asking |
 
@@ -280,11 +287,11 @@ Handlers depend on Core; Core never depends on Handlers. Core installed alone gi
 
 **Matching** is deterministic. A fingerprint is a set of groups; within a group every facet must match (AND), and groups are alternatives (OR). A rule says how a signal facet joins an asset facet. A match is an exposure, recorded with the group and the evidence. No AI is involved, so the same inputs always give the same exposures.
 
-**Rating** has two parts. The **generic impact** says how much a change matters to any estate. The **estate impact** says how much it matters here, from the exposed assets, with weight added for production environments and near deadlines. The generic impact comes from the assessment prompt; the estate impact is computed from it by rules (plus one for a production asset, plus one if action is due within 30 days, capped at Critical). Ratings are labelled as AI assessments; a person can override any rating, with a reason, and the override is recorded.
+**Rating** has two parts. The **generic impact** says how much a change matters to any estate. The **estate impact** says how much it matters here, from the exposed assets, with weight added for production environments and near deadlines. The generic impact comes from the assessment prompt; the estate impact is computed from it by rules (plus one for a production asset, plus one if action is due within 30 days, capped at Critical). Ratings are labelled as AI assessments; a person can override any rating, with a reason, and the override is recorded in the decision log. The prompt also names **who acts** (admins, makers, end users, or nobody). When a rated change no longer affects anything, the flow writes the summary, rationale and action itself, as fixed text and without the prompt, and keeps the earlier texts (ADR 0043). An asset that has gone from the tenant no longer matches, so it stops counting as affected (ADR 0040).
 
 ### 6.4 Event-driven integration
 
-Every meaningful change raises an event. The dispatcher looks up the enabled subscriptions for the event's type and creates one queued **handler run** per subscription. Each handler triggers on its own runs, acts, and records the outcome. The dispatcher never calls a handler directly, so the core never depends on any handler, and an organisation can add its own (a Planner task, a ServiceNow ticket) from the Handler template without changing the core.
+Every meaningful change raises an event. The dispatcher looks up the enabled subscriptions for the event's type and creates one queued **handler run** per subscription. Each handler triggers on its own runs, acts, and records the outcome. The dispatcher never calls a handler directly, so the core never depends on any handler, and an organisation can add its own (a ServiceNow ticket, a message to another system) from the Handler template without changing the core.
 
 | Event | Raised when | Typical handlers |
 |---|---|---|
@@ -295,20 +302,23 @@ Every meaningful change raises an event. The dispatcher looks up the enabled sub
 | `deadline.approaching` | An action date with live exposure is 14 or 3 days away | Teams card |
 | `asset.modelchanged` | An agent's or prompt's model changes without anyone editing it | Teams card; weekly digest |
 | `watch.matched`, `watch.updated` | A signal matches a watched topic, or a watched signal changes | Teams card; weekly digest |
+| `collection.stopped` | A source stops, and every 7 days while any is still stopped: one event for each check, listing the stopped sources (ADR 0039) | Teams card; email |
+| `decision.assigned` | The review dialog records an assignment (ADR 0042) | Create-Planner-Task |
 
-Handlers that write anything outside Change Radar ship switched off, and their documentation says what they write, where and as whom.
+Handlers that write anything outside Change Radar ship switched off, and their documentation says what they write, where and as whom. Create-Planner-Task is the only one in the release: it makes and updates Planner tasks in the one plan you name, as the account behind its Planner connection (Security and Data Handling, section 6).
 
 ### 6.5 The nightly orchestration
 
 ![Figure 7. The nightly orchestration in UTC: collection, AI steps, rules and events](diagrams/07-schedule.svg)
 
-The order matters: the estate is refreshed before matching, signals are collected before fingerprinting, fingerprints exist before matching, and exposures exist before rating. Event-driven flows (signal events, dispatch, cards) run whenever their trigger fires. A full night's run takes about 15 minutes in a test environment; matching takes longest as the estate grows.
+The order matters: the estate is refreshed before matching, signals are collected before fingerprinting, fingerprints exist before matching, and exposures exist before rating. From 0.6.0 the rating flow makes sure of the last: it starts at 06:30, then waits up to two hours for that night's match run before it rates (ADR 0040). Check sources runs every 4 hours, from 02:00. Event-driven flows (signal events, decision events, dispatch, cards, Planner tasks) run whenever their trigger fires. Matching takes longest, and longer as the number of matches grows: 16 minutes in the install test of 0.6.0, and about half an hour in the development environment. The estate inventory takes about ten minutes longer on a night when it marks items as gone.
 
 ### 6.6 User experience
 
 - **The Radar page** (from 0.5.0, ADR 0029 to 0031) arranges the changes by **outcome**: Keep running, Obligations, Value, Capability, Adoption and Estate, with an **Overview** radar and a **Home** for each role. **Viewing as** sets where each role lands and its time range. Which changes belong to which outcome is decided by rules held as settings (`outcome_rule.*`, `capability_map.*`), and the page's logic is checked against `tests/outcomes/outcomes.json` (page parity). Filters and a Solution lens apply to every view. An admin can switch demo data on or off from the header.
-- **Teams cards** bring incidents, High or Critical ratings, deadlines, model changes and watch matches to a chat or channel; the **weekly digest** summarises the week every Monday.
-- **The Change Radar app** gives forms and views for every table, and the operations pages for settings, vocabulary, rules, sources and subscriptions.
+- **Deciding on the page (from 0.6.0, ADR 0033 and 0042).** A review dialog confirms or dismisses a change, changes its rating, and can assign it to a person with a due date. Each rated change says who acts, and "Reviewed by" with a name and date, or "Not yet reviewed". Keep running says when a source has stopped (ADR 0039) and when the estate is still loading (ADR 0040).
+- **Teams cards** bring incidents, High or Critical ratings, deadlines, model changes, watch matches and stopped sources to a chat or channel; a rating card says who acts and whether a person has reviewed the change. The **weekly digest** summarises the week every Monday; it doesn't yet carry who acts, the reviewer or the assignee.
+- **The Change Radar app** gives forms and views for every table, among them the Decisions view, and the operations pages for settings, vocabulary, rules, sources and subscriptions.
 - **Ask Change Radar** answers questions in Teams or Microsoft 365 Copilot, reading Change Radar's data as the person asking.
 
 ## 7. Technology architecture
@@ -322,16 +332,17 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 | Technology component | Used for | Notes |
 |---|---|---|
 | Dataverse | Change Radar's tables, roles and settings | A dedicated environment; never the default environment |
-| Power Automate | All 24 cloud flows | Run as the connection owner, who needs Power Automate Premium |
+| Power Automate | All 28 cloud flows: 22 in Core, 6 in Handlers | Run as the connection owner, who needs Power Automate Premium |
 | AI Builder | The fingerprint and assessment prompts; text recognition for licensing guides | Billed in AI Builder credits or Copilot Credits |
 | Model-driven apps, generative pages | The app, the Radar page, the Fingerprint review page | People need premium Power Apps use rights |
 | Copilot Studio | Ask Change Radar (optional) | Copilot Credits per question if billed |
 | Microsoft Graph | Service health and Message Center | Application permissions, read-only |
 | Power Platform inventory | Tenant-wide estate | Power Platform for Admins V2, delegated |
-| Microsoft Entra ID | The reader app registration | Single tenant, certificate credential |
+| Microsoft Entra ID | The reader app registration; the names of people, when someone assigns a change | Single tenant, certificate credential. The Radar page searches the directory through Dataverse, as the person signed in |
 | Azure Key Vault | The reader certificate | The private key is generated in, and never leaves, the vault |
 | Microsoft Teams, Exchange Online | Cards, digest, email | Only through handlers, which arrive off |
-| Public Microsoft sites | Roadmap, Learn, blogs, licensing guides, Book of News | Plain HTTPS requests. Feeds send the name in `feed_user_agent`, or Change Radar's own if it isn't set; the roadmap collector always sends its own |
+| Microsoft Planner (optional) | A task for each assigned change | Only through the Create-Planner-Task handler, which arrives off; it needs a Planner connection and a plan you name |
+| Public Microsoft sites | Roadmap, Learn, blogs, licensing guides, Book of News; Azure updates on AI services (that feed arrives off) | Plain HTTPS requests. Feeds send the name in `feed_user_agent`, or Change Radar's own if it isn't set; the roadmap collector always sends its own |
 | Public regulatory sites (feeds arrive off) | EU, UK and US federal sources (ADR 0028) | The same |
 
 ### 7.2 Environments and deployment
@@ -340,15 +351,15 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 - **Detail environments** are any other environments whose solutions and prompts Change Radar should read; each gets the reader's application user with the read-only Change Radar Reader role.
 - **Deployment** is by managed solutions from a versioned release, imported in the order Core, Handlers, Ask. A deployment settings template per solution supplies environment variables and connections; tenant values never live in the repository. A set of PowerShell scripts creates what solutions can't carry: the reader identity in Entra ID and Azure, and the seed data.
 - **Upgrades** import the new release over the installed one; Core is upgraded with `--stage-and-upgrade` so components it no longer contains are removed. Settings, data and handler states are kept.
-- **Verification** is a read-only script, `Test-Install.ps1`, that checks the solution, flows, connections, settings, collectors, signals, identities and alerts after the first night. It fails a collector whose last run failed, and warns about a Learn feed that followed a redirect or whose page changed shape.
+- **Verification** is a read-only script, `Test-Install.ps1`, that checks the solution, flows, connections, settings, collectors, signals, identities and alerts after the first night. It fails a collector whose last run failed and each source that has stopped, warns about a Learn feed that followed a redirect or whose page changed shape, and checks that no Change Radar role can change or delete a row of the decision log and that the reader can't read it.
 
 ### 7.3 Configuration
 
 | Kind | Items |
 |---|---|
-| Environment variables | Tenant id; reader client id; the Key Vault reference to the reader certificate |
-| Connection references | Dataverse and Power Platform for Admins V2 (Core); Teams and Office 365 Outlook (Handlers) |
-| Settings | Polling, horizons, thresholds, rating scope, per-run caps and catch-up, alert recipient and destinations, detail environments, the demo data switch |
+| Environment variables | Tenant id; reader client id; the Key Vault reference to the reader certificate (Core); the Planner plan (Handlers) |
+| Connection references | Dataverse and Power Platform for Admins V2 (Core); Teams, Office 365 Outlook and Planner (Handlers) |
+| Settings | Polling, horizons, thresholds, rating scope, per-run caps and catch-up, the estate's nightly limit and safety limit, how long a source may go without a good run, alert recipient and destinations, detail environments, the demo data switch |
 | Data | Vocabulary, rules, theme rules, sources (feeds), watch topics, manual fingerprints, subscriptions |
 
 ### 7.4 AI services and cost
@@ -356,7 +367,7 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 | Use | Runs as | Cost | When |
 |---|---|---|---|
 | Fingerprinting | AI Builder prompt in the environment | About 5.5 AI Builder credits per call (about 0.46 Copilot Credits) | New or changed signals, capped per run |
-| Rating | AI Builder prompt in the environment | About 5.5 AI Builder credits per call | New or changed signals and exposures, capped per run |
+| Rating | AI Builder prompt in the environment | About 5.5 AI Builder credits per call | New or changed signals and exposures, capped per run. No call when nothing is affected any more |
 | Licensing guide text recognition | AI Builder | About 3 AI Builder credits per guide | Only when a guide changes |
 | Ask Change Radar | Copilot Studio | About 10 Copilot Credits per question if billed | Optional |
 | Matching | No AI | None | Nightly |
@@ -376,19 +387,22 @@ People who open the app need premium Power Apps use rights; the connection owner
 | Identity | Can | On | Granted by |
 |---|---|---|---|
 | Reader app (Entra app registration) | Read service health and Message Center (application permissions, admin consent) | Microsoft Graph | `New-ReaderIdentity.ps1`; a Privileged Role Administrator consents |
-| | Read solution and prompt metadata (Change Radar Reader role) | Each detail environment | `New-ReaderIdentity.ps1` |
+| | Read solution and prompt metadata (Change Radar Reader role, which has no access to the decision log) | Each detail environment | `New-ReaderIdentity.ps1` |
 | Connection owner | Read the tenant inventory (delegated, Global Reader or Power Platform administrator) | Power Platform inventory | The connection |
 | | Write Change Radar's own tables | The Change Radar environment | The Dataverse connection |
 | | Post cards and send email, only through handlers that are switched on | Teams, Outlook | The Handlers connections |
-| People | Read; a User can confirm, dismiss and override; an Admin can configure; a Viewer only reads | Change Radar's tables | Change Radar Viewer, User or Admin role |
+| The account behind the Planner connection (none is created by the install) | Create and update Planner tasks, only through the Create-Planner-Task handler when it is switched on | The one plan named in `crdr_plannerplan` | The Planner connection |
+| People | Read; a User can confirm, dismiss, override and assign, and adds rows to the decision log; an Admin can also configure; a Viewer only reads. No Change Radar role can change or delete a row of the decision log | Change Radar's tables | Change Radar Viewer, User or Admin role |
+| | Search people by name when assigning a change, as the person signed in | The tenant's directory, through Dataverse | Their own sign-in; which permission the search needs is not yet proved in a live environment |
 | Agent users | Read, as themselves; without a role they see nothing | Change Radar's tables | Copilot Studio sharing |
 | Dataverse service principal | Read the reader certificate | The Key Vault, only | Key Vault Secrets User |
 
 ### 8.2 Security by design
 
-- **Least privilege.** The reader app has two read-only Graph permissions and a read-only Dataverse role (plus two SharePoint privileges Dataverse gives every role); the inventory connection needs only Global Reader; people get a User role that can't change settings (tested with a non-admin account: 32 of 32 checks).
+- **Least privilege.** The reader app has two read-only Graph permissions and a read-only Dataverse role (plus two SharePoint privileges Dataverse gives every role); the inventory connection needs only Global Reader; people get a User role that can't change settings (tested with a non-admin account at the first clean install: 32 of 32 checks; not run again on 0.6.0, where the test has more checks).
 - **No secrets in code or settings.** The reader authenticates with a certificate whose private key is generated in Key Vault and never leaves it; Dataverse reads it through a secret environment variable.
-- **No writes outside Change Radar** except through handlers, which arrive switched off and are switched on deliberately with `Set-Handlers.ps1`, which names any handler that writes outside Change Radar.
+- **No writes outside Change Radar** except through handlers, which arrive switched off and are switched on deliberately with `Set-Handlers.ps1`, which names any handler that writes outside Change Radar. The release has one: Create-Planner-Task.
+- **A decision log no Change Radar role can rewrite.** The User and Admin roles add rows; no Change Radar role holds write or delete on it, and the table is set to be audited (ADR 0033). A System Administrator still can, and Dataverse auditing records it when the environment's auditing is on.
 - **No data egress.** The AI runs in the organisation's environment; there is no external service and no telemetry.
 - **Honest automation.** Public sources are read with plain GET and HEAD requests that identify themselves; Change Radar never imitates a browser.
 - **Release integrity.** Every release is built from a named commit, passes Microsoft's solution checker, scans for tenant identifiers, and publishes SHA-256 checksums.
@@ -399,7 +413,8 @@ People who open the app need premium Power Apps use rights; the connection owner
 |---|---|
 | Change Radar changes or breaks the estate | Read-only identities; writes only to its own tables; handlers off by default |
 | A compromised reader credential | Certificate in Key Vault; two read-only Graph permissions; Dataverse role that only reads (plus two SharePoint defaults every role gets); single tenant |
-| An AI rating is wrong and drives a bad decision | Ratings labelled as assessments with rationale; matching by rules with evidence; human override recorded |
+| An AI rating is wrong and drives a bad decision | Ratings labelled as assessments with rationale; matching by rules with evidence; each rated change says whether a person has reviewed it; human override recorded in the decision log |
+| A source stops and it looks like a quiet week | Check sources every 4 hours; the Radar page (its line not yet seen in a browser) and `Test-Install.ps1` say which source has stopped; a card or an email if those subscriptions are on |
 | Low-quality fingerprints create noise | Confidence threshold with human review; vocabulary validation; rule-based fingerprints for structured sources |
 | Demo data distorts real decisions | Source labels on every record; one estate shown at a time; demo data off by default |
 | Uncontrolled AI spend | Per-run caps, catch-up limits, a monthly ceiling and a credit estimate |
@@ -417,7 +432,8 @@ People who open the app need premium Power Apps use rights; the connection owner
 | Rate impact for this estate | Assessment prompt with estate context; overrides | Ratings with rationale |
 | Tell the right people in time | Events, handlers, Teams cards, digest, deadline events | Test card delivered in both install tests |
 | Install in any tenant without code | Configuration, seed data, deployment settings, managed solutions | Fresh install from the release files |
-| Be read-only against the tenant | Read-only identities; own tables only | Permissions review; role tests |
+| Be read-only against the tenant | Read-only identities; own tables only; the one handler that writes elsewhere (Planner tasks) arrives off | Permissions review; role tests |
+| Show who decided what, when and why | The decision log, written from the review dialog; auditing behind it | `Test-Install.ps1`'s checks of the roles and of auditing (install test, run 7); a decision recorded through the page is not yet proved in a live environment |
 | Keep AI cost predictable | Caps, catch-up, estimate | Measured cost per call |
 
 ### 9.2 Constraints
@@ -433,6 +449,8 @@ People who open the app need premium Power Apps use rights; the connection owner
 - Matching quality depends on the vocabulary and rules; new kinds of change may need new facet values.
 - Tenant settings that Change Radar can't read must be entered by an admin.
 - The Radar's "what lands when" depends on the dates Microsoft publishes, which can move.
+- "Who acts" is unproven: both ratings made with it in the install test of 0.6.0 came back as no action, though each recommended action asked makers or owners to test. Read the recommended action as well as the label.
+- The other parts of 0.6.0 not yet seen working in a live environment are in the release notes, under "Known limits".
 
 ## 10. Opportunities and roadmap
 
@@ -447,6 +465,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 | Manual reading of notices | Automated collection | Collectors, versions, horizons | Closed in 0.3.0 |
 | Generic impact | Impact on this estate | Inventory, fingerprints, matching, estate rating | Closed in 0.3.0 |
 | Ad hoc alerts | Events to the right people | Events, dispatch, handlers, digest | Closed in 0.3.0 |
+| Only the latest state of a decision | Who decided what, when and why, and who it is assigned to | Decision log, review dialog, assignment, a Planner handler | Shipped in 0.6.0, with the limits in the release notes ("Known limits") |
 | Admin-centred tool | Solution owners manage their own exposures | Ownership, delegation, licensing (ADR 0021) | Proposed |
 | Impact by environment | Impact weighted by solution risk tier | Link to a risk-sizing app | Proposed |
 | "What could this break?" | "What could this enable?" | Ideas backlog matching | Proposed |
@@ -454,7 +473,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 
 ### 10.3 Transition
 
-The next transition is recorded decisions (ADR 0033, planned for 0.6): a log of who confirmed, dismissed or overrode what, when and why. A one-step installer (Package Deployer) that bundles the solutions and seed data remains an idea. Target items are proposals in the backlog, not commitments.
+Release 0.6.0 completed the transition that was planned next, recorded decisions (ADR 0033): a log of who confirmed, dismissed or overrode what, when and why, with assignment beside it (ADR 0042). Still to come from those two records: the resourcing and enablement kinds of decision, who acts, "Reviewed by" and the assignee in the weekly digest, and the assignee and what is overdue in Ask Change Radar. The guide to connecting AI tools (ADR 0042) moved to 0.6.1. A one-step installer (Package Deployer) that bundles the solutions and seed data remains an idea. Target items are proposals in the backlog, not commitments.
 
 ## 11. Architecture governance
 
@@ -502,13 +521,19 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 | 0036 | Exposures for unmanaged developer environments | Accepted |
 | 0037 | Exposures for Dataverse for Teams environments | Accepted |
 | 0038 | Feeds follow redirects | Accepted |
+| 0039 | Say when a source stops | Accepted |
+| 0040 | Collect a large estate, and say when something has gone | Accepted |
+| 0041 | Show the date a notice gives in its text | Accepted |
+| 0042 | From alert to action: tasks, who acts, reviewed, AI tools and Azure updates | Accepted; its guide to AI tools is not in 0.6.0 |
+| 0043 | Say when nothing is affected any more | Accepted |
+| 0044 | Say when a table feed runs and reads nothing | Accepted as a design; not built, and not in 0.6.0 |
 
 ### 11.2 How Change Radar itself is changed
 
 - **Phase by phase,** each with a written "done when" that must be demonstrated before the next starts.
 - **Tests first.** Expected cases are written before the rule that satisfies them; the engine's test suites, the Radar page's parity tests and the flows' generator keep logic in step.
 - **Generated, not hand-edited.** Flows are generated from a script and every export is checked against the generator.
-- **Install tests.** Each release is proved by installing it, fresh and as an upgrade, and running `Test-Install.ps1`.
+- **Install tests.** Each release is tried by installing it in a separate environment and running `Test-Install.ps1`: fresh installs for the first releases, and an upgrade for each release since.
 - **Reviewed merges.** Every change reaches the main branch through a reviewed pull request.
 
 ### 11.3 Compliance checks
@@ -517,7 +542,7 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 |---|---|
 | Export scan | No tenant identifiers, environment URLs or email addresses in the repository |
 | Flow parity | Every exported flow matches the generator |
-| Role check | Every security role reads exactly the solution's own tables |
+| Role check | Every security role reads exactly the solution's own tables, except that the Reader role must hold nothing on the decision log |
 | Core check | No handler or Teams or Outlook reference in the core solution |
 | Solution checker | Microsoft's checker on every release; findings reviewed |
 | Install check | `Test-Install.ps1` after the first night |
@@ -530,6 +555,7 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 | Assessment | An impact rating of a signal for one estate, with rationale and recommended action |
 | Asset | Something the organisation runs: an app, flow, agent or prompt |
 | Connection owner | The account Change Radar's flows run as |
+| Decision log | The record of each confirm, dismissal, rating change and assignment: who, when and why. Rows are added; no Change Radar role changes or deletes them |
 | Detail environment | An environment whose solutions and prompts Change Radar reads |
 | Event | A record that something meaningful happened, such as an exposure being found |
 | Exposure | The meeting point of one change and one asset or setting, with evidence |
@@ -549,5 +575,5 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 | Configure | Every setting, variable and connection |
 | Extend | Adding sources, rules and handlers |
 | Releases | Each release, its checksums and its changes |
-| Install test log | The evidence from the clean install tests |
+| Install test log | The evidence from the install tests: clean installs and upgrades |
 | Decisions | The Architecture Decision Records listed in section 11.1 |

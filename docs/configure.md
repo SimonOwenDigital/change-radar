@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: The platform admin
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -25,12 +25,16 @@ breaks: none
 | `fingerprint_confidence_threshold` | `0.7` | Signal facets below this confidence go to the review queue instead of matching |
 | `abandoned_flow_days` | `180` | A flow with no run in this many days counts as abandoned |
 | `estate_impact_max` | `4` | Clamp for the additive estate impact score (1 Low to 4 Critical) |
+| `estate_max_changes_per_run` | `1000` | From 0.6. Most new and changed apps, flows and agents the estate flow saves in one night, and most it marks as gone (ADR 0040). Each one saved costs about 25 Power Automate actions, so this stops a first load or an upgrade using the day's allowance. What's over waits for the next night. 0 = no limit |
+| `estate_gone_limit_percent` | `20` | From 0.6. If more than this percentage of the stored apps, flows and agents, and more than 20 of them, look gone in one night, none are marked and the run is `INCOMPLETE` (ADR 0040). It usually means the connection's account lost access to part of the tenant. Raise it for one night if they really went |
 | `poll_minutes_service_health` | `15` | Graph service health poll interval |
 | `poll_minutes_message_center` | `60` | Graph Message Center poll interval |
 | `digest_day` | `Monday` | Weekly digest day |
 | `poll_hours_roadmap` | `24` | Roadmap poll interval (the roadmap flow runs daily at 05:00 UTC) |
 | `horizon_now_days` | `14` | Message Center posts with an action-required date within this many days (or past) are Now (ADR 0007) |
 | `horizon_imminent_days` | `90` | Message Center posts with an action-required date within this many days are Imminent (ADR 0007) |
+| `source_stopped_hours` | `48` | From 0.6. A source that runs once a day (a feed, the roadmap, the estate inventory, horizons, fingerprint, match, assess, Dataverse detail) counts as stopped after this many hours without a good run (ADR 0039) |
+| `source_stopped_hours_polled` | `6` | From 0.6. Service health and Message Center, which run many times a day, count as stopped after this many hours without a good run (ADR 0039) |
 | `feed_user_agent` | *(not set)* | The User-Agent the feed collectors send. legislation.gov.uk's fair use policy requires one that names you and gives contact details, for example `ExampleOrg-ChangeRadar (it-team@example.org)`. Without this row the collectors send `change-radar-collector/0.4 (+https://github.com/SimonOwenDigital/change-radar)`. Set it before switching on the UK feed (ADR 0028), with `setup/Import-Config.ps1 -FeedUserAgent '<value>' -Apply` (from 0.4.1) or in the app. The script refuses a value that is blank, longer than 200 characters, on more than one line, or without a web address or an email address. Don't leave the row empty: an empty value is sent as it is |
 | `graph_services` | `Power Apps;Power Apps in Microsoft 365;Microsoft Power Automate;Microsoft Power Automate in Microsoft 365;Microsoft Copilot (Power Platform);Microsoft Dataverse;Power Platform;Power Pages;Microsoft Copilot (Microsoft 365);Dynamics 365 Apps` | Graph service names (exact, semicolon-separated) whose service health issues and Message Center posts are collected. Copilot Studio appears as Microsoft Copilot (Power Platform) |
 | `horizon_recent_days` | `30` | Message Center "plan for change" posts published within this many days are Imminent (ADR 0007, amended) |
@@ -65,6 +69,7 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | `crdr_tenantid` | Your Microsoft Entra tenant id |
 | `crdr_readerclientid` | The reader app registration's application (client) id |
 | `crdr_readercertificate` | The Key Vault secret holding the reader certificate: `/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault>/secrets/<name>` |
+| `crdr_plannerplan` (ChangeRadarHandlers, `deploymentSettings.handlers.template.json`; optional) | Only for the Create-Planner-Task handler: where it makes tasks, as `<group id>/<plan id>`, or `<group id>/<plan id>/<bucket id>` to put them in one bucket. It ships with the default `not set`, which names no plan: leave it as it is unless you switch that handler on |
 
 ## Connection references
 
@@ -74,6 +79,9 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | `crdr_powerplatformadmin` | Power Platform for Admins V2 | An account that is a Global Reader (least privilege) or Power Platform administrator |
 | `crdr_teams` | Microsoft Teams | The account cards are posted as (ChangeRadarHandlers, `deploymentSettings.handlers.template.json`) |
 | `crdr_outlook` | Office 365 Outlook | The mailbox email alerts are sent from (ChangeRadarHandlers; optional) |
+| `crdr_planner` | Planner | The account Planner tasks are made as (ChangeRadarHandlers; optional). It must be a member of the group that owns the plan in `crdr_plannerplan` |
+
+**Create a Planner task.** This handler makes one Planner task for each change that someone assigns in the review dialog, and keeps it in step when the change is assigned again. It writes outside Change Radar, so it ships off. To switch it on: set `crdr_plannerplan`, bind a connection to `crdr_planner`, then run `setup/Set-Handlers.ps1 -On Create-Planner-Task -Apply`, which turns on its flow and its subscription together; without `-Apply` it shows the plan. It warns, with or without `-Apply`, if the connection or the plan is missing, but doesn't stop. `setup/Test-Install.ps1` checks both while it is on. It is new in 0.6.0 and no task has been made with it in any environment yet (ADR 0042), so try it in a test environment first. What it writes, where and as whom is in [Permissions and data](governance/permissions-and-data.md), section 6. If someone deletes a task in Planner, the handler's next update of it fails and says so: clear **Planner task** on the signal's form, and the next assignment makes a new one.
 
 ## Data you can change in the app
 
@@ -88,6 +96,16 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | Outcome rules: which changes belong to which outcome on the Radar page | Operations, Config: one setting per rule, `outcome_rule.<id>` | `seed/outcome-rules.csv`, loaded by `setup/Import-Config.ps1` | Below |
 | Capability map: the capabilities the coming changes point at | Operations, Config: one setting per row, `capability_map.<id>` | `seed/capability-map.csv`, loaded by `setup/Import-Config.ps1` (`-CapabilityMapPath` loads another map) | Below |
 | Subscriptions (which events go to which handler) | Operations, Subscriptions; switch a handler's together with its flow using `setup/Set-Handlers.ps1` | `seed/subscriptions.csv` (all disabled) | ADR 0011, ADR 0023 |
+
+**Subscriptions new in 0.6.0,** all disabled like the rest:
+
+| Subscription | Event | Handler | What it does |
+|---|---|---|---|
+| Stopped sources to Teams | `collection.stopped` | Notify-Teams | A card when a source stops (a feed, service health, Message Center or another collector has gone too long without a good run), and every 7 days while any is still stopped (ADR 0039) |
+| Stopped sources by email | `collection.stopped` | Notify-Email | The same as email |
+| Assigned change to Planner | `decision.assigned` | Create-Planner-Task | A Planner task for each assigned change (above). It writes outside Change Radar |
+
+`setup/Set-Handlers.ps1 -On <handler> -Apply` enables every subscription of that handler, these included. No stopped-source card or email has been sent for real yet.
 
 ## Outcome rules and the capability map
 

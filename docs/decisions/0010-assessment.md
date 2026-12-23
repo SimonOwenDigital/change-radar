@@ -91,3 +91,11 @@ Spec §9 phase 4 is done when "each exposed signal has an estate rating, a ratio
 - **App components (fix before phase 7 packaging).** The app module's table components aren't right. `Deploy-AppToDev.ps1` adds tables with `AddAppComponents`, and the export shows them as a placeholder (`schemaName="entity"`). Only `crdr_assessment`, added in the app editor, is a real component. The app works, because the site map drives navigation and every table opens. Validation warns that all forms and views are shown.
 - **Menu publish lag.** The played app's menu picked up the Assessments entry about 80 minutes after publishing (see `verified-facts.md`).
 - **Generic impact for unexposed signals.** It waits for the same decision as fingerprinting all signals.
+
+## Built so far (Claude's note)
+
+Added with release 0.6.0, stage 2, part 2.3. It changes nothing above.
+
+- **Who acts (ADR 0042 item 2).** The same prompt now also returns `whoActs`, and the assess flow stores it with the rating, for the estate and for the signal. A rating is valid without it. See ADR 0042's note.
+- **Nothing is affected any more (ADR 0043).** When a signal's last counted exposure closes, the assess flow now writes the estate summary, the rationale and the recommended action itself, without the prompt, and keeps the earlier ones. Only exposures with status New or Confirmed count, as before. See ADR 0043's note.
+- **Proposed (not Simon's); agreed if Simon merges #122:** the columns added to `crdr_assessment` for these (`whoacts`, and the five `earlier…` columns), and `whoacts` on `crdr_signal`.

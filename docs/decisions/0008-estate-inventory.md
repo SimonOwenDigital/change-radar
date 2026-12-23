@@ -71,3 +71,7 @@ Observed 2026-11-19: Simon's everyday account can run inventory queries delegate
 - An asset that leaves a fixture solution is not relabelled live. This is recorded as a gap in the run log.
 - Code components on the forms of a table that an app includes without listing its forms are not attributed to the app. This is also recorded as a gap.
 - Agents have no `componentid` yet. Bot detail waits for a phase 3 rule that needs it.
+
+## Addendum 3, 2026-12-16: large estates, and items that have gone (ADR 0040)
+
+Simon accepted ADR 0040 on 16 December 2026; its details are Claude's design. It is in 0.6.0: the estate flow does this, and the app and the Radar page show it (ADR 0040, "Built so far"). It replaces this ADR's rule that "assets not seen in a run keep their `lastseen`, so removed assets age out visibly". An item the inventory no longer lists gets a gone-since date, and matching stops counting it as affected. Last seen is recorded once for the run. Assets that have gone are still never deleted.

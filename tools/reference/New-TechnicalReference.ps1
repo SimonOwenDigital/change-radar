@@ -199,7 +199,7 @@ Add ''
 # ----- environment variables ------------------------------------------------------------------------------------------
 Add '## 5. Environment variables'
 Add ''
-Add 'Set at import from the deployment settings file (``deploymentSettings.template.json``). No value is stored in the solution.'
+Add 'Set at import from the deployment settings files (``deploymentSettings.template.json`` for Core, ``deploymentSettings.handlers.template.json`` for Handlers). No value is stored in the solution; the Planner plan ships with the default ``not set``, which names no plan.'
 Add ''
 Add '| Variable | Type | Description |'
 Add '|---|---|---|'
@@ -284,7 +284,7 @@ Add '| Component | Solution | Kind | Notes |'
 Add '|---|---|---|---|'
 foreach ($p in Get-ChildItem (Join-Path $sol 'ChangeRadarCore' 'src' 'uxagentprojects') -Directory) {
     $u = (Read-Xml (Join-Path $p.FullName 'uxagentproject.xml')).uxagentproject
-    $note = @{ 'Radar' = 'An Overview, a Home for each role and six outcome views (from 0.5.0), with what lands when (chart or matrix), filters and the Solution lens, and the demo data switch. Reads Change Radar''s tables and the outcome rules (settings); writes only the demo data setting (Admin role)'
+    $note = @{ 'Radar' = 'An Overview, a Home for each role and six outcome views (from 0.5.0), with what lands when (chart or matrix), filters and the Solution lens, and the demo data switch. From 0.6.0, a review dialog that records decisions and assignments. Reads Change Radar''s tables and the outcome rules (settings). Writes a row to the decision log for each decision, with the exposure''s status or the assessment''s override it changes (User and Admin roles), and the demo data setting (Admin role)'
         'Fingerprint review' = 'Accept or reject fingerprints. Writes only a fingerprint''s status' }[$u.name]
     Add ("| **{0}** | Core | Generative page in the Change Radar app | {1} |" -f $u.name, $note)
 }

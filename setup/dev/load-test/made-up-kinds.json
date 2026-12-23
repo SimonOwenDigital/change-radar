@@ -1,0 +1,25 @@
+[
+  { "type": "microsoft.powerautomate/cloudflows", "label": "Approval flow", "properties": { "workflowEntityId": "made-up-workflow", "createdIn": "Power Automate", "trigger": { "operationId": "GetOnNewItems" }, "powerPlatformConnectors": [
+    { "connectorId": "shared_sharepointonline", "operations": [{ "operationId": "GetOnNewItems", "connectionProvider": "Maker" }, { "operationId": "PatchItem", "connectionProvider": "Maker" }] },
+    { "connectorId": "shared_approvals", "operations": [{ "operationId": "StartAndWaitForAnApproval", "connectionProvider": "Maker" }] },
+    { "connectorId": "shared_office365", "operations": [{ "operationId": "SendEmailV2", "connectionProvider": "Maker" }] }] } },
+  { "type": "microsoft.powerapps/canvasapps", "label": "Request app", "properties": { "createdIn": "Power Apps", "powerPlatformConnectors": [
+    { "connectorId": "shared_sharepointonline", "operations": [{ "operationId": "GetItems", "connectionProvider": "User" }, { "operationId": "PostItem", "connectionProvider": "User" }] },
+    { "connectorId": "shared_office365users", "operations": [{ "operationId": "UserProfileV2", "connectionProvider": "User" }] }] } },
+  { "type": "microsoft.powerautomate/cloudflows", "label": "Nightly copy", "properties": { "workflowEntityId": "made-up-workflow", "createdIn": "Power Automate", "trigger": { "operationId": "Recurrence" }, "powerPlatformConnectors": [
+    { "connectorId": "shared_sql", "operations": [{ "operationId": "GetItemsV2", "connectionProvider": "Maker" }, { "operationId": "ExecuteProcedureV2", "connectionProvider": "Maker" }] },
+    { "connectorId": "shared_commondataserviceforapps", "operations": [{ "operationId": "UpdateRecord", "connectionProvider": "Maker" }] }] } },
+  { "type": "microsoft.powerapps/modeldrivenapps", "label": "Case app", "properties": { "appModuleId": "made-up-app-module", "createdIn": "Power Apps" } },
+  { "type": "microsoft.powerautomate/cloudflows", "label": "Team alert", "properties": { "workflowEntityId": "made-up-workflow", "createdIn": "Power Automate", "trigger": { "operationId": "SubscribeWebhookTrigger" }, "powerPlatformConnectors": [
+    { "connectorId": "shared_commondataserviceforapps", "operations": [{ "operationId": "SubscribeWebhookTrigger", "connectionProvider": "Maker" }] },
+    { "connectorId": "shared_teams", "operations": [{ "operationId": "PostMessageToConversation", "connectionProvider": "Maker" }] }] } },
+  { "type": "microsoft.copilotstudio/agents", "label": "Help agent", "properties": { "createdIn": "Copilot Studio", "harness": "Standard", "orchestration": "Generative", "model": "GPT-4.1", "channels": ["Microsoft Teams", "Custom website"], "componentsCounts": { "knowledge": 3, "knowledgeByType": { "SharePoint": 2, "PublicWebsite": 1 } }, "powerPlatformConnectors": [
+    { "connectorId": "shared_servicenow", "operations": [{ "operationId": "CreateRecord", "connectionProvider": "User" }] }] } },
+  { "type": "microsoft.powerapps/canvasapps", "label": "Site check app", "properties": { "createdIn": "Power Apps", "powerPlatformConnectors": [
+    { "connectorId": "shared_commondataserviceforapps", "operations": [{ "operationId": "ListRecords", "connectionProvider": "User" }, { "operationId": "CreateRecord", "connectionProvider": "User" }] }] } },
+  { "type": "microsoft.powerautomate/agentflows", "label": "Agent step", "properties": { "workflowEntityId": "made-up-workflow", "createdIn": "Copilot Studio", "trigger": { "operationId": "Skills" }, "powerPlatformConnectors": [
+    { "connectorId": "shared_office365", "operations": [{ "operationId": "SendEmailV2", "connectionProvider": "Maker" }] }] } },
+  { "type": "microsoft.copilotstudio/agents", "label": "Policy agent", "properties": { "createdIn": "Copilot Studio Lite", "harness": "Copilot Chat", "componentsCounts": { "knowledge": 1, "knowledgeByType": { "SharePoint": 1 } } } },
+  { "type": "microsoft.powerapps/codeapps", "label": "Dashboard", "properties": { "createdIn": "Power Apps", "powerPlatformConnectors": [
+    { "connectorId": "shared_sql", "operations": [{ "operationId": "GetItemsV2", "connectionProvider": "User" }] }] } }
+]

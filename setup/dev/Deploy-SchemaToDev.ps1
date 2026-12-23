@@ -14,8 +14,10 @@
       - -EnvironmentUrl is mandatory and there is no default; the active pac or Az context is never relied on.
       - Refuses to run unless the environment's friendly name equals -ExpectedEnvironmentName.
       - Refuses to run unless the solution's publisher prefix and option value prefix match schema.json.
-      - Creates only, with one exception: it sets each primary name column's MaxLength after table creation,
-        because creation ignores the requested length (observed 2026-11-19). Existing components are skipped;
+      - Creates only, with two exceptions. It sets each primary name column's MaxLength after table creation,
+        because creation ignores the requested length (observed 2026-11-19). And it sets Dataverse auditing on or
+        off for the tables and columns the design flags with "audit" (ADR 0033 section 3), and for no others.
+        Existing components are otherwise skipped;
         existing components of a different type are reported as conflicts and stop -Apply. Nothing is deleted.
 
     Authentication: delegated, as the signed-in user, via Az.Accounts (Connect-AzAccount, then
@@ -111,7 +113,7 @@ $existingChoices = @{}
 foreach ($o in (Invoke-Dv -Path 'GlobalOptionSetDefinitions?$select=Name').value) { $existingChoices[$o.Name] = $true }
 $existingTables = @{}
 foreach ($e in (Invoke-Dv -Path 'EntityDefinitions?$select=LogicalName').value) { if ($e.LogicalName -like "${prefix}_*" -or $external -contains $e.LogicalName) { $existingTables[$e.LogicalName] = $true } }
-$existingAttrs = @{}; $existingKeys = @{}; $existingPnLength = @{}
+$existingAttrs = @{}; $existingKeys = @{}; $existingPnLength = @{}; $existingAudit = @{}
 foreach ($t in $schema.tables) {
     $ln = "${prefix}_$($t.name)"
     if (-not $existingTables.ContainsKey($ln)) { continue }
@@ -119,6 +121,11 @@ foreach ($t in $schema.tables) {
     $md = Invoke-Dv -Path "EntityDefinitions(LogicalName='$ln')?`$select=LogicalName&`$expand=Attributes(`$select=LogicalName,AttributeType),Keys(`$select=LogicalName,EntityKeyIndexStatus)"
     $existingAttrs[$ln] = @{}; foreach ($a in $md.Attributes) { $existingAttrs[$ln][$a.LogicalName] = "$($a.AttributeType)" }
     $existingKeys[$ln] = @{}; foreach ($k in $md.Keys) { $existingKeys[$ln][$k.LogicalName] = "$($k.EntityKeyIndexStatus)" }
+    # Auditing (ADR 0033 section 3) is read only for the tables the design flags.
+    if ((Get-Prop $t 'audit' $false) -or @($t.columns | Where-Object { Get-Prop $_ 'audit' $false }).Count) {
+        $am = Invoke-Dv -Path "EntityDefinitions(LogicalName='$ln')?`$select=LogicalName,IsAuditEnabled&`$expand=Attributes(`$select=LogicalName,IsAuditEnabled)"
+        $existingAudit[$ln] = @{ '' = [bool]$am.IsAuditEnabled.Value }; foreach ($a in $am.Attributes) { $existingAudit[$ln][$a.LogicalName] = [bool]$a.IsAuditEnabled.Value }
+    }
 }
 
 # ---------- plan ----------
@@ -176,7 +183,7 @@ foreach ($t in $schema.tables) {
 }
 
 # 2b. Primary name length. Table creation ignores the requested MaxLength and uses 850 (observed 2026-11-19),
-#     so set it afterwards. This is the only update the script makes. It changes the column's limit only;
+#     so set it afterwards. With auditing (4b), this is the only update the script makes. It changes the column's limit only;
 #     the database column stays at 850 characters.
 foreach ($t in $schema.tables) {
     $ln = "${prefix}_$($t.name)"; $an = "${prefix}_$($t.primaryName)"
@@ -214,6 +221,25 @@ foreach ($t in $schema.tables) {
     }
 }
 
+# 4b. Auditing (ADR 0033 section 3). A table flagged "audit" is audited with all its Change Radar columns; a table with only
+#     flagged columns is audited with those columns alone, and its other Change Radar columns are set not audited, so the
+#     nightly writes don't fill the audit log. Like Length, this updates existing components; platform columns and tables
+#     with no flag are left alone. A table or column created in this run is planned from the design (a new column is
+#     audited by default, a new table isn't), so re-run after the first apply to see nothing left.
+foreach ($t in $schema.tables) {
+    $ln = "${prefix}_$($t.name)"; $whole = [bool](Get-Prop $t 'audit' $false)
+    $flagged = @($t.columns | Where-Object { Get-Prop $_ 'audit' $false })
+    if (-not $whole -and -not $flagged.Count) { continue }
+    $have = if ($existingAudit.ContainsKey($ln)) { $existingAudit[$ln] } else { @{} }
+    $tableOn = if ($have.ContainsKey('')) { $have[''] } else { $false }
+    Add-Step 'Audit' $ln ($tableOn ? 'exists' : 'update') 'table audited' @{ Table = $ln; Attribute = $null; Value = $true } $null
+    foreach ($c in $t.columns) {
+        $an = "${prefix}_$($c.name)"; $want = $whole -or [bool](Get-Prop $c 'audit' $false)
+        $now = if ($have.ContainsKey($an)) { $have[$an] } else { $true }
+        Add-Step 'Audit' "$ln.$an" ($now -eq $want ? 'exists' : 'update') ($want ? 'audited' : 'not audited') @{ Table = $ln; Attribute = $an; Value = $want } $null
+    }
+}
+
 # 5. Alternate keys
 foreach ($t in $schema.tables) {
     $ln = "${prefix}_$($t.name)"
@@ -227,7 +253,7 @@ foreach ($t in $schema.tables) {
 
 # ---------- report ----------
 Write-Host "`nPLAN for '$friendly' / $SolutionUniqueName"
-foreach ($kind in 'Choice', 'Option', 'Table', 'Length', 'Column', 'Lookup', 'Key') {
+foreach ($kind in 'Choice', 'Option', 'Table', 'Length', 'Column', 'Lookup', 'Audit', 'Key') {
     $steps = @($plan | Where-Object Kind -eq $kind)
     $n = @($steps | Where-Object Status -in 'create', 'update').Count
     Write-Host ("`n{0}s: {1} to create or update, {2} existing, {3} conflicts" -f $kind, $n, @($steps | Where-Object Status -like 'exists*').Count, @($steps | Where-Object Status -like 'CONFLICT*').Count)
@@ -238,7 +264,7 @@ $todo = @($plan | Where-Object Status -in 'create', 'update')
 Write-Host "`nTotal: $($todo.Count) to create or update, $($conflicts.Count) conflict(s)."
 
 if (-not $Apply) { Write-Host 'Plan only. Nothing was changed. Re-run with -Apply to create.'; return }
-if ($conflicts) { throw 'Refusing to apply: resolve the conflicts above first (this script never changes existing components).' }
+if ($conflicts) { throw 'Refusing to apply: resolve the conflicts above first (this script never changes an existing component''s type).' }
 
 # ---------- apply ----------
 $choiceIds = @{}
@@ -260,6 +286,16 @@ foreach ($s in $todo) {
         $def.PSObject.Properties.Remove('@odata.context')
         $def | Add-Member -NotePropertyName '@odata.type' -NotePropertyValue 'Microsoft.Dynamics.CRM.StringAttributeMetadata' -Force
         $def.MaxLength = $s.Body.MaxLength
+        Invoke-Dv -Method PUT -Path $apath -Body $def -InSolution -MergeLabels | Out-Null
+        $done++; continue
+    }
+    if ($s.Kind -eq 'Audit') {
+        # Full-definition PUT, as for Length: GET the table or column, change IsAuditEnabled, PUT it back.
+        $apath = "EntityDefinitions(LogicalName='$($s.Body.Table)')"
+        if ($s.Body.Attribute) { $apath += "/Attributes(LogicalName='$($s.Body.Attribute)')" }
+        $def = Invoke-Dv -Path $apath
+        $def.PSObject.Properties.Remove('@odata.context')
+        $def.IsAuditEnabled.Value = [bool]$s.Body.Value
         Invoke-Dv -Method PUT -Path $apath -Body $def -InSolution -MergeLabels | Out-Null
         $done++; continue
     }

@@ -1,0 +1,17 @@
+{
+  "id": "estate-connector-without-operations",
+  "workedExample": "Seen in the live inventory on 16 December 2026: a connector with no list of operations",
+  "signal": {
+    "id": "TEST-NO-OPERATIONS", "source": "manual", "title": "A change to the SharePoint connector",
+    "fingerprint": [ { "group": "A", "facet": "connector", "value": "shared_sharepointonline", "confidence": 0.95, "extractedBy": "manual" } ]
+  },
+  "estate": {
+    "inventory": [
+      { "name": "flow-no-operations", "type": "microsoft.powerautomate/cloudflows", "location": "europe",
+        "properties": { "displayName": "Just installed", "environmentId": "env-prod", "createdBy": "usr-maker-a", "ownerId": "usr-maker-a", "powerPlatformConnectors": [ { "connectorId": "shared_sharepointonline" } ] } }
+    ]
+  },
+  "cases": [
+    { "id": "noop-01", "kind": "positive", "assetId": "flow-no-operations", "description": "The connector still counts, and how it signs in isn't known", "expect": { "match": true, "matchedFacets": ["connector"] } }
+  ]
+}

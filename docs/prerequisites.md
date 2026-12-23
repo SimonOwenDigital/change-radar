@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Whoever plans an install, and the people who must approve it or take part
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -59,7 +59,7 @@ Capacity is allocated per environment in the Power Platform admin centre (Licens
 | **A dedicated environment** | With Dataverse. Production or Sandbox for real use; Developer for an evaluation (both clean installs used a Developer environment). Never the default environment |
 | **Region** | One where AI Builder prompts are available for the model Change Radar uses: check Microsoft's *Prompt model availability by region*. Tested in the europe-uk region |
 | **Cloud** | Microsoft commercial cloud. GCC, GCC High and DoD are untested, and offer a smaller set of prompt models |
-| **Data policy** | Dataverse, HTTP with Microsoft Entra ID, HTTP, Power Platform for Admins V2 and AI Builder in the same data group in the environment's data loss prevention policy. For alerts, add Microsoft Teams, and Office 365 Outlook for email |
+| **Data policy** | Dataverse, HTTP with Microsoft Entra ID, HTTP, Power Platform for Admins V2 and AI Builder in the same data group in the environment's data loss prevention policy. For alerts, add Microsoft Teams, and Office 365 Outlook for email. For Planner tasks (from 0.6.0), add Planner |
 | **An Azure subscription** | For the Key Vault that holds the reader's certificate |
 | **Outbound access** | If a proxy or firewall reviews outbound traffic, allow the Microsoft hosts listed in Requirements section 2 (Graph, sign-in, the Microsoft roadmap and Learn pages). If you'll switch on regulatory feeds (all ship off), also allow `publications.europa.eu`, `digital-strategy.ec.europa.eu`, `www.legislation.gov.uk` and `www.federalregister.gov` |
 
@@ -83,7 +83,9 @@ These don't block the install, but answering them beforehand saves a second visi
 | Who is the connection owner | A named admin or a service account | (none: you choose) |
 | Where alerts go | A Teams chat, a Teams channel, an email address, or several (`alert_destinations`) | None: alerts are off until you choose |
 | Which alerts to turn on | Teams cards, the Monday digest, and the same by email | All off |
+| Whether assigned changes become Planner tasks (from 0.6.0) | Off, or on with a plan you name and a Planner connection whose account is a member of the plan's group. It writes outside Change Radar (Permissions and data, section 6) | Off |
+| Whether to turn on auditing for the environment (recommended from 0.6.0) | On, as a second record behind the decision log, or off. It uses the environment's log capacity (Installation Guide, step 7) | As the environment is: the install doesn't change it |
 | Which environments to read in detail | Environments whose solutions, prompts and callers Change Radar reads (`detail_environments`); each needs the reader added | None: the tenant-wide inventory only |
-| Which extra sources to collect | 23 extra feeds (release notes, blogs, model retirement tables, the Power Platform deprecations page, licensing pages and guides), and 9 regulatory feeds (EU, UK, US) | All off: Message Center, the roadmap and service health only |
+| Which extra sources to collect | 24 extra feeds (release notes, blogs, model retirement tables, the Power Platform deprecations page, licensing pages and guides and, from 0.6.0, Azure updates on AI services), and 9 regulatory feeds (EU, UK, US) | All off: Message Center, the roadmap and service health only |
 | How much to rate | Only signals that are near or touch your estate (`window`), or every signal (`all`) | `window`, which costs less |
 | Demo data | On for evaluation and training environments; never in production | Not loaded |

@@ -18,7 +18,7 @@ In scope: Change Radar's solutions (`ChangeRadarCore`, `ChangeRadarHandlers`, `C
 
 ## Design commitments
 
-- Read-only against the tenant: Change Radar writes only to its own tables, and handlers that send anything ship switched off.
+- Read-only against the tenant: Change Radar writes only to its own tables unless you switch on a handler that writes elsewhere, and every handler that sends or writes anything outside Change Radar ships switched off.
 - Least privilege for every identity, proved by `setup/Test-ReaderIdentity.ps1`.
 - No secrets in code or settings: the reader authenticates with a certificate held in Azure Key Vault.
 - No tenant identifiers in the repository, checked before every release.

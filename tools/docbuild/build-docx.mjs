@@ -202,18 +202,37 @@ function blocks(toks) {
 }
 
 // ----- cover and document control ---------------------------------------------------------------------------------------
-// The Change Radar logo (docs/brand, 9 December 2026): the same mark as the LinkedIn page. Square.
-const mark = { svg: fs.readFileSync(path.join(repo, 'docs', 'brand', 'change-radar-logo.svg')), png: fs.readFileSync(path.join(repo, 'docs', 'brand', 'change-radar-logo.png')) };
+// Branding comes from the front matter, so another repository's documents carry their own; each key defaults to
+// Change Radar's, so a document that sets none builds as before. For the tagline, logo, second cover link and
+// diagrams line, "none" or an empty value leaves the item out (an empty value never brings back Change Radar's).
+const none = (v) => v === 'none' || v === '';
+const product = front.product || 'Change Radar';
+const tagline = front.tagline || 'Change intelligence for Power Platform and Copilot';
+const campaign = front.campaign || 'change-radar';
+const storyPage = front.story_page || 'blog/change-radar';
+const storyLabel = front.story_label || 'The story behind Change Radar';
+const diagramsLine = front.diagrams || 'The diagrams are drawn from code in tools/diagrams.';
+// The logo: a square SVG with a PNG of the same name beside it. `logo` is relative to the source's repository;
+// by default, the Change Radar logo (docs/brand, 9 December 2026): the same mark as the LinkedIn page.
+const logoSvg = front.logo ? path.join(srcRoot, front.logo) : path.join(repo, 'docs', 'brand', 'change-radar-logo.svg');
+const logoAlt = front.logo_alt || (front.logo ? `The ${product} logo` : 'The Change Radar logo: a radar with six sectors, three rings and one highlighted change');
+let mark = null;
+if (!none(front.logo)) {
+  const logoPng = logoSvg.replace(/\.svg$/i, '.png');
+  if (!/\.svg$/i.test(logoSvg)) { console.error(`logo must be an .svg file, with a .png of the same name beside it: ${logoSvg}`); process.exit(1); }
+  for (const f of [logoSvg, logoPng]) if (!fs.existsSync(f)) { console.error(`Logo not found: ${f} (logo needs an .svg with a .png of the same name beside it)`); process.exit(1); }
+  mark = { svg: fs.readFileSync(logoSvg), png: fs.readFileSync(logoPng) };
+}
 const markRun = (w) => new ImageRun({ type: 'svg', data: mark.svg, transformation: { width: w, height: w }, fallback: { type: 'png', data: mark.png },
-  altText: { title: 'Change Radar', description: 'The Change Radar logo: a radar with six sectors, three rings and one highlighted change', name: 'logo' } });
-const docTitle = `${front.title || 'Change Radar'}: ${front.subtitle || ''}`.replace(/: $/, '');
+  altText: { title: product, description: logoAlt, name: 'logo' } });
+const docTitle = `${front.title || product}: ${front.subtitle || ''}`.replace(/: $/, '');
 
 function metaTable(pairs) {
-  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const rule = { style: BorderStyle.SINGLE, size: 4, color: RULE };
   return new Table({
     width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [2400, TEXT_W - 2400],
-    borders: { top: rule, bottom: rule, left: none, right: none, insideHorizontal: rule, insideVertical: none },
+    borders: { top: rule, bottom: rule, left: noBorder, right: noBorder, insideHorizontal: rule, insideVertical: noBorder },
     rows: pairs.map(([k, v]) => new TableRow({ children: [
       new TableCell({ width: { size: 2400, type: WidthType.DXA }, margins: { top: 70, bottom: 70, left: 0, right: 100 },
         children: [new Paragraph({ children: [new TextRun({ text: k, bold: true, color: NAVY, size: 19 })] })] }),
@@ -224,24 +243,25 @@ function metaTable(pairs) {
 }
 
 const eywLink = (page, label) => new ExternalHyperlink({ children: [new TextRun({ text: label, color: TEAL, bold: true, underline: {}, size: 24 })],
-  link: `https://www.empoweryour.world/${page}?utm_source=document&utm_medium=cover&utm_campaign=change-radar&utm_content=${path.basename(src, '.md')}` });
+  link: `https://www.empoweryour.world/${encodeURI(page)}?utm_source=document&utm_medium=cover&utm_campaign=${encodeURIComponent(campaign)}&utm_content=${path.basename(src, '.md')}` });
 
 const cover = [
-  new Paragraph({ spacing: { before: 1800, after: 200 }, children: [markRun(96)] }),
-  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: (front.title || 'Change Radar').toUpperCase(), color: TEAL, bold: true, size: 26, characterSpacing: 60 })] }),
+  new Paragraph({ spacing: { before: 1800, after: 200 }, children: mark ? [markRun(96)] : [] }),
+  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: (front.title || product).toUpperCase(), color: TEAL, bold: true, size: 26, characterSpacing: 60 })] }),
   new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: front.subtitle || '', color: NAVY, bold: true, size: 60 })] }),
   new Paragraph({ spacing: { after: 2400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 12 } },
-    children: [new TextRun({ text: 'Change intelligence for Power Platform and Copilot', color: MUTED, size: 26 })] }),
+    children: none(front.tagline) ? [] : [new TextRun({ text: tagline, color: MUTED, size: 26 })] }),
   metaTable([['Document', front.document || ''], ['Version', front.version || ''], ['Date', front.date || ''], ['Status', front.status || ''],
     ['Release', front.release || ''], ['Owner', front.owner || ''], ['Audience', front.audience || '']].filter(([, v]) => v)),
   // Every document's front page links to Empower Your World (Simon, 2026-11-25).
   new Paragraph({ spacing: { before: 700, after: 60 }, children: [new TextRun({ text: 'From Empower Your World', color: NAVY, bold: true, size: 28 })] }),
-  new Paragraph({ spacing: { after: 0 }, children: [eywLink('', 'www.empoweryour.world'), new TextRun({ text: '   ·   ', color: MUTED, size: 24 }), eywLink('blog/change-radar', 'The story behind Change Radar')] }),
+  new Paragraph({ spacing: { after: 0 }, children: [eywLink('', 'www.empoweryour.world'),
+    ...(none(front.story_page) ? [] : [new TextRun({ text: '   ·   ', color: MUTED, size: 24 }), eywLink(storyPage, storyLabel)])] }),
 ];
 
 const control = [
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun('About this document')] }),
-  new Paragraph({ children: [new TextRun(`This document is generated from the Markdown source ${path.relative(srcRoot, src).replace(/\\/g, '/')} in the ${front.repository || 'Change Radar repository'}, which is the authoritative version. The diagrams are drawn from code in tools/diagrams.`)] }),
+  new Paragraph({ children: [new TextRun(`This document is generated from the Markdown source ${path.relative(srcRoot, src).replace(/\\/g, '/')} in the ${front.repository || `${product} repository`}, which is the authoritative version.${none(front.diagrams) ? '' : ` ${diagramsLine}`}`)] }),
   new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun('Version history')] }),
   ...table({ header: ['Version', 'Date', 'Change', 'Author'].map((s) => ({ tokens: [{ type: 'text', text: s }] })),
     rows: [[front.version || '', front.date || '', front.history || 'First edition, as built', front.owner || ''].map((s) => ({ tokens: [{ type: 'text', text: s }] }))] }),
@@ -303,7 +323,7 @@ const page = { size: { width: PAGE_W, height: PAGE_H }, margin: { top: MARGIN, b
 const heading = (size, color, before, after) => ({ run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, keepLines: true } });
 
 const doc = new Document({
-  creator: front.owner || 'Change Radar', title: docTitle, description: front.audience || '',
+  creator: front.owner || product, title: docTitle, description: front.audience || '',
   features: { updateFields: true },
   styles: {
     default: {

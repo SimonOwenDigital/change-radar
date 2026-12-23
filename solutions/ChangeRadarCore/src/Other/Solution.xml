@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26114.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00157">
+<ImportExportXml version="9.2.26121.138" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26121.138" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26121.00138">
   <SolutionManifest>
     <UniqueName>ChangeRadarCore</UniqueName>
     <LocalizedNames>
@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Tables, vocabulary, collectors, matching and assessment for Change Radar for Power Platform &amp; Copilot." languagecode="1033" />
     </Descriptions>
-    <Version>0.5.1.0</Version>
+    <Version>0.6.0.0</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ChangeRadar</UniqueName>
@@ -88,6 +88,7 @@
       <RootComponent type="1" schemaName="crdr_assetfingerprint" behavior="0" />
       <RootComponent type="1" schemaName="crdr_collectionrun" behavior="0" />
       <RootComponent type="1" schemaName="crdr_config" behavior="0" />
+      <RootComponent type="1" schemaName="crdr_decision" behavior="0" />
       <RootComponent type="1" schemaName="crdr_event" behavior="0" />
       <RootComponent type="1" schemaName="crdr_exposure" behavior="0" />
       <RootComponent type="1" schemaName="crdr_facetvalue" behavior="0" />
@@ -99,6 +100,7 @@
       <RootComponent type="1" schemaName="crdr_signalversion" behavior="0" />
       <RootComponent type="1" schemaName="crdr_solution" behavior="0" />
       <RootComponent type="1" schemaName="crdr_solutionmember" behavior="0" />
+      <RootComponent type="1" schemaName="crdr_sourcestatus" behavior="0" />
       <RootComponent type="1" schemaName="crdr_subscription" behavior="0" />
       <RootComponent type="1" schemaName="crdr_tenantsetting" behavior="0" />
       <RootComponent type="1" schemaName="crdr_watch" behavior="0" />
@@ -116,6 +118,7 @@
       <RootComponent type="29" id="{3063c2ed-87e6-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{3b2cf918-80e6-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{46f60af9-07e5-f111-84ea-002248db5401}" behavior="0" />
+      <RootComponent type="29" id="{6d132fe5-41fe-f111-a2cd-002248db12b4}" behavior="0" />
       <RootComponent type="29" id="{8b66a36a-28e5-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{93cb74f7-0ee5-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{a3505e59-83e7-f111-84ea-002248db5401}" behavior="0" />
@@ -127,6 +130,7 @@
       <RootComponent type="29" id="{f3ebd2c0-1ae4-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{f42e800a-c4e5-f111-84ea-002248db5401}" behavior="0" />
       <RootComponent type="29" id="{fabfbda7-8ee6-f111-84ea-002248db5401}" behavior="0" />
+      <RootComponent type="29" id="{fb760297-36fe-f111-a2cd-002248db12b4}" behavior="0" />
       <RootComponent type="401" id="{345a48c6-8678-414c-a285-d95d00796d15}" behavior="0" />
       <RootComponent type="401" id="{4f1d7e5a-2343-46a5-b262-3f7b7db3cc66}" behavior="0" />
       <RootComponent type="60" id="{875c101b-1ce4-f111-84ea-002248db5401}" behavior="0" />
@@ -136,6 +140,8 @@
       <RootComponent type="9" schemaName="crdr_accesstier" behavior="0" />
       <RootComponent type="9" schemaName="crdr_alertchannel" behavior="0" />
       <RootComponent type="9" schemaName="crdr_assetsource" behavior="0" />
+      <RootComponent type="9" schemaName="crdr_decisionkind" behavior="0" />
+      <RootComponent type="9" schemaName="crdr_decisionreason" behavior="0" />
       <RootComponent type="9" schemaName="crdr_environmenttype" behavior="0" />
       <RootComponent type="9" schemaName="crdr_eventtype" behavior="0" />
       <RootComponent type="9" schemaName="crdr_exposurestatus" behavior="0" />

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: the date in a notice's text (ADR 0041)</title>
+<style>
+  :root { --ink:#242424; --soft:#616161; --line:#d1d1d1; --bg:#f5f5f5; --card:#fff; --brand:#0f6cbd; --red:#b10e1c; --note:#eaf3fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:28px 0 8px; }
+  p { margin:0 0 8px; } .soft { color:var(--soft); }
+  .banner { background:#fff4ce; border:1px solid #f2c661; border-radius:4px; padding:8px 12px; margin-bottom:16px; }
+  button { font:inherit; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .switch { display:inline-flex; border:1px solid var(--brand); border-radius:4px; overflow:hidden; margin:12px 0 4px; }
+  .switch button { border:0; background:#fff; color:var(--brand); padding:6px 16px; }
+  .switch button[aria-pressed="true"] { background:var(--brand); color:#fff; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; min-width:620px; background:var(--card); }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:center; } tbody th { text-align:left; }
+  td button { border:0; background:none; color:var(--brand); font-weight:600; text-decoration:underline; min-width:32px; }
+  td.on { background:var(--note); }
+  .item { display:grid; grid-template-columns:120px 1fr auto; gap:12px; background:var(--card); border-left:4px solid #c19c00; border-radius:4px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.14); }
+  .item.high { border-left-color:var(--red); }
+  .when { display:flex; flex-direction:column; font-weight:600; } .when span + span { font-weight:400; color:var(--soft); }
+  .title { border:0; background:none; padding:0; color:var(--brand); font-weight:600; text-align:left; }
+  .meta { display:block; color:var(--soft); font-size:12px; } .text { display:block; margin-top:4px; }
+  .badge { display:inline-block; background:var(--red); color:#fff; border-radius:10px; padding:0 8px; font-size:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:16px; }
+  .quote { border-left:3px solid var(--brand); background:var(--note); padding:8px 12px; margin:8px 0; }
+  dl { display:grid; grid-template-columns:170px 1fr; gap:4px 12px; margin:0 0 8px; } dt { color:var(--soft); } dd { margin:0; }
+  .teams { max-width:460px; }
+  @media (max-width:620px) { .item { grid-template-columns:1fr; } dl { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The date in a notice's text</h1>
+  <p class="soft">Mock-up for ADR 0041. It shows part of the Radar page, the signal form and an alert.</p>
+  <div class="banner"><strong>Invented notices.</strong> Every product, notice and date here is made up, and nothing is built.</div>
+
+  <div class="switch" role="group" aria-label="Version shown">
+    <button type="button" id="today" aria-pressed="false">Today</button>
+    <button type="button" id="proposed" aria-pressed="true">Proposed</button>
+  </div>
+  <div class="switch" role="group" aria-label="As if the date were">
+    <button type="button" id="dec" aria-pressed="true">As if 17 December 2026</button>
+    <button type="button" id="jan" aria-pressed="false">As if 4 January 2027</button>
+  </div>
+  <p id="explain" class="soft" aria-live="polite"></p>
+
+  <h2>Priority matrix</h2>
+  <p class="soft">Select a count to list its items.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Impact</th><th scope="col">Landed</th><th scope="col">Next 30 days</th><th scope="col">1–3 months</th><th scope="col">3–6 months</th><th scope="col">Later</th></tr></thead>
+    <tbody id="grid"></tbody>
+  </table></div>
+
+  <h2 id="listhead">Items</h2>
+  <p><button type="button" id="showall">Show all 5</button></p>
+  <div id="list"></div>
+
+  <h2 id="detailhead" tabindex="-1">Detail, on the signal form</h2>
+  <div class="panel" id="detail"></div>
+
+  <h2>Teams card: a rating alert</h2>
+  <div class="panel teams" id="card"></div>
+</main>
+<script>
+  var ITEMS = [
+    { ref: 'SAMPLE-1', title: 'Pelican boards have a new home', rating: 'High', action: true, key: '2026-12-29', label: 'Action required by', text: '2027-02-19', quote: 'Old Pelican boards retire on February 19, 2027.' },
+    { ref: 'SAMPLE-2', title: 'Kestrel reports need a new role', rating: 'High', action: false, key: '2026-12-02', label: 'Plan for change · published', text: '2027-01-12', quote: 'Give it to your report readers before January 12, 2027.' },
+    { ref: 'SAMPLE-3', title: 'Osprey files are going away in two steps', rating: 'Medium', action: false, key: '2026-12-08', label: 'Stay informed · published', text: '2027-03-09', quote: 'New Osprey files will be disabled on March 9, 2027.' },
+    { ref: 'SAMPLE-4', title: 'The Heron picker is being replaced', rating: 'Medium', action: false, key: '2026-11-27', label: 'Stay informed · published', text: '2027-05-14', quote: 'The Heron picker is no longer offered from May 14, 2027.' },
+    { ref: 'SAMPLE-5', title: 'Wren forms get a new theme', rating: 'Medium', action: false, key: '2026-12-09', label: 'Stay informed · published', text: null, quote: null }
+  ];
+  var COLS = ['landed', 'next30', 'm1to3', 'm3to6', 'later'], NAMES = ['Landed', 'Next 30 days', '1–3 months', '3–6 months', 'Later'], ROWS = ['High', 'Medium'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var proposed = true, now = '2026-12-17', cell = null, open = 0;
+  function el(id) { return document.getElementById(id); }
+  function ms(d) { var p = d.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]); }
+  function days(d) { return Math.round((ms(d) - ms(now)) / 86400000); }
+  function show(d) { var p = d.split('-'); return +p[2] + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
+  function away(d) { var n = days(d); return n === 0 ? 'today' : n === 1 ? 'in 1 day' : n > 1 ? 'in ' + n + ' days' : n === -1 ? '1 day ago' : -n + ' days ago'; }
+  function land(i) { if (!proposed || !i.text || (i.action && days(i.key) >= 0)) { return i.key; } return i.text; }
+  function bucket(d) { var n = days(d); return n < 0 ? 'landed' : n <= 30 ? 'next30' : n <= 91 ? 'm1to3' : n <= 183 ? 'm3to6' : 'later'; }
+  function own(i) { return (i.action ? 'Action required by ' : 'Published ') + show(i.key) + '.'; }
+  function line(i) { return proposed && i.text ? own(i) + ' The text ' + (i.action ? 'also ' : '') + 'gives ' + show(i.text) + '.' : ''; }
+  function draw() {
+    var landed = ITEMS.filter(function (i) { return bucket(land(i)) === 'landed'; }), late = landed.filter(function (i) { return i.text && days(i.text) >= 0; }).length;
+    el('today').setAttribute('aria-pressed', String(!proposed)); el('proposed').setAttribute('aria-pressed', String(proposed));
+    el('dec').setAttribute('aria-pressed', String(now === '2026-12-17')); el('jan').setAttribute('aria-pressed', String(now !== '2026-12-17'));
+    el('explain').textContent = landed.length + ' of the 5 notices ' + (landed.length === 1 ? 'sits' : 'sit') + ' under Landed. ' + (late ? late + ' of them ' + (late === 1 ? 'gives' : 'give') + ' a date still to come in the text.' : 'No notice there gives a date still to come.') + (proposed && now !== '2026-12-17' ? ' SAMPLE-1 has moved: its action date has passed, so it sits under the date in its text.' : '');
+    el('grid').innerHTML = ROWS.map(function (r) {
+      return '<tr><th scope="row">' + r + '</th>' + COLS.map(function (c, x) {
+        var n = ITEMS.filter(function (i) { return i.rating === r && bucket(land(i)) === c; }).length, on = cell === r + '|' + c;
+        return '<td' + (on ? ' class="on"' : '') + '>' + (n ? '<button type="button" data-cell="' + r + '|' + c + '" aria-pressed="' + on + '" aria-label="' + r + ', ' + NAMES[x] + ': ' + n + '">' + n + '</button>' : '–') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var shown = ITEMS.filter(function (i) { return !cell || cell === i.rating + '|' + bucket(land(i)); });
+    el('listhead').textContent = cell ? 'Items: ' + cell.split('|')[0] + ', ' + NAMES[COLS.indexOf(cell.split('|')[1])] : 'Items';
+    el('list').innerHTML = shown.sort(function (a, b) { return days(land(a)) - days(land(b)); }).map(function (i) {
+      return '<div class="item' + (i.rating === 'High' ? ' high' : '') + '"><div class="when"><span>' + show(land(i)) + '</span><span>' + away(land(i)) + '</span></div><div><button type="button" class="title" data-open="' + ITEMS.indexOf(i) + '">' + i.title + '</button><span class="meta">' + i.ref + ' · ' + i.label + '</span>' + (line(i) ? '<span class="text">' + line(i) + '</span>' : '') + '</div><div><strong>' + i.rating + '</strong>' + (i.action ? ' <span class="badge">Action</span>' : '') + '</div></div>';
+    }).join('');
+    var d = ITEMS[open];
+    el('detail').innerHTML = '<p><strong>' + d.title + '</strong></p><dl><dt>Key date</dt><dd>' + show(d.key) + '</dd><dt>Date label</dt><dd>' + d.label + '</dd>' + (proposed && d.text ? '<dt>Date in the text</dt><dd>' + show(d.text) + ' (' + away(d.text) + ')</dd>' : '') + '<dt>Rating</dt><dd>' + d.rating + '</dd></dl>' +
+      (proposed && d.text ? '<div class="quote">“' + d.quote + '”</div><p class="soft">Change Radar found this date in the notice with a fixed rule. Read the notice before you rely on it.</p>' : '');
+    el('card').innerHTML = '<p><strong>' + d.rating + ' for your estate: ' + d.title + '</strong></p><p>Key date: ' + show(d.key) + '</p>' + (line(d) ? '<p>' + line(d) + '</p>' : '') + '<p class="soft">Open in Change Radar · Open source</p>';
+  }
+  function pick(p, n) { proposed = p; now = n; cell = null; draw(); }
+  el('today').onclick = function () { pick(false, now); };
+  el('proposed').onclick = function () { pick(true, now); };
+  el('dec').onclick = function () { pick(proposed, '2026-12-17'); };
+  el('jan').onclick = function () { pick(proposed, '2027-01-04'); };
+  el('showall').onclick = function () { cell = null; draw(); };
+  el('grid').onclick = function (e) {
+    var c = e.target.getAttribute('data-cell'); if (!c) { return; }
+    cell = cell === c ? null : c; draw();
+    var b = el('grid').querySelector('[data-cell="' + c + '"]'); if (b) { b.focus(); }
+  };
+  el('list').onclick = function (e) { var o = e.target.getAttribute('data-open'); if (o !== null) { open = +o; draw(); el('detailhead').focus(); } };
+  draw();
+</script>
+</body>
+</html>

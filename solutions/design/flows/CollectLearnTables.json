@@ -596,53 +596,65 @@
                         ]
                       },
                       "actions": {
-                        "T": {
-                          "type": "Compose",
+                        "Each_match": {
+                          "type": "Foreach",
+                          "foreach": "@body('Match')",
                           "runAfter": {},
-                          "inputs": "@first(body('Match'))"
-                        },
-                        "Cols": {
-                          "type": "Compose",
-                          "runAfter": {
-                            "T": [
-                              "Succeeded"
-                            ]
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
                           },
-                          "inputs": {
-                            "model": "@if(equals(coalesce(items('Each_table')?['columns']?['model'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['model'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['model'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "date": "@if(equals(coalesce(items('Each_table')?['columns']?['date'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['date'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['date'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "status": "@if(equals(coalesce(items('Each_table')?['columns']?['status'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['status'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['status'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "replacement": "@if(equals(coalesce(items('Each_table')?['columns']?['replacement'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['replacement'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['replacement'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "harness": "@if(equals(coalesce(items('Each_table')?['columns']?['harness'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['harness'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['harness'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "tier": "@if(equals(coalesce(items('Each_table')?['columns']?['tier'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "extension": "@if(equals(coalesce(items('Each_table')?['columns']?['extension'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "provider": "@if(equals(coalesce(items('Each_table')?['columns']?['provider'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                            "rows": "@int(xpath(outputs('T'), 'count(/table/tbody/tr)'))",
-                            "headingDate": "@trim(first(split(last(split(outputs('Page'), coalesce(items('Each_table')?['headingPrefix'], '{no heading}'))), ')')))"
-                          }
-                        },
-                        "Rows": {
-                          "type": "Select",
-                          "runAfter": {
-                            "Cols": [
-                              "Succeeded"
-                            ]
-                          },
-                          "inputs": {
-                            "from": "@range(1, outputs('Cols')?['rows'])",
-                            "select": "@if(equals(coalesce(items('Each_table')?['split'], ''), ''), concat(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))), concat(replace(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), items('Each_table')?['split'], concat(concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])'))), '‖')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))))"
-                          }
-                        },
-                        "Add_records": {
-                          "type": "AppendToStringVariable",
-                          "runAfter": {
-                            "Rows": [
-                              "Succeeded"
-                            ]
-                          },
-                          "inputs": {
-                            "name": "records",
-                            "value": "@concat(join(body('Rows'), '‖'), '‖')"
+                          "actions": {
+                            "T": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": "@items('Each_match')"
+                            },
+                            "Cols": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "T": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "model": "@if(equals(coalesce(items('Each_table')?['columns']?['model'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['model'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['model'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "date": "@if(equals(coalesce(items('Each_table')?['columns']?['date'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['date'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['date'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "status": "@if(equals(coalesce(items('Each_table')?['columns']?['status'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['status'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['status'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "replacement": "@if(equals(coalesce(items('Each_table')?['columns']?['replacement'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['replacement'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['replacement'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "harness": "@if(equals(coalesce(items('Each_table')?['columns']?['harness'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['harness'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['harness'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "tier": "@if(equals(coalesce(items('Each_table')?['columns']?['tier'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "extension": "@if(equals(coalesce(items('Each_table')?['columns']?['extension'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "provider": "@if(equals(coalesce(items('Each_table')?['columns']?['provider'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
+                                "rows": "@int(xpath(outputs('T'), 'count(/table/tbody/tr)'))",
+                                "headingDate": "@trim(first(split(last(split(outputs('Page'), coalesce(items('Each_table')?['headingPrefix'], '{no heading}'))), ')')))"
+                              }
+                            },
+                            "Rows": {
+                              "type": "Select",
+                              "runAfter": {
+                                "Cols": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "from": "@range(1, outputs('Cols')?['rows'])",
+                                "select": "@if(equals(coalesce(items('Each_table')?['split'], ''), ''), concat(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))), concat(replace(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), items('Each_table')?['split'], concat(concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])'))), '‖')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))))"
+                              }
+                            },
+                            "Add_records": {
+                              "type": "AppendToStringVariable",
+                              "runAfter": {
+                                "Rows": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "name": "records",
+                                "value": "@concat(join(body('Rows'), '‖'), '‖')"
+                              }
+                            }
                           }
                         }
                       },

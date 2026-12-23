@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Procurement, third-party risk, architecture review, and the service owner
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Open source and support
 
 > **For:** procurement, third-party risk, architecture review, and the service owner. **Kind:** reference.
-> **Status:** describes release 0.5.1 and the project as of 1 December 2026.
+> **Status:** describes release 0.6.0, and was read against it on 23 December 2026. The support channels and repository settings in sections 2 and 3 were last checked on 1 December 2026.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support)
 
@@ -62,6 +62,8 @@ Check a download against its checksum before importing it (Installation Guide, s
 | Official legislation and regulators (EU Publications Office, European Commission, legislation.gov.uk, US Federal Register; ADR 0028) | Public APIs and feeds, switched off until chosen | Sources are data, as above. Each source's terms of reuse are recorded in ADR 0028 |
 | AI Builder prompts and text recognition | Microsoft service | Microsoft migrates models on its own schedule (AI Use Statement) |
 | Copilot Studio (Ask Change Radar, optional) | Microsoft service | Optional: remove the Ask solution |
+| Microsoft Release Communications (Azure updates on AI services; the `AZ-AI` feed, from 0.6.0) | Microsoft's public data, read at an address that was observed and that Microsoft doesn't document; switched off until chosen | Sources are data, as above |
+| Microsoft Planner (the Create-Planner-Task handler, from 0.6.0) | Microsoft service, through its Power Automate connector; the handler ships switched off | Optional: leave the handler off |
 | Installer tools: PowerShell 7, Az.Accounts, Power Platform CLI | Microsoft tools | Tested versions are listed in Prerequisites |
 
 Change Radar has no third-party runtime code: no external services, no custom connectors, no plug-ins. Its generative pages are built on Microsoft's own framework.
@@ -78,10 +80,10 @@ If you need to change Change Radar, or the project stops:
 
 Change Radar is designed to leave cleanly.
 
-1. **Keep what you need.** Export the tables you want to keep (signals, exposures, assessments, the alert log) to Excel or CSV from the app's views, or with Dataverse export.
+1. **Keep what you need.** Export the tables you want to keep (signals, exposures, assessments, the decision log, the alert log) to Excel or CSV from the app's views, or with Dataverse export.
 2. **Switch it off.** Turn off the handlers (`Set-Handlers.ps1 -Off`), then the flows.
 3. **Remove it.** Delete the `ChangeRadarAsk`, `ChangeRadarHandlers` and `ChangeRadarCore` solutions in that order. Deleting Core removes its tables and data.
 4. **Revoke access.** Remove the reader's application user from each detail environment, delete the reader app registration (which removes its Graph consent), and delete its Key Vault or certificate.
 5. **Delete the connections** made for it, and the environment if it was dedicated to Change Radar.
 
-Nothing in the estate needs undoing: Change Radar never wrote to it.
+Nothing in the estate needs undoing: Change Radar never wrote to it. If the Create-Planner-Task handler was ever switched on, the tasks it made stay in Planner until you delete them there.

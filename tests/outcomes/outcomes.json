@@ -104,6 +104,10 @@
     { "id": "aud-06", "signal": { "audience": "makers; end users" }, "expected": "End users", "note": "end users first" }
   ],
   "windows": [
+    { "id": "win-td-01", "signal": { "keyDate": "2026-11-27", "textDate": "2026-12-15" }, "range": "now", "expected": true, "note": "ADR 0041: published in the past, placed by the date in its text" },
+    { "id": "win-td-02", "signal": { "keyDate": "2026-12-10", "actionRequired": true, "textDate": "2027-02-19" }, "range": "now", "expected": true, "note": "ADR 0041: the action date is still to come, so it comes first" },
+    { "id": "win-td-03", "signal": { "keyDate": "2026-12-01", "actionRequired": true, "textDate": "2027-02-19" }, "range": "now", "expected": false, "note": "ADR 0041: the action date has passed, so it sits under the text's date, 74 days ahead" },
+    { "id": "win-td-04", "signal": { "keyDate": "2026-12-01", "actionRequired": true, "textDate": "2027-02-19" }, "range": "90", "expected": true, "note": "ADR 0041: and is in the 90-day list" },
     { "id": "win-01", "signal": { "keyDate": "2026-12-07" }, "range": "now", "expected": true, "note": "today" },
     { "id": "win-02", "signal": { "keyDate": "2026-12-21" }, "range": "now", "expected": true, "note": "14 days" },
     { "id": "win-03", "signal": { "keyDate": "2026-12-22" }, "range": "now", "expected": false, "note": "15 days" },
@@ -155,7 +159,25 @@
       "expected": { "toReview": 1, "oldestWaiting": 3, "breach": false, "criticalWaiting": null, "criticalBreach": false },
       "note": "the targets are settings" }
   ],
+  "needs": [
+    { "id": "needs-td-01", "range": "now",
+      "items": [
+        { "id": "A", "actionRequired": true, "newExposures": 0, "keyDate": "2026-12-01", "textDate": "2026-12-15", "item": { "impact": { "impact": "high" } } },
+        { "id": "B", "actionRequired": true, "newExposures": 0, "keyDate": "2026-12-17", "textDate": "2027-02-19", "item": { "impact": { "impact": "high" } } },
+        { "id": "C", "actionRequired": false, "newExposures": 0, "keyDate": "2026-11-27", "textDate": "2026-12-15", "item": { "impact": { "impact": "high" } } }
+      ],
+      "expected": ["B"],
+      "note": "ADR 0041, decision 6: 'Needs you' stays on the key date (the page only: it has no engine function, so Test-RadarPageParity.mjs runs the page's own). A's action date has passed, so the date in its text, inside the range, doesn't list it; C never asked for action" }
+  ],
   "keepRunning": [
+    { "id": "kr-td-01",
+      "signals": [
+        { "id": "A", "actionRequired": true, "keyDate": "2026-12-01", "textDate": "2026-12-15" },
+        { "id": "B", "actionRequired": true, "keyDate": "2026-12-17", "textDate": "2027-02-19" },
+        { "id": "C", "actionRequired": false, "keyDate": "2026-11-27", "textDate": "2026-12-15" }
+      ],
+      "expected": { "actionDue": ["B"], "incidents": [] },
+      "note": "ADR 0041, decision 6: Action due stays on the key date. A's action date has passed, so the date in its text doesn't bring it back; C never asked for action" },
     { "id": "kr-01",
       "signals": [
         { "id": "A", "actionRequired": true, "keyDate": "2026-12-17" },

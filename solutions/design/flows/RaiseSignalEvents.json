@@ -357,14 +357,26 @@
             "actions": {}
           }
         },
-        "Watch_breaks": {
-          "type": "Compose",
+        "Watch_breaks_styles": {
+          "type": "Select",
           "runAfter": {
             "If_regulatory_new": [
               "Succeeded"
             ]
           },
-          "inputs": "@replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(coalesce(body('Signal')?['crdr_summary'], ''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '</p>', decodeUriComponent('%0A')), '</li>', decodeUriComponent('%0A')), '</div>', decodeUriComponent('%0A')), '</tr>', decodeUriComponent('%0A')), '</h1>', decodeUriComponent('%0A')), '</h2>', decodeUriComponent('%0A')), '</h3>', decodeUriComponent('%0A')), '</h4>', decodeUriComponent('%0A')), '</h5>', decodeUriComponent('%0A')), '</h6>', decodeUriComponent('%0A')), '<br />', decodeUriComponent('%0A')), '<br/>', decodeUriComponent('%0A')), '<br>', decodeUriComponent('%0A')), '<li>', '• ')"
+          "inputs": {
+            "from": "@skip(split(replace(replace(coalesce(body('Signal')?['crdr_summary'], ''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '<style'), 1)",
+            "select": "@if(contains(item(), '</style>'), join(skip(split(item(), '</style>'), 1), '</style>'), concat('<style', item()))"
+          }
+        },
+        "Watch_breaks": {
+          "type": "Compose",
+          "runAfter": {
+            "Watch_breaks_styles": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(concat(first(split(replace(replace(coalesce(body('Signal')?['crdr_summary'], ''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '<style')), join(body('Watch_breaks_styles'), '')), '</p>', decodeUriComponent('%0A')), '</li>', decodeUriComponent('%0A')), '</div>', decodeUriComponent('%0A')), '</tr>', decodeUriComponent('%0A')), '</h1>', decodeUriComponent('%0A')), '</h2>', decodeUriComponent('%0A')), '</h3>', decodeUriComponent('%0A')), '</h4>', decodeUriComponent('%0A')), '</h5>', decodeUriComponent('%0A')), '</h6>', decodeUriComponent('%0A')), '<br />', decodeUriComponent('%0A')), '<br/>', decodeUriComponent('%0A')), '<br>', decodeUriComponent('%0A')), '<li>', '• ')"
         },
         "Watch_parts": {
           "type": "Select",

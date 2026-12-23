@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="crdr_plannerplan">
+  <defaultvalue>not set</defaultvalue>
+  <description default="Where the Create a Planner task handler makes tasks: &lt;group id&gt;/&lt;plan id&gt;, with /&lt;bucket id&gt; after it for one bucket">
+    <label description="Where the Create a Planner task handler makes tasks: &lt;group id&gt;/&lt;plan id&gt;, with /&lt;bucket id&gt; after it for one bucket" languagecode="1033" />
+  </description>
+  <displayname default="Planner plan">
+    <label description="Planner plan" languagecode="1033" />
+  </displayname>
+  <introducedversion>0.5.1.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

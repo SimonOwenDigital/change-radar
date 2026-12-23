@@ -56,77 +56,81 @@ function Get-LifecycleSignals {
     $tables = [regex]::Matches($Html, '(?s)<table\b.*?</table>')
     $seen = @{}
     foreach ($tp in @(Get-Prop $FeedProfile 'tables')) {
-        $match = $null
+        # Every table with the profile's headers is read, in page order: a page can split one list into several tables
+        # (the Microsoft Copilot harness page has had one retirements table per provider since December 2026).
+        $found = [Collections.Generic.List[object]]::new()
         foreach ($t in $tables) {
             $heads = @([regex]::Matches($t.Value, '(?s)<th\b[^>]*>(.*?)</th>') | ForEach-Object { Get-Text $_.Groups[1].Value })
-            if (@($tp.requires | Where-Object { $heads -notcontains $_ }).Count -eq 0) { $match = @{ t = $t; heads = $heads }; break }
+            if (@($tp.requires | Where-Object { $heads -notcontains $_ }).Count -eq 0) { $found.Add(@{ t = $t; heads = $heads }) }
         }
-        if (-not $match) { $out.gaps.Add("page shape changed: no table with headers '$(@($tp.requires) -join "', '")'"); continue }
-        $col = @{}
-        foreach ($p in $tp.columns.PSObject.Properties) {
-            $i = [array]::IndexOf($match.heads, $p.Value)
-            if ($i -lt 0) { $i = [array]::FindIndex([string[]]$match.heads, [Predicate[string]] { param($h) $h.StartsWith($p.Value) }) }
-            if ($i -ge 0) { $col[$p.Name] = $i }
-        }
-        $headingDate = $null
-        if ((Get-Prop $tp 'dateFrom') -eq 'heading') {
-            # The flow reads the text after the profile's headingPrefix up to ')'; without a prefix, the nearest heading.
-            $prefix = Get-Prop $tp 'headingPrefix'
-            $ht = if ($prefix -and $Html.Contains($prefix)) { ($Html.Substring($Html.IndexOf($prefix) + $prefix.Length) -split '\)')[0] }
-                  else { $h = [regex]::Matches($Html.Substring(0, $match.t.Index), '(?s)<h[23]\b[^>]*>(.*?)</h[23]>') | Select-Object -Last 1; if ($h) { Get-Text $h.Groups[1].Value } else { '' } }
-            $dm = [regex]::Match($ht, '[A-Z][a-z]+ \d{1,2}, \d{4}')
-            if ($dm.Success) { $headingDate = ConvertTo-LifecycleDate $dm.Value } else { $out.gaps.Add('no date in the heading before the table'); continue }
-        }
-        foreach ($tr in [regex]::Matches($match.t.Value, '(?s)<tr\b[^>]*>(.*?)</tr>')) {
-            $cells = @([regex]::Matches($tr.Groups[1].Value, '(?s)<td\b[^>]*>(.*?)</td>') | ForEach-Object { Get-Text $_.Groups[1].Value })
-            if ($cells.Count -eq 0) { continue }
-            $get = { param($n) if ($col.ContainsKey($n) -and $col[$n] -lt $cells.Count) { $cells[$col[$n]] } else { $null } }
-            $date = if ($headingDate) { $headingDate } else { ConvertTo-LifecycleDate (& $get 'date') }
-            if (-not $date) { $out.gaps.Add("unreadable date '$(& $get 'date')' for '$(& $get 'model')'"); continue }
-            $label = if ($col.ContainsKey('status')) { & $get 'status' } else { $tp.status }
-            $retired = $label -match '^Retired' -or $date.date -lt $Today
-            if ($retired -and ($Today - $date.date).TotalDays -gt $retiredWithin) { continue }
-            $modelCell = & $get 'model'
-            $models = if (Get-Prop $tp 'split') { $modelCell -split [regex]::Escape($tp.split) } else { @($modelCell) }
-            foreach ($m in $models) {
-                $m = $m.Trim(); if (-not $m) { continue }
-                $model = $m; $qualifier = $null
-                if ($m -match '^(?<m>.+?)\s*\((?<q>[^)]*)\)\s*$') { $model = $Matches.m.Trim(); $qualifier = $Matches.q.Trim() }
-                $id = New-ExternalId $Feed.key (ConvertTo-FeedSlug ($model + $(if ($qualifier) { " $qualifier" })))
-                if ($seen.ContainsKey($id)) { continue }; $seen[$id] = $true
-                $replacement = & $get 'replacement'
-                $when = if ($date.month) { 'in ' + $date.date.ToString('MMMM yyyy', $script:Display) } else { 'on ' + (Format-Day $date.date) }
-                $parts = @("Replacement: $replacement")
-                foreach ($f in @(@('harness', 'Harness'), @('tier', 'Tier'), @('extension', 'Extension available'), @('provider', 'Provider'))) { $v = & $get $f[0]; if ($v) { $parts += "$($f[1]): $v" } }
-                # Rule fingerprint (ADR 0013): the model id plus the profile's scope facets; an unknown model is a gap.
-                if ($ModelMap) {
-                    $k = $model.Trim().ToLowerInvariant()
-                    if ($ModelMap.ContainsKey($k)) {
-                        $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'A'; facet = 'model'; value = $ModelMap[$k] })
-                        $scope = Get-Prop $FeedProfile 'fingerprintScope'
-                        foreach ($fct in 'resource_type', 'harness') { foreach ($v in @(Get-Prop $scope $fct)) { if ($v) { $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'A'; facet = $fct; value = $v }) } } }
-                        # ADR 0017: callerScope adds group B, the model plus those facets (capability ai_prompt for prompts),
-                        # so the flows that call a prompt on the model are exposed as well as the prompt.
-                        $callers = Get-Prop $FeedProfile 'callerScope'
-                        if ($callers) {
-                            $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'B'; facet = 'model'; value = $ModelMap[$k] })
-                            foreach ($fct in 'capability', 'resource_type') { foreach ($v in @(Get-Prop $callers $fct)) { if ($v) { $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'B'; facet = $fct; value = $v }) } } }
+        if ($found.Count -eq 0) { $out.gaps.Add("page shape changed: no table with headers '$(@($tp.requires) -join "', '")'"); continue }
+        foreach ($match in $found) {
+            $col = @{}
+            foreach ($p in $tp.columns.PSObject.Properties) {
+                $i = [array]::IndexOf($match.heads, $p.Value)
+                if ($i -lt 0) { $i = [array]::FindIndex([string[]]$match.heads, [Predicate[string]] { param($h) $h.StartsWith($p.Value) }) }
+                if ($i -ge 0) { $col[$p.Name] = $i }
+            }
+            $headingDate = $null
+            if ((Get-Prop $tp 'dateFrom') -eq 'heading') {
+                # The flow reads the text after the profile's headingPrefix up to ')'; without a prefix, the nearest heading.
+                $prefix = Get-Prop $tp 'headingPrefix'
+                $ht = if ($prefix -and $Html.Contains($prefix)) { ($Html.Substring($Html.IndexOf($prefix) + $prefix.Length) -split '\)')[0] }
+                      else { $h = [regex]::Matches($Html.Substring(0, $match.t.Index), '(?s)<h[23]\b[^>]*>(.*?)</h[23]>') | Select-Object -Last 1; if ($h) { Get-Text $h.Groups[1].Value } else { '' } }
+                $dm = [regex]::Match($ht, '[A-Z][a-z]+ \d{1,2}, \d{4}')
+                if ($dm.Success) { $headingDate = ConvertTo-LifecycleDate $dm.Value } else { $out.gaps.Add('no date in the heading before the table'); continue }
+            }
+            foreach ($tr in [regex]::Matches($match.t.Value, '(?s)<tr\b[^>]*>(.*?)</tr>')) {
+                $cells = @([regex]::Matches($tr.Groups[1].Value, '(?s)<td\b[^>]*>(.*?)</td>') | ForEach-Object { Get-Text $_.Groups[1].Value })
+                if ($cells.Count -eq 0) { continue }
+                $get = { param($n) if ($col.ContainsKey($n) -and $col[$n] -lt $cells.Count) { $cells[$col[$n]] } else { $null } }
+                $date = if ($headingDate) { $headingDate } else { ConvertTo-LifecycleDate (& $get 'date') }
+                if (-not $date) { $out.gaps.Add("unreadable date '$(& $get 'date')' for '$(& $get 'model')'"); continue }
+                $label = if ($col.ContainsKey('status')) { & $get 'status' } else { $tp.status }
+                $retired = $label -match '^Retired' -or $date.date -lt $Today
+                if ($retired -and ($Today - $date.date).TotalDays -gt $retiredWithin) { continue }
+                $modelCell = & $get 'model'
+                $models = if (Get-Prop $tp 'split') { $modelCell -split [regex]::Escape($tp.split) } else { @($modelCell) }
+                foreach ($m in $models) {
+                    $m = $m.Trim(); if (-not $m) { continue }
+                    $model = $m; $qualifier = $null
+                    if ($m -match '^(?<m>.+?)\s*\((?<q>[^)]*)\)\s*$') { $model = $Matches.m.Trim(); $qualifier = $Matches.q.Trim() }
+                    $id = New-ExternalId $Feed.key (ConvertTo-FeedSlug ($model + $(if ($qualifier) { " $qualifier" })))
+                    if ($seen.ContainsKey($id)) { continue }; $seen[$id] = $true
+                    $replacement = & $get 'replacement'
+                    $when = if ($date.month) { 'in ' + $date.date.ToString('MMMM yyyy', $script:Display) } else { 'on ' + (Format-Day $date.date) }
+                    $parts = @("Replacement: $replacement")
+                    foreach ($f in @(@('harness', 'Harness'), @('tier', 'Tier'), @('extension', 'Extension available'), @('provider', 'Provider'))) { $v = & $get $f[0]; if ($v) { $parts += "$($f[1]): $v" } }
+                    # Rule fingerprint (ADR 0013): the model id plus the profile's scope facets; an unknown model is a gap.
+                    if ($ModelMap) {
+                        $k = $model.Trim().ToLowerInvariant()
+                        if ($ModelMap.ContainsKey($k)) {
+                            $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'A'; facet = 'model'; value = $ModelMap[$k] })
+                            $scope = Get-Prop $FeedProfile 'fingerprintScope'
+                            foreach ($fct in 'resource_type', 'harness') { foreach ($v in @(Get-Prop $scope $fct)) { if ($v) { $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'A'; facet = $fct; value = $v }) } } }
+                            # ADR 0017: callerScope adds group B, the model plus those facets (capability ai_prompt for prompts),
+                            # so the flows that call a prompt on the model are exposed as well as the prompt.
+                            $callers = Get-Prop $FeedProfile 'callerScope'
+                            if ($callers) {
+                                $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'B'; facet = 'model'; value = $ModelMap[$k] })
+                                foreach ($fct in 'capability', 'resource_type') { foreach ($v in @(Get-Prop $callers $fct)) { if ($v) { $out.fingerprints.Add([pscustomobject][ordered]@{ externalid = $id; group = 'B'; facet = $fct; value = $v }) } } }
+                            }
                         }
+                        else { $out.gaps.Add("unmapped model '$model'") }
                     }
-                    else { $out.gaps.Add("unmapped model '$model'") }
+                    $out.signals.Add([pscustomobject][ordered]@{
+                            externalid = $id
+                            title = "$m $(if ($retired) { 'retired' } else { 'retires' }) from $($FeedProfile.surface) $when"
+                            # ADR 0013 step 5: a retiring row ends with what Microsoft does (the profile's migrationNote), so the rating prompt knows.
+                            summary = (($parts -join '. ') + '.' + $(if (-not $retired -and (Get-Prop $FeedProfile 'migrationNote')) { ' ' + (Get-Prop $FeedProfile 'migrationNote') } else { '' }))
+                            products = $Feed.products
+                            horizon = if ($retired) { 'future' } else { Get-HorizonForDate $date.date $Today $Config }
+                            keydate = $date.date.ToString('yyyy-MM-dd')
+                            datelabel = $(if ($retired) { "Retired · replaced by $replacement" } else { "Retiring · replacement $replacement" }).Substring(0, [math]::Min(100, $(if ($retired) { "Retired · replaced by $replacement" } else { "Retiring · replacement $replacement" }).Length))
+                            actionrequired = -not $retired
+                            url = $Feed.url
+                            lastchanged = $updated })
                 }
-                $out.signals.Add([pscustomobject][ordered]@{
-                        externalid = $id
-                        title = "$m $(if ($retired) { 'retired' } else { 'retires' }) from $($FeedProfile.surface) $when"
-                        # ADR 0013 step 5: a retiring row ends with what Microsoft does (the profile's migrationNote), so the rating prompt knows.
-                        summary = (($parts -join '. ') + '.' + $(if (-not $retired -and (Get-Prop $FeedProfile 'migrationNote')) { ' ' + (Get-Prop $FeedProfile 'migrationNote') } else { '' }))
-                        products = $Feed.products
-                        horizon = if ($retired) { 'future' } else { Get-HorizonForDate $date.date $Today $Config }
-                        keydate = $date.date.ToString('yyyy-MM-dd')
-                        datelabel = $(if ($retired) { "Retired · replaced by $replacement" } else { "Retiring · replacement $replacement" }).Substring(0, [math]::Min(100, $(if ($retired) { "Retired · replaced by $replacement" } else { "Retiring · replacement $replacement" }).Length))
-                        actionrequired = -not $retired
-                        url = $Feed.url
-                        lastchanged = $updated })
             }
         }
     }
@@ -269,7 +273,9 @@ function Get-JsonSignals {
        empty answer (which the SPARQL endpoint sometimes gives) only delays signals. #>
     param([string]$Json, $Feed, $FeedProfile)
     $out = [ordered]@{ status = 'read'; marker = $null; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new() }
-    try { $doc = $Json | ConvertFrom-Json -Depth 50 } catch { $out.gaps.Add('response is not valid JSON'); return [pscustomobject]$out }
+    # -DateKind String: a date with a time stays the text the source sent. Left to PowerShell it becomes a date, loses its
+    # zone when written out again, and is then read as local time, an hour out in summer.
+    try { $doc = $Json | ConvertFrom-Json -Depth 50 -DateKind String } catch { $out.gaps.Add('response is not valid JSON'); return [pscustomobject]$out }
     $label = Get-Prop $FeedProfile 'label' 'Feed'; $f = Get-Prop $FeedProfile 'fields'
     $field = { param($item, $name) $v = Get-JsonPath $item (Get-Prop $f $name ''); if ($null -eq $v) { '' } else { "$v" } }
     foreach ($item in @(Get-JsonPath $doc (Get-Prop $FeedProfile 'items' ''))) {

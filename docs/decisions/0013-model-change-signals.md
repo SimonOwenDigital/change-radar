@@ -158,3 +158,27 @@ Answers: 1 all four surfaces; 2 the three pages, Foundry later; 3 yes, read only
 - **Action required stays** for automatic migrations. Depending on the use, a model change may need formal evaluation, and no risk-sizing source is connected yet to say which. Claude's challenge, recorded: whether evaluation is needed depends on the asset's risk, not the retirement. So once a risk-sizing source exists, action required for automatic migrations should come from the asset's risk tier, not apply to all.
 - **The rating prompt sees the migration note:** a retiring row's summary now ends with the feed profile's `migrationNote` (engine, Learn tables flow, cases `feed-01` and `feed-03`). 15 stored summaries were rewritten (`Test-FeedParity.ps1 -FixSummaries`), and the 19 ML-PR and ML-CSM signals were re-rated.
 - **Microsoft system prompts are labelled, never alerted:** a prompt shipped by a Microsoft publisher (solution component type 401, the same publisher list as code components) gets `crdr_asset.crdr_microsoftsystem`. Its exposures get the new status **system** ("Microsoft system component (not rated)"). They stay visible, but ratings and events count only New and Confirmed. Engine: `microsoftSystem` on assets and `status` on exposures; cases `prm-07` and `prm-08`.
+
+## Addendum, 2026-12-23: one retirements table per provider (install test run 7)
+
+Checked on Learn on 23 December 2026 (page updated 22 December): the Microsoft Copilot harness page no longer has one lifecycle table. Under "Model retirement lifecycle" it has three, "OpenAI retirements", "Anthropic retirements" and "Mistral retirements", each with the columns Model, Lifecycle status, Retirement date and Replacement model. The date column was headed "Date" on 22 November, and the Provider column has gone. The saved page of that day is `tests/models/pages/authoring-agent-model-availability-2026-12-23.html`.
+
+The tables collector read only the first table with a profile's headers, and the `ML-CSM` profile named the old date column, so the feed found nothing in scope from 16 December (install test log, run 7, finding 4). Simon, 23 December 2026, chose "Full fix now: every matching table is read (engine, flow, tests first), deployed to pp-lab, then a second build and the affected checks repeated in the install test environment": "full ML-CSM fix now" (in full on #129). From 0.6.0:
+
+- the engine (`Get-LifecycleSignals`) and the Learn tables flow read every table that has the profile's headers, in page order (cases `feed-01`, `feed-52`, `lfp-01` and `lfp-02`; flow cases `val-17` and `val-18`);
+- the `ML-CSM` profile reads the date from "Retirement date".
+
+Proposed; agreed if Simon merges #129:
+
+- this goes for every Learn table feed, with no setting in the profile to turn it off;
+- the `ML-CSM` profile no longer names a Provider column, so its summaries no longer name the provider;
+- `setup/Import-Feeds.ps1` clears a Learn page feed's marker when its profile changes, so its page is read again on the next run;
+- the three limits below are left for a later release.
+
+Known limits, none of which today's three pages reach (no page lists a model in two matching tables, and the one page with several matching tables for a profile entry, ML-CSM's, takes no date from a heading):
+
+1. **A model in two matching tables.** The engine keeps the first row in page order (case `feed-52`). The flow doesn't remove the repeat, so it would write the signal twice in one run, or let the later table's row win. The Learn sections flow already keeps the first of each id; the tables flow needs the same step.
+2. **A date taken from a heading, with more than one matching table.** A profile entry with `dateFrom: heading` and a `headingPrefix` (`ML-PR`) gives every matching table one date: the engine reads the first such heading on the page and the flow the last. A page with two such headings and tables would get wrong dates. Before 0.6.0 the second table went unread.
+3. **A date column that can't be found.** As below.
+
+A table whose date column the profile can't find gives a gap for each row in the engine (case `feed-51`), but the flow skips those rows without a gap, which is why no collection run reported the change.

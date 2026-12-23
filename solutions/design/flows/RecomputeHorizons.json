@@ -221,6 +221,193 @@
                   }
                 }
               }
+            },
+            "Get_passed": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Update": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "@concat('crdr_source eq 169890000 and crdr_textdate lt ', formatDateTime(utcNow(), 'yyyy-MM-dd'))",
+                  "$select": "crdr_signalid,crdr_keydate,crdr_summarytext,crdr_textdate",
+                  "entityName": "crdr_signals"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Each_passed": {
+              "type": "Foreach",
+              "foreach": "@body('Get_passed')?['value']",
+              "runAfter": {
+                "Get_passed": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Text_days": {
+                  "type": "Select",
+                  "runAfter": {},
+                  "inputs": {
+                    "from": "@take(range(1, max(min(100000, div(sub(ticks(formatDateTime(addDays(utcNow(), 1095), 'yyyy-MM-dd')), ticks(formatDateTime(coalesce(items('Each_passed')?['crdr_keydate'], '2000-01-01'), 'yyyy-MM-dd'))), 864000000000)), 1)), if(and(not(empty(items('Each_passed')?['crdr_keydate'])), not(empty(coalesce(items('Each_passed')?['crdr_summarytext'], ''))), greater(min(100000, div(sub(ticks(formatDateTime(addDays(utcNow(), 1095), 'yyyy-MM-dd')), ticks(formatDateTime(coalesce(items('Each_passed')?['crdr_keydate'], '2000-01-01'), 'yyyy-MM-dd'))), 864000000000)), 0)), min(100000, div(sub(ticks(formatDateTime(addDays(utcNow(), 1095), 'yyyy-MM-dd')), ticks(formatDateTime(coalesce(items('Each_passed')?['crdr_keydate'], '2000-01-01'), 'yyyy-MM-dd'))), 864000000000)), 0))",
+                    "select": {
+                      "day": "@formatDateTime(addDays(formatDateTime(coalesce(items('Each_passed')?['crdr_keydate'], '2000-01-01'), 'yyyy-MM-dd'), item()), 'yyyy-MM-dd')",
+                      "written": "@formatDateTime(addDays(formatDateTime(coalesce(items('Each_passed')?['crdr_keydate'], '2000-01-01'), 'yyyy-MM-dd'), item()), 'MMMM d, yyyy')"
+                    }
+                  }
+                },
+                "Text_found": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Text_days": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Text_days')",
+                    "where": "@contains(coalesce(items('Each_passed')?['crdr_summarytext'], ''), item()?['written'])"
+                  }
+                },
+                "Text_split": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Text_found": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@split(replace(replace(coalesce(items('Each_passed')?['crdr_summarytext'], ''), decodeUriComponent('%0D'), ''), '. ', concat('.', decodeUriComponent('%0A'))), decodeUriComponent('%0A'))",
+                    "select": "@trim(if(startsWith(trim(item()), '•'), substring(concat(trim(item()), ' '), min(1, length(trim(item())))), trim(item())))"
+                  }
+                },
+                "Text_sentences": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Text_split": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Text_split')",
+                    "where": "@and(not(empty(item())), not(or(contains(toLower(item()), 'rollout'), contains(toLower(item()), 'roll out'), contains(toLower(item()), 'rolls out'), contains(toLower(item()), 'rolled out'), contains(toLower(item()), 'rolling out'), contains(toLower(item()), 'general availability'), contains(toLower(item()), 'public preview'), contains(toLower(item()), 'complete by'), contains(toLower(item()), 'no longer need'))))"
+                  }
+                },
+                "Text_pairs": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Text_sentences": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@take(range(0, max(min(100000, mul(length(body('Text_found')), length(body('Text_sentences')))), 1)), min(100000, mul(length(body('Text_found')), length(body('Text_sentences')))))",
+                    "select": {
+                      "day": "@body('Text_found')[div(item(), max(length(body('Text_sentences')), 1))]?['day']",
+                      "written": "@body('Text_found')[div(item(), max(length(body('Text_sentences')), 1))]?['written']",
+                      "sentence": "@body('Text_sentences')[mod(item(), max(length(body('Text_sentences')), 1))]"
+                    }
+                  }
+                },
+                "Text_counted": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Text_pairs": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Text_pairs')",
+                    "where": "@and(contains(string(item()?['sentence']), string(item()?['written'])), or(contains(toLower(string(item()?['sentence'])), 'retire'), contains(toLower(string(item()?['sentence'])), 'retiring'), contains(toLower(string(item()?['sentence'])), 'deprecat'), contains(toLower(string(item()?['sentence'])), 'no longer'), contains(toLower(string(item()?['sentence'])), 'end of support'), contains(toLower(string(item()?['sentence'])), 'end of availability'), contains(toLower(string(item()?['sentence'])), 'stop working'), contains(toLower(string(item()?['sentence'])), 'will stop'), contains(toLower(string(item()?['sentence'])), 'be removed'), contains(toLower(string(item()?['sentence'])), 'be deleted'), contains(toLower(string(item()?['sentence'])), 'be disabled'), contains(toLower(string(item()?['sentence'])), 'be turned off'), contains(toLower(string(item()?['sentence'])), 'unavailable'), contains(toLower(string(item()?['sentence'])), concat('before ', toLower(string(item()?['written'])))), contains(toLower(string(item()?['sentence'])), concat('prior to ', toLower(string(item()?['written'])))), contains(toLower(string(item()?['sentence'])), concat('until ', toLower(string(item()?['written']))))))"
+                  }
+                },
+                "Text_upcoming": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Text_counted": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Text_counted')",
+                    "where": "@greaterOrEquals(ticks(item()?['day']), ticks(formatDateTime(utcNow(), 'yyyy-MM-dd')))"
+                  }
+                },
+                "Text_day": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Text_upcoming": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@string(coalesce(if(empty(body('Text_upcoming')), last(body('Text_counted'))?['day'], first(body('Text_upcoming'))?['day']), ''))"
+                },
+                "Text_picked": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Text_day": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('Text_counted')",
+                    "where": "@equals(item()?['day'], outputs('Text_day'))"
+                  }
+                },
+                "If_date_moved": {
+                  "type": "If",
+                  "runAfter": {
+                    "Text_picked": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@not(equals(outputs('Text_day'), if(empty(items('Each_passed')?['crdr_textdate']), '', formatDateTime(coalesce(items('Each_passed')?['crdr_textdate'], '2000-01-01'), 'yyyy-MM-dd'))))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Update_text_date": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "crdr_signals",
+                          "item/crdr_textdate": "@if(equals(outputs('Text_day'), ''), null, outputs('Text_day'))",
+                          "item/crdr_textdatesource": "@if(equals(outputs('Text_day'), ''), null, if(greater(length(coalesce(string(first(body('Text_picked'))?['sentence']), '')), 4000), substring(string(first(body('Text_picked'))?['sentence']), 0, 4000), coalesce(string(first(body('Text_picked'))?['sentence']), '')))",
+                          "recordId": "@items('Each_passed')?['crdr_signalid']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
             }
           }
         },

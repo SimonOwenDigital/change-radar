@@ -679,7 +679,7 @@
                                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
                                 },
                                 "parameters": {
-                                  "$filter": "@concat('crdr_facet eq ', string(items('Each_clause')?['crdr_assetfacet']), ' and (', join(body('Value_filters'), ' or '), ')', if(contains(createArray('off', 'false', 'no', '0'), toLower(trim(coalesce(first(body('Config_demo'))?['crdr_value'], '')))), ' and crdr_asset/crdr_source ne 169890002', ''))",
+                                  "$filter": "@concat('crdr_facet eq ', string(items('Each_clause')?['crdr_assetfacet']), ' and (', join(body('Value_filters'), ' or '), ') and crdr_asset/crdr_gonesince eq null', if(contains(createArray('off', 'false', 'no', '0'), toLower(trim(coalesce(first(body('Config_demo'))?['crdr_value'], '')))), ' and crdr_asset/crdr_source ne 169890002', ''))",
                                   "$select": "_crdr_asset_value,crdr_name,crdr_evidence",
                                   "entityName": "crdr_assetfingerprints"
                                 },

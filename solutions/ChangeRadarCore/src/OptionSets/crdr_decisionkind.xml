@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="crdr_decisionkind" localizedName="Decision kind" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>0.5.1.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Decision kind" languagecode="1033" />
+  </displaynames>
+  <options>
+    <option value="169890000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Exposure confirmed" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Exposure dismissed" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Exposure reopened" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Rating overridden" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Override removed" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="169890005" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Assigned" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

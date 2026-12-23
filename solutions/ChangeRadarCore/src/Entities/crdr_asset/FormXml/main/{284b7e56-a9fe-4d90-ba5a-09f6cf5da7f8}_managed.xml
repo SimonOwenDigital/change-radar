@@ -7,20 +7,20 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab name="tab_asset" verticallayout="true" id="{cfabdfbf-1179-4be5-85da-42104edf3cdf}" IsUserDefined="1">
+        <tab name="tab_asset" verticallayout="true" id="{71167555-dbc5-4a1d-ba8e-67ee57f28e68}" IsUserDefined="1">
           <labels>
             <label description="Asset" languagecode="1033" />
           </labels>
           <columns>
             <column width="40%">
               <sections>
-                <section name="sec_details" showlabel="true" showbar="false" id="{aaa7faee-c802-4b6a-b26f-5e8f6af02818}" IsUserDefined="0" columns="1">
+                <section name="sec_details" showlabel="true" showbar="false" id="{e0af2db9-c665-4b1c-aefc-003237dcef76}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Details" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{db37e9b7-8348-4c41-92d2-be98adc41400}">
+                      <cell id="{cc110bc4-4262-4816-a8eb-763ce719d3d0}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -28,7 +28,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{958151a5-dbbe-4f85-8e3e-7e84fca7c16f}">
+                      <cell id="{1f509e59-cc17-454a-954e-6d858e3f9630}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -36,7 +36,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{5d111434-4388-46db-937f-e79ef31d7865}">
+                      <cell id="{23eca76c-f38b-4a36-854c-13de4170f323}">
                         <labels>
                           <label description="Environment" languagecode="1033" />
                         </labels>
@@ -44,7 +44,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{8f975e66-17fe-431e-a5f6-c7e1b86e2cb7}">
+                      <cell id="{40f5d34c-f57d-4c91-80f0-39ed1bb7db45}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -52,7 +52,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{7ac5b7ed-5328-421c-bc44-6b5dcf3e4f73}">
+                      <cell id="{3877509f-f53d-4480-9df9-99c9364873ef}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -60,7 +60,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{4541d70b-f916-4ac2-9e5e-01a8008f0cf3}">
+                      <cell id="{f698ec34-a2ef-4e3c-888e-1b848b6cb39d}">
                         <labels>
                           <label description="Synthetic or fixture organisation" languagecode="1033" />
                         </labels>
@@ -68,7 +68,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{d9971bde-c309-4008-b3a0-25893cf47df3}">
+                      <cell id="{4710fbab-557f-418a-ba13-890075e28579}">
                         <labels>
                           <label description="Solution" languagecode="1033" />
                         </labels>
@@ -76,7 +76,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{d3d18a5f-ccfe-4dba-8c5d-87eec1c44251}">
+                      <cell id="{98a22e1f-57dc-49e5-ace9-cb1437798dc5}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -84,7 +84,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{801cfc21-c7a5-4570-a850-e7aa569bc173}">
+                      <cell id="{4ed49630-bd69-487a-b8c7-494175c5b2f3}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -92,9 +92,17 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{5de7b6c3-2aa6-4564-bc33-b8404f2c8d2c}">
+                      <cell id="{f83b5fe9-7d1d-44ed-9a64-189fc459ff28}">
                         <labels>
-                          <label description="" languagecode="1033" />
+                          <label description="Gone since (empty: in the tenant)" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_gonesince" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="crdr_gonesince" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{67271ce8-cfda-4d48-bba7-d946384b2758}">
+                        <labels>
+                          <label description="Last seen (prompts and loaded estates; for something gone, the last run that found it)" languagecode="1033" />
                         </labels>
                         <control id="crdr_lastseen" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="crdr_lastseen" disabled="true" />
                       </cell>
@@ -105,13 +113,13 @@
             </column>
             <column width="60%">
               <sections>
-                <section name="sec_fingerprints" showlabel="true" showbar="false" id="{804456a1-9e09-432a-80b4-4bedd85682f7}" IsUserDefined="0" columns="1">
+                <section name="sec_fingerprints" showlabel="true" showbar="false" id="{5ef0ae41-e42c-4bea-aee7-20c983d64144}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Facets and evidence" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{be82c860-484f-46bc-a86a-d5781adfdd78}" showlabel="true" rowspan="10" colspan="1" auto="false">
+                      <cell id="{48efb76b-03cd-46a6-b6ab-a86e8a5076a5}" showlabel="true" rowspan="10" colspan="1" auto="false">
                         <labels>
                           <label description="Fingerprints" languagecode="1033" />
                         </labels>

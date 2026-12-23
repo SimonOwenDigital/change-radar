@@ -12,6 +12,7 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Input,
   Label,
   Link,
   MessageBar,
@@ -28,6 +29,7 @@ import {
   TableHeaderCell,
   TableRow,
   Text,
+  Textarea,
   Title2,
   ToggleButton,
 } from '@fluentui/react-components';
@@ -61,6 +63,7 @@ type EngineSignal = {
   source?: string | null;
   horizon?: string | null;
   keyDate?: string | null;
+  textDate?: string | null;
   dateLabel?: string | null;
   actionRequired?: boolean | null;
   genericImpact?: string | null;
@@ -140,9 +143,33 @@ function isRegulatory(signal: EngineSignal): boolean {
 }
 
 // shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile) and regulatory signals.
+// Where a notice is placed (ADR 0041, decision 5): Microsoft's action date until it passes, then the date in its text if
+// there is one, otherwise the key date. 'yyyy-MM-dd', or null with no date at all. Only where an item is shown uses it:
+// ratings, deadlines, alerts and "Needs you" stay on the key date (decision 6).
+function getPlacementDate(keyDate: string | null | undefined, actionRequired: boolean | null | undefined, textDate: string | null | undefined, todayMs: number): string | null {
+  const kd = toUtcDayMs(keyDate), td = toUtcDayMs(textDate);
+  const day = td === null || (!!actionRequired && kd !== null && kd >= todayMs) ? kd : td;
+  return day === null ? null : formatUtcDay(day);
+}
+function getSignalPlacementDate(s: { keyDate?: string | null; actionRequired?: boolean | null; textDate?: string | null }, todayMs: number): string | null {
+  return getPlacementDate(s.keyDate, s.actionRequired, s.textDate, todayMs);
+}
+// The line that shows both dates and says where the second came from (ADR 0041, decision 4); '' with no date in the text.
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function formatLongDayMs(ms: number): string {
+  const d = new Date(ms);
+  return d.getUTCDate() + ' ' + MONTH_NAMES[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+function textDateLine(keyDate: string | null | undefined, actionRequired: boolean | null | undefined, textDate: string | null | undefined): string {
+  const kd = toUtcDayMs(keyDate), td = toUtcDayMs(textDate);
+  if (kd === null || td === null) return '';
+  return actionRequired ? 'Action required by ' + formatLongDayMs(kd) + '. The text also gives ' + formatLongDayMs(td) + '.' : 'Published ' + formatLongDayMs(kd) + '. The text gives ' + formatLongDayMs(td) + '.';
+}
+
 function getTimelineRow(signal: EngineSignal, todayMs: number): string {
   if (signal.source === 'graph_health' || isRegulatory(signal)) return 'none';
-  const d = getDaysToLand(signal.keyDate, todayMs);
+  const d = getDaysToLand(getSignalPlacementDate(signal, todayMs), todayMs); // shipped or not is where it's shown (ADR 0041); the horizon stays on the key date
   const launched = signal.source === 'roadmap' && String(signal.dateLabel || '').toLowerCase().indexOf('launched') === 0;
   if (launched || (d !== null && d < 0 && !signal.actionRequired)) return 'shipped';
   if (RETIRING_NATURES.indexOf(String(signal.nature || '')) >= 0) return 'retiring';
@@ -159,7 +186,7 @@ function formatRadarHeadline(actionRequired: number, highImpact: number, next: {
 
 function isRetiringItem(signal: EngineSignal, todayMs: number): boolean {
   if (RETIRING_NATURES.indexOf(String(signal.nature || '')) < 0) return false;
-  const d = getDaysToLand(signal.keyDate, todayMs);
+  const d = getDaysToLand(getSignalPlacementDate(signal, todayMs), todayMs); // the Retiring count uses the placement date (ADR 0041)
   return !!signal.actionRequired || d === null || d >= 0;
 }
 
@@ -388,6 +415,7 @@ type OutcomeSignal = {
   products?: string | null;
   actionRequired?: boolean | null;
   keyDate?: string | null;
+  textDate?: string | null;
   liveExposures?: number | null;
 };
 type OutcomeRule = { id: string; outcome: string; use: string; theme: string; nature: string; impacttype: string; audience: string; flag: string; description: string };
@@ -466,8 +494,10 @@ function getAudienceGroup(s: OutcomeSignal): string {
   if (/maker|builder/i.test(aud) || theme === 'Maker experience') return 'Makers';
   return 'Admins and others';
 }
-function inOutcomeWindow(s: OutcomeSignal, range: string, todayMs: number): boolean {
-  const day = toUtcDayMs(s.keyDate);
+// The outcome lists and their time range use the placement date; "Needs you" and "Action due" stay on the key date
+// (byKeyDate; ADR 0041, decision 6).
+function inOutcomeWindow(s: OutcomeSignal, range: string, todayMs: number, byKeyDate: boolean = false): boolean {
+  const day = toUtcDayMs(byKeyDate ? s.keyDate : getSignalPlacementDate(s, todayMs));
   if (day === null) return false;
   const n = Math.round((day - todayMs) / DAY_MS);
   if (isIncidentSignal(s)) return n >= -14;
@@ -490,7 +520,7 @@ function getTriageStatus(exposures: TriageExposure[], targets: { days: number; c
 }
 function getKeepRunningItems<T extends OutcomeSignal>(signals: T[], todayMs: number): { actionDue: T[]; incidents: T[] } {
   return {
-    actionDue: signals.filter((s) => s.actionRequired && !isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs)),
+    actionDue: signals.filter((s) => s.actionRequired && !isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs, true)),
     incidents: signals.filter((s) => isIncidentSignal(s) && inOutcomeWindow(s, 'now', todayMs)),
   };
 }
@@ -566,6 +596,358 @@ function getSameDocument(signals: Array<{ id: string; url?: string | null }>): R
   const sorted: Record<string, string[]> = {};
   Object.keys(out).sort().forEach((k) => { sorted[k] = out[k]; });
   return sorted;
+}
+// The decision log and the review dialog (ADR 0033; ADR 0042 item 1, the 'assigned' decision): mirrors
+// engine/ChangeRadar.Decisions.psm1 and passes tests/decisions/decisions.json. Pure: no data access and no clock.
+type ReviewKind = 'confirm' | 'dismiss' | 'override' | 'remove_override' | 'reopen';
+type DecisionKind = 'exposure_confirmed' | 'exposure_dismissed' | 'exposure_reopened' | 'rating_overridden' | 'override_removed' | 'assigned';
+type AssignmentValue = { assigneeId?: string | null; assigneeName?: string | null; dueBy?: string | null };
+type ReviewInput = { kind?: string; reason?: string | null; note?: string | null; noteLength?: number | null; newRating?: string | null; assigneeId?: string | null; assigneeName?: string | null; dueBy?: string | null; exposureId?: string | null };
+type ReviewContext = { newExposures?: number; openExposures?: number; rating?: string | null; hasAssessment?: boolean; overrideSet?: boolean; assignment?: AssignmentValue | null };
+type ReviewExposure = { id: string; label?: string | null; status: string; source: string };
+type ReviewAssessment = { id: string; estateImpact?: string | null; overrideImpact?: string | null };
+type DecisionDraft = {
+  kind: DecisionKind; signal: string; exposure: string | null; assessment: string | null; name: string; from: string; to: string;
+  reason: string | null; note: string | null; source: string; assigneeId?: string | null; assigneeName?: string | null; dueBy?: string | null;
+};
+type ReviewUpdate = { table: 'exposure'; id: string; status: string } | { table: 'assessment'; id: string; overrideImpact: string | null; overrideReason: string | null };
+type ReviewPlan = { error: string; decisions: DecisionDraft[]; updates: ReviewUpdate[] };
+type DecisionFact = { id?: string; kind: string; source: string; createdOn: string; exposure?: string | null; assigneeId?: string | null; assigneeName?: string | null; dueBy?: string | null };
+
+const DECISION_KIND_LABELS: Record<string, string> = { exposure_confirmed: 'Confirmed', exposure_dismissed: 'Dismissed', exposure_reopened: 'Reopened', rating_overridden: 'Rating changed', override_removed: 'Override removed', assigned: 'Assigned' };
+const DECISION_REASON_LABELS: Record<string, string> = { not_in_use: 'Not in use', sandbox_only: 'Sandbox only', already_handled: 'Already handled', owner_accepts_risk: 'Owner accepts the risk', rating_too_high: 'Rating too high', rating_too_low: 'Rating too low', other: 'Other' };
+const DISMISS_REASONS = ['not_in_use', 'sandbox_only', 'already_handled', 'owner_accepts_risk', 'other'];
+const RATING_REASONS = ['rating_too_high', 'rating_too_low', 'other'];
+const REVIEW_RATINGS = ['critical', 'high', 'medium', 'low', 'none'];
+const EXPOSURE_STATUS_LABELS: Record<string, string> = { new: 'New', confirmed: 'Confirmed', dismissed: 'Dismissed', unmatched: 'No longer matches', system: 'System' };
+const STATUS_BY_DECISION: Record<string, string> = { exposure_confirmed: 'confirmed', exposure_dismissed: 'dismissed', exposure_reopened: 'new' };
+const DECISION_NOTE_MAX = 2000;
+const DECISION_NAME_MAX = 400;
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function decisionKindLabel(kind: string): string { return DECISION_KIND_LABELS[kind] || kind; }
+function decisionReasonLabel(reason: string | null | undefined): string { return reason ? DECISION_REASON_LABELS[reason] || reason : ''; }
+// The reason codes the dialog offers for a kind of review. Confirming takes none.
+function getDecisionReasons(kind: string): string[] {
+  return kind === 'dismiss' ? DISMISS_REASONS.slice() : kind === 'override' || kind === 'remove_override' ? RATING_REASONS.slice() : [];
+}
+// The ratings offered as a new rating: every rating but the one shown now.
+function getRatingChoices(current: string | null | undefined): string[] {
+  const now = String(current || '').toLowerCase();
+  return REVIEW_RATINGS.filter((r) => r !== now);
+}
+// '15 January 2027' (UTC day), or '' when there is no date.
+function formatLongDate(value: string | null | undefined): string {
+  const ms = toUtcDayMs(value);
+  if (ms === null) return '';
+  const d = new Date(ms);
+  return d.getUTCDate() + ' ' + LONG_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+function capitalised(code: string | null | undefined): string { const s = String(code || ''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+function thousands(n: number): string { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function isDayText(text: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+}
+function dayText(value: string | null | undefined): string {
+  const ms = toUtcDayMs(value);
+  return ms === null ? '' : new Date(ms).toISOString().slice(0, 10);
+}
+// 'Lee Okafor, due 15 January 2027', 'Lee Okafor', 'Nobody, due 1 February 2027' or 'Nobody'.
+function formatAssignment(a: AssignmentValue | null | undefined): string {
+  const name = String((a && a.assigneeName) || '').trim(), due = a ? a.dueBy : null;
+  const who = name || 'Nobody';
+  return due ? who + ', due ' + formatLongDate(due) : who;
+}
+function sameAssignment(a: AssignmentValue | null | undefined, b: AssignmentValue | null | undefined): boolean {
+  const id = (x: AssignmentValue | null | undefined) => String((x && x.assigneeId) || '').toLowerCase();
+  const due = (x: AssignmentValue | null | undefined) => (x && x.dueBy ? dayText(x.dueBy) : '');
+  return id(a) === id(b) && due(a) === due(b);
+}
+// What the review dialog refuses: '' when the review can be recorded, otherwise the message to show.
+function testReviewInput(review: ReviewInput, context: ReviewContext): string {
+  const kind = String(review.kind || ''), reason = String(review.reason || ''), note = String(review.note || '').trim();
+  const length = review.noteLength != null ? Number(review.noteLength) : note.length;
+  if (kind === 'dismiss' || kind === 'override' || kind === 'remove_override') {
+    if (kind !== 'dismiss' && !context.hasAssessment) return 'This change has no rating for your estate yet, so there is no rating to change.';
+    if (kind === 'remove_override' && !context.overrideSet) return "This rating hasn't been changed by a person, so there is nothing to remove.";
+    if (kind === 'dismiss' && Number(context.openExposures || 0) === 0) return 'Nothing here is waiting or confirmed, so there is nothing to dismiss.';
+    if (!reason || getDecisionReasons(kind).indexOf(reason) < 0) return 'Choose a reason.';
+    if (reason === 'other' && length === 0) return 'Add a note to say why, as the reason is Other.';
+    if (kind === 'override') {
+      const next = String(review.newRating || '').toLowerCase();
+      if (!next || getRatingChoices(context.rating).indexOf(next) < 0) return 'Choose a new rating.';
+    }
+  } else if (kind === 'confirm') {
+    const name = String(review.assigneeName || '').trim(), id = String(review.assigneeId || '').trim(), due = String(review.dueBy || '').trim();
+    if (name && !id) return 'Choose the person from the list, or clear the name.';
+    if (due && !isDayText(due)) return 'Give the due date as a date.';
+    if (Number(context.newExposures || 0) === 0 && sameAssignment({ assigneeId: id, dueBy: due }, context.assignment)) return "Nothing is waiting to be confirmed, and the assignment hasn't changed.";
+  } else if (kind !== 'reopen') return 'Choose a decision.';
+  if (length > DECISION_NOTE_MAX) return 'The note can hold ' + thousands(DECISION_NOTE_MAX) + ' characters; this one has ' + thousands(length) + '.';
+  return '';
+}
+// What one review writes: the decision rows first, then the current state (ADR 0033 section 1). A refused review writes nothing.
+function getReviewPlan(signal: { id: string; title: string }, exposures: ReviewExposure[], assessment: ReviewAssessment | null | undefined, source: string, review: ReviewInput, assignment: AssignmentValue | null | undefined): ReviewPlan {
+  const mine = (exposures || []).filter((e) => !!e && e.source === source);
+  const fresh = mine.filter((e) => e.status === 'new');
+  const open = mine.filter((e) => e.status === 'new' || e.status === 'confirmed');
+  const override = String((assessment && assessment.overrideImpact) || ''), estate = String((assessment && assessment.estateImpact) || '');
+  const rating = override || estate;
+  const kind = String(review.kind || '');
+  const fail = (m: string): ReviewPlan => ({ error: m, decisions: [], updates: [] });
+  const problem = testReviewInput(review, { newExposures: fresh.length, openExposures: open.length, rating, hasAssessment: !!assessment, overrideSet: !!override, assignment });
+  if (problem) return fail(problem);
+  const title = String(signal.title || ''), note = String(review.note || '').trim() || null;
+  const reason = kind === 'confirm' || kind === 'reopen' ? null : String(review.reason || '');
+  const row = (k: DecisionKind, exposure: string | null, assessmentId: string | null, record: string, from: string, to: string): DecisionDraft => {
+    const name = record ? decisionKindLabel(k) + ': ' + record + ' · ' + title : decisionKindLabel(k) + ': ' + title;
+    return { kind: k, signal: signal.id, exposure, assessment: assessmentId, name: name.length > DECISION_NAME_MAX ? name.slice(0, DECISION_NAME_MAX) : name, from, to, reason, note, source };
+  };
+  const decisions: DecisionDraft[] = [], updates: ReviewUpdate[] = [];
+  const setStatus = (e: ReviewExposure, k: DecisionKind) => {
+    const to = STATUS_BY_DECISION[k];
+    decisions.push(row(k, e.id, null, String(e.label || ''), EXPOSURE_STATUS_LABELS[e.status], EXPOSURE_STATUS_LABELS[to]));
+    updates.push({ table: 'exposure', id: e.id, status: to });
+  };
+  const assessmentId = assessment ? assessment.id : null;
+  if (kind === 'confirm') {
+    fresh.forEach((e) => setStatus(e, 'exposure_confirmed'));
+    const id = String(review.assigneeId || '').trim(), name = String(review.assigneeName || '').trim(), due = String(review.dueBy || '').trim();
+    const wanted = { assigneeId: id || null, assigneeName: id ? name : null, dueBy: due || null };
+    if (!sameAssignment(wanted, assignment)) {
+      const d = row('assigned', null, assessmentId, '', formatAssignment(assignment), formatAssignment(wanted));
+      d.assigneeId = wanted.assigneeId; d.assigneeName = wanted.assigneeName; d.dueBy = wanted.dueBy;
+      decisions.push(d);
+    }
+  } else if (kind === 'dismiss') {
+    open.forEach((e) => setStatus(e, 'exposure_dismissed'));
+  } else if (kind === 'reopen') {
+    const e = mine.filter((x) => x.id === String(review.exposureId || '') && x.status === 'dismissed');
+    if (!e.length) return fail('Only a dismissed item can be reopened.');
+    setStatus(e[0], 'exposure_reopened');
+  } else if (kind === 'override') {
+    const to = String(review.newRating || '').toLowerCase();
+    decisions.push(row('rating_overridden', null, assessmentId, '', capitalised(rating), capitalised(to)));
+    updates.push({ table: 'assessment', id: String(assessmentId), overrideImpact: to, overrideReason: decisionReasonLabel(reason) + (note ? ': ' + note : '') });
+  } else if (kind === 'remove_override') {
+    decisions.push(row('override_removed', null, assessmentId, '', capitalised(override), capitalised(estate)));
+    updates.push({ table: 'assessment', id: String(assessmentId), overrideImpact: null, overrideReason: null });
+  }
+  return { error: '', decisions, updates };
+}
+// The newest 'assigned' decision in the estate shown; null when there is none, or when it names nobody and no date.
+function getCurrentAssignment(decisions: DecisionFact[], source: string): { assigneeId: string | null; assigneeName: string | null; dueBy: string | null } | null {
+  const list = (decisions || []).filter((d) => !!d && d.kind === 'assigned' && d.source === source);
+  if (!list.length) return null;
+  let last = list[0];
+  list.forEach((d) => { if (Date.parse(d.createdOn) >= Date.parse(last.createdOn)) last = d; });
+  const id = last.assigneeId || null, due = last.dueBy || null;
+  if (!id && !due) return null;
+  return { assigneeId: id ? String(id) : null, assigneeName: id ? String(last.assigneeName || '') : null, dueBy: due ? dayText(due) : null };
+}
+// Overdue: the due day is before today.
+function isOverdue(dueBy: string | null | undefined, todayMs: number): boolean {
+  const ms = toUtcDayMs(dueBy);
+  return ms !== null && ms < todayMs;
+}
+// What the page shows beside an item: 'Nobody yet' or the name (with '(you)'), and '–' or the due date (with ': overdue').
+function getAssignmentView(decisions: DecisionFact[], source: string, todayMs: number, me: string): { assigned: boolean; assigneeId: string | null; text: string; due: string; overdue: boolean } {
+  const a = getCurrentAssignment(decisions, source);
+  if (!a) return { assigned: false, assigneeId: null, text: 'Nobody yet', due: '–', overdue: false };
+  const late = isOverdue(a.dueBy, todayMs);
+  const text = a.assigneeId ? a.assigneeName + (me && a.assigneeId.toLowerCase() === me.toLowerCase() ? ' (you)' : '') : 'Nobody yet';
+  const due = a.dueBy ? formatLongDate(a.dueBy) + (late ? ': overdue' : '') : '–';
+  return { assigned: true, assigneeId: a.assigneeId, text, due, overdue: late };
+}
+// The 'Waiting for you' line (after its bold lead) and its link; both empty when nothing is assigned to you.
+function formatWaitingLine(mine: number, late: number): { text: string; link: string } {
+  if (mine <= 0) return { text: '', link: '' };
+  const what = mine === 1 ? '1 change is assigned to you' : mine + ' changes are assigned to you';
+  const lateWords = late <= 0 ? '' : mine === 1 ? ', and it is overdue' : ', and ' + late + ' ' + (late === 1 ? 'is' : 'are') + ' overdue';
+  return { text: what + lateWords + '.', link: mine === 1 ? 'Show it' : 'Show them' };
+}
+// Exposures whose newest confirm, dismiss or reopen decision disagrees with their status (the install test reports them).
+function getDecisionMismatches(exposures: Array<{ id: string; status: string }>, decisions: DecisionFact[]): Array<{ exposure: string; status: string; decided: string }> {
+  const latest: Record<string, string> = {};
+  (decisions || []).filter((d) => !!d && !!STATUS_BY_DECISION[d.kind] && !!d.exposure).slice()
+    .sort((a, b) => Date.parse(a.createdOn) - Date.parse(b.createdOn)).forEach((d) => { latest[String(d.exposure)] = STATUS_BY_DECISION[d.kind]; });
+  const out: Array<{ exposure: string; status: string; decided: string }> = [];
+  (exposures || []).forEach((e) => {
+    if (!e) return;
+    const decided = latest[e.id];
+    if (decided && ['new', 'confirmed', 'dismissed'].indexOf(e.status) >= 0 && decided !== e.status) out.push({ exposure: e.id, status: e.status, decided });
+  });
+  return out;
+}
+// The decisions the Obligations view lists: the estate shown, one kind when given, the last `days` days when given, newest first.
+function selectRecentDecisions<T extends DecisionFact>(decisions: T[], source: string, kind: string, days: number, todayMs: number): T[] {
+  const from = todayMs - days * 86400000;
+  return (decisions || []).filter((d) => !!d && d.source === source && (!kind || d.kind === kind) && (days <= 0 || Date.parse(d.createdOn) >= from))
+    .slice().sort((a, b) => Date.parse(b.createdOn) - Date.parse(a.createdOn));
+}
+
+// Who acts (ADR 0042 item 2): engine Format-WhoActs and Test-WhoActs; tests/assessment/who-acts.json.
+const WHO_ACTS_ORDER = ['makers', 'admins', 'end_users'];
+const WHO_ACTS_LABELS: Record<string, string> = { makers: 'Makers', admins: 'Admins', end_users: 'End users' };
+// The groups named, as words, in one fixed order: [] for 'none' and for nothing known.
+function whoActsLabels(code: string | null | undefined): string[] {
+  const parts = String(code || '').split(';');
+  return WHO_ACTS_ORDER.filter((k) => parts.indexOf(k) >= 0).map((k) => WHO_ACTS_LABELS[k]);
+}
+function formatWhoActs(code: string | null | undefined): string {
+  if (!code) return '';
+  return code === 'none' ? 'No action' : whoActsLabels(code).join(', ');
+}
+// Whether an item shows under the 'Who acts' filter: '' is Everyone; a group shows only the items that name it.
+function testWhoActs(code: string | null | undefined, filter: string): boolean {
+  if (!filter) return true;
+  return String(code || '').split(';').indexOf(filter) >= 0;
+}
+
+// Whether a person has reviewed a change (ADR 0042 item 3): engine Get-ReviewState; tests/decisions/review.json.
+// The newest of two things shows: the latest confirm or dismiss (a reopen puts the change back to waiting), and the
+// latest rating change (taking the changed rating off again cancels it). An assignment is not a review.
+type ReviewFact = DecisionFact & { by?: string | null; to?: string | null; reason?: string | null };
+type ReviewState = { state: 'not_reviewed' | 'reviewed' | 'dismissed' | 'fixed'; text: string; short: string; earlier: string };
+const FIXED_TEXT_LABEL = 'Fixed text from Change Radar, not AI';
+function getReviewState(decisions: ReviewFact[], source: string, fixedText: boolean): ReviewState {
+  let exposure: ReviewFact | null = null, rating: ReviewFact | null = null;
+  (decisions || []).filter((d) => !!d && d.source === source).slice().sort((a, b) => Date.parse(a.createdOn) - Date.parse(b.createdOn)).forEach((d) => {
+    if (d.kind === 'exposure_confirmed' || d.kind === 'exposure_dismissed') exposure = d;
+    else if (d.kind === 'exposure_reopened') exposure = null;
+    else if (d.kind === 'rating_overridden') rating = d;
+    else if (d.kind === 'override_removed') rating = null;
+  });
+  const ex = exposure as ReviewFact | null, ra = rating as ReviewFact | null;
+  const last = ex && ra ? (Date.parse(ra.createdOn) > Date.parse(ex.createdOn) ? ra : ex) : ra || ex;
+  let state: ReviewState['state'] = 'not_reviewed', text = "Not yet reviewed: written by AI from your estate's facts", short = 'Not yet reviewed';
+  if (last) {
+    const by = String(last.by || '').trim(), day = formatLongDate(last.createdOn);
+    const reason = decisionReasonLabel(last.reason), why = reason ? ' (' + reason + ')' : '';
+    if (last.kind === 'exposure_dismissed') {
+      state = 'dismissed'; short = by ? 'Dismissed by ' + by : 'Dismissed'; text = short + ', ' + day + why;
+    } else {
+      state = 'reviewed'; short = by ? 'Reviewed by ' + by : 'Reviewed';
+      text = short + ', ' + day + ': ' + (last.kind === 'rating_overridden' ? 'rating changed to ' + String(last.to || '') + why : 'confirmed');
+    }
+  }
+  if (fixedText) return { state: 'fixed', text: FIXED_TEXT_LABEL, short: '', earlier: last ? text : '' };
+  return { state, text, short, earlier: '' };
+}
+
+// Nothing is affected any more (ADR 0043): engine Get-FixedTextView; tests/assessment/nothing-affected.json, 'page'.
+// The assess flow marks its own texts by what it writes to crdr_model.
+const FIXED_TEXT_MODEL = 'Change Radar: nothing affected';
+function getFixedTextView(model: string | null | undefined, overrideImpact: string | null | undefined): { fixedText: boolean; label: string; overrideNote: string } {
+  if (model !== FIXED_TEXT_MODEL) return { fixedText: false, label: '', overrideNote: '' };
+  return {
+    fixedText: true, label: FIXED_TEXT_LABEL,
+    overrideNote: overrideImpact ? 'A person changed this rating to ' + capitalised(overrideImpact) + ', and that still stands. The rules now give None, because nothing in your estate is affected now.' : '',
+  };
+}
+
+// The 'Create a Planner task' handler (ADR 0042 item 1): engine Get-PlannerLine; tests/handlers/planner.json, 'line'.
+// handlerOn is whether the handler's subscription is enabled; null when the page couldn't read it, and then it says nothing.
+function getPlannerLine(handlerOn: boolean | null | undefined, taskId: string | null | undefined, assigned: boolean): { side: string; dialog: string } {
+  const known = handlerOn === true || handlerOn === false, name = 'the "Create a Planner task" handler';
+  const side = taskId ? (handlerOn === false ? 'Task made; the handler is now off, so it is no longer updated' : 'Task made')
+    : !known || !assigned ? '' : handlerOn ? 'No task yet' : 'No task: the handler is off';
+  const dialog = !known ? ''
+    : !handlerOn ? (taskId ? 'Planner: this change has a task, but ' + name + ' is off, so the task is no longer updated. An Admin can switch it on.' : 'Planner: ' + name + ' is off in this install, so no task is made. An Admin can switch it on.')
+      : taskId ? 'Planner: this change has a task. Changing the person or the date updates it.' : "Planner: a task is made for the person you assign, in your organisation's plan.";
+  return { side, dialog };
+}
+// Say when a source stops (ADR 0039, decision 8; engine ChangeRadar.Sources Get-StoppedLine; cases in tests/sources/sources.json
+// "lines" and "names"). Rows are crdr_sourcestatus as the Check sources flow left them. Times are UTC.
+type SourceRow = { source: string; name: string; stopped: boolean; firstWatched?: string | null; lastGoodRun?: string | null; latestError?: string | null; lastChecked?: string | null };
+type StoppedSource = { source: string; name: string; lastGoodRun: string | null; lastGood: string; latestError: string; sinceMs: number | null };
+type StoppedLine = { kind: 'none' | 'stopped' | 'unchecked'; lead: string; text: string; hours: number; sources: StoppedSource[] };
+const SOURCE_IN_TEXT: Record<string, string> = { 'service-health': 'service health', 'message-center': 'Message Center', roadmap: 'the roadmap', 'estate-inventory': 'the estate inventory', horizons: 'horizons', fingerprint: 'fingerprinting', match: 'matching', assess: 'rating', 'dataverse-detail': 'Dataverse detail' };
+const SOURCES_PAUSED_HOURS = 8;
+function toUtcMs(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : value + (value.length <= 10 ? 'T00:00:00Z' : 'Z'));
+  return isNaN(t) ? null : t;
+}
+// 'Sunday 20 December', and with the time 'Sunday 20 December, 05:00'.
+function formatSourceDay(ms: number | null, withTime: boolean): string {
+  if (ms === null) return '';
+  const d = new Date(ms);
+  const day = WEEKDAY_NAMES[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTH_NAMES[d.getUTCMonth()];
+  return withTime ? day + ', ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') : day;
+}
+// 'A', 'A and B', 'A, B and C'; past three, the first three 'and N more'.
+function joinSourceNames(names: string[]): string {
+  const n = names.filter((x) => !!x);
+  if (n.length > 3) return n[0] + ', ' + n[1] + ', ' + n[2] + ' and ' + (n.length - 3) + ' more';
+  if (n.length <= 1) return n.join('');
+  return n.slice(0, n.length - 1).join(', ') + ' and ' + n[n.length - 1];
+}
+function getStoppedLine(rows: SourceRow[], nowMs: number): StoppedLine {
+  const checked = rows.map((r) => toUtcMs(r.lastChecked)).filter((t): t is number => t !== null).sort((a, b) => b - a);
+  if (checked.length > 0 && (nowMs - checked[0]) / 3600000 > SOURCES_PAUSED_HOURS) {
+    const h = Math.floor((nowMs - checked[0]) / 3600000);
+    return { kind: 'unchecked', lead: '', text: "Change Radar hasn't checked its sources for " + h + ' hours.', hours: h, sources: [] };
+  }
+  const down: StoppedSource[] = rows.filter((r) => r.stopped).map((r) => {
+    const g = toUtcMs(r.lastGoodRun), w = toUtcMs(r.firstWatched);
+    return { source: r.source, name: r.name, lastGoodRun: r.lastGoodRun || null, lastGood: formatSourceDay(g, true), latestError: r.latestError || '', sinceMs: g !== null && (w === null || g > w) ? g : w };
+  }).sort((a, b) => {
+    // By name in lower case, then key, character by character, as the engine and the flow order them (a tab sorts before a space).
+    const x = String(a.name || '').toLowerCase() + '\t' + a.source, y = String(b.name || '').toLowerCase() + '\t' + b.source;
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  if (down.length === 0) return { kind: 'none', lead: '', text: '', hours: 0, sources: [] };
+  const since = down.map((d) => d.sinceMs).filter((t): t is number => t !== null).sort((a, b) => a - b);
+  const lead = down.length === 1 ? '1 source has stopped:' : down.length + ' sources have stopped:';
+  const names = joinSourceNames(down.map((d) => SOURCE_IN_TEXT[d.source] || d.name));
+  return { kind: 'stopped', lead, text: names + ', since ' + formatSourceDay(since.length ? since[0] : null, false) + '.', hours: 0, sources: down };
+}
+
+// What people see of the estate at scale (ADR 0040, sections 3 to 5): mirrors engine Get-EstateLoading,
+// Format-EstateLoadingLine and Format-AssetPresence, with the same cases (tests/radar/radar.json).
+const PROMPT_TYPE = 'microsoft.aibuilder/prompts';
+function formatLongDay(value: string | null | undefined): string | null {
+  const ms = toUtcDayMs(value);
+  if (ms === null) return null;
+  const d = new Date(ms);
+  return d.getUTCDate() + ' ' + LONG_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+function formatCount(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+// The words after "Your estate is still loading:".
+function formatEstateLoadingLine(waiting: number, read: number): string {
+  return formatCount(waiting) + ' of ' + formatCount(read) + (read === 1 ? ' item ' : ' items ') + (waiting === 1 ? 'is' : 'are') + ' still to be read, so counts may be low until it finishes.';
+}
+type EstateRun = { collector?: string | null; name?: string | null; startedOn?: string | null };
+type EstateLoading = { waiting: number; read: number; text: string };
+// null, or what the "still loading" line says: the newest estate-inventory run that didn't fail, when its name ends with
+// the night's counts and some items are waiting. A newest run with no counts gives null: an older count would mislead.
+function getEstateLoading(runs: EstateRun[]): EstateLoading | null {
+  let newest: EstateRun | null = null, newestAt = -Infinity;
+  runs.forEach((r) => {
+    if (r.collector !== 'estate-inventory' || String(r.name || '').indexOf(': FAILED: ') >= 0) return;
+    const at = Date.parse(String(r.startedOn || ''));
+    if (!isNaN(at) && at > newestAt) { newest = r; newestAt = at; }
+  });
+  if (!newest) return null;
+  const m = /read (\d+), saved \d+, not saved \d+, waiting (\d+), back \d+, gone \d+, gone waiting \d+$/.exec(String((newest as EstateRun).name || ''));
+  if (!m) return null;
+  const read = parseInt(m[1], 10), waiting = parseInt(m[2], 10);
+  if (waiting <= 0) return null;
+  return { waiting, read, text: formatEstateLoadingLine(waiting, read) };
+}
+type PresenceAsset = { type?: string | null; source?: string | null; sourceId?: string | null; goneSince?: string | null; lastSeen?: string | null };
+// Where an asset is: "In the tenant", "Gone since <day>: not counted", or "Last seen <day>" for a prompt or an estate
+// loaded by script, which the estate flow doesn't find. counted is false only for something that has gone.
+function formatAssetPresence(a: PresenceAsset): { text: string; counted: boolean } {
+  if (a.goneSince) return { text: 'Gone since ' + (formatLongDay(a.goneSince) || '') + ': not counted', counted: false };
+  const inventory = a.source !== 'synthetic' && a.type !== PROMPT_TYPE && !/^(synthetic|fixture)\//i.test(String(a.sourceId || ''));
+  return { text: inventory ? 'In the tenant' : a.lastSeen ? 'Last seen ' + formatLongDay(a.lastSeen) : 'Last seen: not recorded', counted: true };
 }
 // ENGINE:END
 
@@ -851,12 +1233,17 @@ type RawBundle = {
 type SolutionOption = { key: string; source: number; uniquename: string; label: string; microsoft: boolean; catchAll: boolean };
 
 type AssessmentView = {
+  id: string | null;
   source: number | null;
   estateImpact: string | null;
   overrideImpact: string | null;
   rationale: string;
   action: string;
   assessedOn: number;
+  whoActs: string; // ADR 0042 item 2: codes, 'none', or '' when not known
+  model: string;
+  summary: string; // the estate summary; Change Radar's own words when nothing is affected any more (ADR 0043)
+  earlier: { impact: string | null; rationale: string; action: string; assessedOn: string } | null; // ADR 0043: kept when the fixed texts were written
 };
 
 type Item = {
@@ -869,6 +1256,7 @@ type Item = {
   source: string;
   horizon: string | null;
   keyDate: string | null;
+  textDate: string | null; // the date a Message Center notice gives only in its text (ADR 0041)
   dateLabel: string;
   actionRequired: boolean;
   genericImpact: string | null;
@@ -880,6 +1268,8 @@ type Item = {
   risk: string;
   opportunity: string;
   audience: string;
+  whoActs: string; // the signal's own 'who acts', for a typical organisation: used when the estate shown has no assessment
+  plannerTaskId: string; // the task the 'Create a Planner task' handler made for this change, if any (ADR 0042)
   theme: string | null;
   watched: boolean;
   confidence: string;
@@ -951,6 +1341,12 @@ function toDayString(value: unknown): string | null {
   return ms === null ? null : formatUtcDay(ms);
 }
 
+// A date and time column as an ISO string, or null: it may arrive as a string or as a Date the host built.
+function isoOf(value: unknown): string | null {
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : value.toISOString();
+  return textOf(value) || null;
+}
+
 function timeOf(value: unknown): number {
   if (value instanceof Date) return value.getTime();
   const t = Date.parse(textOf(value));
@@ -989,12 +1385,19 @@ function lookupId(row: unknown, property: string, target: string): string | null
 function toAssessmentView(row: AssessmentRow): AssessmentView {
   const r = row as unknown as Record<string, unknown>;
   return {
+    id: textOf(r.crdr_assessmentid).toLowerCase() || null,
     source: typeof r.crdr_source === 'number' ? (r.crdr_source as number) : r.crdr_source ? Number(r.crdr_source) : null,
     estateImpact: codeOf(r.crdr_estateimpact, IMPACT_CODES),
     overrideImpact: codeOf(r.crdr_overrideimpact, IMPACT_CODES),
     rationale: textOf(r.crdr_rationale),
     action: textOf(r.crdr_recommendedaction),
     assessedOn: timeOf(r.crdr_assessedon),
+    whoActs: textOf(r.crdr_whoacts),
+    model: textOf(r.crdr_model),
+    summary: textOf(r.crdr_exposuresummary),
+    earlier: r.crdr_earlierassessedon || r.crdr_earlierrationale
+      ? { impact: codeOf(r.crdr_earlierimpact, IMPACT_CODES), rationale: textOf(r.crdr_earlierrationale), action: textOf(r.crdr_earlieraction), assessedOn: textOf(r.crdr_earlierassessedon) }
+      : null,
   };
 }
 
@@ -1094,9 +1497,11 @@ function openSignalForm(id: string, onError: (view: PageErrorView) => void): voi
 // Data loading: one cached bundle, de-duplicated across the host double-mount (data-caching.md).
 
 const winAny = window as any;
-// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) feeds with signal jurisdiction (v6, ADR 0028) and signal sectors (v7) and the outcome rules with exposure dates (v8, release plan 0.5.0); a bundle cached by an earlier version must not be reused.
-const CACHE_KEY = '__ppRadarHome_bundleCache_v8';
-const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v8';
+// v3: the bundle gained solutions and members (v2, ADR 0020) fingerprints for related signals (v3) the demo_data switch (v4) its row id for the header switch (v5) feeds with signal jurisdiction (v6, ADR 0028) and signal sectors (v7) and the outcome rules with exposure dates (v8, release plan 0.5.0) and the runs' names with where each asset is (v9, ADR 0040); a bundle cached by an earlier version must not be reused.
+// v10: signals gained crdr_textdate (ADR 0041).
+// v11: signals gained crdr_whoacts and crdr_plannertaskid, and assessments crdr_whoacts and crdr_model (ADR 0042, ADR 0043).
+const CACHE_KEY = '__ppRadarHome_bundleCache_v11';
+const INFLIGHT_KEY = '__ppRadarHome_bundleInflight_v11';
 
 async function readAllRows<T>(first: DataTable<T>): Promise<T[]> {
   let page = first;
@@ -1113,9 +1518,9 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
     dataApi
       .queryTable('crdr_signal', {
         select: [
-          'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate',
+          'crdr_signalid', 'crdr_title', 'crdr_source', 'crdr_externalid', 'crdr_summary', 'crdr_products', 'crdr_horizon', 'crdr_keydate', 'crdr_textdate',
           'crdr_datelabel', 'crdr_actionrequired', 'crdr_url', 'crdr_genericimpact', 'crdr_nature', 'crdr_impacttype', 'crdr_risk',
-          'crdr_opportunity', 'crdr_audience', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', 'crdr_sectors', '_crdr_feed_value',
+          'crdr_opportunity', 'crdr_audience', 'crdr_whoacts', 'crdr_plannertaskid', 'crdr_theme', 'crdr_ratingconfidence', 'crdr_watched', 'crdr_jurisdiction', 'crdr_sectors', '_crdr_feed_value',
         ],
         filter: 'statecode eq 0',
         pageSize: 500,
@@ -1123,19 +1528,20 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
       .then((t) => readAllRows(t)),
     dataApi
       .queryTable('crdr_assessment', {
-        select: ['crdr_assessmentid', '_crdr_signal_value', 'crdr_source', 'crdr_estateimpact', 'crdr_overrideimpact', 'crdr_rationale', 'crdr_recommendedaction', 'crdr_assessedon'],
+        select: ['crdr_assessmentid', '_crdr_signal_value', 'crdr_source', 'crdr_estateimpact', 'crdr_overrideimpact', 'crdr_rationale', 'crdr_recommendedaction', 'crdr_assessedon',
+          'crdr_whoacts', 'crdr_model', 'crdr_exposuresummary', 'crdr_earlierimpact', 'crdr_earlierrationale', 'crdr_earlieraction', 'crdr_earlierassessedon'],
         pageSize: 500,
       })
       .then((t) => readAllRows(t)),
     dataApi
       .queryTable('crdr_exposure', {
-        select: ['crdr_exposureid', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status', 'createdon'],
+        select: ['crdr_exposureid', 'crdr_name', '_crdr_signal_value', '_crdr_asset_value', 'crdr_source', 'crdr_status', 'createdon'],
         filter: 'crdr_status eq 169890000 or crdr_status eq 169890001',
         pageSize: 500,
       })
       .then((t) => readAllRows(t)),
     dataApi.queryTable('crdr_asset', { select: ['crdr_assetid'], filter: 'crdr_source ne 169890000', pageSize: 1 }),
-    dataApi.queryTable('crdr_collectionrun', { select: ['crdr_collectionrunid', 'crdr_collector', 'crdr_accesstier', 'crdr_startedon'], orderBy: 'crdr_startedon desc', pageSize: 500 }),
+    dataApi.queryTable('crdr_collectionrun', { select: ['crdr_collectionrunid', 'crdr_name', 'crdr_collector', 'crdr_accesstier', 'crdr_startedon'], orderBy: 'crdr_startedon desc', pageSize: 500 }),
     dataApi
       .queryTable('crdr_solution', { select: ['crdr_solutionid', 'crdr_name', 'crdr_uniquename', 'crdr_environmentid', 'crdr_microsoft', 'crdr_source'], pageSize: 500 })
       .then((t) => readAllRows(t)),
@@ -1190,7 +1596,7 @@ async function loadBundle(dataApi: GeneratedComponentProps['dataApi']): Promise<
     const chunk = assetIds.slice(i, i + 15);
     try {
       const page = await dataApi.queryTable('crdr_asset', {
-        select: ['crdr_assetid', 'crdr_name', 'crdr_resourcetype', 'crdr_environmenttype', 'crdr_environmentid', 'crdr_source'],
+        select: ['crdr_assetid', 'crdr_name', 'crdr_resourcetype', 'crdr_environmenttype', 'crdr_environmentid', 'crdr_environmentname', 'crdr_source', 'crdr_sourceid', 'crdr_gonesince', 'crdr_lastseen'],
         filter: chunk.map((id) => 'crdr_assetid eq ' + id).join(' or '),
         pageSize: 50,
       });
@@ -1641,8 +2047,17 @@ type OutcomeItem = OutcomeSignal & {
   openExposures: number;
   newExposures: number;
   exposures: TriageExposure[];
+  reviewExposures: ReviewExposure[]; // the open exposures in the estate shown, for the review dialog (ADR 0033)
   sameAs: string[]; // ADR 0029 M2: the same document from another source, as a line to show
+  touches: TouchedAsset[]; // ADR 0040: the assets behind its open exposures, and where each is
 };
+// One row of "What it touches": an asset behind an open exposure. counted is false for something that has gone.
+type TouchedAsset = { id: string; name: string; kind: string; environment: string; where: string; counted: boolean };
+const KIND_LABELS: Record<string, string> = {
+  'microsoft.powerapps/canvasapps': 'Canvas app', 'microsoft.powerapps/modeldrivenapps': 'Model-driven app', 'microsoft.powerautomate/cloudflows': 'Cloud flow',
+  'microsoft.powerautomate/agentflows': 'Agent flow', 'microsoft.copilotstudio/agents': 'Agent', 'microsoft.aibuilder/prompts': 'AI prompt',
+};
+const ASSET_SOURCE_CODES: Record<number, string> = { 169890000: 'live', 169890001: 'fixture', 169890002: 'synthetic' };
 type OutcomeModel = {
   items: OutcomeItem[];
   map: CapabilityRow[];
@@ -1657,13 +2072,13 @@ type OutcomeModel = {
 const RATING_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, none: 4, unrated: 5 };
 function outcomeNeeds(m: OutcomeModel, range: string, todayMs: number): OutcomeItem[] {
   const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
-  return m.items.filter((s) => s.newExposures > 0 || (inOutcomeWindow(s, range, todayMs) && (isIncidentSignal(s) || !!s.actionRequired)))
+  return m.items.filter((s) => s.newExposures > 0 || (inOutcomeWindow(s, range, todayMs, true) && (isIncidentSignal(s) || !!s.actionRequired)))
     .sort((a, b) => Number(isIncidentSignal(b)) - Number(isIncidentSignal(a)) || Number(!!b.actionRequired) - Number(!!a.actionRequired)
       || Number(b.newExposures > 0) - Number(a.newExposures > 0) || (RATING_RANK[a.item.impact.impact] ?? 9) - (RATING_RANK[b.item.impact.impact] ?? 9) || day(a) - day(b));
 }
 function outcomeNumbers(o: OutcomeId, m: OutcomeModel, range: string, todayMs: number): { nums: Array<[number, string]>; top: OutcomeItem[] } {
   const inRange = m.items.filter((s) => s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs));
-  const soon = (a: OutcomeItem, b: OutcomeItem) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0);
+  const soon = (a: OutcomeItem, b: OutcomeItem) => (toUtcDayMs(getSignalPlacementDate(a, todayMs)) || 0) - (toUtcDayMs(getSignalPlacementDate(b, todayMs)) || 0);
   if (o === 'run') {
     const kr = getKeepRunningItems(m.items, todayMs);
     const needs = outcomeNeeds(m, range, todayMs);
@@ -1782,7 +2197,7 @@ function OverviewView(props: { model: OutcomeModel; persona: string; todayMs: nu
   const pt = (a: number, r: number): [number, number] => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   const angA = (i: number) => -Math.PI / 2 + (i * Math.PI) / 3;
   const hash = (s: string) => { let x = 0; for (let k = 0; k < s.length; k++) x = (x * 31 + s.charCodeAt(k)) % 9973; return x / 9973; };
-  const days = (s: OutcomeItem) => Math.max(0, Math.round(((toUtcDayMs(s.keyDate) || props.todayMs) - props.todayMs) / DAY_MS));
+  const days = (s: OutcomeItem) => Math.max(0, Math.round(((toUtcDayMs(getSignalPlacementDate(s, props.todayMs)) || props.todayMs) - props.todayMs) / DAY_MS));
   const colour = (f: 'push' | 'pull') => (f === 'push' ? tokens.colorPaletteDarkOrangeBorderActive : tokens.colorPaletteBlueBorderActive);
   const rows = RADAR_SECTORS.map((id) => {
     const its = buckets[id], push = its.filter((s) => s.force === 'push').length;
@@ -1820,7 +2235,7 @@ function OverviewView(props: { model: OutcomeModel; persona: string; todayMs: nu
               return (
                 <circle key={'d' + s.id} cx={x.toFixed(1)} cy={y.toFixed(1)} r={big ? 6 : 4.5} fill={colour(s.force)} stroke={tokens.colorNeutralBackground1} strokeWidth={1.5}
                   style={{ cursor: 'pointer' }} onClick={() => props.onOpen(s.id)}>
-                  <title>{s.title + ' · ' + formatDisplayDate(s.keyDate || null)}</title>
+                  <title>{s.title + ' · ' + formatDisplayDate(getSignalPlacementDate(s, props.todayMs))}</title>
                 </circle>
               );
             }))}
@@ -2006,6 +2421,700 @@ function CountTiles(props: { tiles: Array<{ label: string; value: number | strin
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Decisions (ADR 0033; ADR 0042 item 1): the decision log, the review dialog, and who a change is assigned to.
+// The page writes the decision row first, then the current state (exposure status or the override), one pair at a time,
+// so a failure part-way leaves at most one decision without its state: the dialog says so and offers a retry, and the
+// install test reports any exposure whose newest decision disagrees with its status. Dataverse decides who may write
+// (roles.json: User and Admin create decisions, no Change Radar role changes or deletes them); the roles read here only decide
+// whether the buttons show, and a refused write is still explained.
+// crdr_decision is read and written through a loosely typed view of the data API until RuntimeTypes.ts is regenerated:
+// the page upload has to list crdr_decision among its data sources (--data-sources), or these calls are refused.
+
+const DECISION_KIND_ORDER: DecisionKind[] = ['exposure_confirmed', 'exposure_dismissed', 'exposure_reopened', 'rating_overridden', 'override_removed', 'assigned'];
+const DECISION_REASON_ORDER = ['not_in_use', 'sandbox_only', 'already_handled', 'owner_accepts_risk', 'rating_too_high', 'rating_too_low', 'other'];
+const CHOICE_BASE = 169890000;
+const EXPOSURE_STATUS_ORDER = ['new', 'confirmed', 'dismissed', 'unmatched', 'system'];
+const SOURCE_NAMES: Record<number, string> = { 169890000: 'live', 169890001: 'fixture', 169890002: 'synthetic' };
+const REVIEW_ROLES = ['Change Radar User', 'Change Radar Admin', 'System Administrator'];
+const ROLE_ORDER = ['Change Radar Admin', 'Change Radar User', 'Change Radar Viewer', 'System Administrator'];
+
+type DecisionRow = DecisionFact & { id: string; signalId: string | null; assessment: string | null; name: string; from: string; to: string; reason: string; note: string; by: string };
+type SignedIn = { name: string; roles: string[]; rolesKnown: boolean; objectId: string };
+type Person = { id: string; name: string; mail: string };
+type LooseApi = {
+  queryTable: (table: string, options: Record<string, unknown>) => Promise<DataTable<Record<string, unknown>>>;
+  createRow: (table: string, row: Record<string, unknown>) => Promise<unknown>;
+  updateRow: (table: string, id: string, row: Record<string, unknown>) => Promise<unknown>;
+};
+type XrmLike = {
+  Utility?: { getGlobalContext?: () => { userSettings?: { userId?: string; userName?: string; roles?: unknown } } };
+  WebApi?: {
+    retrieveRecord?: (table: string, id: string, options?: string) => Promise<Record<string, unknown>>;
+    retrieveMultipleRecords?: (table: string, options?: string, maxPageSize?: number) => Promise<{ entities: Array<Record<string, unknown>> }>;
+  };
+};
+function getXrm(): XrmLike | undefined {
+  return (window as unknown as { Xrm?: XrmLike }).Xrm;
+}
+function bareGuid(value: unknown): string {
+  return String(value || '').replace(/[{}]/g, '').toLowerCase();
+}
+function isRefused(reason: unknown): boolean {
+  const detail = (() => { try { return JSON.stringify(reason) + String(reason); } catch (_e) { return String(reason); } })().toLowerCase();
+  return detail.indexOf('privilege') >= 0 || detail.indexOf('403') >= 0 || detail.indexOf('0x80040220') >= 0 || detail.indexOf('access') >= 0;
+}
+
+// Who is signed in, from the app's own context: the name and roles at once, the Entra object id (which assignments use)
+// from the person's user record a moment later.
+function readSignedIn(): SignedIn {
+  try {
+    const xrm = getXrm();
+    const u = xrm && xrm.Utility && xrm.Utility.getGlobalContext ? xrm.Utility.getGlobalContext().userSettings : undefined;
+    if (!u) return { name: '', roles: [], rolesKnown: false, objectId: '' };
+    const raw = u.roles as { get?: () => unknown[] } | unknown[] | undefined;
+    const list = raw && typeof (raw as { get?: unknown }).get === 'function' ? (raw as { get: () => unknown[] }).get() : Array.isArray(raw) ? raw : null;
+    const roles = (list || []).map((r) => textOf((r as { name?: unknown }).name)).filter((n) => !!n);
+    return { name: textOf(u.userName), roles, rolesKnown: list !== null, objectId: '' };
+  } catch (_e) {
+    return { name: '', roles: [], rolesKnown: false, objectId: '' };
+  }
+}
+function roleLabel(me: SignedIn): string {
+  const held = ROLE_ORDER.filter((r) => me.roles.indexOf(r) >= 0);
+  return held.length ? held[0] : me.rolesKnown ? 'no Change Radar role' : '';
+}
+function mayReview(me: SignedIn): boolean {
+  return !me.rolesKnown || REVIEW_ROLES.some((r) => me.roles.indexOf(r) >= 0);
+}
+
+async function loadDecisions(dataApi: GeneratedComponentProps['dataApi']): Promise<DecisionRow[]> {
+  const api = dataApi as unknown as LooseApi;
+  const first = await api.queryTable('crdr_decision', {
+    select: ['crdr_decisionid', 'crdr_name', 'crdr_kind', 'crdr_source', 'createdon', '_createdby_value', '_crdr_signal_value', '_crdr_exposure_value', '_crdr_assessment_value',
+      'crdr_fromvalue', 'crdr_tovalue', 'crdr_reason', 'crdr_note', 'crdr_assigneeid', 'crdr_assigneename', 'crdr_dueby'],
+    orderBy: 'createdon desc',
+    pageSize: 500,
+  });
+  const rows = (await readAllRows(first)) as Array<Record<string, unknown>>;
+  return rows.map((r) => {
+    const kind = Number(r.crdr_kind) - CHOICE_BASE, reason = r.crdr_reason == null ? -1 : Number(r.crdr_reason) - CHOICE_BASE;
+    return {
+      id: bareGuid(r.crdr_decisionid), kind: DECISION_KIND_ORDER[kind] || '', source: SOURCE_NAMES[Number(r.crdr_source)] || '', createdOn: textOf(r.createdon),
+      signalId: lookupId(r, '_crdr_signal_value', 'crdr_signal'), exposure: lookupId(r, '_crdr_exposure_value', 'crdr_exposure'), assessment: lookupId(r, '_crdr_assessment_value', 'crdr_assessment'),
+      name: textOf(r.crdr_name), from: textOf(r.crdr_fromvalue), to: textOf(r.crdr_tovalue), reason: DECISION_REASON_ORDER[reason] || '', note: textOf(r.crdr_note),
+      by: textOf(r['_createdby_value@OData.Community.Display.V1.FormattedValue']),
+      assigneeId: textOf(r.crdr_assigneeid) || null, assigneeName: textOf(r.crdr_assigneename) || null, dueBy: toDayString(r.crdr_dueby),
+    };
+  });
+}
+
+// Whether the 'Create a Planner task' handler is on (ADR 0042): its subscription is enabled. null when that can't be read.
+// The page can't see whether the handler's flow is on as well; setup/Set-Handlers.ps1 switches both together.
+async function loadPlannerOn(dataApi: GeneratedComponentProps['dataApi']): Promise<boolean | null> {
+  try {
+    const api = dataApi as unknown as LooseApi;
+    const first = await api.queryTable('crdr_subscription', { select: ['crdr_subscriptionid', 'crdr_handler', 'crdr_enabled'], filter: "crdr_handler eq 'Create-Planner-Task'", pageSize: 50 });
+    const rows = (await readAllRows(first)) as Array<Record<string, unknown>>;
+    return rows.some((r) => isTrue(r.crdr_enabled));
+  } catch (_e) {
+    return null;
+  }
+}
+
+// Anyone in the tenant (Simon, 22 December 2026: "yes allow anyone in the tenant"), through Dataverse's read-only view of
+// Microsoft Entra users. If that can't be searched, the people who are users of this environment, and the dialog says so.
+async function searchPeople(text: string): Promise<{ people: Person[]; note: string }> {
+  const xrm = getXrm();
+  const api = xrm ? xrm.WebApi : undefined;
+  if (!api || !api.retrieveMultipleRecords) return { people: [], note: 'People can only be searched when the page is open in the Change Radar app.' };
+  const q = encodeURIComponent(text.replace(/'/g, "''"));
+  try {
+    const found = await api.retrieveMultipleRecords('aaduser', "?$select=aaduserid,displayname,mail,userprincipalname&$filter=startswith(displayname,'" + q + "')&$top=8", 8);
+    return { people: found.entities.map((p) => ({ id: bareGuid(p.aaduserid), name: textOf(p.displayname), mail: textOf(p.mail) || textOf(p.userprincipalname) })).filter((p) => !!p.id && !!p.name), note: '' };
+  } catch (_first) {
+    try {
+      const found = await api.retrieveMultipleRecords('systemuser', "?$select=fullname,azureactivedirectoryobjectid,internalemailaddress&$filter=startswith(fullname,'" + q + "') and isdisabled eq false and azureactivedirectoryobjectid ne null&$top=8", 8);
+      return {
+        people: found.entities.map((p) => ({ id: bareGuid(p.azureactivedirectoryobjectid), name: textOf(p.fullname), mail: textOf(p.internalemailaddress) })).filter((p) => !!p.id && !!p.name),
+        note: "The tenant's directory could not be searched, so these are only the people who are users of this environment.",
+      };
+    } catch (_second) {
+      return { people: [], note: 'People could not be searched. You can still record the decision without assigning it.' };
+    }
+  }
+}
+// Whether the person chosen holds a Change Radar role of their own. Roles held through a team aren't read, so the
+// wording says "of their own". Null when it can't be told.
+async function hasOwnRole(objectId: string): Promise<boolean | null> {
+  const xrm = getXrm();
+  const api = xrm ? xrm.WebApi : undefined;
+  if (!api || !api.retrieveMultipleRecords || !LOOKUP_GUID.test(objectId)) return null;
+  try {
+    const found = await api.retrieveMultipleRecords('systemuser', '?$select=systemuserid&$filter=azureactivedirectoryobjectid eq ' + objectId + '&$expand=systemuserroles_association($select=name)', 1);
+    if (!found.entities.length) return false;
+    const roles = (found.entities[0].systemuserroles_association as Array<{ name?: unknown }> | undefined) || [];
+    return roles.some((r) => ROLE_ORDER.indexOf(textOf(r.name)) >= 0);
+  } catch (_e) {
+    return null;
+  }
+}
+
+type ReviewTarget = {
+  mode: 'review' | 'assign' | 'reopen';
+  signal: { id: string; title: string };
+  exposures: ReviewExposure[];
+  assessment: ReviewAssessment | null;
+  assignment: AssignmentValue | null;
+  plannerTaskId: string;
+  rating: string; // the rating shown
+  basis: string;
+  keyDate: string | null;
+  dateLabel: string;
+  reopen?: { exposureId: string; record: string };
+};
+type DecisionsValue = {
+  ready: boolean;
+  unavailable: boolean;
+  source: string;
+  todayMs: number;
+  me: SignedIn;
+  canReview: boolean;
+  plannerOn: boolean | null; // the 'Create a Planner task' handler: on, off, or not known (ADR 0042)
+  rows: DecisionRow[];
+  bySignal: Record<string, DecisionRow[]>;
+  statusOf: (exposureId: string, loaded: string) => string;
+  outcome: Record<string, string>; // signal id -> the line shown under an item after a decision in this visit
+  openReview: (s: OutcomeItem, mode: 'review' | 'assign') => void;
+  openReopen: (d: DecisionRow) => void;
+};
+const DecisionsContext = React.createContext<DecisionsValue | null>(null);
+
+function reviewExposuresOf(s: OutcomeItem, c: DecisionsValue): ReviewExposure[] {
+  return s.reviewExposures.map((e) => ({ ...e, status: c.statusOf(e.id, e.status) }));
+}
+
+const useReviewStyles = makeStyles({
+  side: { display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: tokens.spacingHorizontalS, rowGap: '2px', marginTop: tokens.spacingVerticalXS, marginBottom: '0', fontSize: tokens.fontSizeBase200 },
+  dt: { color: tokens.colorNeutralForeground3 },
+  dd: { marginLeft: '0' },
+  late: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
+  who: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  facts: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalS },
+  fact: { paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingLeft: tokens.spacingHorizontalS, paddingRight: tokens.spacingHorizontalS, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium, fontSize: tokens.fontSizeBase200 },
+  box: { borderTopStyle: 'none', borderRightStyle: 'none', borderBottomStyle: 'none', borderLeftStyle: 'none', paddingTop: '0', paddingRight: '0', paddingBottom: '0', paddingLeft: '0', marginTop: tokens.spacingVerticalS, marginRight: '0', marginBottom: '0', marginLeft: '0', minWidth: '0' },
+  legend: { fontWeight: tokens.fontWeightSemibold, paddingLeft: '0', marginBottom: tokens.spacingVerticalXXS },
+  pills: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
+  row2: { display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalS, '@media (max-width: 640px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+  field: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' },
+  soft: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  found: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' },
+  err: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold, minHeight: '20px', marginTop: tokens.spacingVerticalXS },
+  notReviewed: { color: tokens.colorPaletteDarkOrangeForeground1, fontSize: tokens.fontSizeBase200 },
+  reviewed: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  earlier: { display: 'block', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, marginTop: '2px' },
+});
+
+// Who acts on an item (ADR 0042 item 2): the rating in the estate shown, or the signal's own when the estate shown has no
+// rating. A rating with nothing stored (fixed text, ADR 0043) shows nothing: it never falls back to the signal's own.
+function whoActsOf(i: Item): string { return i.live ? (i.live.whoActs || '') : (i.whoActs || ''); }
+function WhoActsChips(props: { i: Item }) {
+  const code = whoActsOf(props.i);
+  if (!code) return null;
+  const labels = code === 'none' ? ['No action'] : whoActsLabels(code);
+  return <>{labels.map((l) => <Badge key={l} appearance="outline" color="informative" title="Who acts, from the AI rating">{l}</Badge>)}</>;
+}
+// Under an item: whether a person has reviewed it (ADR 0042 item 3), so nobody takes the AI's summary for a person's view.
+// Only for an item rated against the estate shown. Fixed text (ADR 0043) is labelled as Change Radar's own.
+function ReviewLine(props: { s: OutcomeItem }) {
+  const r = useReviewStyles();
+  const c = React.useContext(DecisionsContext);
+  const live = props.s.item.live;
+  if (!c || !c.ready || !live || props.s.nature === 'regulatory') return null;
+  const fixed = getFixedTextView(live.model, live.overrideImpact).fixedText;
+  const state = getReviewState(c.bySignal[props.s.id] || [], c.source, fixed);
+  return <span className={state.state === 'not_reviewed' ? r.notReviewed : r.reviewed}>{state.text}</span>;
+}
+// Nothing is affected any more (ADR 0043): Change Radar's own words, the note when a person's rating still stands, and the
+// earlier assessment folded away with the review that belonged to it.
+function NothingAffected(props: { s: OutcomeItem }) {
+  const r = useReviewStyles();
+  const c = React.useContext(DecisionsContext);
+  const live = props.s.item.live;
+  if (!live) return null;
+  const view = getFixedTextView(live.model, live.overrideImpact);
+  if (!view.fixedText) return null;
+  const earlier = live.earlier;
+  const state = c && c.ready ? getReviewState(c.bySignal[props.s.id] || [], c.source, true) : null;
+  const assigned = c && c.ready ? getCurrentAssignment(c.bySignal[props.s.id] || [], c.source) : null;
+  return (
+    <>
+      <span>{live.summary}</span>
+      <span className={r.soft}>{[live.rationale, live.action].filter((x) => !!x).join(' ')}</span>
+      {view.overrideNote && <span className={r.soft}>{view.overrideNote}</span>}
+      {earlier && (
+        <details>
+          <summary className={r.soft}>{'Earlier assessment' + (earlier.assessedOn ? ', ' + formatLongDate(earlier.assessedOn) : '')}</summary>
+          <span className={r.earlier}>{[earlier.impact ? 'Rated ' + capitalised(earlier.impact) + '.' : '', earlier.rationale, earlier.action].filter((x) => !!x).join(' ')}</span>
+          {state && (state.earlier || assigned) && (
+            <span className={r.earlier}>{[state.earlier ? state.earlier + '.' : '', assigned ? 'Assigned to ' + formatAssignment(assigned) + '.' : ''].filter((x) => !!x).join(' ')}</span>
+          )}
+        </details>
+      )}
+    </>
+  );
+}
+const WHO_ACTS_FILTERS: Array<{ key: string; label: string }> = [{ key: '', label: 'Everyone' }, { key: 'admins', label: 'Admins' }, { key: 'makers', label: 'Makers' }, { key: 'end_users', label: 'End users' }];
+function WhoActsFilter(props: { value: string; onChange: (key: string) => void }) {
+  const r = useReviewStyles();
+  return (
+    <div className={r.pills} role="group" aria-label="Filter by who acts">
+      <span className={r.soft}>Who acts:</span>
+      {WHO_ACTS_FILTERS.map((f) => (
+        <Button key={f.key} size="small" appearance={props.value === f.key ? 'primary' : 'secondary'} aria-pressed={props.value === f.key} onClick={() => props.onChange(f.key)}>{f.label}</Button>
+      ))}
+    </div>
+  );
+}
+
+// Beside an item: who it is assigned to and when it is due, and the button to review it or change its assignment.
+function ReviewActions(props: { s: OutcomeItem }) {
+  const r = useReviewStyles();
+  const c = React.useContext(DecisionsContext);
+  if (!c || !c.ready) return null;
+  const s = props.s;
+  const exposures = reviewExposuresOf(s, c);
+  const fresh = exposures.filter((e) => e.status === 'new').length, open = exposures.filter((e) => e.status === 'new' || e.status === 'confirmed').length;
+  const a = getAssignmentView(c.bySignal[s.id] || [], c.source, c.todayMs, c.me.objectId);
+  const done = c.outcome[s.id];
+  // Tasks are made for the live estate only, so demo data says nothing about Planner.
+  const planner = c.source === 'live' ? getPlannerLine(c.plannerOn, s.item.plannerTaskId, a.assigned).side : '';
+  if (!open && !a.assigned && !done) return null;
+  return (
+    <>
+      <dl className={r.side}>
+        <dt className={r.dt}>Assigned to</dt><dd className={r.dd}>{a.text}</dd>
+        <dt className={r.dt}>Due by</dt><dd className={a.overdue ? r.dd + ' ' + r.late : r.dd}>{a.due}</dd>
+        {planner && <><dt className={r.dt}>Planner</dt><dd className={r.dd}>{planner}</dd></>}
+      </dl>
+      {c.canReview && open > 0 && (
+        <div className={r.pills}>
+          {fresh > 0
+            ? <Button size="small" appearance="primary" onClick={() => c.openReview(s, 'review')}>Review</Button>
+            : (
+              <>
+                <Button size="small" onClick={() => c.openReview(s, 'assign')}>Change assignment</Button>
+                <Button size="small" appearance="subtle" onClick={() => c.openReview(s, 'review')}>Review again</Button>
+              </>
+            )}
+        </div>
+      )}
+      {done && <span className={r.soft}>{done}</span>}
+    </>
+  );
+}
+
+// The line above Needs you: what is assigned to the person signed in (ADR 0042), with a way to go to it.
+function WaitingLine(props: { mine: OutcomeItem[]; late: number; onlyMine: boolean; onShow: (on: boolean) => void }) {
+  const r = useReviewStyles();
+  const w = formatWaitingLine(props.mine.length, props.late);
+  if (!w.text) return null;
+  return (
+    <div className={r.line} role="status">
+      <span aria-hidden="true">📋</span>
+      <span><strong>Waiting for you:</strong>{' ' + w.text + ' '}
+        {props.onlyMine
+          ? <Link as="button" onClick={() => props.onShow(false)}>Show everything</Link>
+          : <Link as="button" onClick={() => props.onShow(true)}>{w.link}</Link>}
+      </span>
+    </div>
+  );
+}
+// The changes assigned to the person signed in that still have something open in the estate shown, and how many are overdue.
+function assignedToMe(items: OutcomeItem[], c: DecisionsValue | null): { mine: OutcomeItem[]; late: number } {
+  if (!c || !c.ready || !c.me.objectId) return { mine: [], late: 0 };
+  let late = 0;
+  const mine = items.filter((s) => {
+    if (!reviewExposuresOf(s, c).some((e) => e.status === 'new' || e.status === 'confirmed')) return false;
+    const a = getAssignmentView(c.bySignal[s.id] || [], c.source, c.todayMs, c.me.objectId);
+    const yes = !!a.assigneeId && a.assigneeId.toLowerCase() === c.me.objectId.toLowerCase();
+    if (yes && a.overdue) late++;
+    return yes;
+  });
+  return { mine, late };
+}
+
+type ReviewStep = { decision: DecisionDraft; update: ReviewUpdate | null };
+
+function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; dataApi: GeneratedComponentProps['dataApi']; onClose: () => void; onRecorded: (plan: ReviewPlan, kind: string, review: ReviewInput) => void }) {
+  const r = useReviewStyles();
+  const t = props.target, c = props.value;
+  const fresh = t.exposures.filter((e) => e.source === c.source && e.status === 'new').length;
+  const open = t.exposures.filter((e) => e.source === c.source && (e.status === 'new' || e.status === 'confirmed')).length;
+  const overrideSet = !!(t.assessment && t.assessment.overrideImpact);
+  const [kind, setKind] = React.useState<string>(t.mode === 'reopen' ? 'reopen' : 'confirm');
+  const [reason, setReason] = React.useState('');
+  const choices = getRatingChoices(t.rating);
+  const [newRating, setNewRating] = React.useState(choices.indexOf('medium') >= 0 ? 'medium' : choices[0] || '');
+  const [person, setPerson] = React.useState<{ id: string; name: string }>({ id: (t.assignment && t.assignment.assigneeId) || '', name: (t.assignment && t.assignment.assigneeName) || '' });
+  const [due, setDue] = React.useState<string>((t.assignment && t.assignment.dueBy) || '');
+  const [note, setNote] = React.useState('');
+  const [found, setFound] = React.useState<{ people: Person[]; note: string } | null>(null);
+  const [ownRole, setOwnRole] = React.useState<boolean | null>(null);
+  const [error, setError] = React.useState('');
+  const [saving, setSaving] = React.useState(false);
+  // The writes still to make after a failure part-way, so a retry never writes a decision twice.
+  const [pending, setPending] = React.useState<{ plan: ReviewPlan; steps: ReviewStep[]; at: number; stateOnly: boolean } | null>(null);
+
+  // Search as the person types a name that isn't chosen yet.
+  React.useEffect(() => {
+    const text = person.name.trim();
+    if (person.id || text.length < 2) { setFound(null); return undefined; }
+    let cancelled = false;
+    const timer = window.setTimeout(() => { void searchPeople(text).then((f) => { if (!cancelled) setFound(f); }); }, 300);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [person.id, person.name]);
+  React.useEffect(() => {
+    setOwnRole(null);
+    if (!person.id) return undefined;
+    let cancelled = false;
+    void hasOwnRole(person.id).then((v) => { if (!cancelled) setOwnRole(v); });
+    return () => { cancelled = true; };
+  }, [person.id]);
+
+  const chooseKind = (k: string) => { setKind(k); setReason(''); setError(''); setPending(null); };
+  const review: ReviewInput = { kind, reason: reason || null, note, newRating: kind === 'override' ? newRating : null, assigneeId: person.id, assigneeName: person.name, dueBy: due, exposureId: t.reopen ? t.reopen.exposureId : null };
+
+  async function run(steps: ReviewStep[], plan: ReviewPlan, from: number, stateOnly: boolean) {
+    const api = props.dataApi as unknown as LooseApi;
+    setSaving(true);
+    setError('');
+    let at = from, wroteDecision = stateOnly;
+    try {
+      for (; at < steps.length; at++) {
+        const d = steps[at].decision, u = steps[at].update;
+        if (!wroteDecision) {
+          const row: Record<string, unknown> = {
+            crdr_name: d.name, crdr_kind: CHOICE_BASE + DECISION_KIND_ORDER.indexOf(d.kind), _crdr_signal_value: '/crdr_signal(' + d.signal + ')',
+            crdr_fromvalue: cut(d.from, 200), crdr_tovalue: cut(d.to, 200), crdr_source: c.source === 'synthetic' ? ASSET_SOURCE_SYNTHETIC : ASSET_SOURCE_LIVE,
+          };
+          if (d.exposure) row._crdr_exposure_value = '/crdr_exposure(' + d.exposure + ')';
+          if (d.assessment) row._crdr_assessment_value = '/crdr_assessment(' + d.assessment + ')';
+          if (d.reason) row.crdr_reason = CHOICE_BASE + DECISION_REASON_ORDER.indexOf(d.reason);
+          if (d.note) row.crdr_note = d.note;
+          if (d.kind === 'assigned') {
+            if (d.assigneeId) { row.crdr_assigneeid = d.assigneeId; row.crdr_assigneename = cut(d.assigneeName || '', 200); }
+            if (d.dueBy) row.crdr_dueby = d.dueBy;
+          }
+          await api.createRow('crdr_decision', row);
+        }
+        wroteDecision = true;
+        if (u && u.table === 'exposure') await api.updateRow('crdr_exposure', u.id, { crdr_status: CHOICE_BASE + EXPOSURE_STATUS_ORDER.indexOf(u.status) });
+        if (u && u.table === 'assessment') {
+          const wanted = u.overrideImpact;
+          const code = wanted ? Number(Object.keys(IMPACT_CODES).filter((k) => IMPACT_CODES[Number(k)] === wanted)[0]) : null;
+          await api.updateRow('crdr_assessment', u.id, { crdr_overrideimpact: code, crdr_overridereason: u.overrideReason });
+        }
+        wroteDecision = false;
+      }
+      setPending(null);
+      props.onRecorded(plan, kind, review);
+    } catch (failure) {
+      const refused = isRefused(failure);
+      if (at === 0 && !wroteDecision) {
+        setError(refused ? "Your role can't record decisions, so nothing was changed. Ask a Change Radar admin for the Change Radar User role." : 'The decision could not be recorded, and nothing was changed. Try again.');
+        setPending(null);
+      } else {
+        const where = wroteDecision ? 'The decision "' + cut(steps[at].decision.name, 80) + '" was recorded, but the change it describes was not saved' : at + ' of ' + steps.length + ' decisions were recorded, then one could not be';
+        setError(where + (refused ? ": your role can't make that change." : '.') + ' Select Try again to finish.');
+        setPending({ plan, steps, at, stateOnly: wroteDecision });
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function save() {
+    if (pending) { await run(pending.steps, pending.plan, pending.at, pending.stateOnly); return; }
+    let exposures = t.exposures;
+    if (t.mode === 'reopen' && t.reopen) {
+      // Reopen works from a decision row, so read the item's status now: it may have stopped matching since.
+      try {
+        const now = await (props.dataApi as unknown as LooseApi).queryTable('crdr_exposure', { select: ['crdr_exposureid', 'crdr_status', 'crdr_source'], filter: 'crdr_exposureid eq ' + t.reopen.exposureId, pageSize: 1 });
+        const row = now.rows[0] as Record<string, unknown> | undefined;
+        const status = row ? EXPOSURE_STATUS_ORDER[Number(row.crdr_status) - CHOICE_BASE] || '' : '';
+        if (!row || status !== 'dismissed') {
+          setError(row ? 'This item is no longer dismissed (it is now ' + (EXPOSURE_STATUS_LABELS[status] || 'in another state') + '), so there is nothing to reopen.' : 'This item no longer exists, so there is nothing to reopen.');
+          return;
+        }
+        exposures = [{ id: t.reopen.exposureId, label: t.reopen.record, status, source: SOURCE_NAMES[Number(row.crdr_source)] || c.source }];
+      } catch (_e) {
+        setError("The item's status could not be read, so nothing was changed. Try again.");
+        return;
+      }
+    }
+    const plan = getReviewPlan(t.signal, exposures, t.assessment, c.source, review, t.assignment);
+    if (plan.error) { setError(plan.error); return; }
+    const used: Record<number, boolean> = {};
+    const steps: ReviewStep[] = plan.decisions.map((d) => {
+      const i = plan.updates.findIndex((u, n) => !used[n] && ((u.table === 'exposure' && u.id === d.exposure) || (u.table === 'assessment' && d.kind !== 'assigned' && u.id === d.assessment)));
+      if (i >= 0) used[i] = true;
+      return { decision: d, update: i >= 0 ? plan.updates[i] : null };
+    });
+    await run(steps, plan, 0, false);
+  }
+
+  const assign = t.mode === 'assign', reopen = t.mode === 'reopen';
+  const title = (assign ? 'Change assignment: ' : reopen ? 'Reopen: ' : 'Review: ') + (reopen && t.reopen && t.reopen.record ? t.reopen.record + ' · ' : '') + t.signal.title;
+  const role = roleLabel(c.me);
+  const reasons = getDecisionReasons(kind);
+  const typed = person.name.trim();
+  const isMe = (id: string) => !!c.me.objectId && id.toLowerCase() === c.me.objectId.toLowerCase();
+  return (
+    <Dialog open onOpenChange={(_e, d) => { if (!d.open && !saving) props.onClose(); }}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>{cut(title, 200)}</DialogTitle>
+          <DialogContent>
+            {(c.me.name || role) && <div className={r.who}>{'Signed in as ' + [c.me.name, role].filter((x) => !!x).join(' · ')}</div>}
+            {!assign && !reopen && (
+              <div className={r.facts}>
+                <div className={r.fact}><strong>{open}</strong><br />{(open === 1 ? 'affected item' : 'affected items') + (fresh < open ? ', ' + fresh + ' to review' : '')}</div>
+                <div className={r.fact}><strong>{t.rating ? capitalised(t.rating) : 'Not rated'}</strong><br />{'rating' + (t.basis ? ', ' + t.basis : '')}</div>
+                <div className={r.fact}><strong>{t.keyDate ? formatDisplayDate(t.keyDate) : 'No date'}</strong><br />{(t.dateLabel || 'date').toLowerCase()}</div>
+              </div>
+            )}
+            {reopen && <p>Reopening puts this item back to New, so it waits in Needs you for a decision again. The dismissal stays in the decision log.</p>}
+            {!assign && !reopen && (
+              <fieldset className={r.box}>
+                <legend className={r.legend}>Your decision</legend>
+                <div className={r.pills}>
+                  <ToggleButton size="small" checked={kind === 'confirm'} aria-pressed={kind === 'confirm'} onClick={() => chooseKind('confirm')}>Confirm: this affects us</ToggleButton>
+                  <ToggleButton size="small" checked={kind === 'dismiss'} aria-pressed={kind === 'dismiss'} onClick={() => chooseKind('dismiss')}>Dismiss</ToggleButton>
+                  {!!t.assessment && <ToggleButton size="small" checked={kind === 'override'} aria-pressed={kind === 'override'} onClick={() => chooseKind('override')}>Change the rating</ToggleButton>}
+                  {overrideSet && <ToggleButton size="small" checked={kind === 'remove_override'} aria-pressed={kind === 'remove_override'} onClick={() => chooseKind('remove_override')}>Go back to the worked-out rating</ToggleButton>}
+                </div>
+                {kind === 'confirm' && fresh === 0 && <span className={r.soft}>Nothing here is waiting to be confirmed, so this only changes who it is assigned to and when it is due.</span>}
+              </fieldset>
+            )}
+            {reasons.length > 0 && (
+              <fieldset className={r.box}>
+                <legend className={r.legend}>Reason</legend>
+                <div className={r.pills}>
+                  {reasons.map((code) => <ToggleButton key={code} size="small" checked={reason === code} aria-pressed={reason === code} onClick={() => { setReason(code); setError(''); }}>{decisionReasonLabel(code)}</ToggleButton>)}
+                </div>
+                {kind === 'override' && (
+                  <div className={r.field}>
+                    <Label htmlFor="rv-rating">New rating</Label>
+                    <Select id="rv-rating" value={newRating} onChange={(_e, d) => setNewRating(d.value)}>
+                      {choices.map((x) => <option key={x} value={x}>{capitalised(x)}</option>)}
+                    </Select>
+                    {!!t.rating && <span className={r.soft}>{capitalised(t.rating) + " isn't offered: it is the rating already."}</span>}
+                  </div>
+                )}
+                {kind === 'remove_override' && t.assessment && <span className={r.soft}>{'The rating goes back from ' + capitalised(t.assessment.overrideImpact) + ' to ' + (capitalised(t.assessment.estateImpact) || 'not rated') + ', the rating worked out for your estate.'}</span>}
+              </fieldset>
+            )}
+            {kind === 'confirm' && (
+              <div className={r.row2}>
+                <div className={r.field}>
+                  <Label htmlFor="rv-person">Assign to <span className={r.soft}>(optional)</span></Label>
+                  <Input id="rv-person" value={person.name} placeholder="Search for anyone in the tenant" autoComplete="off"
+                    onChange={(_e, d) => { setPerson({ id: '', name: d.value }); setError(''); }} />
+                  {person.id && <span className={r.soft}>{person.name + (isMe(person.id) ? ' (you)' : '') + ' is chosen. '}<Link as="button" onClick={() => setPerson({ id: '', name: '' })}>Clear</Link></span>}
+                  {person.id && ownRole === false && <span className={r.soft}>{person.name + ' has no Change Radar role of their own, so may not be able to open this item. The assignment is still recorded.'}</span>}
+                  {!person.id && typed.length >= 2 && found && (
+                    <div className={r.found} role="group" aria-label="People found">
+                      {found.people.map((p) => (
+                        <Button key={p.id} size="small" appearance="subtle" onClick={() => setPerson({ id: p.id, name: p.name })}>
+                          {p.name + (isMe(p.id) ? ' (you)' : '') + (p.mail ? ' · ' + p.mail : '')}
+                        </Button>
+                      ))}
+                      {!found.people.length && !found.note && <span className={r.soft}>{'Nobody found whose name starts with "' + typed + '".'}</span>}
+                      {found.note && <span className={r.soft}>{found.note}</span>}
+                    </div>
+                  )}
+                </div>
+                <div className={r.field}>
+                  <Label htmlFor="rv-due">Due by <span className={r.soft}>(optional)</span></Label>
+                  <Input id="rv-due" type="date" value={due} onChange={(_e, d) => { setDue(d.value); setError(''); }} />
+                </div>
+                {c.source === 'live' && getPlannerLine(c.plannerOn, t.plannerTaskId, true).dialog && (
+                  <span className={r.soft} style={{ flexBasis: '100%', gridColumn: '1 / -1' }}>{getPlannerLine(c.plannerOn, t.plannerTaskId, true).dialog}</span>
+                )}
+              </div>
+            )}
+            <div className={r.field} style={{ marginTop: tokens.spacingVerticalS }}>
+              <Label htmlFor="rv-note">Note <span className={r.soft}>{reason === 'other' ? '(needed for Other)' : '(optional)'}</span></Label>
+              <Textarea id="rv-note" rows={2} value={note} placeholder="For example: makers told at Thursday's community call" onChange={(_e, d) => { setNote(d.value); setError(''); }} />
+            </div>
+            <div className={r.err} role="alert">{error}</div>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={props.onClose} disabled={saving}>{pending ? 'Close' : 'Cancel'}</Button>
+            <Button appearance="primary" onClick={() => { void save(); }} disabled={saving}>
+              {saving ? 'Recording…' : pending ? 'Try again' : assign ? 'Record assignment' : 'Record decision'}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+// Loads the decision log and who is signed in, and gives every list on the page the review dialog. The log is read apart
+// from the rest of the page, so an install whose tables are older than the page still opens: the buttons just don't show.
+function DecisionsProvider(props: { dataApi: GeneratedComponentProps['dataApi']; source: string; todayMs: number; reloadKey: number; onReload: () => void; children: React.ReactNode }) {
+  const [log, setLog] = React.useState<{ rows: DecisionRow[]; state: 'loading' | 'ready' | 'unavailable' }>({ rows: [], state: 'loading' });
+  const [me, setMe] = React.useState<SignedIn>(() => readSignedIn());
+  const [target, setTarget] = React.useState<ReviewTarget | null>(null);
+  const [patches, setPatches] = React.useState<Record<string, string>>({});
+  const [outcome, setOutcome] = React.useState<Record<string, string>>({});
+  const [logKey, setLogKey] = React.useState(0);
+  const [plannerOn, setPlannerOn] = React.useState<boolean | null>(null);
+  React.useEffect(() => { setPatches({}); setOutcome({}); }, [props.reloadKey]);
+  React.useEffect(() => {
+    if (!props.dataApi) return undefined;
+    let cancelled = false;
+    void loadPlannerOn(props.dataApi).then((on) => { if (!cancelled) setPlannerOn(on); });
+    loadDecisions(props.dataApi)
+      .then((rows) => { if (!cancelled) setLog({ rows, state: 'ready' }); })
+      .catch(() => { if (!cancelled) setLog((old) => (old.state === 'ready' ? old : { rows: [], state: 'unavailable' })); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.reloadKey, logKey]);
+  React.useEffect(() => {
+    let cancelled = false;
+    try {
+      const xrm = getXrm();
+      const u = xrm && xrm.Utility && xrm.Utility.getGlobalContext ? xrm.Utility.getGlobalContext().userSettings : undefined;
+      const id = u ? bareGuid(u.userId) : '';
+      if (id && xrm && xrm.WebApi && xrm.WebApi.retrieveRecord) {
+        xrm.WebApi.retrieveRecord('systemuser', id, '?$select=azureactivedirectoryobjectid')
+          .then((row) => { if (!cancelled) setMe((old) => ({ ...old, objectId: bareGuid(row.azureactivedirectoryobjectid) })); })
+          .catch(() => undefined);
+      }
+    } catch (_e) { /* outside the app there is nobody to read */ }
+    return () => { cancelled = true; };
+  }, []);
+
+  const value = React.useMemo<DecisionsValue>(() => {
+    const bySignal: Record<string, DecisionRow[]> = {};
+    log.rows.forEach((d) => { if (d.signalId) (bySignal[d.signalId] = bySignal[d.signalId] || []).push(d); });
+    const base: DecisionsValue = {
+      ready: log.state === 'ready', unavailable: log.state === 'unavailable', source: props.source, todayMs: props.todayMs, me, canReview: mayReview(me), plannerOn, rows: log.rows, bySignal,
+      statusOf: (id, loaded) => patches[id] || loaded, outcome,
+      openReview: () => undefined, openReopen: () => undefined,
+    };
+    base.openReview = (s, mode) => {
+      const live = s.item.live;
+      setTarget({
+        mode, signal: { id: s.id, title: s.title }, exposures: reviewExposuresOf(s, base),
+        assessment: live && live.id ? { id: live.id, estateImpact: live.estateImpact, overrideImpact: live.overrideImpact } : null,
+        assignment: getCurrentAssignment(bySignal[s.id] || [], props.source), plannerTaskId: s.item.plannerTaskId,
+        rating: live ? live.overrideImpact || live.estateImpact || '' : '', basis: BASIS_LABEL[s.item.impact.basis] || '', keyDate: s.keyDate || null, dateLabel: s.item.dateLabel,
+      });
+    };
+    base.openReopen = (d) => {
+      if (!d.signalId || !d.exposure) return;
+      const parts = d.name.replace(/^[^:]*:\s*/, '').split(' · ');
+      setTarget({
+        mode: 'reopen', signal: { id: d.signalId, title: parts.slice(1).join(' · ') || parts[0] }, exposures: [], assessment: null, assignment: null, plannerTaskId: '', rating: '', basis: '', keyDate: null, dateLabel: '',
+        reopen: { exposureId: d.exposure, record: parts.length > 1 ? parts[0] : '' },
+      });
+    };
+    return base;
+  }, [log, me, patches, outcome, props.source, props.todayMs]);
+
+  const recorded = (plan: ReviewPlan, kind: string, review: ReviewInput) => {
+    const t = target;
+    setTarget(null);
+    if (!t) return;
+    // A changed rating moves the item on every view, so the page reloads. Otherwise the item stays where it is, with its
+    // new state, until the page is refreshed, so the person can see the result.
+    if (kind === 'override' || kind === 'remove_override') { props.onReload(); return; }
+    const next = { ...patches };
+    plan.updates.forEach((u) => { if (u.table === 'exposure') next[u.id] = u.status; });
+    setPatches(next);
+    const who = me.name || 'you', on = formatLongDate(new Date(props.todayMs).toISOString());
+    const line = kind === 'dismiss' ? 'Dismissed by ' + who + ', ' + on + ' (' + decisionReasonLabel(review.reason) + '). Dismissed items leave Needs you once the page refreshes; it stays here so you can see the result.'
+      : kind === 'reopen' ? 'Reopened by ' + who + ', ' + on + '. It shows in Needs you once the page refreshes.'
+        : plan.updates.length ? 'Confirmed by ' + who + ', ' + on + '.' : 'Assignment recorded.';
+    setOutcome({ ...outcome, [t.signal.id]: line });
+    setLogKey((k) => k + 1);
+  };
+
+  return (
+    <DecisionsContext.Provider value={value}>
+      {props.children}
+      {target && <ReviewDialog key={target.mode + target.signal.id + (target.reopen ? target.reopen.exposureId : '')} target={target} value={value} dataApi={props.dataApi} onClose={() => setTarget(null)} onRecorded={recorded} />}
+    </DecisionsContext.Provider>
+  );
+}
+
+// Obligations, Evidence of response: the decision log for the estate shown, newest first.
+function DecisionLogSection() {
+  const r = useReviewStyles();
+  const c = React.useContext(DecisionsContext);
+  const [kind, setKind] = React.useState('');
+  const [days, setDays] = React.useState('30');
+  if (!c || c.unavailable) {
+    return <EmptyState title="The decision log can't be read.">Its table may not be installed yet, or your role may not read it. Ask a Change Radar admin to check the install (setup/Test-Install.ps1).</EmptyState>;
+  }
+  if (!c.ready) return <Spinner size="tiny" label="Loading the decision log…" />;
+  const shown = selectRecentDecisions<DecisionRow>(c.rows, c.source, kind, Number(days), c.todayMs);
+  const newestFor: Record<string, string> = {};
+  c.rows.forEach((d) => { if (d.exposure && STATUS_BY_DECISION[d.kind] && !newestFor[d.exposure]) newestFor[d.exposure] = d.id; }); // rows come newest first
+  return (
+    <>
+      <div className={r.pills} role="group" aria-label="Decision log filters">
+        <Select aria-label="Kind of decision" value={kind} onChange={(_e, d) => setKind(d.value)}>
+          <option value="">Every kind</option>
+          {DECISION_KIND_ORDER.map((k) => <option key={k} value={k}>{decisionKindLabel(k)}</option>)}
+        </Select>
+        <Select aria-label="Decisions from" value={days} onChange={(_e, d) => setDays(d.value)}>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last 12 months</option>
+          <option value="0">Every date</option>
+        </Select>
+      </div>
+      <Caption1>Every confirm, dismiss, rating change and assignment made on this page, with who decided, when and why. No Change Radar role can change or delete a row. For an audit pack, open Decisions in the app's navigation and use Export to Excel.</Caption1>
+      {!shown.length
+        ? <EmptyState title="No decisions in this range.">Decisions appear here as people review changes in Needs you. Choose a longer range or every kind to see the rest.</EmptyState>
+        : (
+          <Table size="small" aria-label={'Decisions (' + shown.length + ')'}>
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>Date</TableHeaderCell><TableHeaderCell>Kind</TableHeaderCell><TableHeaderCell>Change</TableHeaderCell><TableHeaderCell>Record</TableHeaderCell>
+                <TableHeaderCell>Reason</TableHeaderCell><TableHeaderCell>Note</TableHeaderCell><TableHeaderCell>By</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {shown.slice(0, 200).map((d) => (
+                <TableRow key={d.id}>
+                  <TableCell>{formatLongDate(d.createdOn)}</TableCell>
+                  <TableCell>{decisionKindLabel(d.kind)}</TableCell>
+                  <TableCell>{d.from + ' → ' + d.to}</TableCell>
+                  <TableCell>
+                    {cut(d.name.replace(/^[^:]*:\s*/, ''), 140)}
+                    {c.canReview && d.kind === 'exposure_dismissed' && !!d.exposure && newestFor[d.exposure] === d.id && c.statusOf(d.exposure, 'dismissed') === 'dismissed'
+                      && <>{' '}<Link as="button" onClick={() => c.openReopen(d)}>Reopen</Link></>}
+                  </TableCell>
+                  <TableCell>{decisionReasonLabel(d.reason)}</TableCell>
+                  <TableCell>{cut(d.note, 200)}</TableCell>
+                  <TableCell>{d.by}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      {shown.length > 200 && <Caption1>{'The newest 200 of ' + shown.length + ' are shown. The Decisions view in the app lists them all.'}</Caption1>}
+    </>
+  );
+}
+
 function EmptyState(props: { title: string; children: React.ReactNode }) {
   const v = useViewStyles();
   return <div className={v.empty}><Text weight="semibold">{props.title}</Text><Text>{props.children}</Text></div>;
@@ -2015,20 +3124,35 @@ function ItemCard(props: { s: OutcomeItem; todayMs: number; solutionLabel: Recor
   const v = useViewStyles();
   const s = props.s, i = s.item, regulatory = s.nature === 'regulatory';
   const rating = regulatory ? '' : i.impact.impact;
-  const when = dayCounter(s.keyDate, props.todayMs);
+  const when = dayCounter(getSignalPlacementDate(s, props.todayMs), props.todayMs);
   const sols = i.solutionKeys.map((k) => props.solutionLabel[k]).filter((x) => !!x);
   return (
     <div className={v.card} style={{ borderLeftColor: RATING_EDGE[rating] || tokens.colorNeutralStroke1 }}>
       <div className={v.when}>
-        <span>{isIncidentSignal(s) ? 'Incident' : s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'}</span>
+        <span>{isIncidentSignal(s) ? 'Incident' : getSignalPlacementDate(s, props.todayMs) ? formatDisplayDate(getSignalPlacementDate(s, props.todayMs)) : 'No date'}</span>
         <span className={when.soon ? v.soon : v.later}>{when.text}</span>
       </div>
       <div className={v.body}>
         <Link as="button" className={v.title} onClick={() => props.onOpen(s.id)}>{cut(s.title, 160)}</Link>
         <span className={v.meta}>{[i.ref, i.dateLabel, sols.slice(0, 3).join(', ') + (sols.length > 3 ? ' and ' + (sols.length - 3) + ' more' : '')].filter((x) => !!x).join(' · ')}</span>
         {s.sameAs.map((line) => <span key={line} className={v.meta}>{'⧉ ' + line + '. The same document from another source; both are kept.'}</span>)}
-        {i.live && (i.live.rationale || i.live.action) && (
-          <span className={v.meta}>{'Why it matters here (AI assessment): ' + cut(i.live.rationale || '', 220) + (i.live.action ? ' Recommended: ' + cut(i.live.action, 160) : '')}</span>
+        {textDateLine(s.keyDate, s.actionRequired, s.textDate) && <span className={v.meta}>{textDateLine(s.keyDate, s.actionRequired, s.textDate)}</span>}
+        {i.live && getFixedTextView(i.live.model, i.live.overrideImpact).fixedText
+          ? <NothingAffected s={s} />
+          : i.live && (i.live.rationale || i.live.action) && (
+            <span className={v.meta}>{'Why it matters here (AI assessment): ' + cut(i.live.rationale || '', 220) + (i.live.action ? ' Recommended: ' + cut(i.live.action, 160) : '')}</span>
+          )}
+        <ReviewLine s={s} />
+        {s.touches.length > 0 && (
+          <details>
+            <summary className={v.meta}>{'What it touches (' + s.touches.filter((t) => t.counted).length + ')'}</summary>
+            <Table size="extra-small" aria-label={'What ' + cut(s.title, 80) + ' touches'}>
+              <TableHeader><TableRow><TableHeaderCell>Item</TableHeaderCell><TableHeaderCell>Kind</TableHeaderCell><TableHeaderCell>Environment</TableHeaderCell><TableHeaderCell>Where it is</TableHeaderCell></TableRow></TableHeader>
+              <TableBody>{s.touches.map((t) => (
+                <TableRow key={t.id} style={t.counted ? undefined : { color: tokens.colorNeutralForeground3 }}><TableCell>{t.name}</TableCell><TableCell>{t.kind}</TableCell><TableCell>{t.environment}</TableCell><TableCell>{t.where}</TableCell></TableRow>
+              ))}</TableBody>
+            </Table>
+          </details>
         )}
       </div>
       <div className={v.right}>
@@ -2036,8 +3160,10 @@ function ItemCard(props: { s: OutcomeItem; todayMs: number; solutionLabel: Recor
         <div className={v.chips}>
           {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
           {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
+          <WhoActsChips i={i} />
           {props.extra}
         </div>
+        <ReviewActions s={s} />
       </div>
     </div>
   );
@@ -2062,10 +3188,78 @@ function OutcomeItemList(props: { items: OutcomeItem[]; todayMs: number; solutio
   );
 }
 
-function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void }) {
+// Say when a source stops (ADR 0039, decision 8; mock-up 0.6, sections 1 and 5): one line above "Needs you", and behind
+// "See which, and why" the table of stopped sources. It reads crdr_sourcestatus itself, so nothing else on the page waits
+// for it; if the table can't be read (before the 0.6 upgrade, say) there is no line. Times are UTC.
+function StoppedSourcesLine(props: { dataApi: GeneratedComponentProps['dataApi'] }) {
+  const [rows, setRows] = React.useState<SourceRow[]>([]);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    let current = true;
+    const api = props.dataApi as unknown as { queryTable: (table: string, options: unknown) => Promise<DataTable<Record<string, unknown>>> };
+    api.queryTable('crdr_sourcestatus', { select: ['crdr_sourcestatusid', 'crdr_name', 'crdr_source', 'crdr_stopped', 'crdr_firstwatched', 'crdr_lastgoodrun', 'crdr_latesterror', 'crdr_lastchecked'], pageSize: 500 })
+      .then((t) => readAllRows(t))
+      .then((list) => {
+        if (!current) return;
+        setRows((list as Array<Record<string, unknown>>).map((r) => ({ source: textOf(r.crdr_source), name: textOf(r.crdr_name), stopped: isTrue(r.crdr_stopped), firstWatched: textOf(r.crdr_firstwatched) || null, lastGoodRun: textOf(r.crdr_lastgoodrun) || null, latestError: textOf(r.crdr_latesterror), lastChecked: textOf(r.crdr_lastchecked) || null })));
+      })
+      .catch(() => { /* no line: the table isn't there yet, or can't be read */ });
+    return () => { current = false; };
+  }, [props.dataApi]);
+  const line = getStoppedLine(rows, Date.now());
+  if (line.kind === 'none') return null;
+  const cell: React.CSSProperties = { textAlign: 'left', verticalAlign: 'top', paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingRight: tokens.spacingHorizontalM, borderBottom: '1px solid ' + tokens.colorNeutralStroke2 };
+  return (
+    <div data-line="sources-stopped" role="status" style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorPaletteYellowBackground1 }}>
+      <div style={{ display: 'flex', gap: tokens.spacingHorizontalS }}>
+        <span aria-hidden="true">⚠️</span>
+        <span>
+          {line.lead && <strong>{line.lead + ' '}</strong>}
+          {line.text}
+          {line.kind === 'stopped' && <>{' '}<Link as="button" aria-expanded={open} onClick={() => setOpen(!open)}>See which, and why</Link></>}
+        </span>
+      </div>
+      {open && line.kind === 'stopped' && (
+        <div id="stopped">
+          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+            <thead><tr><th style={cell}>Source</th><th style={cell}>Last good run</th><th style={cell}>Latest error</th></tr></thead>
+            <tbody>
+              {line.sources.map((s) => (
+                <tr key={s.source}><td style={cell}>{s.name}</td><td style={cell}>{s.lastGood || 'None seen'}</td><td style={{ ...cell, overflowWrap: 'anywhere' }}>{s.latestError}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <Caption1>Times are UTC. It clears at the first check after a source recovers; the sources are checked every 4 hours.</Caption1>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The lines above "Needs you" on Keep running (0.6 mock-up, section 1). Today: an estate still loading (ADR 0040).
+function StatusLines(props: { estateLoading: EstateLoading | null }) {
+  if (!props.estateLoading) return null;
+  return (
+    <div role="status" aria-label="Before you read the list">
+      <MessageBar intent="info">
+        <MessageBarBody><strong>Your estate is still loading:</strong>{' ' + props.estateLoading.text}</MessageBarBody>
+      </MessageBar>
+    </div>
+  );
+}
+
+function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: number; solutionLabel: Record<string, string>; onOpen: (id: string) => void; dataApi: GeneratedComponentProps['dataApi']; estateLoading: EstateLoading | null }) {
   const v = useViewStyles();
   const m = props.model, t = m.triage, kr = getKeepRunningItems(m.items, props.todayMs);
-  const needs = outcomeNeeds(m, props.range, props.todayMs);
+  const decisions = React.useContext(DecisionsContext);
+  const [onlyMine, setOnlyMine] = React.useState(false);
+  // A change assigned to the person signed in is in Needs you while something it touches is still open, whatever its date.
+  const waiting = assignedToMe(m.items, decisions);
+  const inRange = outcomeNeeds(m, props.range, props.todayMs);
+  const everything = waiting.mine.filter((s) => inRange.indexOf(s) < 0).concat(inRange);
+  const [acts, setActs] = React.useState('');
+  const mineOrAll = onlyMine && waiting.mine.length ? everything.filter((s) => waiting.mine.indexOf(s) >= 0) : everything;
+  const needs = mineOrAll.filter((s) => testWhoActs(whoActsOf(s.item), acts));
   const waitText = t.oldestWaiting === null ? 'none waiting' : 'oldest waiting ' + t.oldestWaiting + ' working day' + (t.oldestWaiting === 1 ? '' : 's') + ' · target ' + m.targets.days;
   return (
     <>
@@ -2075,13 +3269,18 @@ function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: n
         { label: 'Action due in 14 days', value: kr.actionDue.length, sub: kr.actionDue.length ? 'needs someone to act' : 'none due' },
         { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none in the last 14 days' },
       ]} />
+      {/* The lines above "Needs you", in this order: waiting for you (ADR 0042), sources stopped (ADR 0039), estate still loading (ADR 0040). */}
+      <WaitingLine mine={waiting.mine} late={waiting.late} onlyMine={onlyMine} onShow={setOnlyMine} />
+      <StoppedSourcesLine dataApi={props.dataApi} />
+      <StatusLines estateLoading={props.estateLoading} />
       <Card>
         <div className={v.sectionHead}>
           <Subtitle2 as="h3">{'Needs you (' + needs.length + ')'}</Subtitle2>
-          <Caption1>Incidents first, then action items, then changes with exposures to review, by rating and date. A change with an exposure waiting shows whatever its date: it waits until someone decides. Open one to confirm or dismiss its exposures on the form.</Caption1>
+          <Caption1>Incidents first, then action items, then changes with exposures to review, by rating and date. A change with an exposure waiting shows whatever its date: it waits until someone decides. Select Review to confirm or dismiss what a change touches, to change its rating, and to assign it to someone with a date.{onlyMine && waiting.mine.length ? ' Showing only what is assigned to you.' : ''}</Caption1>
         </div>
+        <WhoActsFilter value={acts} onChange={setActs} />
         <OutcomeItemList items={needs} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
-          empty={<EmptyState title="Nothing needs you.">{'No exposures are waiting for review, and no action or incident is due in this range. Change Radar matches the estate again tonight.'}</EmptyState>} />
+          empty={acts && mineOrAll.length ? <EmptyState title="Nothing in Needs you is for this group.">{'Choose Everyone to see the rest.'}</EmptyState> : <EmptyState title="Nothing needs you.">{'No exposures are waiting for review, and no action or incident is due in this range. Change Radar matches the estate again tonight.'}</EmptyState>} />
       </Card>
       <ChartAgenda items={inRangeFor(m, 'run', props.range, props.todayMs)} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-run" />
     </>
@@ -2092,7 +3291,7 @@ function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: n
 // the browser kit checks against the oracle (spikes/browser-tests).
 
 function inRangeFor(m: OutcomeModel, o: OutcomeId, range: string, todayMs: number): OutcomeItem[] {
-  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
+  const day = (s: OutcomeItem) => toUtcDayMs(getSignalPlacementDate(s, todayMs)) || 0;
   return m.items.filter((s) => s.outcomes.indexOf(o) >= 0 && inOutcomeWindow(s, range, todayMs)).sort((a, b) => day(a) - day(b));
 }
 function rangeLabel(range: string): string {
@@ -2163,7 +3362,7 @@ function ObligationsView(props: ViewProps & { jurisdictions: string[]; sectors: 
       </ViewSection>
       <ChartAgenda items={all} range={props.range} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen} idPrefix="agenda-obl" />
       <ViewSection title="Evidence of response">
-        <EmptyState title="The decision log starts in 0.6.">Every confirm, dismiss and override will be listed here with who decided, when and why, and exported from the Decisions view for an audit pack (ADR 0033). Today, Dataverse auditing records override changes, but not dismissals or reasons.</EmptyState>
+        <DecisionLogSection />
       </ViewSection>
     </>
   );
@@ -2171,7 +3370,7 @@ function ObligationsView(props: ViewProps & { jurisdictions: string[]; sectors: 
 
 function EstateView(props: ViewProps) {
   const m = props.model, label = rangeLabel(props.range);
-  const day = (s: OutcomeItem) => toUtcDayMs(s.keyDate) || 0;
+  const day = (s: OutcomeItem) => toUtcDayMs(getSignalPlacementDate(s, props.todayMs)) || 0;
   const debt = m.items.filter((s) => s.outcomes.indexOf('est') >= 0 && s.openExposures > 0).sort((a, b) => day(a) - day(b));
   const coming = inRangeFor(m, 'est', props.range, props.todayMs);
   const bySol: Record<string, { name: string; changes: number; exposures: number; review: number }> = {};
@@ -2216,7 +3415,7 @@ function ValueView(props: ViewProps & { costFirst: boolean }) {
   const all = inRangeFor(props.model, 'val', props.range, props.todayMs), label = rangeLabel(props.range);
   const opp = all.filter((s) => s.nature === 'new_capability');
   const cost = props.model.items.filter((s) => (s.nature === 'licensing' || s.theme === 'Copilot Credits and consumption') && inOutcomeWindow(s, props.range, props.todayMs))
-    .sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+    .sort((a, b) => (toUtcDayMs(getSignalPlacementDate(a, props.todayMs)) || 0) - (toUtcDayMs(getSignalPlacementDate(b, props.todayMs)) || 0));
   const themes: Record<string, OutcomeItem[]> = {};
   opp.forEach((s) => { const k = s.theme || 'Not themed'; (themes[k] = themes[k] || []).push(s); });
   const order = Object.keys(themes).sort((a, b) => themes[b].length - themes[a].length || a.localeCompare(b));
@@ -2248,10 +3447,10 @@ function CapabilityView(props: ViewProps) {
   m.map.forEach((r) => { if (names.indexOf(r.capability) < 0) names.push(r.capability); });
   const needs = names.map((c) => {
     const rows = m.map.filter((r) => r.capability === c);
-    const its = inRange.filter((s) => getCapabilityNeeds(s, rows).length > 0).sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+    const its = inRange.filter((s) => getCapabilityNeeds(s, rows).length > 0).sort((a, b) => (toUtcDayMs(getSignalPlacementDate(a, props.todayMs)) || 0) - (toUtcDayMs(getSignalPlacementDate(b, props.todayMs)) || 0));
     return { c, kind: rows[0].kind, why: rows.map((r) => r.description).filter((x) => !!x)[0] || '', its };
   }).filter((n) => n.its.length > 0).sort((a, b) => b.its.length - a.its.length);
-  const capItems = inRange.filter((s) => getCapabilityNeeds(s, m.map).length > 0).sort((a, b) => (toUtcDayMs(a.keyDate) || 0) - (toUtcDayMs(b.keyDate) || 0));
+  const capItems = inRange.filter((s) => getCapabilityNeeds(s, m.map).length > 0).sort((a, b) => (toUtcDayMs(getSignalPlacementDate(a, props.todayMs)) || 0) - (toUtcDayMs(getSignalPlacementDate(b, props.todayMs)) || 0));
   return (
     <>
     <ViewSection title={'Capability needs (' + needs.length + ')'} note={'Suggested by the changes coming in ' + label + ', from the capability map (an editable setting): which changes point at a capability, not a finding that you lack it.'}>
@@ -2260,7 +3459,7 @@ function CapabilityView(props: ViewProps) {
           <div className={v.sectionHead}>
             <Text weight="semibold">{n.c}</Text>
             <Badge appearance="outline" color={n.kind === 'benefit' ? 'success' : 'warning'}>{n.kind === 'benefit' ? 'To benefit' : 'To cope'}</Badge>
-            <Caption1>{n.its.length + ' change' + (n.its.length === 1 ? '' : 's') + ' point here · next ' + dayCounter(n.its[0].keyDate, props.todayMs).text}</Caption1>
+            <Caption1>{n.its.length + ' change' + (n.its.length === 1 ? '' : 's') + ' point here · next ' + dayCounter(getSignalPlacementDate(n.its[0], props.todayMs), props.todayMs).text}</Caption1>
           </div>
           {n.why && <Caption1>{n.why}</Caption1>}
           <ul className={v.list} style={{ margin: 0, paddingLeft: tokens.spacingHorizontalL }}>
@@ -2324,12 +3523,12 @@ function ItemTable(props: { items: OutcomeItem[]; todayMs: number; solutionLabel
       </TableHeader>
       <TableBody>
         {props.items.map((s) => {
-          const regulatory = s.nature === 'regulatory', rating = regulatory ? '' : s.item.impact.impact, when = dayCounter(s.keyDate, props.todayMs);
+          const regulatory = s.nature === 'regulatory', rating = regulatory ? '' : s.item.impact.impact, when = dayCounter(getSignalPlacementDate(s, props.todayMs), props.todayMs);
           const sols = s.item.solutionKeys.map((k) => props.solutionLabel[k]).filter((x) => !!x);
           return (
             <TableRow key={s.id}>
               <TableCell style={{ borderLeft: '4px solid ' + (RATING_EDGE[rating] || tokens.colorNeutralStroke1) }}>
-                <div className={v.when}><span>{s.keyDate ? formatDisplayDate(s.keyDate || null) : 'No date'}</span><span className={when.soon ? v.soon : v.later}>{when.text}</span></div>
+                <div className={v.when}><span>{getSignalPlacementDate(s, props.todayMs) ? formatDisplayDate(getSignalPlacementDate(s, props.todayMs)) : 'No date'}</span><span className={when.soon ? v.soon : v.later}>{when.text}</span></div>
               </TableCell>
               <TableCell>
                 <div className={v.body}>
@@ -2343,8 +3542,11 @@ function ItemTable(props: { items: OutcomeItem[]; todayMs: number; solutionLabel
                 <div className={v.chips}>
                   {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
                   {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
+                  <WhoActsChips i={s.item} />
                   {props.extra ? props.extra(s) : null}
                 </div>
+                <ReviewLine s={s} />
+                <ReviewActions s={s} />
               </TableCell>
             </TableRow>
           );
@@ -2379,14 +3581,14 @@ function ChartAgenda(props: { items: OutcomeItem[]; range: string; todayMs: numb
   const byId: Record<string, OutcomeItem> = {};
   props.items.forEach((s) => {
     byId[s.id] = s;
-    const key = impactRow(s.item.impact.impact) + '|' + getTimeBucket(s.keyDate || null, props.todayMs);
+    const key = impactRow(s.item.impact.impact) + '|' + getTimeBucket(getSignalPlacementDate(s, props.todayMs), props.todayMs);
     (matrixCells[key] = matrixCells[key] || []).push(s.item);
   });
   const cellItems = cell ? (matrixCells[cell.row + '|' + cell.col] || []).map((i) => byId[i.id]).filter((s) => !!s) : [];
   const groups: Record<number, OutcomeItem[]> = {};
   bins.forEach((b) => { groups[b] = []; });
   props.items.forEach((s) => {
-    const d = toUtcDayMs(s.keyDate);
+    const d = toUtcDayMs(getSignalPlacementDate(s, props.todayMs));
     if (d === null) return;
     const b = getAgendaItemBin(d, props.range, props.todayMs);
     if (groups[b]) groups[b].push(s);
@@ -2689,6 +3891,7 @@ function PageBody(props: GeneratedComponentProps) {
         source: codeOf(r.crdr_source, SOURCE_CODES) || 'manual',
         horizon: codeOf(r.crdr_horizon, HORIZON_CODES),
         keyDate: toDayString(r.crdr_keydate),
+        textDate: toDayString(r.crdr_textdate),
         dateLabel: textOf(r.crdr_datelabel),
         actionRequired: isTrue(r.crdr_actionrequired),
         genericImpact: codeOf(r.crdr_genericimpact, IMPACT_CODES),
@@ -2700,6 +3903,8 @@ function PageBody(props: GeneratedComponentProps) {
         risk: textOf(r.crdr_risk),
         opportunity: textOf(r.crdr_opportunity),
         audience: textOf(r.crdr_audience),
+        whoActs: textOf(r.crdr_whoacts),
+        plannerTaskId: textOf(r.crdr_plannertaskid),
         theme: textOf(r.crdr_theme) || null,
         watched: isTrue(r.crdr_watched),
         confidence: textOf(r.crdr_ratingconfidence),
@@ -2817,7 +4022,7 @@ function PageBody(props: GeneratedComponentProps) {
   const matrix = React.useMemo(() => {
     const cells: Record<string, Item[]> = {};
     filtered.forEach((i) => {
-      const key = impactRow(i.impact.impact) + '|' + getTimeBucket(i.keyDate, todayMs);
+      const key = impactRow(i.impact.impact) + '|' + getTimeBucket(getSignalPlacementDate(i, todayMs), todayMs);
       (cells[key] = cells[key] || []).push(i);
     });
     return cells;
@@ -2833,7 +4038,7 @@ function PageBody(props: GeneratedComponentProps) {
     return { label: (row ? row.label : matrixCell.row) + ' impact, ' + (col ? col.label : matrixCell.col), list };
   }, [matrixCell, matrix]);
 
-  const patternItems = React.useMemo(() => filtered.filter((i) => inPatternWindow(i.keyDate, todayMs, patternsShowOlder)), [filtered, todayMs, patternsShowOlder]);
+  const patternItems = React.useMemo(() => filtered.filter((i) => inPatternWindow(getSignalPlacementDate(i, todayMs), todayMs, patternsShowOlder)), [filtered, todayMs, patternsShowOlder]);
   const patterns = React.useMemo(() => {
     const groups: Record<string, Item[]> = {};
     patternItems.forEach((i) => {
@@ -2855,7 +4060,7 @@ function PageBody(props: GeneratedComponentProps) {
     filtered.forEach((i) => {
       const row = getTimelineRow(i, todayMs);
       if (row === 'none') return;
-      const day = toUtcDayMs(i.keyDate);
+      const day = toUtcDayMs(getSignalPlacementDate(i, todayMs));
       if (day === null) { undated += 1; return; }
       if (row === 'shipped' && day >= shipped90From && day <= todayMs) shipped90 += 1;
       if (row === 'shipped' && timelinePreset !== 'past90') return;
@@ -3062,12 +4267,27 @@ function PageBody(props: GeneratedComponentProps) {
     const targets = getTriageTargets(settings);
     const shown = model.showingDemo ? ASSET_SOURCE_SYNTHETIC : ASSET_SOURCE_LIVE;
     const bySignal: Record<string, TriageExposure[]> = {};
+    const reviewBySignal: Record<string, ReviewExposure[]> = {};
+    // ADR 0040: the assets behind each change's open exposures, and where each is (in the tenant, gone, or last seen).
+    const assetRows: Record<string, Record<string, unknown>> = {};
+    bundle.assets.forEach((a) => { const r = a as unknown as Record<string, unknown>; assetRows[textOf(r.crdr_assetid).toLowerCase()] = r; });
+    const touchedBySignal: Record<string, Record<string, TouchedAsset>> = {};
     bundle.exposures.forEach((e) => {
       const x = e as unknown as Record<string, unknown>;
       if (Number(x.crdr_source) !== shown) return;
       const sid = lookupId(e, '_crdr_signal_value', 'crdr_signal');
       if (!sid) return;
+      const aid = lookupId(e, '_crdr_asset_value', 'crdr_asset');
+      const a = aid ? assetRows[aid] : undefined;
+      if (aid && a) {
+        const type = textOf(a.crdr_resourcetype);
+        const where = formatAssetPresence({ type, source: ASSET_SOURCE_CODES[Number(a.crdr_source)] || 'live', sourceId: textOf(a.crdr_sourceid), goneSince: isoOf(a.crdr_gonesince), lastSeen: isoOf(a.crdr_lastseen) });
+        (touchedBySignal[sid] = touchedBySignal[sid] || {})[aid] = { id: aid, name: textOf(a.crdr_name) || 'Unnamed', kind: KIND_LABELS[type.toLowerCase()] || type || 'Unknown', environment: textOf(a.crdr_environmentname) || 'Unknown', where: where.text, counted: where.counted };
+      }
       (bySignal[sid] = bySignal[sid] || []).push({ status: Number(x.crdr_status) === EXPOSURE_NEW ? 'new' : 'confirmed', source: 'live', createdOn: toDayString(x.createdon) || '' });
+      // An exposure's name is '<signal reference> | <asset or setting>'; the decision log names the asset or setting.
+      const named = textOf(x.crdr_name), bar = named.indexOf(' | ');
+      (reviewBySignal[sid] = reviewBySignal[sid] || []).push({ id: textOf(x.crdr_exposureid).toLowerCase(), label: bar >= 0 ? named.slice(bar + 3) : named, status: Number(x.crdr_status) === EXPOSURE_NEW ? 'new' : 'confirmed', source: shown === ASSET_SOURCE_SYNTHETIC ? 'synthetic' : 'live' });
     });
     const triageAll: TriageExposure[] = [];
     // The same document from a feed and from the EYW register (backlog B4): both stay, each says where else it comes from.
@@ -3083,11 +4303,20 @@ function PageBody(props: GeneratedComponentProps) {
       const ex = bySignal[i.id] || [];
       const rating = i.live ? i.live.overrideImpact || i.live.estateImpact : null;
       ex.forEach((x) => { x.rating = rating; triageAll.push(x); });
-      const s: OutcomeSignal = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, liveExposures: ex.length };
-      return { ...s, id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter((x) => x.status === 'new').length, exposures: ex, sameAs: (same[i.ref] || []).map(sameLine) };
+      const s: OutcomeSignal = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, textDate: i.textDate, liveExposures: ex.length };
+      return { ...s, id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter((x) => x.status === 'new').length, exposures: ex, reviewExposures: reviewBySignal[i.id] || [], sameAs: (same[i.ref] || []).map(sameLine),
+        touches: Object.keys(touchedBySignal[i.id] || {}).map((k) => touchedBySignal[i.id][k]).sort((a, b) => Number(b.counted) - Number(a.counted) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)) };
     });
     return { items, map: cfg.map, problems: cfg.problems, targets, triage: getTriageStatus(triageAll, targets, todayMs), hasRules: cfg.rules.length > 0 };
   }, [bundle, model, todayMs]);
+  // ADR 0040: say so while the live estate is still loading. Not shown with the demo organisation, which isn't collected.
+  const estateLoading = React.useMemo<EstateLoading | null>(() => {
+    if (!bundle || model.showingDemo) return null;
+    return getEstateLoading(bundle.runs.map((run) => {
+      const r = run as unknown as Record<string, unknown>;
+      return { collector: textOf(r.crdr_collector), name: textOf(r.crdr_name), startedOn: isoOf(r.crdr_startedon) };
+    }));
+  }, [bundle, model]);
   const isOutcomeView = OUTCOME_IDS.indexOf(view as OutcomeId) >= 0;
   // The filters and the Solution lens apply to every view (ADR 0030); the review queue follows them.
   const shownModel = React.useMemo<OutcomeModel | null>(() => {
@@ -3266,15 +4495,17 @@ function PageBody(props: GeneratedComponentProps) {
             <MessageBar intent="warning"><MessageBarBody>{outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map((p) => p.key).join(', ') + '. Fix them in Settings.'}</MessageBarBody></MessageBar>
           )}
           <ListModeContext.Provider value={listMode}>
+          <DecisionsProvider dataApi={dataApi} source={model.showingDemo ? 'synthetic' : 'live'} todayMs={todayMs} reloadKey={reloadKey} onReload={reload}>
           {view === 'overview' && <OverviewView model={shownModel} persona={persona} todayMs={todayMs} onView={setView} onOpen={open} />}
           {view === 'home' && <HomeView model={shownModel} persona={persona} range={range} todayMs={todayMs} onView={setView} onOpen={open} />}
           {isOutcomeView && <OutcomeHead id={view as OutcomeId} />}
-          {view === 'run' && <KeepRunningView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          {view === 'run' && <KeepRunningView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} dataApi={props.dataApi} estateLoading={estateLoading} />}
           {view === 'obl' && <ObligationsView jurisdictions={model.jurisdictions} sectors={model.sectors} model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
           {view === 'est' && <EstateView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
           {view === 'val' && <ValueView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} costFirst={getPersonaDefaults(persona).costFirst} />}
           {view === 'cap' && <CapabilityView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
           {view === 'ado' && <AdoptionView model={shownModel} range={range} todayMs={todayMs} solutionLabel={solutionNames} onOpen={open} />}
+          </DecisionsProvider>
           </ListModeContext.Provider>
         </div>
       </div>

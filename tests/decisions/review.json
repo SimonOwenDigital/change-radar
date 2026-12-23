@@ -1,0 +1,62 @@
+{
+  "description": "Expected 'Reviewed by' and 'Not yet reviewed' lines (ADR 0042 item 3; ADR 0043's open question on fixed text), written by hand from the records and the agreed mock-up (docs/decisions/mockups/0.6-mockups.html, sections 1 and 4) before engine/ChangeRadar.Decisions.psm1 (Get-ReviewState) and the page's copy of it. Every person here is made up. Decisions are one change's rows from the decision log; 'by' is who recorded the row.",
+  "today": "2026-12-22",
+  "cases": [
+    { "id": "review-01", "note": "no decision yet: the mock-up's first item", "source": "live", "decisions": [],
+      "expected": { "state": "not_reviewed", "text": "Not yet reviewed: written by AI from your estate's facts", "short": "Not yet reviewed" } },
+    { "id": "review-02", "note": "confirmed: the mock-up's second item", "source": "live",
+      "decisions": [ { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "Priya Shah" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed by Priya Shah, 18 December 2026: confirmed", "short": "Reviewed by Priya Shah" } },
+    { "id": "review-03", "note": "the rating was changed", "source": "live",
+      "decisions": [ { "kind": "rating_overridden", "source": "live", "createdOn": "2026-12-22T09:00:00Z", "by": "Sam Taylor", "to": "Medium", "reason": "rating_too_high" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed by Sam Taylor, 22 December 2026: rating changed to Medium (Rating too high)", "short": "Reviewed by Sam Taylor" } },
+    { "id": "review-04", "note": "dismissed, with the reason", "source": "live",
+      "decisions": [ { "kind": "exposure_dismissed", "source": "live", "createdOn": "2026-12-22T09:00:00Z", "by": "Sam Taylor", "reason": "not_in_use" } ],
+      "expected": { "state": "dismissed", "text": "Dismissed by Sam Taylor, 22 December 2026 (Not in use)", "short": "Dismissed by Sam Taylor" } },
+    { "id": "review-05", "note": "the newest decision wins, whatever order the rows come in", "source": "live",
+      "decisions": [
+        { "kind": "exposure_dismissed", "source": "live", "createdOn": "2026-12-20T09:00:00Z", "by": "Lee Okafor", "reason": "other" },
+        { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "Priya Shah" } ],
+      "expected": { "state": "dismissed", "text": "Dismissed by Lee Okafor, 20 December 2026 (Other)", "short": "Dismissed by Lee Okafor" } },
+    { "id": "review-06", "note": "an assignment is not a review: the confirm before it still shows", "source": "live",
+      "decisions": [
+        { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "Priya Shah" },
+        { "kind": "assigned", "source": "live", "createdOn": "2026-12-19T10:00:00Z", "by": "Jordan Reyes" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed by Priya Shah, 18 December 2026: confirmed", "short": "Reviewed by Priya Shah" } },
+    { "id": "review-07", "note": "an assignment alone: still not reviewed", "source": "live",
+      "decisions": [ { "kind": "assigned", "source": "live", "createdOn": "2026-12-19T10:00:00Z", "by": "Jordan Reyes" } ],
+      "expected": { "state": "not_reviewed", "text": "Not yet reviewed: written by AI from your estate's facts", "short": "Not yet reviewed" } },
+    { "id": "review-08", "note": "reopened after a dismissal: waiting for a decision again", "source": "live",
+      "decisions": [
+        { "kind": "exposure_dismissed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "Lee Okafor", "reason": "sandbox_only" },
+        { "kind": "exposure_reopened", "source": "live", "createdOn": "2026-12-21T10:00:00Z", "by": "Sam Taylor" } ],
+      "expected": { "state": "not_reviewed", "text": "Not yet reviewed: written by AI from your estate's facts", "short": "Not yet reviewed" } },
+    { "id": "review-09", "note": "the changed rating was taken off again: the confirm before it shows, not the rating change", "source": "live",
+      "decisions": [
+        { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-10T10:00:00Z", "by": "Priya Shah" },
+        { "kind": "rating_overridden", "source": "live", "createdOn": "2026-12-12T10:00:00Z", "by": "Sam Taylor", "to": "Low", "reason": "rating_too_high" },
+        { "kind": "override_removed", "source": "live", "createdOn": "2026-12-15T10:00:00Z", "by": "Sam Taylor" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed by Priya Shah, 10 December 2026: confirmed", "short": "Reviewed by Priya Shah" } },
+    { "id": "review-10", "note": "the changed rating was taken off and nothing else was decided", "source": "live",
+      "decisions": [
+        { "kind": "rating_overridden", "source": "live", "createdOn": "2026-12-12T10:00:00Z", "by": "Sam Taylor", "to": "Low", "reason": "rating_too_high" },
+        { "kind": "override_removed", "source": "live", "createdOn": "2026-12-15T10:00:00Z", "by": "Sam Taylor" } ],
+      "expected": { "state": "not_reviewed", "text": "Not yet reviewed: written by AI from your estate's facts", "short": "Not yet reviewed" } },
+    { "id": "review-11", "note": "a demo decision never shows on the live estate", "source": "live",
+      "decisions": [ { "kind": "exposure_confirmed", "source": "synthetic", "createdOn": "2026-12-18T10:00:00Z", "by": "Priya Shah" } ],
+      "expected": { "state": "not_reviewed", "text": "Not yet reviewed: written by AI from your estate's facts", "short": "Not yet reviewed" } },
+    { "id": "review-12", "note": "several rows from one review (one per exposure, seconds apart): one line", "source": "live",
+      "decisions": [
+        { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "Priya Shah" },
+        { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:02Z", "by": "Priya Shah" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed by Priya Shah, 18 December 2026: confirmed", "short": "Reviewed by Priya Shah" } },
+    { "id": "review-13", "note": "fixed text (ADR 0043, proposed in the mock-up): labelled as Change Radar's own, with the earlier review kept for the earlier assessment", "source": "live", "fixedText": true,
+      "decisions": [ { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-03T10:00:00Z", "by": "Sam Taylor" } ],
+      "expected": { "state": "fixed", "text": "Fixed text from Change Radar, not AI", "short": "", "earlier": "Reviewed by Sam Taylor, 3 December 2026: confirmed" } },
+    { "id": "review-14", "note": "fixed text with no earlier review: nothing to carry", "source": "live", "fixedText": true, "decisions": [],
+      "expected": { "state": "fixed", "text": "Fixed text from Change Radar, not AI", "short": "", "earlier": "" } },
+    { "id": "review-15", "note": "the name is missing from the row (a deleted user): the line still reads", "source": "live",
+      "decisions": [ { "kind": "exposure_confirmed", "source": "live", "createdOn": "2026-12-18T10:00:00Z", "by": "" } ],
+      "expected": { "state": "reviewed", "text": "Reviewed, 18 December 2026: confirmed", "short": "Reviewed" } }
+  ]
+}

@@ -7,28 +7,28 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab name="tab_exposure" verticallayout="true" id="{49d2ebe9-59de-47fe-8902-25128fef1521}" IsUserDefined="1">
+        <tab name="tab_exposure" verticallayout="true" id="{bd204329-0181-4505-af7f-d250d86a7b93}" IsUserDefined="1">
           <labels>
             <label description="Exposure" languagecode="1033" />
           </labels>
           <columns>
             <column width="40%">
               <sections>
-                <section name="sec_exposure" showlabel="true" showbar="false" id="{6fbba0e0-0e7d-463d-a786-fc3ed9ad402c}" IsUserDefined="0" columns="1">
+                <section name="sec_exposure" showlabel="true" showbar="false" id="{d6cf41b2-1623-4bd2-a897-9b564b207367}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Exposure" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{066f26e6-4c77-4332-9fe1-3df82ff9ced7}">
+                      <cell id="{1a51b36e-de28-4816-b896-03c8e98becf6}">
                         <labels>
-                          <label description="" languagecode="1033" />
+                          <label description="Status (decided on the Radar page)" languagecode="1033" />
                         </labels>
-                        <control id="crdr_status" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_status" disabled="false" />
+                        <control id="crdr_status" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="crdr_status" disabled="true" />
                       </cell>
                     </row>
                     <row>
-                      <cell id="{ba8e3504-8217-4f9f-9de3-e4f1e1b4ab2d}">
+                      <cell id="{aaa0e40b-cbb6-4f93-a72f-57d5aabff82d}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -36,7 +36,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{697a91c6-de0b-496e-81ed-7cb57eb05fd3}">
+                      <cell id="{37520b59-eb4f-4f0d-bd85-1b1287fb2006}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -44,7 +44,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{b59b5e77-4eb3-479f-86f4-9bb2b11808e1}">
+                      <cell id="{8e7bc617-e1f2-4804-af5c-77ded2a92947}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -52,7 +52,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{9b01ad30-9182-43a9-804f-4fd6afc5c0bf}">
+                      <cell id="{40fdf43a-013b-4903-a5e7-a347222b73b4}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -60,7 +60,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{dd1ccd0d-9020-4088-b20c-bc35ff79bd77}">
+                      <cell id="{24b679fb-cbe5-4993-bd3c-ecc4f008c2c2}">
                         <labels>
                           <label description="Fingerprint group" languagecode="1033" />
                         </labels>
@@ -68,7 +68,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{31d57f12-2b3b-443d-b282-b7b069848b51}">
+                      <cell id="{084fd9fe-8af3-40f4-aa7b-786afd059d45}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -76,7 +76,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{f7f012d1-6f38-41ac-a58e-b6a78e86dedb}">
+                      <cell id="{19f935d8-3cf6-45d9-bda4-c9bc9a712fdd}">
                         <labels>
                           <label description="" languagecode="1033" />
                         </labels>
@@ -84,7 +84,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{89233a81-245a-4258-bf53-8fbc0495da6b}">
+                      <cell id="{4424492b-7daf-466c-bba2-2d7261ee88de}">
                         <labels>
                           <label description="Modified by" languagecode="1033" />
                         </labels>
@@ -92,7 +92,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{4d0e8695-dbac-41ad-9761-96e56c1fb3ef}">
+                      <cell id="{121c8c73-f226-4c8e-9591-d0d3ed604b70}">
                         <labels>
                           <label description="Modified on" languagecode="1033" />
                         </labels>
@@ -105,13 +105,13 @@
             </column>
             <column width="60%">
               <sections>
-                <section name="sec_evidence" showlabel="true" showbar="false" id="{081eca70-fa97-435b-ba56-88278cd3b06d}" IsUserDefined="0" columns="1">
+                <section name="sec_evidence" showlabel="true" showbar="false" id="{040be4f6-6cdc-4665-8c51-87124dbeff62}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Evidence" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{fcefc9c9-688d-4a15-b162-86c4cdb746be}" rowspan="8">
+                      <cell id="{647d616f-4147-4152-a0cf-0ddfc7e5bc47}" rowspan="8">
                         <labels>
                           <label description="Evidence" languagecode="1033" />
                         </labels>

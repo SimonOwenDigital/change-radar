@@ -14,7 +14,7 @@ FIGURES = {}
 
 # The release these figures were last reviewed for (ADR 0034). setup/dev/New-DocsPack.ps1 refuses a release pack while it
 # names another release, as it does for a document whose front matter does: change it only after reading every figure.
-REVIEWED_FOR = "0.5.1"
+REVIEWED_FOR = "0.6.0"
 
 # Counts and role names come from the unpacked solutions, never typed (ADR 0034).
 _SRC = Path(__file__).parents[2] / "solutions"
@@ -51,7 +51,7 @@ def context():
 
     # Change Radar
     f.group(430, 30, 740, 540, "Change Radar", C["application"], C["application_e"],
-            "In a dedicated Power Platform environment. Writes only to its own tables: read-only against the tenant")
+            "In a dedicated environment. Writes to its own tables; a Planner task only if you switch that handler on")
     steps = [("Collect", ["Flows on a", "schedule"], "#ffffff", C["application_e"]),
              ("Fingerprint", ["What does it", "touch? AI + rules"], C["ai"], C["ai_e"]),
              ("Match", ["Which of my", "assets? Rules"], "#ffffff", C["application_e"]),
@@ -62,11 +62,11 @@ def context():
         f.box(x, 240, 124, 120, t, b, fill, edge, size=16.5, body_size=13.5)
         if i < 4:
             f.arrow([(x + 124, 300), (x + 140, 300)], C["application_e"], width=2)
-    f.box(450, 400, 700, 70, "Change Radar's own tables", ["Signals, estate, fingerprints, exposures, ratings, events and settings"],
+    f.box(450, 400, 700, 70, "Change Radar's own tables", ["Signals, estate, fingerprints, exposures, ratings, decisions, events and settings"],
           "#ffffff", C["data_e"], size=15.5, body_size=13.5)
     f.box(450, 95, 700, 110, "Radar page, app and Ask Change Radar",
           ["Where people see what is changing, what it touches and how much it matters,",
-           "and where they confirm, dismiss or override"], "#ffffff", C["navy"], size=16, body_size=13.5)
+           "and where they confirm, dismiss, override or assign"], "#ffffff", C["navy"], size=16, body_size=13.5)
     f.arrow([(800, 240), (800, 205)], C["navy"], width=1.8, both=True)
 
     # Estate
@@ -82,7 +82,7 @@ def context():
     ppl = [("Platform owner, admins", ["Radar page: Keep running,", "confirm, override, tune"]),
            ("Solution owners, makers", ["Cards and Ask Change", "Radar about their assets"]),
            ("Teams chats and channels", ["Cards for incidents, high", "ratings, deadlines; digest"]),
-           ("Email (optional)", ["The same alerts", "by email"]),
+           ("Email, Planner (optional)", ["The same alerts by email;", "a task per assigned change"]),
            ("Leadership", ["Weekly digest and the", "Radar page's Overview"])]
     for i, (t, b) in enumerate(ppl):
         y = 85 + i * 152
@@ -207,14 +207,14 @@ def capabilities():
             ("Change analysis", C["application"], C["application_e"],
              [("Fingerprinting", "AI, rules and manual", "AI"), ("Matching", "Facet rules; no AI", "Rules"),
               ("Generic rating", "Impact on any estate", "AI"), ("Estate assessment", "Impact on your estate", "AI"),
-              ("Human review", "Confirm, dismiss, override", "People")]),
+              ("Human review", "Confirm, dismiss, override, assign", "People")]),
             ("Communication", C["business"], C["business_e"],
              [("Radar page and app", "Outcome views, by role", "Automated"), ("Teams cards", "Incidents, High, deadlines", "Automated"),
-              ("Weekly digest", "Monday summary", "Automated"), ("Email (optional)", "The same, by email", "Automated"),
+              ("Weekly digest", "Monday summary", "Automated"), ("Email, Planner (optional)", "Alerts by email; assigned tasks", "Automated"),
               ("Ask Change Radar", "Questions in Teams, Copilot", "AI")]),
             ("Operations and governance", C["technology"], C["technology_e"],
              [("Configuration", "Settings, vocabulary, rules, feeds", "People"), ("Credit safeguards", "Caps, catch-up, scope", "Rules"),
-              ("Access", f"{ROLE_LIST} roles", "People"), ("Audit trail", "Runs, handler runs, alert log", "Automated"),
+              ("Access", f"{ROLE_LIST} roles", "People"), ("Audit trail", "Decision log, runs, alert log", "Automated"),
               ("Install and estimate", "Checks, credit forecast", "Automated")])]
     cw = 300
     for i, (name, fill, edge, caps) in enumerate(cols):
@@ -257,9 +257,10 @@ def data_model():
     ent(1380, 95, "Asset", M, "app, flow, agent, prompt", True)
     ent(980, 235, "Tenant setting", E, "entered by an admin")
     ent(1380, 235, "Asset fingerprint", E, "what it uses")
-    f.group(670, 70, 260, 300, "Matching", C["application"], V, label_size=16)
+    f.group(670, 70, 260, 400, "Matching", C["application"], V, label_size=16)
     ent(710, 140, "Exposure", M, "this change x this asset", True)
     ent(710, 280, "Assessment", M, "the impact rating", True)
+    ent(710, 395, "Decision", V, "who, when and why")
     f.group(20, 390, 620, 140, "Vocabulary and rules", C["application"], V, label_size=16)
     ent(200, 450, "Rule", V, "how facets join")
     ent(440, 450, "Facet value", V, "the shared vocabulary")
@@ -268,8 +269,9 @@ def data_model():
                                   ("Alert log", "what was sent")]):
         ent(45 + i * 225, 650, n, B, sub)
     f.group(980, 570, 600, 200, "Running it: settings and audit", C["technology"], T, label_size=16)
-    ent(1005, 640, "Config", T, "settings")
-    ent(1205, 640, "Collection run", T, "each run, audited")
+    ent(995, 640, "Config", T, "settings")
+    ent(1190, 640, "Collection run", T, "each run, audited")
+    ent(1385, 640, "Source status", T, "is each source running?")
     f.lines(1005, 728, ["Every asset, exposure and assessment carries a source", "(live, fixture or synthetic): never mixed in one rating."], 13, 500, T)
 
     L = C["line"]
@@ -284,6 +286,7 @@ def data_model():
     f.link([(1470, 95), (1470, 80), (912, 80), (912, 162), (890, 162)], M, 2.2, label="an asset", at=(1200, 74))
     f.link([(980, 290), (945, 290), (945, 190), (890, 190)], M, 1.8, dash="6 4", label="or a setting", at=(945, 246))
     f.link([(800, 198), (800, 280)], M, 2.2, label="rated by", at=(800, 244))
+    f.link([(800, 338), (800, 395)], V, 1.8, dash="5 4", label="decided in", at=(800, 371))
     f.link([(530, 293), (530, 390)], V, 1.8, dash="5 4", label="uses", at=(530, 352))
     f.link([(1470, 293), (1470, 480), (620, 480)], V, 1.8, dash="5 4", label="uses", at=(1230, 474))
     f.link([(380, 479), (440, 479)], V)
@@ -295,9 +298,9 @@ def data_model():
 
 @figure("06-application")
 def application():
-    f = Figure(1600, 1040, "Application components")
+    f = Figure(1600, 1114, "Application components")
     A, D = C["application_e"], C["data_e"]
-    f.group(20, 20, 1150, 1005, "ChangeRadarCore (required)", C["application"], A, f"{CORE_FLOWS} cloud flows, 2 AI Builder prompts, the app and its pages, {TABLES} tables, {ROLES} roles")
+    f.group(20, 20, 1150, 1079, "ChangeRadarCore (required)", C["application"], A, f"{CORE_FLOWS} cloud flows, 2 AI Builder prompts, the app and its pages, {TABLES} tables, {ROLES} roles")
 
     def mini(x, y, w, t, sub=None, fill="#ffffff", edge=A, h=58):
         f.rect(x, y, w, h, fill, edge, 8, 1.4)
@@ -307,7 +310,7 @@ def application():
 
     f.group(40, 80, 560, 300, "Signal collectors", "#F8FBF9", A)
     for i, (t, s) in enumerate([("Service health", "every 15 min, Graph"), ("Message Center", "hourly, Graph"), ("Roadmap", "daily, public API"),
-                                ("Learn page tables", "model retirements"), ("Learn page sections", "release notes"), ("RSS and JSON feeds", "blogs; regulatory (arrives off)"),
+                                ("Learn page tables", "model retirements"), ("Learn page sections", "release notes"), ("RSS and JSON feeds", "blogs; regulatory, Azure (arrive off)"),
                                 ("Web page sections", "deprecations, licensing, events"), ("Licensing guides", "change logs, text recognition")]):
         mini(58 + (i % 2) * 272, 120 + (i // 2) * 64, 258, t, s, C["ai"] if t == "Licensing guides" else "#ffffff", C["ai_e"] if t == "Licensing guides" else A)
     f.group(620, 80, 530, 300, "Estate collectors", "#F6FAFD", D)
@@ -320,25 +323,27 @@ def application():
                                     ("Match exposures", "rules, no AI", False), ("Assess signals", "AI prompt, capped", True),
                                     ("Record override", "who and when", False)]):
         mini(58 + i * 216, 450, 204, t, s, C["ai"] if ai else "#ffffff", C["ai_e"] if ai else A, h=70)
-    f.group(40, 585, 1110, 140, "Events", "#FFFBF2", C["business_e"])
+    f.group(40, 585, 1110, 214, "Events", "#FFFBF2", C["business_e"])
     for i, (t, s) in enumerate([("Raise signal events", "new, changed, incidents"), ("Raise deadline events", "14 and 3 days ahead"),
-                                ("Readable summary", "plain-text summaries"), ("Dispatch events", "a run per subscription")]):
-        mini(58 + i * 271, 635, 259, t, s, edge=C["business_e"], h=64)
-    f.group(40, 745, 560, 262, "Experience", "#F7F5FC", C["technology_e"])
-    mini(58, 790, 524, "Change Radar app", "model-driven: forms, views, operations", edge=C["technology_e"])
-    mini(58, 856, 524, "Radar page", "six outcome views by role, what lands when, filters", edge=C["technology_e"])
-    mini(58, 922, 524, "Fingerprint review page", "accept or reject fingerprints", edge=C["technology_e"])
-    f.group(620, 745, 530, 262, "Data", "#F6FAFD", D)
-    f.lines(640, 800, [f"{TABLES} Dataverse tables (crdr_), organisation-owned", f"Roles: {ROLE_LIST}",
+                                ("Readable summary", "plain text; dates in the text"), ("Dispatch events", "a run per subscription"),
+                                ("Raise decision events", "a change is assigned"), ("Check sources", "every 4 hours: has one stopped?")]):
+        mini(58 + (i % 4) * 271, 635 + (i // 4) * 74, 259, t, s, edge=C["business_e"], h=64)
+    f.group(40, 819, 560, 262, "Experience", "#F7F5FC", C["technology_e"])
+    mini(58, 864, 524, "Change Radar app", "model-driven: forms, views, operations", edge=C["technology_e"])
+    mini(58, 930, 524, "Radar page", "six outcome views by role, the review dialog, what lands when, filters", edge=C["technology_e"])
+    mini(58, 996, 524, "Fingerprint review page", "accept or reject fingerprints", edge=C["technology_e"])
+    f.group(620, 819, 530, 262, "Data", "#F6FAFD", D)
+    f.lines(640, 874, [f"{TABLES} Dataverse tables (crdr_), organisation-owned", f"Roles: {ROLE_LIST}",
                        "Settings, vocabulary, rules, feeds, subscriptions", "Environment variables and connection references"], 14, 500, C["ink"], gap=1.6)
 
-    f.group(1200, 20, 380, 640, "ChangeRadarHandlers", C["business"], C["business_e"], "Alerts; every handler arrives off")
+    f.group(1200, 20, 380, 640, "ChangeRadarHandlers", C["business"], C["business_e"], "Alerts and tasks; every handler arrives off")
     for i, (t, s) in enumerate([("Notify-Teams", "a card per event"), ("Digest-Weekly", "Monday card"), ("Notify-Email", "the same, by email"),
-                                ("Digest-Email", "Monday email"), ("Handler template", "start your own")]):
+                                ("Digest-Email", "Monday email"), ("Create-Planner-Task", "a task per assigned change"),
+                                ("Handler template", "start your own")]):
         mini(1220, 85 + i * 78, 340, t, s, edge=C["business_e"], h=64, fill="#ffffff")
-    f.text(1220, 500, "Switched with setup/Set-Handlers.ps1", 13.5, 600, C["business_e"])
-    f.text(1220, 524, "Post to Teams; send email", 13.5, 400, C["muted"])
-    f.group(1200, 690, 380, 335, "ChangeRadarAsk (optional)", C["ai"], C["ai_e"], "Copilot Studio")
+    f.text(1220, 578, "Switched with setup/Set-Handlers.ps1", 13.5, 600, C["business_e"])
+    f.text(1220, 602, "Post to Teams; send email; make Planner tasks", 13.5, 400, C["muted"])
+    f.group(1200, 690, 380, 409, "ChangeRadarAsk (optional)", C["ai"], C["ai_e"], "Copilot Studio")
     mini(1220, 755, 340, "Ask Change Radar", "agent in Teams and M365 Copilot", C["ai"], C["ai_e"], h=64)
     f.lines(1220, 860, ["Reads Change Radar's tables", "through Dataverse, as the person", "asking: no role, no data"], 13.5, 500, C["ink"])
 
@@ -346,13 +351,13 @@ def application():
     f.arrow([(885, 380), (885, 400)], D)
     f.arrow([(595, 565), (595, 585)], A)
     f.arrow([(1130, 667), (1182, 667), (1182, 300), (1200, 300)], C["business_e"], width=2.2, label="queued\nhandler runs", at=(1182, 540))
-    f.arrow([(1200, 870), (1150, 870)], C["ai_e"], width=2, label="reads", at=(1176, 850))
+    f.arrow([(1200, 944), (1150, 944)], C["ai_e"], width=2, label="reads", at=(1176, 924))
     return f
 
 
 @figure("07-schedule")
 def schedule():
-    f = Figure(1600, 760, "The nightly orchestration (UTC)")
+    f = Figure(1600, 804, "The nightly orchestration (UTC)")
     x0, x1, t0, t1 = 330, 1560, 4 * 60, 8 * 60 + 30
 
     def X(hh, mm=0):
@@ -360,18 +365,20 @@ def schedule():
 
     for h in range(4, 9):
         x = X(h)
-        f.link([(x, 60), (x, 700)], C["rule"], 1.2)
+        f.link([(x, 60), (x, 744)], C["rule"], 1.2)
         f.text(x, 48, f"{h:02d}:00", 14, 600, C["muted"], "middle")
     for h in range(4, 9):
         x = X(h, 30)
         if x < x1:
-            f.link([(x, 60), (x, 700)], C["rule"], 0.8, dash="3 5")
+            f.link([(x, 60), (x, 744)], C["rule"], 0.8, dash="3 5")
     rows = [("Service health", None, "every 15 minutes", "collect"), ("Message Center", None, "every hour", "collect"),
             ("Estate inventory", (4, 0), "", "estate"), ("Dataverse detail", (4, 30), "", "estate"), ("Roadmap", (5, 0), "", "collect"),
             ("Learn tables and sections", (5, 15), "05:15 and 05:20", "collect"), ("RSS feeds", (5, 25), "", "collect"),
             ("Fingerprint signals", (5, 30), "AI prompt", "ai"), ("Web, licensing, JSON feeds", (5, 35), "05:35, 05:40 and 05:45", "collect"),
-            ("Match exposures", (6, 0), "about 3 to 30 minutes", "rules"), ("Recompute horizons", (6, 0), "", "rules"),
-            ("Assess signals", (6, 30), "AI prompt", "ai"), ("Deadline events", (7, 0), "", "events"), ("Weekly digest", (8, 0), "Mondays", "events")]
+            ("Match exposures", (6, 0), "from a few minutes to over 30", "rules"), ("Recompute horizons", (6, 0), "", "rules"),
+            ("Check sources", (6, 0), "06:00, and every 4 hours from 02:00", "rules"),
+            ("Assess signals", (6, 30), "AI prompt; waits up to 2 hours for matching", "ai"), ("Deadline events", (7, 0), "", "events"),
+            ("Weekly digest", (8, 0), "Mondays", "events")]
     style = {"collect": (C["external"], C["external_e"]), "estate": (C["data"], C["data_e"]), "ai": (C["ai"], C["ai_e"]),
              "rules": (C["rule_k"], C["rule_ke"]), "events": (C["business"], C["business_e"])}
     for i, (name, at, note, kind) in enumerate(rows):
@@ -391,10 +398,10 @@ def schedule():
             f.rect(x, y + 4, wbar, 30, fill, edge, 6, 1.5)
             label = note if note and ":" in note else f"{at[0]:02d}:{at[1]:02d}" + (f"  {note}" if note else "")
             f.text(x + wbar + 10, y + 24, label, 13, 500, C["muted"])
-    f.legend(330, 725, [("Signal collection", C["external"], C["external_e"]), ("Estate collection", C["data"], C["data_e"]),
+    f.legend(330, 769, [("Signal collection", C["external"], C["external_e"]), ("Estate collection", C["data"], C["data_e"]),
                         ("AI prompt", C["ai"], C["ai_e"]), ("Rules", C["rule_k"], C["rule_ke"]), ("Events and digest", C["business"], C["business_e"])])
-    f.text(20, 735, "Event-driven, any time:", 13, 700, C["muted"])
-    f.text(20, 754, "events, dispatch, cards", 13, 400, C["muted"])
+    f.text(20, 779, "Event-driven, any time:", 13, 700, C["muted"])
+    f.text(20, 798, "events, dispatch, cards, Planner tasks", 13, 400, C["muted"])
     return f
 
 
@@ -410,7 +417,7 @@ def technology():
     f.group(45, 570, 340, 170, "Microsoft Graph", "#ffffff", T)
     f.lines(65, 630, ["Service announcements:", "service health, Message Center"], 14, 500)
     f.group(45, 760, 340, 180, "Microsoft 365", "#ffffff", T)
-    f.lines(65, 820, ["Teams: cards and digest,", "as the Flow bot", "Outlook: email alerts (optional)"], 14, 500)
+    f.lines(65, 820, ["Teams: cards and digest,", "as the Flow bot", "Outlook: email alerts (optional)", "Planner: tasks (optional)"], 14, 500)
 
     f.group(410, 80, 780, 860, "Power Platform", "#ffffff", C["application_e"])
     f.group(430, 140, 740, 560, "Change Radar environment (Dataverse)", C["application"], C["application_e"], "Production or Sandbox; never the default environment")
@@ -418,7 +425,7 @@ def technology():
              ("AI Builder", ["2 prompts (fingerprint,", "assessment), text recognition"], C["ai"], C["ai_e"]),
              ("Model-driven app", ["Radar and Fingerprint", "review generative pages"], "#ffffff", T),
              ("Copilot Studio", ["Ask Change Radar agent", "(optional)"], C["ai"], C["ai_e"]),
-             ("Configuration", ["3 environment variables,", "4 connection references"], "#ffffff", C["line"])]
+             ("Configuration", ["4 environment variables,", "5 connection references"], "#ffffff", C["line"])]
     for i, (t, b, fill, edge) in enumerate(tiles):
         f.box(455 + (i % 3) * 240, 220 + (i // 3) * 220, 220, 180, t, b, fill, edge, size=16, body_size=13.5)
     f.group(430, 720, 360, 200, "Detail environments", "#F6FAFD", D, "Any environment you list")
@@ -427,7 +434,7 @@ def technology():
     f.lines(830, 800, ["Environments, apps, flows, agents", "Power Platform for Admins V2,", "delegated: a Global Reader or", "Power Platform administrator"], 13.5, 500)
 
     f.group(1240, 20, 340, 940, "Public internet", C["external"], C["external_e"], "Microsoft, and regulators if you choose")
-    for i, (t, b) in enumerate([("Microsoft 365 roadmap", ["Public roadmap API"]), ("Microsoft Learn", ["Model retirements, release", "notes, deprecations, licensing"]),
+    for i, (t, b) in enumerate([("Roadmap and Azure updates", ["Public roadmap API; Azure", "updates on AI (arrive off)"]), ("Microsoft Learn", ["Model retirements, release", "notes, deprecations, licensing"]),
                                 ("Product blogs", ["Power Platform, Copilot", "Studio (RSS)"]), ("Licensing guides", ["PDF change logs"]),
                                 ("Book of News", ["Event announcements"]),
                                 ("Regulatory sources (arrive off)", ["EU, UK and US official sites"])]):
@@ -448,13 +455,17 @@ def security():
     R, Wr, P, X, K, AI = C["data_e"], C["application_e"], C["business_e"], C["alert_e"], C["technology_e"], C["ai_e"]
     rows = [("Reader app", ["Entra app; certificate", "held in Key Vault"],
              [("Microsoft Graph", "Read: ServiceHealth.Read.All and ServiceMessage.Read.All (application, admin consent)", R, None),
-              ("Detail environments", "Read: the Change Radar Reader role (solution and prompt metadata)", R, None)]),
+              ("Detail environments", "Read: the Change Radar Reader role (solution and prompt metadata; not the decision log)", R, None)]),
             ("Connection owner", ["Named admin or", "service account"],
              [("Power Platform inventory", "Read: delegated, as a Global Reader or Power Platform administrator", R, None),
               ("Change Radar's tables", "Write: its own tables only, through the flows", Wr, None),
               ("Teams and Outlook", "Post and send: only through handlers, which arrive off", X, "7 5")]),
+            ("Planner connection", ["The account behind it;", "none made by the install"],
+             [("One Planner plan", "Create and update tasks: only through the Create-Planner-Task handler, which arrives off", X, "7 5")]),
             ("People", ["Change Radar Viewer,", "User or Admin role"],
-             [("Change Radar's tables", "Read. Viewer: only reads. User: confirm, dismiss, override. Admin: configure", P, None)]),
+             [("Change Radar's tables", "Read. Viewer: only reads. User: confirm, dismiss, override, assign. Admin: configure", P, None),
+              ("The decision log", "User and Admin add rows; no Change Radar role can change or delete one", P, None),
+              ("The tenant's directory", "Search people by name when assigning, through Dataverse, as the person signed in", P, None)]),
             ("Agent users", ["Anyone chatting with", "Ask Change Radar"],
              [("Change Radar's tables", "Read, as themselves: no role, no data", AI, "5 4")]),
             ("Dataverse service", ["The platform's service", "principal"],
@@ -479,7 +490,7 @@ def security():
             red = color == X
             f.box(1200, cy - 27, 370, 54, res, (), C["alert"] if red else "#ffffff", X if red else C["navy"], size=15.5, dash=dash if red else None)
         y += h
-    f.text(800, y + 34, "Change Radar writes only to its own tables. Anything outside it (Teams, email) goes through a handler that arrives switched off.",
+    f.text(800, y + 34, "Change Radar writes only to its own tables. Anything outside it (Teams, email, Planner) goes through a handler that arrives switched off.",
            14, 600, Wr, "middle")
     f.legend(330, y + 58, [("Read", "#ffffff", R), ("Write to Change Radar", "#ffffff", Wr), ("People's roles", "#ffffff", P),
                            ("Agent: as the user", "#ffffff", AI, True), ("Outside Change Radar, off until switched on", C["alert"], X, True)])
@@ -492,10 +503,11 @@ def roadmap():
              ["Message Center emails read by hand", "Roadmap and Learn checked ad hoc", "No link to what you actually run",
               "Generic impact, decided case by case", "Alerts depend on who noticed"]),
             (f"Current: release {REVIEWED_FOR}", "As built, December 2026", C["application"], C["application_e"],
-             ["Signals from Graph, roadmap, Learn, blogs, guides and regulators", "Estate inventory and solution detail", "Fingerprint, match and rate every night",
-              "Outcome views by role, Teams cards, digest, Ask", "Three solutions; every release install tested"]),
+             ["Signals from Graph, roadmap, Learn, blogs, guides and regulators", "Estate collected; fingerprint, match and rate every night",
+              "Outcome views by role, Teams cards, digest, Ask", "Decisions recorded: who, when and why; changes assigned",
+              "Three solutions; every release install tested"]),
             ("Next", "Planned or near term", C["business"], C["business_e"],
-             ["Recorded decisions: who, when and why (0.6)", "Regulatory register refreshed each release", "One-step install (Package Deployer), an idea"]),
+             ["Who acts, reviewer, assignee in the digest; assignee, overdue in Ask", "Regulatory register refreshed each release", "One-step install (Package Deployer), an idea"]),
             ("Target", "Backlog and enhancements", C["technology"], C["technology_e"],
              ["Solution owners manage their exposures", "Weight impact by solution risk tier", "Match changes to an ideas backlog",
               "Multi-tenant mode for client estates", "Open the signal and fingerprint model"])]
@@ -544,7 +556,7 @@ def install():
              ("pp", "3. Import Core", ["Managed, with a", "settings file"]),
              ("pp", "4. Reader user", ["Application", "user with the", "Reader role"]),
              ("pp", "5. Seed data", ["Settings,", "vocabulary,", "rules, feeds"]),
-             ("co", "6. Connections", ["Teams; Outlook", "for email"]),
+             ("co", "6. Connections", ["Teams; Outlook", "and Planner if", "you use them"]),
              ("pp", "6. Handlers", ["Import, then", "Set-Handlers", "turns them on"]),
              ("pp", "7. People", ["Share the app;", "Viewer, User or", "Admin role"]),
              ("pp", "9. Check", ["Test-Install,", "or by hand"])]

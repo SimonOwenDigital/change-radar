@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform owners, service owners and change managers deciding how Change Radar fits their organisation
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operating model
 
 > **For:** platform owners, service owners and change managers deciding how Change Radar fits their organisation. **Kind:** explanation, with a RACI and a rhythm to adapt.
-> **Status:** a starting point for release 0.5.1. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
+> **Status:** a starting point for release 0.6.0. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model)
 
@@ -27,7 +27,7 @@ breaks: none
 |---|---|---|
 | Collects Microsoft's changes, matches them to your assets, proposes a rating, raises alerts | Confirm or dismiss, override, decide who acts and by when | Track the work: your change, ticketing or planning tool |
 
-Change Radar doesn't assign work or track remediation. That keeps one system of record for work, and keeps Change Radar read-only against your estate. To send changes into a ticketing or planning tool automatically, build a handler from the Handler template (the Extend guide): it reacts to an event, such as a High rating, and creates the ticket. Any handler that writes outside Change Radar must ship switched off and say what it writes, where and as whom.
+Change Radar records who a change is assigned to and when it is due, but it doesn't track remediation. That keeps one system of record for work, and keeps Change Radar read-only against your estate. To send assigned changes to Microsoft Planner, switch on the Create-Planner-Task handler (the Configure guide). For another ticketing or planning tool, build a handler from the Handler template (the Extend guide): it reacts to an event, such as a High rating, and creates the ticket. Any handler that writes outside Change Radar must ship switched off and say what it writes, where and as whom.
 
 ## 2. Roles
 
@@ -76,12 +76,12 @@ R: responsible · A: accountable · C: consulted · I: informed.
 
 ## 5. Plugging into your change process
 
-1. **Intake.** A confirmed exposure with a High or Critical rating, or a deadline, becomes an item in your change or ticket tool: by hand at first, or by a handler you build.
+1. **Intake.** A confirmed exposure with a High or Critical rating, or a deadline, becomes an item in your change or ticket tool: by hand at first, by the Create-Planner-Task handler if Planner is your tool, or by a handler you build. When you confirm it, record who it is assigned to and the due date.
 2. **Assessment.** Change Radar's evidence, rating and recommended action go with the item; the solution owner adds their own judgement.
 3. **Approval.** Treat the fix like any other change to that solution: Change Radar adds no extra approval step.
 4. **Delivery.** The solution owner makes the change.
 5. **Verification.** At the next nightly match, the exposure closes as **No longer matches**. Close the ticket when it does.
-6. **Review.** The weekly review looks at what is open, what is due, and what was overridden.
+6. **Review.** The weekly review looks at what is open, what is due or overdue, and what was overridden.
 
 Service incidents usually follow your incident process instead: the card tells you; the incident owner decides.
 
@@ -89,11 +89,11 @@ Service incidents usually follow your incident process instead: the card tells y
 
 | Decision | Made by | Recorded where |
 |---|---|---|
-| Is this exposure real? | Platform owner or admin (User role) | The exposure's status, with who changed it |
-| Is the AI's rating right for us? | Platform owner or admin (User role) | The override, with a required reason, who and when |
+| Is this exposure real? | Platform owner or admin (User role) | The exposure's status, and the decision log: who, when and why |
+| Is the AI's rating right for us? | Platform owner or admin (User role) | The override, and the decision log: a required reason, who and when |
 | Is an uncertain fingerprint right? | Platform owner or admin (User role) | The fingerprint's status |
 | What do we watch, read and alert on? | Platform owner, with the service owner (Admin role) | Settings, feeds, rules, vocabulary, watch topics, subscriptions |
-| Who acts, and by when? | Platform owner | Your change or ticket tool |
+| Who acts, and by when? | Platform owner (User role) | The decision log: the person assigned and the due date. The work itself: your change or ticket tool |
 | How much AI capacity to fund? | Service owner | Capacity allocation; the credit forecast |
 
 ## 7. Measures of success (suggestions)
@@ -101,7 +101,7 @@ Service incidents usually follow your incident process instead: the card tells y
 | Measure | Suggested target | From |
 |---|---|---|
 | New exposures triaged | Within 2 working days | Exposures: status and modified on |
-| High and Critical items with an owner | 100% within 5 working days | Your ticket tool |
+| High and Critical items with an owner | 100% within 5 working days | The Radar page's assignee; your ticket tool |
 | Deadlines met | No action date passes with an open, confirmed exposure | Radar page; deadline cards |
 | Incidents seen | Every incident card acknowledged the same day | Your incident process |
 | Overrides | Falling over time, as rules and vocabulary are tuned | Assessments with an override |
@@ -119,4 +119,4 @@ Choose two or three to start with, and report them in the weekly review.
 | **3. Solution owners** | Solution owners and makers | The User role, the Solution filter and Ask Change Radar for the people who fix their assets | Owners act on changes without being chased |
 | **4. Leadership and routine** | Leadership | The weekly digest and matrix in regular reporting; the measures reviewed monthly | Change Radar is part of how the platform is run |
 
-Telling solution owners directly about changes to their solutions is on the backlog (ADR 0021); until then, the platform owner passes them on.
+Telling solution owners directly about changes to their solutions is on the backlog (ADR 0021); until then, the platform owner passes them on, for example by assigning the change to its owner and telling them, since Change Radar tells nobody of an assignment itself; the Create-Planner-Task handler, if on, puts a task in their Planner.

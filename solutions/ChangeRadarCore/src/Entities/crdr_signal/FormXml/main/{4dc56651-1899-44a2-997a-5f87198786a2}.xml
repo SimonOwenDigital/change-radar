@@ -7,20 +7,20 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab name="tab_signal" verticallayout="true" id="{3e60572c-a635-44f3-872f-55952a4a5d0a}" IsUserDefined="1">
+        <tab name="tab_signal" verticallayout="true" id="{ef43ef8b-ac80-45a6-844f-2e64be684d66}" IsUserDefined="1">
           <labels>
             <label description="Signal" languagecode="1033" />
           </labels>
           <columns>
             <column width="40%">
               <sections>
-                <section name="sec_details" showlabel="true" showbar="false" id="{f4847470-d317-459a-bc7f-a2e0aea8c8a7}" IsUserDefined="0" columns="1">
+                <section name="sec_details" showlabel="true" showbar="false" id="{2aa769e8-0ddc-4389-a347-bcf557bf1553}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Details" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{b5120da2-8916-44ca-92f3-db5b6fc40589}">
+                      <cell id="{3faa284a-1c31-4733-b062-0450b00ec8ae}">
                         <labels>
                           <label description="Title" languagecode="1033" />
                         </labels>
@@ -28,7 +28,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{6931175c-a476-47dc-945b-cf1c536fa701}">
+                      <cell id="{274a55e5-0179-40fb-a19d-d028769f7f23}">
                         <labels>
                           <label description="Source" languagecode="1033" />
                         </labels>
@@ -36,7 +36,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{c7084716-55d3-4829-891a-f7a0eb8a9f9b}">
+                      <cell id="{d6c73f48-69b6-476d-aa3c-34b9115a759a}">
                         <labels>
                           <label description="External ID" languagecode="1033" />
                         </labels>
@@ -44,7 +44,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{9e97b750-6780-431f-9457-07eaf4b72a26}">
+                      <cell id="{ebd4055f-5078-41b8-9aff-12610d27319c}">
                         <labels>
                           <label description="Horizon" languagecode="1033" />
                         </labels>
@@ -52,7 +52,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{7af946d1-1c9c-4d1a-b938-45282fbeb822}">
+                      <cell id="{93250ac0-5bb7-4ac7-95fa-ef4731dbaa36}">
                         <labels>
                           <label description="Date" languagecode="1033" />
                         </labels>
@@ -60,7 +60,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{2f8ea306-68ab-4e23-883f-10ecc2c00dab}">
+                      <cell id="{1407e665-8148-4bbe-a239-237aeba053f3}">
                         <labels>
                           <label description="Key date" languagecode="1033" />
                         </labels>
@@ -68,7 +68,30 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{e12e6b9b-66d9-4326-8ad8-0129f1960bb0}">
+                      <cell id="{32862721-1e9b-4b82-91c0-3eb18879fe91}">
+                        <labels>
+                          <label description="Date in the text" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_textdate" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="crdr_textdate" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e3c8abca-f5c0-4715-aa0e-af7145356057}" rowspan="8">
+                        <labels>
+                          <label description="Sentence the date came from" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_textdatesource" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="crdr_textdatesource" disabled="true" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row>
+                      <cell id="{d0475c3e-7036-4a7f-a3d4-3a8925fa4e04}">
                         <labels>
                           <label description="Products" languagecode="1033" />
                         </labels>
@@ -76,7 +99,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{76171c39-04e1-4fbd-bee8-936f04256dcd}">
+                      <cell id="{99eccfac-1583-4e24-9e27-48f2d9ffeaae}">
                         <labels>
                           <label description="Action required" languagecode="1033" />
                         </labels>
@@ -84,7 +107,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{59ef5601-f217-4370-9cb4-71e48f63d602}">
+                      <cell id="{e5caf39b-f1a3-4196-b808-02e9875ad3cc}">
                         <labels>
                           <label description="Link" languagecode="1033" />
                         </labels>
@@ -92,7 +115,15 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{606cf878-add5-48f2-b9bf-bc9560dfd58f}">
+                      <cell id="{d88b3c5a-83fd-4a91-aa0f-cc30766711b0}">
+                        <labels>
+                          <label description="Planner task (set by the Create a Planner task handler; clear it only if the task was deleted in Planner)" languagecode="1033" />
+                        </labels>
+                        <control id="crdr_plannertaskid" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="crdr_plannertaskid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f583d396-f347-4bf7-94ec-760c79fe92e0}">
                         <labels>
                           <label description="First seen" languagecode="1033" />
                         </labels>
@@ -100,7 +131,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{c0b18a11-21bf-4f78-a777-59e0dda010c6}">
+                      <cell id="{72685778-52e9-480f-b19e-2bfa41963a88}">
                         <labels>
                           <label description="Last changed" languagecode="1033" />
                         </labels>
@@ -108,7 +139,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{69e2fb7c-9fa7-4da0-a9ba-b962cd2637b1}">
+                      <cell id="{3e4c35af-2210-4cae-a830-8dbe3e0105e8}">
                         <labels>
                           <label description="Fingerprinted on" languagecode="1033" />
                         </labels>
@@ -117,13 +148,13 @@
                     </row>
                   </rows>
                 </section>
-                <section name="sec_watch" showlabel="true" showbar="false" id="{f06f6b41-335e-4b64-9df0-a3d85dd14062}" IsUserDefined="0" columns="1">
+                <section name="sec_watch" showlabel="true" showbar="false" id="{65d364d2-a37a-460e-8272-a4bd3e4b6304}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Watch list (changes to a watched signal raise a card)" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{0d587016-a0fd-4aee-8a7b-872e770990f7}">
+                      <cell id="{a102b523-d66b-4c4f-94dc-0bbe979d3544}">
                         <labels>
                           <label description="Watched" languagecode="1033" />
                         </labels>
@@ -131,7 +162,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{e05f9ad9-2549-4eee-9921-12a0f42ebd97}">
+                      <cell id="{014b875d-df0c-4620-a65a-9f3c706f5134}">
                         <labels>
                           <label description="Watched because of" languagecode="1033" />
                         </labels>
@@ -139,7 +170,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{de45f047-5926-4a0c-b8a0-fe1ec73ca642}">
+                      <cell id="{7c870224-f8b4-4f72-be1a-4c74dc887dcb}">
                         <labels>
                           <label description="Watched on" languagecode="1033" />
                         </labels>
@@ -152,13 +183,13 @@
             </column>
             <column width="60%">
               <sections>
-                <section name="sec_fingerprints" showlabel="true" showbar="false" id="{3e9ce86e-1dbf-4baf-9631-270219df85d1}" IsUserDefined="0" columns="1">
+                <section name="sec_fingerprints" showlabel="true" showbar="false" id="{51aa9724-d25a-4cd1-8fb3-2e135b609765}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Fingerprint (groups are alternatives; facets in a group must all hold)" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{6b6dcda9-e612-4494-911c-d647075ed5df}" showlabel="true" rowspan="8" colspan="1" auto="false">
+                      <cell id="{e6ee454f-78ed-43e5-9df0-d3950fb1aaab}" showlabel="true" rowspan="8" colspan="1" auto="false">
                         <labels>
                           <label description="Fingerprints" languagecode="1033" />
                         </labels>
@@ -190,13 +221,13 @@
                     <row />
                   </rows>
                 </section>
-                <section name="sec_assessments" showlabel="true" showbar="false" id="{5b3ba652-fe16-48bd-84b8-ad2a2f99ef20}" IsUserDefined="0" columns="1">
+                <section name="sec_assessments" showlabel="true" showbar="false" id="{6aaf5f4f-424c-444f-8f37-3c084305dbe8}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Assessment (estate rating per source)" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{311f5430-3ec6-449a-abc3-08a3cde5add5}" showlabel="true" rowspan="4" colspan="1" auto="false">
+                      <cell id="{d7fd4ca3-7051-4cb0-829e-08c07218be89}" showlabel="true" rowspan="4" colspan="1" auto="false">
                         <labels>
                           <label description="Assessments" languagecode="1033" />
                         </labels>
@@ -224,13 +255,13 @@
                     <row />
                   </rows>
                 </section>
-                <section name="sec_exposures" showlabel="true" showbar="false" id="{0a0efdce-6b6e-40f3-b6da-e4e95692db56}" IsUserDefined="0" columns="1">
+                <section name="sec_exposures" showlabel="true" showbar="false" id="{19c6b7b6-bbb0-44e8-8d3f-4e95e1878581}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Exposures" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{eb7a4900-5507-4102-950a-5129b08e45a1}" showlabel="true" rowspan="8" colspan="1" auto="false">
+                      <cell id="{5485b850-1c2d-4a33-8237-8bef014c8d5a}" showlabel="true" rowspan="8" colspan="1" auto="false">
                         <labels>
                           <label description="Exposures" languagecode="1033" />
                         </labels>
@@ -266,20 +297,20 @@
             </column>
           </columns>
         </tab>
-        <tab name="tab_text" verticallayout="true" id="{e1071f14-76e8-4e13-abf4-97d9de2119a6}" IsUserDefined="1">
+        <tab name="tab_text" verticallayout="true" id="{34f9387d-bea5-483e-8025-a29e5293ec77}" IsUserDefined="1">
           <labels>
             <label description="Text" languagecode="1033" />
           </labels>
           <columns>
             <column width="100%">
               <sections>
-                <section name="sec_readable" showlabel="true" showbar="false" id="{89f8d1f1-377e-41ef-83be-a192caaaec5d}" IsUserDefined="0" columns="1">
+                <section name="sec_readable" showlabel="true" showbar="false" id="{229ed577-07a1-46ec-a331-c96893f34f0e}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="Summary" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{4d56bcbd-3816-46d7-b436-8a57f2de1cc2}" rowspan="8">
+                      <cell id="{17c29631-11dc-41b6-aca2-6869798c7f51}" rowspan="8">
                         <labels>
                           <label description="Summary" languagecode="1033" />
                         </labels>
@@ -295,13 +326,13 @@
                     <row />
                   </rows>
                 </section>
-                <section name="sec_text" showlabel="true" showbar="false" id="{1f160a90-fe80-478b-baaf-294fcf4445ba}" IsUserDefined="0" columns="1">
+                <section name="sec_text" showlabel="true" showbar="false" id="{8b1f327f-1e85-47a6-bd2c-0e285b65a105}" IsUserDefined="0" columns="1">
                   <labels>
                     <label description="As collected (HTML for Message Center posts and blogs)" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{baaf5efd-4c5a-4785-a903-31c2cadfcc0f}" rowspan="8">
+                      <cell id="{33606c2f-8e2e-4e33-8316-a7ce2bd423d1}" rowspan="8">
                         <labels>
                           <label description="As collected" languagecode="1033" />
                         </labels>

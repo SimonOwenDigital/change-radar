@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -17,7 +17,68 @@ breaks: none
 > Each release is a set of managed solutions (Core, Handlers and the optional Ask agent since 0.3.0) built by `setup/dev/New-Release.ps1` from the commit named. Check a download against its SHA-256 before importing. Newest first.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
-
+
+## 0.6.0 (23 December 2026)
+
+Built from commit `036a8ba`. ChangeRadarCore: 22 tables, 22 flows, 4 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.6.0_managed.zip` | 461 KB | `b79840b3f0ba04e688cb3eeaf975e4b1b5eb78f1fc49d5d062cb3a2ff64f33d8` | 3 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (readable summary.Write_text_date); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.6.0_managed.zip` | 36 KB | `5e8fe40ccb4b3faf194c413838b6cf0d018cc50889d1c79b59cf09ac1b6e8427` | 46 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.6.0_managed.zip` | 36 KB | `03dc9856f6d82b45ca1a883c778c6a1966721d8c64b7311a15234f99853b2820` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+**What's new:**
+
+A minor release: from alert to action, at any size of estate. Change Radar now records what people decide about each change, lets a confirmed change be assigned and made into a Planner task, and says who has to act and whether a person has reviewed it. It collects a large estate within the daily limits and says when something has gone. A source that stops, a change that no longer affects anything, and a date given only in a notice's text are each shown, so none of them looks like a quiet week. **Read "Known limits" below before you rely on the new parts:** several are built and tested in code but not yet proved in a live environment.
+
+- **The decision log** (ADR 0033). Confirming, dismissing or changing a rating is recorded with who and when, and for a dismissal or a rating change why, from a review dialog on the Radar page. The app has a new Decisions view. The log is append-only: the User and Admin roles add rows, no Change Radar role changes or deletes one, and the Reader can't read it. The log and an exposure's status are set to be audited.
+- **A confirmed change can be assigned** (ADR 0042), to anyone in the tenant, with a due date. The page shows each change's assignee, marks what is overdue, and shows a "Waiting for you" line to the person signed in.
+- **A new handler, Create-Planner-Task, ships switched off** (ADR 0042). When you switch it on, it makes one Planner task for each assigned change, in the one plan you name, as the account behind its Planner connection, and updates that task on later assignments. It never deletes a task. [`configure.md`](configure.md) says how to set it up, and [Security and data handling](governance/permissions-and-data.md), section 6, says what it writes, where and as whom.
+- **Each rating says who has to act** (ADR 0042): admins, makers, end users, or no action. It is shown on the Radar page, with a filter, and on rating cards in Teams and email.
+- **"Reviewed by" and "Not yet reviewed"** (ADR 0042) on the Radar page and on rating cards, taken from the decision log, so nobody takes the AI's summary for a person's view.
+- **Change Radar says when a source stops** (ADR 0039). A new flow checks every four hours whether each source has had a good run lately: 48 hours for a daily source, 6 for service health and Message Center, both settings. The Radar page names the sources that have stopped, `Test-Install` fails for each one, and two new subscriptions, which ship disabled, send a card or an email when a source stops and every 7 days while any is still stopped.
+- **Large estates** (ADR 0040). The estate inventory saves only what changed, and at most 1,000 new or changed items a night (`estate_max_changes_per_run`), so a first load or an upgrade doesn't use the day's Power Automate allowance. While items are waiting, the Radar page says the estate is still loading. Tested with 10,000 made-up items in the development environment.
+- **Things that have gone** (ADR 0040). An app, flow or agent the inventory no longer returns is marked "Gone since", listed in a new "Gone from the tenant" view, and no longer counted as affected. If more than a fifth of the estate, and more than 20 items, looks gone in one night (`estate_gone_limit_percent`), nothing is marked and the run says it is incomplete, because that usually means the connection's account has lost access.
+- **Rating waits for the night's matching** (ADR 0040). The rating flow still starts at 06:30 UTC, and now waits up to two hours for that night's match run before it rates.
+- **Nothing is affected any more** (ADR 0043). When the last affected item of a rated change stops matching or is dismissed, the rating's summary, rationale and action are written to say so, as fixed text and not by the AI. The earlier texts are kept.
+- **The date a notice gives in its text** (ADR 0041). Where a Message Center notice's text gives a later date for something ending than the notice's own date, a fixed rule finds it, with no AI. Both dates are shown, on the page and on cards, and once Microsoft's action date has passed the Radar page places the notice by the date in its text. Ratings, deadlines and when alerts are sent stay on Microsoft's date. `setup/Update-TextDates.ps1` fills the date in for the notices you already hold.
+- **Azure updates on AI services are a source** (ADR 0042): feed `AZ-AI`, switched off until you choose it. It is rated, so each item it brings is fingerprinted and rated. It reads Microsoft Release Communications, the data behind Azure Updates, at an address that was observed and that Microsoft doesn't document.
+- **Copilot Studio model retirements are collected again** (ADR 0013, addendum). Microsoft's page changed to one retirements table for each provider, and the `ML-CSM` feed found nothing on it from 16 December 2026 until this release, in 0.5.1 too. Every Learn table feed now reads every table that matches its profile, and `Import-Feeds.ps1` has a Learn page read again when its profile changes. The feed's summaries no longer name the provider, because the page no longer has that column.
+- **`Test-Install` checks more:** source statuses, the estate inventory's saves and what is waiting, whether rating ran without the night's matching, that the Reader can't read the decision log, that the log is append-only, and that the audited tables are set to be audited. The Planner plan and connection are reported as information while that handler is off, and Ask Change Radar's own connection reference is reported as information.
+- **Ask Change Radar** is told, in its instructions, to leave items that have gone out of its counts and lists unless you ask what has gone. Its replies were tried in the Copilot Studio test chat and haven't been scored.
+- **For maintainers:** the document builder takes its cover and branding from each document's front matter, and the load test's removal script finishes in one run (tried on 200 items).
+
+**Known limits:**
+- **Who acts is unproven.** The two ratings made with the changed prompt in the install test both came back as no action, though each one's recommended action asks makers or owners to test. Two are too few to judge by, and the prompt is unchanged in 0.6.0. Read the recommended action as well as the label.
+- **The weekly digest doesn't carry** who acts, "Reviewed by" or the assignee. Ask Change Radar doesn't show the assignee or what is overdue.
+- **Not yet proved in a live environment:** a Planner task made by the handler; a decision recorded through the page; the User-role test (`Test-UserRole.ps1`, run as someone who holds only Change Radar User), which hasn't been run on 0.6.0; the review dialog's search for a person anywhere in the tenant; a card or an email for a stopped source; a rating card with "Reviewed by"; the "nothing is affected now" texts, which have passed their tests but not yet been written by a live run; and a night on which rating has to wait for matching. The 0.6 parts of the Radar page were checked against the engine's cases, and haven't yet been looked at in a browser.
+- **A rating that was already None before 0.6.0 keeps its old texts,** which may still describe items as affected. Its rating and its count are right.
+- **Large estates:** 10,000 items were tested with made-up items, whose inventory requests were made up too. 50,000 items, and matching with many matches, haven't been tested. At the shipped limit a first load of 10,000 takes ten nights.
+- **Learn table feeds** (ADR 0013, addendum). None of these is reached by the three pages collected today. A model listed in two matching tables could be written twice in one run. A profile that takes its date from a heading gives every matching table on the page one date. A table whose date column the profile can't find is skipped without a gap in the run, which is why nothing reported the `ML-CSM` change.
+- **`Test-FeedParity` shows one `ML-CSM` difference:** a stored signal for a row Microsoft's page no longer lists. Change Radar keeps signals it has collected.
+- **Ask Change Radar hasn't been asked a question in the install test environment.** Its connection reference is empty there, which `Test-Install` reports as information.
+- **Not in 0.6.0:** the guide to reading Change Radar from AI tools through the Dataverse MCP server (ADR 0042, item 4), which moves to 0.6.1; and the resourcing and enablement decisions (ADR 0033).
+- **Two captions on the Radar page are out of date.** The Capability view says resourcing is "recorded from 0.6", and the Adoption view says enablement status "is recorded from 0.6". Neither is recorded in 0.6.0. The wording is corrected in 0.6.1.
+- The known limits of 0.5.1 still apply.
+
+**Upgrading from 0.5.1:** follow [`install.md`](install.md#upgrade), with the scripts and `seed/` folder from this release. Two tables, three flows, a connection reference and an environment variable are added. The steps that matter for 0.6.0:
+1. Add `crdr_planner` and `crdr_plannerplan` to your `deploymentSettings.handlers.json` from the release's template, with the connection's id empty and the plan as `not set` unless you mean to use the Planner handler. Then upgrade ChangeRadarCore with `--stage-and-upgrade`, and import ChangeRadarHandlers and ChangeRadarAsk if you use them, all with `--async`. The changed rating prompt arrives with the import.
+2. Check that the two new Core flows, **Change Radar: check sources** and **Change Radar: raise decision events**, are on. In the install test both arrived switched on.
+3. `setup/Import-MatchingData.ps1 -Apply`: adds three subscriptions, all disabled.
+4. `setup/Import-Feeds.ps1 -Apply`: adds `AZ-AI`, switched off, and corrects `ML-CSM`, whose page is read again on its next run (05:15 UTC).
+5. `setup/Import-Register.ps1 -Apply`, if you use the register, then `setup/Import-Config.ps1 -Apply`, which adds four settings and changes none of yours.
+6. `setup/Update-TextDates.ps1 -Apply`, once, with the Readable summary flow on. The flow it starts also writes a notice's readable text again where that differs from what it now works out.
+7. **After the next morning's runs** (the last starts at 06:30 UTC), `setup/Test-Install.ps1`.
+
+The first estate inventory run after the upgrade marks as gone everything the inventory no longer returns, which includes what was already missing before the upgrade.
+
+Install test Run 7 upgraded a 0.5.1 environment this way, then imported the final build over it: `Test-Install` gave 68 passes, no warnings and no failures, and the estate, the exposures and the ratings matched the engine.
+
+**Solution checker review:** the same kinds of finding as 0.5.1, reviewed in 0.2.0 and 0.3.0, with one more of a kind already reviewed. The Readable summary flow's new step, Write_text_date, writes the date in a notice's text and its sentence (`crdr_textdate`, `crdr_textdatesource`) to the signal the flow was started by. The flow starts only on a change to `crdr_summary` or `crdr_keydate`, and writes neither, so it can't start itself. Handlers' count rose from 35 to 46 with the sixth handler flow.
+
 ## 0.5.1 (15 December 2026)
 
 Built from commit `aacc06b`. ChangeRadarCore: 20 tables, 20 flows, 4 security roles.

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{46f60af9-07e5-f111-84ea-002248db5401}" Name="Change Radar: collect estate inventory" Description="Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence (ADR 0008)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{46f60af9-07e5-f111-84ea-002248db5401}" Name="Change Radar: collect estate inventory" Description="Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence, saving only what changed and marking what has gone (ADR 0008, ADR 0040)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarcollectestateinventory-46F60AF9-07E5-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: collect estate inventory" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence (ADR 0008)." />
+    <Description languagecode="1033" description="Change Radar: collect the Power Platform estate from inventory (delegated) into crdr_asset with facets and evidence, saving only what changed and marking what has gone (ADR 0008, ADR 0040)." />
   </Descriptions>
 </Workflow>

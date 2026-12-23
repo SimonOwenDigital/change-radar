@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{fabfbda7-8ee6-f111-84ea-002248db5401}" Name="Change Radar: readable summary" Description="Change Radar: write a readable plain-text copy of a signal's summary (crdr_summarytext) whenever the summary is written (engine ConvertTo-ReadableText)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{fabfbda7-8ee6-f111-84ea-002248db5401}" Name="Change Radar: readable summary" Description="Change Radar: write a readable plain-text copy of a signal's summary (crdr_summarytext) whenever the summary or the key date is written (engine ConvertTo-ReadableText), then the date a Message Center notice gives only in its text (crdr_textdate, with its sentence; engine Get-TextDate, ADR 0041)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarreadablesummary-FABFBDA7-8EE6-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: readable summary" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: write a readable plain-text copy of a signal's summary (crdr_summarytext) whenever the summary is written (engine ConvertTo-ReadableText)." />
+    <Description languagecode="1033" description="Change Radar: write a readable plain-text copy of a signal's summary (crdr_summarytext) whenever the summary or the key date is written (engine ConvertTo-ReadableText), then the date a Message Center notice gives only in its text (crdr_textdate, with its sentence; engine Get-TextDate, ADR 0041)." />
   </Descriptions>
 </Workflow>

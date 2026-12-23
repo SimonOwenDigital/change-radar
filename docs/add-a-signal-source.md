@@ -7,7 +7,7 @@ date: 30 November 2026
 status: For review
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -34,7 +34,7 @@ Allow about an hour for a source that fits one of the six kinds. A source that d
 | `rss` | an RSS 2.0 or Atom feed | feed item | `CSBLOG`, `UK-DUAA` (Atom) |
 | `webpage_sections` | an undated page edited in place (a Learn licensing page), a page whose sections hold dates in their text (the deprecations page), or an event's Book of News | heading section | `CS-BILLING`, `PP-CHANGES`, `BON-IGNITE26` |
 | `pdf_changelog` | a PDF with a change log table at the end (a licensing guide) | change log row | `LIC-CS` |
-| `json` | a JSON API, or a SPARQL endpoint that answers in JSON (ADR 0028) | item in the response | `US-FR`, `EU-AIA` |
+| `json` | a JSON API, or a SPARQL endpoint that answers in JSON (ADR 0028) | item in the response | `US-FR`, `EU-AIA`, `AZ-AI` |
 
 Then choose the **horizon rule** (`crdr_horizonrule`), which says how a signal's date places it on the radar:
 
@@ -44,7 +44,7 @@ Then choose the **horizon rule** (`crdr_horizonrule`), which says how a signal's
 
 Learn pages are watched by their `git_commit_id`. A collector only reparses a page when that id changes, and records it as the feed's marker. RSS feeds are **forward-only**: the marker is the newest item date seen, because Microsoft's CDN can serve stale copies of a feed (observed 2026-11-22). An item older than the marker is never re-added. JSON feeds are **not** gated by a marker: an act can be added to a legislation database later with an older date, so each run reads the profile's `sinceDays` window, and the upsert writes only what is new or changed.
 
-**If a page moves** (ADR 0038): `learnpage_tables` and `learnpage_sections` collectors follow up to 3 redirects, only over `https` on the same site, and the collection run notes `address redirects to <address>`. `webpage_sections` and `rss` collectors don't follow: they read whatever headings or items they find, so the wrong page or feed would look like new changes. Their run fails and names the new address. Either way, put the new address in `seed/feeds.csv`. Signals keep their ids, so nothing is raised twice.
+**If a page moves** (ADR 0038): `learnpage_tables` and `learnpage_sections` collectors follow up to 3 redirects, only over `https` on the same site, and the collection run notes `address redirects to <address>`. `webpage_sections` and `rss` collectors don't follow: they read whatever headings or items they find, so the wrong page or feed would look like new changes. Their run fails and names the new address. A `json` collector doesn't follow either: its run fails with the HTTP status and doesn't name the new address, so open the old one to find it. Either way, put the new address in `seed/feeds.csv`. Signals keep their ids, so nothing is raised twice.
 
 ## 2. Write the row and the profile
 
@@ -67,7 +67,10 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - `surface`: where the change happens, used in titles ("retires from *prompts in Copilot Studio, Power Automate and Power Apps*").
 - `retiredWithinDays`: rows already retired more than this many days ago are skipped.
 - `tables`: one entry per table shape:
-  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position.
+  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position. Every table that has them is read, so a list the page splits into several tables is read whole (from 0.6.0; before that, only the first such table was read). Three known limits in 0.6.0, none of which the shipped feeds reach (ADR 0013, addendum of 23 December 2026):
+    - **A model listed in two matching tables:** the engine keeps the first row in page order, but the collector doesn't remove the repeat, so it may write the signal twice or let the later row win.
+    - **`dateFrom: "heading"` with more than one matching table:** every table gets one date, and the engine takes it from the first such heading on the page where the collector takes the last. Don't use it on a page with two such headings.
+    - **A date column the profile can't find** (Microsoft renamed it, say): the engine reports a gap for each row, but the collector skips those rows without recording a gap, so the collection run looks clean. The parity check in step 6 shows it.
   - `columns`: which header holds `model`, `date`, `status`, `replacement` and so on.
   - `status`: a fixed status when the table has no status column.
   - Optional: `dateFrom: "heading"` with `headingPrefix`, when the date is in the heading above the table; and `split`, when one cell lists several items.
@@ -96,6 +99,7 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - `linkPrefix`, `summaryPrefix`, `summarySuffix`: text put before the link, and around the summary.
 - **SPARQL:** `queryFile` names a file in `seed/feed-queries/`, and the row's `url` ends in `query=`. The loader puts the query into the profile. `{celex}` in the query becomes the profile's `celex`, and `{since}` the window start. Lines starting with `#` are left out. Keep `ORDER BY` out of the query: the EU endpoint returned no rows with it (observed 2026-11-29).
 - **The response:** the collector also reads media types it doesn't treat as JSON, such as `application/sparql-results+json`.
+- **A rated example that ships switched off:** `AZ-AI`, Azure updates on AI services (from 0.6.0; ADR 0042). Its items are fingerprinted and rated, and each rated item costs AI credits, so its row has `active` = `false` and the installer chooses. Its request filters by Microsoft's "AI + machine learning" category and by `{since}`, and its profile's `exclude` leaves out items with Databricks in the title. Its address was observed, not documented by Microsoft (`docs/decisions/verified-facts.md`, checked 2026-12-22).
 
 **`webpage_sections`** (ADR 0018, ADR 0019, spike T11)
 - **Which page and marker:**
@@ -164,13 +168,14 @@ Run `pwsh -File engine/Invoke-FeedTests.ps1` (and `Invoke-ModelTests.ps1` for mo
 
 1. Set `active` to `true` in `seed/feeds.csv`. That records your intent for future installs.
 2. Load the feeds: `pwsh -File setup/Import-Feeds.ps1 -EnvironmentUrl <url> -ExpectedEnvironmentName '<name>'`, then again with `-Apply`. It upserts by key and writes the profile JSON into `crdr_feed.crdr_profile`.
-   - A **new** feed is always created switched **off**, whatever the seed says, and an existing feed's on or off state is never changed. Both are installer choices. To switch it on, run the import again with `-Activate <key> -Apply` (or `-Deactivate <key>` to switch one off).
-3. No flow changes are needed: the collector for its kind picks the row up on its next daily run (Learn tables 05:15, Learn sections 05:20, RSS 05:25, JSON 05:45 UTC). To run it now, use `setup/dev/Invoke-FlowRun.ps1` with the collector's workflow id.
+   - By default a **new** feed is created switched **off**, whatever the seed says (`-UseSeedActive` takes the seed's `active` column for new feeds), and an existing feed's on or off state is never changed. Both are installer choices. To switch it on, run the import again with `-Activate <key> -Apply` (or `-Deactivate <key>` to switch one off).
+   - From 0.6.0, when a Learn page feed's profile changes, the import clears the feed's marker, so its next run reads the page again even if the page hasn't changed. The collector still skips a row it already holds for the same date, so a profile change that only rewords a row shows once that row's date changes.
+3. No flow changes are needed: the collector for its kind picks the row up on its next daily run (Learn tables 05:15, Learn sections 05:20, RSS 05:25, web page sections 05:35, licensing guides 05:40, JSON 05:45 UTC). To run it now, use `setup/dev/Invoke-FlowRun.ps1` with the collector's workflow id.
 4. If you added a theme rule, the assess flow applies it at 06:30 UTC. To apply it now: `pwsh -File setup/dev/Test-RuleThemes.ps1 -EnvironmentUrl <dev url> -Backfill`.
 
 ## 6. Check the first run
 
-- **Collection run:** the feed's row in the Collection runs view shows the item count, and lists any **gaps** (unmapped models, tables not found). A gap is a reason to fix the profile or vocabulary, never to ignore it.
+- **Collection run:** the feed's row in the Collection runs view shows the item count, and lists any **gaps** (unmapped models, tables not found). A gap is a reason to fix the profile or vocabulary, never to ignore it. From 0.6.0 the Check sources flow also watches every feed that's switched on: one that goes 48 hours (by default) without a good run is reported as stopped, on the Radar page and, if those subscriptions are on, by card or email (`collection.stopped`). A run that says `page shape changed` isn't a good run.
 - **Parity:** `pwsh -File setup/dev/Test-FeedParity.ps1 -EnvironmentUrl <dev url> -Feed <key>` compares the stored signals with the engine on today's page. It must report no differences. For an RSS feed, a retry may be needed if the CDN served a stale copy.
 - **Model sources:** `pwsh -File setup/dev/Test-ModelFingerprints.ps1 -EnvironmentUrl <dev url>` checks the rule fingerprints. Then `Test-ExposureParity.ps1` checks the exposures after the 06:00 match.
 - **Look at it:** open two or three of the new signals in the app. Check that the title reads well, the date and horizon are right, and the readable summary makes sense.

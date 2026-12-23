@@ -44,7 +44,9 @@ function AlertActionTitle([string]$t) { "if($(IsRegulatoryType $t), 'Next step',
 # A card's fields as an HTML email (engine Get-AlertEmail). $f: the fields expression; $footer: the footer expression.
 function EmailHtml([string]$f, [string]$footer, [string]$actionTitle = "'Recommended action'") {
     $H = { param($x) HtmlEsc $x }
-    $emailFacts = "concat('Key date: ', $(& $H "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])"), if(equals(length(${f}?['assets']), 0), '', concat('<br>Affected: ', $(& $H "join(${f}?['assets'], ', ')"), if(greater(${f}?['more'], 0), concat(' and ', string(${f}?['more']), ' more'), ''))))"
+    $emailFacts = "concat('Key date: ', $(& $H "if(equals(${f}?['keyDate'], ''), 'none', ${f}?['keyDate'])"), if(equals(string(coalesce(${f}?['textLine'], '')), ''), '', concat('<br>', $(& $H "string(coalesce(${f}?['textLine'], ''))"))), if(equals(length(${f}?['assets']), 0), '', concat('<br>Affected: ', $(& $H "join(${f}?['assets'], ', ')"), if(greater(${f}?['more'], 0), concat(' and ', string(${f}?['more']), ' more'), ''))), if(equals(string(coalesce(${f}?['whoActs'], '')), ''), '', concat('<br>Who acts: ', $(& $H "coalesce(${f}?['whoActs'], '')"))))"
+    # ADR 0042 item 3: whether a person has reviewed it (rating cards only; other cards carry no such field).
+    $emailReviewed = "if(equals(string(coalesce(${f}?['reviewed'], '')), ''), '', concat('<p><em>', $(& $H "coalesce(${f}?['reviewed'], '')"), '</em></p>'))"
     $emailLinks = "concat('<a href=`"', $(& $H "${f}?['links']?['app']"), '`">Open in Change Radar</a>', if(equals(string(${f}?['links']?['source']), ''), '', concat(' · <a href=`"', $(& $H "${f}?['links']?['source']"), '`">Open source</a>')))"
-    "concat('<p><strong>', $(& $H "${f}?['heading']"), '</strong></p><p>', $(& $H "${f}?['why']"), '</p><p>', $emailFacts, '</p><p><strong>', $actionTitle, '</strong><br>', $(& $H "${f}?['action']"), '</p><p>', $emailLinks, '</p><p style=`"color:#666666;font-size:small`">', $(& $H $footer), '</p>')"
+    "concat('<p><strong>', $(& $H "${f}?['heading']"), '</strong></p><p>', $(& $H "${f}?['why']"), '</p><p>', $emailFacts, '</p>', $emailReviewed, '<p><strong>', $actionTitle, '</strong><br>', $(& $H "${f}?['action']"), '</p><p>', $emailLinks, '</p><p style=`"color:#666666;font-size:small`">', $(& $H $footer), '</p>')"
 }

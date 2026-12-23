@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Platform admins who deploy and upgrade Change Radar, and maintainers who build releases
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # ALM and deployment
 
 > **For:** platform admins who deploy and upgrade Change Radar, and maintainers who build releases. **Kind:** explanation and how-to.
-> **Status:** describes release 0.5.1. Install was proved in install test runs 1 and 2 (24 November 2026), and the upgrade to each release since in run 3 onwards (`install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
+> **Status:** describes release 0.6.0. Install was proved in install test runs 1 and 2 (24 November 2026), and the upgrade to each release since in run 3 onwards (`install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm)
 
@@ -51,7 +51,7 @@ An installer needs the release files and a copy of the repository at the same re
 | File | What it is |
 |---|---|
 | `ChangeRadarCore_<version>_managed.zip` | The core: required |
-| `ChangeRadarHandlers_<version>_managed.zip` | The alerts: optional, every handler off on a new install |
+| `ChangeRadarHandlers_<version>_managed.zip` | The alerts and, from 0.6.0, the Planner task handler: optional, every handler off on a new install |
 | `ChangeRadarAsk_<version>_managed.zip` | The Ask Change Radar agent: optional |
 | `Change-Radar-Docs-<version>.zip` | The documentation: every document as Word and PDF, by stage |
 | `SHA256SUMS` | A checksum for each zip |
@@ -66,7 +66,7 @@ The release script started copying `LICENSE` and `NOTICE` after release 0.3.0 wa
 | What | Where | Rule |
 |---|---|---|
 | Environment variables (three) and Core's connections | `deploymentSettings.json`, from `deploymentSettings.template.json` | One file per environment, kept out of source control |
-| The handlers' connections | `deploymentSettings.handlers.json`, from `deploymentSettings.handlers.template.json` | As above |
+| The handlers' connections (`crdr_teams`, `crdr_outlook` and, from 0.6.0, `crdr_planner`) and, from 0.6.0, their one environment variable (`crdr_plannerplan`, the Planner plan) | `deploymentSettings.handlers.json`, from `deploymentSettings.handlers.template.json` | As above. Leave the Planner connection's id empty and the plan as `not set` unless you use the Create-Planner-Task handler |
 | Settings, such as caps and alert destinations | The Config table, loaded by `setup/Import-Config.ps1` | Loading adds missing settings and never overwrites one you've changed |
 | Vocabulary, rules, subscriptions | `seed/*.csv`, loaded by `setup/Import-MatchingData.ps1` | To keep your own changes under source control, keep your copy of the CSVs and load from it. A plain run adds missing rows; `-UpdateToSeed` also changes existing ones |
 | Feeds and watch topics | `seed/feeds.csv`, `seed/feed-profiles/`, `seed/watches.csv` | Feeds and topics load switched off |
@@ -92,9 +92,10 @@ The Installation Guide has the commands. Core never depends on Handlers or Ask, 
 3. Upgrade **test** first, then production.
 4. Import in this order, each with `--async`:
    - **ChangeRadarCore**, with `--stage-and-upgrade`;
-   - **ChangeRadarHandlers** (if you use it), as a normal import. Coming from 0.2.0, import it **before** Core (Installation Guide, Upgrade);
+   - **ChangeRadarHandlers** (if you use it), as a normal import. Coming from 0.2.0, import it **before** Core (Installation Guide, Upgrade). For 0.6.0, first add `crdr_planner` and `crdr_plannerplan` to your `deploymentSettings.handlers.json` from the release's template;
    - **ChangeRadarAsk** (if you use it).
-5. Load the release's new starting data, in the order the Installation Guide's Upgrade section gives: `setup/Import-MatchingData.ps1`, `setup/Import-Feeds.ps1`, `setup/Import-Register.ps1` (if you use the register) and `setup/Import-Config.ps1`. Run each without `-Apply` first and read its plan. Where the guide asks for it (0.5.1, with `PP-CHANGES` on), run `setup/Import-MatchingData.ps1` a second time, at the time it gives. After the next morning's runs, run `setup/Test-Install.ps1`.
+5. Check that any flow the release adds to Core is on. 0.6.0 adds two, **check sources** and **raise decision events**; both arrived on in the trial upgrade (install test, run 7).
+6. Load the release's new starting data, in the order the Installation Guide's Upgrade section gives: `setup/Import-MatchingData.ps1`, `setup/Import-Feeds.ps1`, `setup/Import-Register.ps1` (if you use the register) and `setup/Import-Config.ps1`. Run each without `-Apply` first and read its plan. Where the guide asks for it (0.5.1, with `PP-CHANGES` on), run `setup/Import-MatchingData.ps1` a second time, at the time it gives. For 0.6.0, run `setup/Update-TextDates.ps1` once, as step 8 of the guide's Upgrade section sets out. After the next morning's runs, run `setup/Test-Install.ps1`.
 
 ```powershell
 pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
@@ -126,7 +127,7 @@ Sources: [Back up and restore environments](https://learn.microsoft.com/power-pl
 ## 8. How a release is built (maintainers)
 
 1. **Change the source.** Flows, tables, roles and pages are generated or kept as code under `solutions/design/` and deployed to the development environment by `setup/dev/` scripts.
-2. **Export** with `setup/dev/Export-CoreSolution.ps1`. It scans for tenant ids, environment URLs and email addresses, compares every flow with its generated definition, checks the roles and that Core holds no handler parts, then unpacks to `solutions/`.
+2. **Export** each solution with `setup/dev/Export-CoreSolution.ps1` (`-SolutionName`). It scans for tenant ids, environment URLs and email addresses, compares every flow with its generated definition, checks the roles and that Core holds no handler parts, then unpacks to `solutions/`.
 3. **Commit,** then run `setup/dev/New-Release.ps1 -Version <x.y.z> ...`. It plans by default. It refuses unless the working tree is clean, every engine test suite passes and the version is higher than the current one.
 4. With `-Apply` it sets the version, packs the three managed zips to `out/release/<version>/`, runs Microsoft's solution checker on each, and writes the checksums, `LICENSE`, `NOTICE` and a Release Notes entry.
 5. **A person** writes "What's new", commits, and publishes the release with the `gh` command the script prints. The script never publishes.

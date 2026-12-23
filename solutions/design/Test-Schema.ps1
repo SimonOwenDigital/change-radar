@@ -103,12 +103,14 @@ foreach ($t in $s.tables) {
     $flag = if ($t.PSObject.Properties['proposed'] -and $t.proposed) { ' *(proposed)*' } else { '' }
     $md += "## ``$($prefix)_$($t.name)``: $($t.displayName)$flag", ''
     if ($t.PSObject.Properties['description']) { $md += $t.description, '' }
+    if ($t.PSObject.Properties['audit'] -and $t.audit) { $md += 'Audited: the table and every Change Radar column (ADR 0033).', '' }
     $md += '| Column | Label | Type | Req | Notes |', '|---|---|---|---|---|'
     foreach ($c in $t.columns) {
         $type = switch ($c.type) { 'choice' { "choice ``$($c.choice)``" } 'lookup' { "lookup → ``$($c.target)``" } { $_ -in 'string', 'memo', 'url' } { "$($c.type)($($c.maxLength))" } default { $c.type } }
         $notes = @()
         if ($c.PSObject.Properties['description']) { $notes += $c.description }
         if ($c.PSObject.Properties['proposed'] -and $c.proposed) { $notes += '*proposed*' }
+        if ($c.PSObject.Properties['audit'] -and $c.audit) { $notes += '*audited*' }
         $req = if ($c.PSObject.Properties['required'] -and $c.required) { 'yes' } else { '' }
         $label = if ($labels -and $labels.columns.ContainsKey($c.name)) { $labels.columns[$c.name] } else { '' }
         $md += "| ``$($prefix)_$($c.name)`` | $label | $type | $req | $($notes -join '; ') |"
@@ -118,7 +120,16 @@ foreach ($t in $s.tables) {
 }
 $md += '## Choices', '', '| Choice | Values (ordinal order) |', '|---|---|'
 foreach ($p in $s.choices.PSObject.Properties) { $md += "| ``$($prefix)_$($p.Name)`` | $($p.Value -join ', ') |" }
-[IO.File]::WriteAllText($OutMarkdown, (($md -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
+# Write the page only when its text has changed, and keep the line endings the file already has. A checkout on Windows
+# may hold it with CRLF: writing LF over it showed the file as changed after every schema deploy, with no change in it.
+$page = ($md -join "`n") + "`n"
+$write = $true
+if (Test-Path -LiteralPath $OutMarkdown) {
+    $existing = [IO.File]::ReadAllText($OutMarkdown)
+    if (($existing -replace "`r`n", "`n") -ceq $page) { $write = $false }
+    elseif ($existing.Contains("`r`n")) { $page = $page -replace "`n", "`r`n" }
+}
+if ($write) { [IO.File]::WriteAllText($OutMarkdown, $page, [Text.UTF8Encoding]::new($false)) }
 
 $warnings | ForEach-Object { Write-Host "WARN  $_" }
 $errors | ForEach-Object { Write-Host "ERROR $_" }

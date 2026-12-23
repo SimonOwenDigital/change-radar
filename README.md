@@ -2,7 +2,7 @@
 
 # Change Radar for Power Platform & Copilot
 
-> **Status: release 0.5.1.** The first public release was 0.3.0, proven by two clean installs; each release since is proven by an upgrade of an install test environment ([release notes](docs/releases.md)).
+> **Status: release 0.6.0.** The first public release was 0.3.0, proven by two clean installs; each release since is tried by an upgrade of an install test environment. Some parts of 0.6.0 are not yet proven in a live environment: see "Known limits" in the [release notes](docs/releases.md).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme)
 
@@ -13,9 +13,10 @@ Microsoft changes Power Platform, Copilot Studio and Microsoft 365 Copilot every
 - **Future:** the roadmap, release notes and licensing changes
 - **So what:** which of your apps, flows, agents and prompts each change touches, with the evidence, an impact rating and a recommended action
 - **What it means for you (from 0.5.0):** the changes arranged by outcome (keeping things running, obligations, value, the capabilities you need, adoption and your estate) and by role, from the Platform Admin to FinOps. Deciding what to act on stays with people.
+- **From alert to action (from 0.6.0):** what people decide about each change is recorded, with who, when and why. A confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it. Change Radar also says when a source has stopped, and when something in your estate has gone.
 - **Regulatory change (optional, from 0.4.0):** new acts, guidance and applies-from dates from official EU, UK and US federal sources, such as the EU AI Act. For awareness only: it isn't legal advice, and it never says whether a law applies to you.
 
-It reads; it never changes your tenant. Alerts are optional handlers that ship switched off.
+It reads; it never changes your apps, flows or agents. Alerts, and a handler that makes Planner tasks for assigned changes, are optional and ship switched off.
 
 ## How it works
 
@@ -33,7 +34,7 @@ A release has two parts:
 
 | Part | What | Why |
 |---|---|---|
-| **Managed solutions** | `ChangeRadarCore` (tables, flows, app, roles), `ChangeRadarHandlers` (alerts, all off) and `ChangeRadarAsk` (optional agent), with SHA-256 checksums | Everything a solution can carry, imported the standard way |
+| **Managed solutions** | `ChangeRadarCore` (tables, flows, app, roles), `ChangeRadarHandlers` (alerts and Planner tasks, all off) and `ChangeRadarAsk` (optional agent), with SHA-256 checksums | Everything a solution can carry, imported the standard way |
 | **Setup scripts** (`setup/`) | The reader identity (Entra app, Key Vault certificate, admin consent), starting data, switching alerts on, a read-only health check and a credit forecast | What a solution can't carry: identities outside Dataverse, and data |
 
 Start with the [Prerequisites](docs/prerequisites.md), then the [Installation Guide](docs/install.md). Plan for about half a day.

@@ -16,6 +16,20 @@ Builds the client-facing Word documents from the Markdown in `docs/` (Simon, 202
 
 First time only: `npm install` in `tools/docbuild` (the `docx` and `marked` libraries). Step 1 needs `uv` and Microsoft Edge; step 3 needs Microsoft Word.
 
-**Front matter** (top of the Markdown): `title`, `subtitle`, `document`, `version`, `date`, `status`, `audience`, `owner`, `release`, and optionally `history` (the version history line), `intro: keep` (keep the notes under the Markdown's title as a callout, less the "For:" line the cover already shows) and `breaks: none` (sections don't start a new page: for short how-to and reference documents). Two more let another repository build with these tools: `repository` (named on the control page in place of "Change Radar repository") and `licence` (replaces the Apache 2.0 paragraph; the private delivery kit uses it).
+**Front matter** (top of the Markdown): `title`, `subtitle`, `document`, `version`, `date`, `status`, `audience`, `owner`, `release`, and optionally `history` (the version history line), `intro: keep` (keep the notes under the Markdown's title as a callout, less the "For:" line the cover already shows) and `breaks: none` (sections don't start a new page: for short how-to and reference documents). Two more let another repository build with these tools: `repository` (named on the control page in place of "Change Radar repository", or of the `product` name's repository) and `licence` (replaces the Apache 2.0 paragraph; the private delivery kit uses it).
+
+**Branding** (another product's documents). Each key is optional and defaults to Change Radar's, so a document that sets none builds exactly as before. For the four items marked "`none`" below, `none` or an empty value leaves the item out; for the other keys, an empty value means the default.
+
+| Key | What it sets | Default |
+|---|---|---|
+| `product` | The product's name: the cover title when `title` isn't set, the logo's alt text, the file's author when `owner` isn't set, and the control page's "Change Radar repository", with this name in its place, when `repository` isn't set | Change Radar |
+| `tagline` | The line under the subtitle on the cover (`none`: no line) | Change intelligence for Power Platform and Copilot |
+| `logo` | The cover logo: a square SVG, with a PNG of the same name beside it, as a path from the top of the source's repository (`none`: no logo). The build stops if either file is missing | The Change Radar logo in this repository's `docs/brand` |
+| `logo_alt` | The logo's alt text | "The (product) logo" when `logo` is set; otherwise the Change Radar logo's description |
+| `campaign` | `utm_campaign` on the cover's links | change-radar |
+| `story_page`, `story_label` | The cover's second link, after www.empoweryour.world: its page on that site and its text (`story_page: none`: no second link) | blog/change-radar, "The story behind Change Radar" |
+| `diagrams` | The control page's sentence on where the diagrams come from (`none`: no sentence) | The diagrams are drawn from code in tools/diagrams. |
+
+Every cover keeps "From Empower Your World" and its link to www.empoweryour.world (Simon, 2026-11-25). The keys don't follow from `product`: a document that sets only `product` still gets Change Radar's tagline, logo, campaign, second link, diagrams line and licence. So another product's document sets `tagline`, `logo`, `campaign`, `story_page` (and `story_label`), `diagrams` and `licence` too, each to its own value or `none` (`campaign` and `licence` have no `none`: give a value).
 
 **Conventions in the Markdown:** `##` sections start a new page (unless `breaks: none`); `###` and `####` are sub-headings; an image on its own line becomes a numbered figure whose caption is its alt text; a blockquote becomes a callout box; a short introduction before the first figure, with no heading, goes onto the figure's page; links to other repository documents read as plain text in Word.

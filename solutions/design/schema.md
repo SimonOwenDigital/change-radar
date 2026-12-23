@@ -28,6 +28,9 @@ erDiagram
     crdr_subscription ||--o{ crdr_handlerrun : "subscription (referential)"
     crdr_asset ||--o{ crdr_solutionmember : "asset (parental)"
     crdr_solution ||--o{ crdr_solutionmember : "solution (referential)"
+    crdr_signal ||--o{ crdr_decision : "signal (referential)"
+    crdr_exposure ||--o{ crdr_decision : "exposure (referential)"
+    crdr_assessment ||--o{ crdr_decision : "assessment (referential)"
 ```
 
 ## `crdr_signal`: Signal
@@ -44,6 +47,8 @@ One row per external change: Message Center post, incident, roadmap item, blog p
 | `crdr_products` | Products | string(400) |  | Comma-separated, as published; facets live in signalfingerprint |
 | `crdr_horizon` | Horizon | choice `horizon` |  |  |
 | `crdr_keydate` | Key date | datetime |  |  |
+| `crdr_textdate` | Date in the text | datetime |  | The date a Message Center notice gives only in its text, found by a fixed rule (ADR 0041). Shown beside the key date, never in place of it; empty when the text gives none |
+| `crdr_textdatesource` | Sentence the date came from | memo(4000) |  | The first sentence of the notice that counts for textdate, so a person can check the rule's pick (ADR 0041) |
 | `crdr_datelabel` | Date label | string(100) |  |  |
 | `crdr_actionrequired` | Action required | bool |  |  |
 | `crdr_url` | URL | url(500) |  |  |
@@ -57,6 +62,8 @@ One row per external change: Message Center post, incident, roadmap item, blog p
 | `crdr_risk` | Risk | string(1000) |  | One-sentence risk for a typical enterprise (LLM) |
 | `crdr_opportunity` | Opportunity | string(1000) |  | One-sentence opportunity: advisory, governance, adoption, content (LLM) |
 | `crdr_audience` | Audience | string(200) |  | Who needs to know, semicolon-separated (LLM) |
+| `crdr_plannertaskid` | Planner task | string(100) |  | The Planner task the 'Create a Planner task' handler made for this change (ADR 0042), so it never makes a second one. Empty when it has made none; *proposed* |
+| `crdr_whoacts` | Who acts | string(100) |  | Who acts, for a typical organisation (LLM, ADR 0042): makers, admins and end_users in that order, semicolon-separated; 'none' when nobody needs to act; empty when not known; *proposed* |
 | `crdr_theme` | Theme | string(100) |  | One theme from seed/themes.csv (LLM, checked against the list) |
 | `crdr_ratingconfidence` | Rating confidence | string(20) |  | high, medium or low (LLM) |
 | `crdr_ratedon` | Rated on | datetime |  | When the signal-level rating was set; it is set again only when the signal changes (ADR 0012) |
@@ -119,7 +126,9 @@ One row per estate resource. Keyed on stable source ids so E1 needs no rework.
 | `crdr_source` | Source | choice `assetsource` | yes | Indexed: drives the 'Demo data' badge |
 | `crdr_syntheticorg` | Synthetic organisation | string(200) |  | Required when source is not live |
 | `crdr_criticality` | Criticality | choice `impact` |  | Populated by E1 later; ignored in v1 |
-| `crdr_lastseen` | Last seen | datetime |  |  |
+| `crdr_lastseen` | Last seen | datetime |  | For apps, flows and agents from the inventory: the last complete run that found it, set when it goes and empty while it's there. Prompts and estates loaded by script: when it was last seen (ADR 0040) |
+| `crdr_gonesince` | Gone since | datetime |  | Start of the first complete run that didn't find it. Empty while it's in the tenant; never set for prompts or estates loaded by script (ADR 0040) |
+| `crdr_collectedkey` | Collected key | memo(1048576) |  | The inventory values its row and facets were made from, with the version of the rules. The estate flow redoes an item only when this differs; clear it to have the item redone (ADR 0040) |
 | `crdr_componentid` | Component ID | string(100) |  | Dataverse component id from inventory: appModuleId (model-driven app), workflowEntityId (flow), name (canvas app). Joins Dataverse detail to the asset (ADR 0008) |
 
 Alternate keys: `sourceid` (sourceid)
@@ -196,7 +205,7 @@ Signal × asset (or tenant setting) match, with evidence.
 | `crdr_matchedfacets` | Matched facets | string(400) |  |  |
 | `crdr_rules` | Rules | string(400) |  | Rule ids that matched; multi-rule matches are normal |
 | `crdr_evidencetext` | Evidence text | memo(10000) |  |  |
-| `crdr_status` | Status | choice `exposurestatus` | yes |  |
+| `crdr_status` | Status | choice `exposurestatus` | yes | Changed through the page, which writes a decision row first (ADR 0033). Audited as the second line; *audited* |
 | `crdr_source` | Source | choice `assetsource` | yes | Copied from asset so ratings never mix live and synthetic; *proposed* |
 
 Alternate keys: `signal_asset` (signal, asset)
@@ -226,6 +235,12 @@ Estate-specific rating per signal, with an override.
 | `crdr_actionbonus` | Action bonus | bool |  | +1 applied: action required and the key date is within 30 days or past |
 | `crdr_exposuresummary` | Estate summary (sent to the prompt) | memo(4000) |  | The names-free estate summary sent to the assessment prompt; the prompt runs again only when it or the signal changes |
 | `crdr_overriddenon` | Overridden on | datetime |  | When the override was last set or changed |
+| `crdr_whoacts` | Who acts | string(100) |  | Who acts in this estate (LLM, ADR 0042): makers, admins and end_users in that order, semicolon-separated; 'none' when nobody needs to act; empty when not known; *proposed* |
+| `crdr_earlierimpact` | Earlier estate impact | choice `impact` |  | Nothing affected any more (ADR 0043): the estate impact before the fixed texts were written; *proposed* |
+| `crdr_earliersummary` | Earlier estate summary | memo(4000) |  | ADR 0043: the estate summary before the fixed texts were written; *proposed* |
+| `crdr_earlierrationale` | Earlier rationale | memo(10000) |  | ADR 0043: the rationale before the fixed texts were written (LLM-written); *proposed* |
+| `crdr_earlieraction` | Earlier recommended action | memo(4000) |  | ADR 0043: the recommended action before the fixed texts were written (LLM-written); *proposed* |
+| `crdr_earlierassessedon` | Earlier assessment on | datetime |  | ADR 0043: when the earlier texts were written; *proposed* |
 
 ## `crdr_alertlog`: Alert log
 
@@ -293,6 +308,24 @@ One row per collector run, recording the detected access tier so the dashboard c
 | `crdr_startedon` | Started on | datetime | yes |  |
 | `crdr_itemcount` | Item count | int |  |  |
 | `crdr_gaps` | Gaps | memo(4000) |  | What this tier couldn't see |
+
+## `crdr_sourcestatus`: Source status
+
+One row for each source Change Radar expects to run (each feed that is switched on, service health, Message Center, roadmap, estate inventory, horizons, fingerprint, match, assess, and Dataverse detail if it is set up), written by the Check sources flow every 4 hours. The Radar page reads it to say when a source has stopped. The row is removed when the source is no longer expected (ADR 0039).
+
+| Column | Label | Type | Req | Notes |
+|---|---|---|---|---|
+| `crdr_name` | Name | string(200) | yes | The source's name as people read it: a feed's name, or for example Message Center |
+| `crdr_source` | Source | string(100) | yes | The collector, as crdr_collectionrun.collector records it: for example message-center, or feed:<key> for a feed |
+| `crdr_stopped` | Stopped | bool | yes | Its state: yes when it has gone too long without a good run (ADR 0039, decision 4) |
+| `crdr_firstwatched` | First watched | datetime | yes | When a check first saw this source, or when the checks last came back after a pause of more than 8 hours |
+| `crdr_lastgoodrun` | Last good run | datetime |  | The start of its last good run |
+| `crdr_latesterror` | Latest error | memo(4000) |  | What its latest run that wasn't good recorded, or that no run was recorded; empty while it works |
+| `crdr_stoppedon` | Stopped on | datetime |  | The check that found it stopped; empty while it works |
+| `crdr_lastreported` | Last reported | datetime |  | The last collection.stopped event that listed it; empty while it works |
+| `crdr_lastchecked` | Last checked | datetime | yes | The last check |
+
+Alternate keys: `source` (source)
 
 ## `crdr_config`: Config
 
@@ -370,6 +403,28 @@ An asset's membership of a solution (ADR 0020). One asset can be in several solu
 | `crdr_solution` | Solution | lookup → `solution` | yes | Referential: a table can have only one parental relationship (asset). The detail flow deletes a solution's member rows before the solution |
 | `crdr_source` | Source | choice `assetsource` | yes |  |
 
+## `crdr_decision`: Decision
+
+The decision log (ADR 0033): one row for every decision a person makes about a Change Radar record, and for every assignment (ADR 0042). Append-only: no role has write or delete on it. Who and when are the platform's createdby and createdon.
+
+Audited: the table and every Change Radar column (ADR 0033).
+
+| Column | Label | Type | Req | Notes |
+|---|---|---|---|---|
+| `crdr_name` | Name | string(400) | yes | A readable line, for example Dismissed: Invoice flow · GPT-4o retires |
+| `crdr_kind` | Kind | choice `decisionkind` | yes |  |
+| `crdr_signal` | Signal | lookup → `signal` | yes | The change it is about |
+| `crdr_exposure` | Exposure | lookup → `exposure` |  | The exposure decided on (confirmed, dismissed, reopened) |
+| `crdr_assessment` | Assessment | lookup → `assessment` |  | The rating decided on (overridden, override removed), and the rating an assignment was made against when there is one |
+| `crdr_fromvalue` | From | string(200) |  | The state before, as text |
+| `crdr_tovalue` | To | string(200) |  | The state after, as text |
+| `crdr_reason` | Reason | choice `decisionreason` |  |  |
+| `crdr_note` | Note | memo(2000) |  | Required by the page when the reason is Other |
+| `crdr_source` | Source | choice `assetsource` | yes | Copied from the exposure or assessment, so test decisions are never mixed with live evidence |
+| `crdr_assigneeid` | Assigned to (Entra object id) | string(100) |  | Assigned decisions only (ADR 0042): the Microsoft Entra object id of the person assigned. Empty when the assignment is cleared; *proposed* |
+| `crdr_assigneename` | Assigned to | string(200) |  | Assigned decisions only: the person's display name when assigned; *proposed* |
+| `crdr_dueby` | Due by | datetime |  | Assigned decisions only: the date the work is due by; *proposed* |
+
 ## Choices
 
 | Choice | Values (ordinal order) |
@@ -389,8 +444,10 @@ An asset's membership of a solution (ADR 0020). One asset can be in several solu
 | `crdr_nature` | breaking, deprecation, behaviour_change, new_capability, licensing, incident, informational, regulatory |
 | `crdr_rulerole` | scope, trigger, setting |
 | `crdr_rulecondition` | any, setting_absent |
-| `crdr_eventtype` | signal.new, signal.changed, incident.opened, incident.resolved, exposure.found, assessment.rated, deadline.approaching, idea.enabled, asset.modelchanged, watch.matched, watch.updated, regulatory.new, regulatory.date |
+| `crdr_eventtype` | signal.new, signal.changed, incident.opened, incident.resolved, exposure.found, assessment.rated, deadline.approaching, idea.enabled, asset.modelchanged, watch.matched, watch.updated, regulatory.new, regulatory.date, collection.stopped, decision.assigned |
 | `crdr_alertchannel` | teams_channel, teams_chat, email_digest, email |
 | `crdr_accesstier` | full, reader, maker, public |
 | `crdr_handleroutcome` | succeeded, skipped_duplicate, failed, queued |
 | `crdr_settingstate` | enabled, disabled, not_configured |
+| `crdr_decisionkind` | exposure_confirmed, exposure_dismissed, exposure_reopened, rating_overridden, override_removed, assigned |
+| `crdr_decisionreason` | not_in_use, sandbox_only, already_handled, owner_accepts_risk, rating_too_high, rating_too_low, other |

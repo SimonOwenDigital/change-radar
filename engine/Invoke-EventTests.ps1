@@ -38,6 +38,7 @@ foreach ($c in $k.cases) {
     $want = $c.expected; $problems = @()
     foreach ($f in 'heading', 'why', 'more', 'keyDate', 'action') { if ("$($card.$f)" -cne "$($want.$f)") { $problems += "${f}: '$($card.$f)'" } }
     if ((@($card.assets) -join '|') -cne (@($want.assets) -join '|')) { $problems += "assets: $(@($card.assets) -join '|')" }
+    if ($want.PSObject.Properties['textLine'] -and "$($card.textLine)" -cne "$($want.textLine)") { $problems += "textLine: '$($card.textLine)'" }
     if ($want.PSObject.Properties['footer'] -and (Get-AlertFooter $c.event.type) -cne $want.footer) { $problems += "footer: '$(Get-AlertFooter $c.event.type)'" }
     # ADR 0028: a regulatory card never says it requires anything of the reader (the footer's claim-limits line may say 'applies to you').
     if ("$($c.event.type)".StartsWith('regulatory.')) {

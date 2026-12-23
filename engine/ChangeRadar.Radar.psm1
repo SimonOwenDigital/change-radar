@@ -20,6 +20,17 @@ function Get-TimeBucket {
     if ($null -eq $d) { 'nodate' } elseif ($d -lt 0) { 'landed' } elseif ($d -le 30) { 'next30' } elseif ($d -le 91) { 'm1to3' } elseif ($d -le 183) { 'm3to6' } else { 'later' }
 }
 
+function Get-PlacementDate {
+    <# Where a notice is placed (ADR 0041, decision 5): Microsoft's action date until it passes, then the date in its text if
+       there is one, otherwise the key date. Returns 'yyyy-MM-dd', or $null with no date at all. Only where an item is shown
+       uses it: ratings, deadlines, alerts and "Needs you" stay on the key date (decision 6). #>
+    param($KeyDate, $ActionRequired, $TextDate, [datetime]$Today = [datetime]::UtcNow.Date)
+    $kd = ConvertTo-UtcDay $KeyDate; $td = ConvertTo-UtcDay $TextDate
+    $day = if (-not $td -or ($ActionRequired -and $kd -and $kd -ge $Today.Date)) { $kd } else { $td }
+    if ($day) { $day.ToString('yyyy-MM-dd') } else { $null }
+}
+function Get-SignalPlacementDate($Signal, [datetime]$Today = [datetime]::UtcNow.Date) { Get-PlacementDate (Get-Prop $Signal 'keyDate') (Get-Prop $Signal 'actionRequired') (Get-Prop $Signal 'textDate') $Today }
+
 function Get-ItemImpact {
     <# Live override, else live estate rating (when the estate still has exposure), else the signal's generic rating. #>
     param($Signal, $Live)
@@ -34,7 +45,7 @@ function Get-TimelineRow {
     <# shipped, retiring, imminent, future; 'none' for incidents (they stay in the Now tile) and regulatory signals (their own section, ADR 0028). #>
     param($Signal, [datetime]$Today = [datetime]::UtcNow.Date)
     if ((Get-Prop $Signal 'source') -eq 'graph_health' -or (Test-RegulatorySignal $Signal)) { return 'none' }
-    $d = Get-DaysToLand (Get-Prop $Signal 'keyDate') $Today
+    $d = Get-DaysToLand (Get-SignalPlacementDate $Signal $Today) $Today   # shipped or not is where it's shown (ADR 0041); the horizon stays on the key date
     $launched = (Get-Prop $Signal 'source') -eq 'roadmap' -and "$(Get-Prop $Signal 'dateLabel')" -like 'Launched*'
     if ($launched -or ($null -ne $d -and $d -lt 0 -and -not (Get-Prop $Signal 'actionRequired'))) { return 'shipped' }
     if ($script:Retiring -contains "$(Get-Prop $Signal 'nature')") { return 'retiring' }
@@ -60,7 +71,7 @@ function Get-RadarSummary {
     $action = @($items | Where-Object { Get-Prop $_ 'actionRequired' })
     $high = @($items | Where-Object { $script:High -contains (Get-ItemImpact $_ (Get-Prop $_ 'live')).impact }).Count
     $retiring = @($items | Where-Object {
-            $script:Retiring -contains "$(Get-Prop $_ 'nature')" -and ((Get-Prop $_ 'actionRequired') -or ($null -eq ($d = Get-DaysToLand (Get-Prop $_ 'keyDate') $Today)) -or $d -ge 0) }).Count
+            $script:Retiring -contains "$(Get-Prop $_ 'nature')" -and ((Get-Prop $_ 'actionRequired') -or ($null -eq ($d = Get-DaysToLand (Get-SignalPlacementDate $_ $Today) $Today)) -or $d -ge 0) }).Count   # the Retiring count uses the placement date (ADR 0041)
     $future = @($items | Where-Object { (Get-Prop $_ 'source') -eq 'roadmap' -and (Get-Prop $_ 'horizon') -eq 'future' }).Count
     $next = @($action | Where-Object { ($d = Get-DaysToLand (Get-Prop $_ 'keyDate') $Today) -ne $null -and $d -ge 0 } |
             Sort-Object { ConvertTo-UtcDay (Get-Prop $_ 'keyDate') }, { Get-Prop $_ 'title' }) | Select-Object -First 1
@@ -146,4 +157,44 @@ function Get-SameDocument($Signals) {
     $out
 }
 
-Export-ModuleMember -Function Get-SameDocument, Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Test-InRegulatoryTimeFrame, Test-InRegulatorySector, Format-SectorLabel, Get-RegulatoryItems
+# What people see of the estate at scale (ADR 0040, sections 3 to 5; words from the 0.6 mock-up).
+$script:Months = 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'
+$script:PromptType = 'microsoft.aibuilder/prompts'
+function ConvertTo-Instant($d) { if ($d -is [datetime]) { return $d.ToUniversalTime() }; [datetimeoffset]::Parse("$d", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime }
+function Format-LongDay($d) { $day = ConvertTo-UtcDay $d; if (-not $day) { return $null }; "$($day.Day) $($script:Months[$day.Month - 1]) $($day.Year)" }
+function Format-Count([long]$n) { $n.ToString('N0', [Globalization.CultureInfo]::InvariantCulture) }
+
+function Format-EstateLoadingLine {
+    <# The words after 'Your estate is still loading:' on the Radar page. #>
+    param([long]$Waiting, [long]$Read)
+    "$(Format-Count $Waiting) of $(Format-Count $Read) $(if ($Read -eq 1) { 'item' } else { 'items' }) $(if ($Waiting -eq 1) { 'is' } else { 'are' }) still to be read, so counts may be low until it finishes."
+}
+
+function Get-EstateLoading {
+    <# $null, or what the 'still loading' line says: the newest estate-inventory run that didn't fail, when its name ends
+       with the night's counts and some items are waiting. Runs: collector, name, startedOn. A newest run with no
+       counts gives $null: an older run's count would mislead. #>
+    param([object[]]$Runs = @())
+    $newest = @($Runs | Where-Object { "$(Get-Prop $_ 'collector')" -ceq 'estate-inventory' -and -not "$(Get-Prop $_ 'name')".Contains(': FAILED: ') -and (Get-Prop $_ 'startedOn') } |
+            Sort-Object { ConvertTo-Instant (Get-Prop $_ 'startedOn') } -Descending) | Select-Object -First 1
+    if (-not $newest) { return $null }
+    $m = [regex]::Match("$(Get-Prop $newest 'name')", 'read (\d+), saved \d+, not saved \d+, waiting (\d+), back \d+, gone \d+, gone waiting \d+$')
+    if (-not $m.Success) { return $null }
+    $read = [long]$m.Groups[1].Value; $waiting = [long]$m.Groups[2].Value
+    if ($waiting -le 0) { return $null }
+    [pscustomobject]@{ waiting = $waiting; read = $read; text = (Format-EstateLoadingLine $waiting $read) }
+}
+
+function Format-AssetPresence {
+    <# Where an asset is: 'In the tenant', 'Gone since <day>: not counted', or 'Last seen <day>' for a prompt or an estate
+       loaded by script, which the estate flow doesn't find (as engine Test-InventoryAsset). counted is false only for
+       something that has gone. Asset: type, source (live, fixture, synthetic), sourceId, goneSince, lastSeen. #>
+    param($Asset)
+    $gone = Get-Prop $Asset 'goneSince'; $seen = Get-Prop $Asset 'lastSeen'
+    if ($gone) { return [pscustomobject]@{ text = "Gone since $(Format-LongDay $gone): not counted"; counted = $false } }
+    $inventory = "$(Get-Prop $Asset 'source')" -ne 'synthetic' -and "$(Get-Prop $Asset 'type')" -ne $script:PromptType -and "$(Get-Prop $Asset 'sourceId')" -notmatch '^(synthetic|fixture)/'
+    $text = if ($inventory) { 'In the tenant' } elseif ($seen) { "Last seen $(Format-LongDay $seen)" } else { 'Last seen: not recorded' }
+    [pscustomobject]@{ text = $text; counted = $true }
+}
+
+Export-ModuleMember -Function Get-EstateLoading, Format-EstateLoadingLine, Format-AssetPresence, Get-SameDocument, Get-TimeBucket, Get-ItemImpact, Get-TimelineRow, Format-RadarHeadline, Get-RadarSummary, Test-InPatternWindow, Test-InRegulatoryTimeFrame, Test-InRegulatorySector, Format-SectorLabel, Get-RegulatoryItems, Get-PlacementDate, Get-SignalPlacementDate

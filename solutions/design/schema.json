@@ -10,7 +10,8 @@
   "conventions": {
     "names": "Logical names below are unprefixed; the renderer applies '<prefix>_'. All lowercase.",
     "choices": "Option values are ordinals here; on creation they become optionValuePrefix * 10000 + ordinal.",
-    "ownership": "Organisation-owned unless stated, so the read-only role can be granted at organisation level."
+    "ownership": "Organisation-owned unless stated, so the read-only role can be granted at organisation level.",
+    "audit": "Dataverse auditing (ADR 0033 section 3). \"audit\": true on a table audits the table and all of its Change Radar columns. On a column alone it audits the table with that column only: the table's other Change Radar columns are set not audited, so nightly writes don't fill the audit log. Tables with no flag are left as they are. Nothing is recorded unless the environment's own auditing is on, which is the organisation's choice."
   },
   "choices": {
     "signalsource":      ["graph_mc", "graph_health", "roadmap", "blog", "community_archive", "manual", "feed"],
@@ -28,11 +29,13 @@
     "nature":            ["breaking", "deprecation", "behaviour_change", "new_capability", "licensing", "incident", "informational", "regulatory"],
     "rulerole":          ["scope", "trigger", "setting"],
     "rulecondition":     ["any", "setting_absent"],
-    "eventtype":         ["signal.new", "signal.changed", "incident.opened", "incident.resolved", "exposure.found", "assessment.rated", "deadline.approaching", "idea.enabled", "asset.modelchanged", "watch.matched", "watch.updated", "regulatory.new", "regulatory.date"],
+    "eventtype":         ["signal.new", "signal.changed", "incident.opened", "incident.resolved", "exposure.found", "assessment.rated", "deadline.approaching", "idea.enabled", "asset.modelchanged", "watch.matched", "watch.updated", "regulatory.new", "regulatory.date", "collection.stopped", "decision.assigned"],
     "alertchannel":      ["teams_channel", "teams_chat", "email_digest", "email"],
     "accesstier":        ["full", "reader", "maker", "public"],
     "handleroutcome":    ["succeeded", "skipped_duplicate", "failed", "queued"],
-    "settingstate":      ["enabled", "disabled", "not_configured"]
+    "settingstate":      ["enabled", "disabled", "not_configured"],
+    "decisionkind":      ["exposure_confirmed", "exposure_dismissed", "exposure_reopened", "rating_overridden", "override_removed", "assigned"],
+    "decisionreason":    ["not_in_use", "sandbox_only", "already_handled", "owner_accepts_risk", "rating_too_high", "rating_too_low", "other"]
   },
   "tables": [
     {
@@ -47,6 +50,8 @@
         { "name": "products", "type": "string", "maxLength": 400, "description": "Comma-separated, as published; facets live in signalfingerprint" },
         { "name": "horizon", "type": "choice", "choice": "horizon" },
         { "name": "keydate", "type": "datetime", "format": "dateonly" },
+        { "name": "textdate", "type": "datetime", "format": "dateonly", "description": "The date a Message Center notice gives only in its text, found by a fixed rule (ADR 0041). Shown beside the key date, never in place of it; empty when the text gives none" },
+        { "name": "textdatesource", "type": "memo", "maxLength": 4000, "description": "The first sentence of the notice that counts for textdate, so a person can check the rule's pick (ADR 0041)" },
         { "name": "datelabel", "type": "string", "maxLength": 100 },
         { "name": "actionrequired", "type": "bool" },
         { "name": "url", "type": "url", "maxLength": 500 },
@@ -60,6 +65,8 @@
         { "name": "risk", "type": "string", "maxLength": 1000, "description": "One-sentence risk for a typical enterprise (LLM)" },
         { "name": "opportunity", "type": "string", "maxLength": 1000, "description": "One-sentence opportunity: advisory, governance, adoption, content (LLM)" },
         { "name": "audience", "type": "string", "maxLength": 200, "description": "Who needs to know, semicolon-separated (LLM)" },
+        { "name": "plannertaskid", "type": "string", "maxLength": 100, "proposed": true, "description": "The Planner task the 'Create a Planner task' handler made for this change (ADR 0042), so it never makes a second one. Empty when it has made none" },
+        { "name": "whoacts", "type": "string", "maxLength": 100, "proposed": true, "description": "Who acts, for a typical organisation (LLM, ADR 0042): makers, admins and end_users in that order, semicolon-separated; 'none' when nobody needs to act; empty when not known" },
         { "name": "theme", "type": "string", "maxLength": 100, "description": "One theme from seed/themes.csv (LLM, checked against the list)" },
         { "name": "ratingconfidence", "type": "string", "maxLength": 20, "description": "high, medium or low (LLM)" },
         { "name": "ratedon", "type": "datetime", "description": "When the signal-level rating was set; it is set again only when the signal changes (ADR 0012)" },
@@ -118,7 +125,9 @@
         { "name": "source", "type": "choice", "choice": "assetsource", "required": true, "description": "Indexed: drives the 'Demo data' badge" },
         { "name": "syntheticorg", "type": "string", "maxLength": 200, "description": "Required when source is not live" },
         { "name": "criticality", "type": "choice", "choice": "impact", "description": "Populated by E1 later; ignored in v1" },
-        { "name": "lastseen", "type": "datetime" },
+        { "name": "lastseen", "type": "datetime", "description": "For apps, flows and agents from the inventory: the last complete run that found it, set when it goes and empty while it's there. Prompts and estates loaded by script: when it was last seen (ADR 0040)" },
+        { "name": "gonesince", "type": "datetime", "description": "Start of the first complete run that didn't find it. Empty while it's in the tenant; never set for prompts or estates loaded by script (ADR 0040)" },
+        { "name": "collectedkey", "type": "memo", "maxLength": 1048576, "description": "The inventory values its row and facets were made from, with the version of the rules. The estate flow redoes an item only when this differs; clear it to have the item redone (ADR 0040)" },
         { "name": "componentid", "type": "string", "maxLength": 100, "description": "Dataverse component id from inventory: appModuleId (model-driven app), workflowEntityId (flow), name (canvas app). Joins Dataverse detail to the asset (ADR 0008)" }
       ],
       "alternateKeys": [ { "name": "sourceid", "columns": ["sourceid"] } ]
@@ -186,7 +195,7 @@
         { "name": "matchedfacets", "type": "string", "maxLength": 400 },
         { "name": "rules", "type": "string", "maxLength": 400, "description": "Rule ids that matched; multi-rule matches are normal" },
         { "name": "evidencetext", "type": "memo", "maxLength": 10000 },
-        { "name": "status", "type": "choice", "choice": "exposurestatus", "required": true },
+        { "name": "status", "type": "choice", "choice": "exposurestatus", "required": true, "audit": true, "description": "Changed through the page, which writes a decision row first (ADR 0033). Audited as the second line" },
         { "name": "source", "type": "choice", "choice": "assetsource", "required": true, "proposed": true, "description": "Copied from asset so ratings never mix live and synthetic" }
       ],
       "alternateKeys": [ { "name": "signal_asset", "columns": ["signal", "asset"] } ]
@@ -213,7 +222,13 @@
         { "name": "productionbonus", "type": "bool", "description": "+1 applied: an exposed asset is in a production environment" },
         { "name": "actionbonus", "type": "bool", "description": "+1 applied: action required and the key date is within 30 days or past" },
         { "name": "exposuresummary", "type": "memo", "maxLength": 4000, "description": "The names-free estate summary sent to the assessment prompt; the prompt runs again only when it or the signal changes" },
-        { "name": "overriddenon", "type": "datetime", "description": "When the override was last set or changed" }
+        { "name": "overriddenon", "type": "datetime", "description": "When the override was last set or changed" },
+        { "name": "whoacts", "type": "string", "maxLength": 100, "proposed": true, "description": "Who acts in this estate (LLM, ADR 0042): makers, admins and end_users in that order, semicolon-separated; 'none' when nobody needs to act; empty when not known" },
+        { "name": "earlierimpact", "type": "choice", "choice": "impact", "proposed": true, "description": "Nothing affected any more (ADR 0043): the estate impact before the fixed texts were written" },
+        { "name": "earliersummary", "type": "memo", "maxLength": 4000, "proposed": true, "description": "ADR 0043: the estate summary before the fixed texts were written" },
+        { "name": "earlierrationale", "type": "memo", "maxLength": 10000, "proposed": true, "description": "ADR 0043: the rationale before the fixed texts were written (LLM-written)" },
+        { "name": "earlieraction", "type": "memo", "maxLength": 4000, "proposed": true, "description": "ADR 0043: the recommended action before the fixed texts were written (LLM-written)" },
+        { "name": "earlierassessedon", "type": "datetime", "proposed": true, "description": "ADR 0043: when the earlier texts were written" }
       ]
     },
     {
@@ -277,6 +292,22 @@
         { "name": "startedon", "type": "datetime", "required": true },
         { "name": "itemcount", "type": "int" },
         { "name": "gaps", "type": "memo", "maxLength": 4000, "description": "What this tier couldn't see" }
+      ]
+    },
+    {
+      "name": "sourcestatus", "displayName": "Source status", "primaryName": "name", "specRef": "ADR 0039",
+      "description": "One row for each source Change Radar expects to run (each feed that is switched on, service health, Message Center, roadmap, estate inventory, horizons, fingerprint, match, assess, and Dataverse detail if it is set up), written by the Check sources flow every 4 hours. The Radar page reads it to say when a source has stopped. The row is removed when the source is no longer expected (ADR 0039).",
+      "alternateKeys": [{ "name": "source", "columns": ["source"] }],
+      "columns": [
+        { "name": "name", "type": "string", "maxLength": 200, "required": true, "description": "The source's name as people read it: a feed's name, or for example Message Center" },
+        { "name": "source", "type": "string", "maxLength": 100, "required": true, "description": "The collector, as crdr_collectionrun.collector records it: for example message-center, or feed:<key> for a feed" },
+        { "name": "stopped", "type": "bool", "required": true, "description": "Its state: yes when it has gone too long without a good run (ADR 0039, decision 4)" },
+        { "name": "firstwatched", "type": "datetime", "required": true, "description": "When a check first saw this source, or when the checks last came back after a pause of more than 8 hours" },
+        { "name": "lastgoodrun", "type": "datetime", "description": "The start of its last good run" },
+        { "name": "latesterror", "type": "memo", "maxLength": 4000, "description": "What its latest run that wasn't good recorded, or that no run was recorded; empty while it works" },
+        { "name": "stoppedon", "type": "datetime", "description": "The check that found it stopped; empty while it works" },
+        { "name": "lastreported", "type": "datetime", "description": "The last collection.stopped event that listed it; empty while it works" },
+        { "name": "lastchecked", "type": "datetime", "required": true, "description": "The last check" }
       ]
     },
     {
@@ -345,6 +376,25 @@
         { "name": "asset", "type": "lookup", "target": "asset", "required": true, "cascade": "parental" },
         { "name": "solution", "type": "lookup", "target": "solution", "required": true, "cascade": "referential", "description": "Referential: a table can have only one parental relationship (asset). The detail flow deletes a solution's member rows before the solution" },
         { "name": "source", "type": "choice", "choice": "assetsource", "required": true }
+      ]
+    },
+    {
+      "name": "decision", "displayName": "Decision", "primaryName": "name", "specRef": "ADR 0033, ADR 0042", "audit": true,
+      "description": "The decision log (ADR 0033): one row for every decision a person makes about a Change Radar record, and for every assignment (ADR 0042). Append-only: no role has write or delete on it. Who and when are the platform's createdby and createdon.",
+      "columns": [
+        { "name": "name", "type": "string", "maxLength": 400, "required": true, "description": "A readable line, for example Dismissed: Invoice flow · GPT-4o retires" },
+        { "name": "kind", "type": "choice", "choice": "decisionkind", "required": true },
+        { "name": "signal", "type": "lookup", "target": "signal", "required": true, "cascade": "referential", "description": "The change it is about" },
+        { "name": "exposure", "type": "lookup", "target": "exposure", "cascade": "referential", "description": "The exposure decided on (confirmed, dismissed, reopened)" },
+        { "name": "assessment", "type": "lookup", "target": "assessment", "cascade": "referential", "description": "The rating decided on (overridden, override removed), and the rating an assignment was made against when there is one" },
+        { "name": "fromvalue", "type": "string", "maxLength": 200, "description": "The state before, as text" },
+        { "name": "tovalue", "type": "string", "maxLength": 200, "description": "The state after, as text" },
+        { "name": "reason", "type": "choice", "choice": "decisionreason" },
+        { "name": "note", "type": "memo", "maxLength": 2000, "description": "Required by the page when the reason is Other" },
+        { "name": "source", "type": "choice", "choice": "assetsource", "required": true, "description": "Copied from the exposure or assessment, so test decisions are never mixed with live evidence" },
+        { "name": "assigneeid", "type": "string", "maxLength": 100, "proposed": true, "description": "Assigned decisions only (ADR 0042): the Microsoft Entra object id of the person assigned. Empty when the assignment is cleared" },
+        { "name": "assigneename", "type": "string", "maxLength": 200, "proposed": true, "description": "Assigned decisions only: the person's display name when assigned" },
+        { "name": "dueby", "type": "datetime", "format": "dateonly", "proposed": true, "description": "Assigned decisions only: the date the work is due by" }
       ]
     }
   ],

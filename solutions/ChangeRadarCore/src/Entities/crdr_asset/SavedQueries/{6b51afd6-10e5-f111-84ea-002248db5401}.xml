@@ -37,6 +37,7 @@
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
             <condition attribute="crdr_source" operator="ne" value="169890002" />
+            <condition attribute="crdr_gonesince" operator="null" />
           </filter>
         </entity>
       </fetch>
@@ -46,7 +47,7 @@
       <LocalizedName description="Estate assets" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="Every collected app, flow and agent in the tenant (live, plus fixtures labelled as such), by type, with environment and source." languagecode="1033" />
+      <Description description="Every collected app, flow and agent in the tenant (live, plus fixtures labelled as such), by type, with environment and source. What has gone is in Gone from the tenant. Last seen is filled only for prompts and estates loaded by script (ADR 0040)." languagecode="1033" />
     </Descriptions>
   </savedquery>
 </savedqueries>

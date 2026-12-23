@@ -1,15 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="crdr_assessment_decision_assessment" />
   <EntityRelationship Name="crdr_assessment_event_assessment" />
   <EntityRelationship Name="crdr_asset_assetfingerprint_asset" />
   <EntityRelationship Name="crdr_asset_event_asset" />
   <EntityRelationship Name="crdr_asset_exposure_asset" />
   <EntityRelationship Name="crdr_asset_solutionmember_asset" />
   <EntityRelationship Name="crdr_event_handlerrun_event" />
+  <EntityRelationship Name="crdr_exposure_decision_exposure" />
   <EntityRelationship Name="crdr_exposure_event_exposure" />
   <EntityRelationship Name="crdr_feed_signal_feed" />
   <EntityRelationship Name="crdr_signal_alertlog_signal" />
   <EntityRelationship Name="crdr_signal_assessment_signal" />
+  <EntityRelationship Name="crdr_signal_decision_signal" />
   <EntityRelationship Name="crdr_signal_event_signal" />
   <EntityRelationship Name="crdr_signal_exposure_signal" />
   <EntityRelationship Name="crdr_signal_signalfingerprint_signal" />
@@ -32,6 +35,8 @@
   <EntityRelationship Name="lk_crdr_collectionrun_modifiedby" />
   <EntityRelationship Name="lk_crdr_config_createdby" />
   <EntityRelationship Name="lk_crdr_config_modifiedby" />
+  <EntityRelationship Name="lk_crdr_decision_createdby" />
+  <EntityRelationship Name="lk_crdr_decision_modifiedby" />
   <EntityRelationship Name="lk_crdr_event_createdby" />
   <EntityRelationship Name="lk_crdr_event_modifiedby" />
   <EntityRelationship Name="lk_crdr_exposure_createdby" />
@@ -54,6 +59,8 @@
   <EntityRelationship Name="lk_crdr_solution_modifiedby" />
   <EntityRelationship Name="lk_crdr_solutionmember_createdby" />
   <EntityRelationship Name="lk_crdr_solutionmember_modifiedby" />
+  <EntityRelationship Name="lk_crdr_sourcestatus_createdby" />
+  <EntityRelationship Name="lk_crdr_sourcestatus_modifiedby" />
   <EntityRelationship Name="lk_crdr_subscription_createdby" />
   <EntityRelationship Name="lk_crdr_subscription_modifiedby" />
   <EntityRelationship Name="lk_crdr_tenantsetting_createdby" />
@@ -66,6 +73,7 @@
   <EntityRelationship Name="organization_crdr_assetfingerprint" />
   <EntityRelationship Name="organization_crdr_collectionrun" />
   <EntityRelationship Name="organization_crdr_config" />
+  <EntityRelationship Name="organization_crdr_decision" />
   <EntityRelationship Name="organization_crdr_event" />
   <EntityRelationship Name="organization_crdr_exposure" />
   <EntityRelationship Name="organization_crdr_facetvalue" />
@@ -77,6 +85,7 @@
   <EntityRelationship Name="organization_crdr_signalversion" />
   <EntityRelationship Name="organization_crdr_solution" />
   <EntityRelationship Name="organization_crdr_solutionmember" />
+  <EntityRelationship Name="organization_crdr_sourcestatus" />
   <EntityRelationship Name="organization_crdr_subscription" />
   <EntityRelationship Name="organization_crdr_tenantsetting" />
   <EntityRelationship Name="organization_crdr_watch" />

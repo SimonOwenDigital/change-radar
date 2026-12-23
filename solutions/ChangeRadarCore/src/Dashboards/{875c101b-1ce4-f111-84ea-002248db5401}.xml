@@ -13,20 +13,20 @@
     <forms type="dashboard">
       <form>
         <tabs>
-          <tab name="tab_overview" verticallayout="true" id="{9d89944c-2f9a-47c7-a848-7551e8b94c2a}">
+          <tab name="tab_overview" verticallayout="true" id="{0816ab5a-cbcf-4edc-a733-3a0aeb485072}">
             <labels>
               <label description="Overview" languagecode="1033" />
             </labels>
             <columns>
               <column width="100%">
                 <sections>
-                  <section name="section_overview" showlabel="false" showbar="false" columns="11" id="{ba2397cb-f6a9-4ba1-803a-4f70e402cbae}">
+                  <section name="section_overview" showlabel="false" showbar="false" columns="11" id="{d5f61358-5043-4afc-a4a1-ce8d83fb4d82}">
                     <labels>
                       <label description="Overview" languagecode="1033" />
                     </labels>
                     <rows>
                       <row>
-                        <cell id="{df5cc93d-b7cb-45e9-8c0d-3a17cc57d9ae}" showlabel="true" rowspan="12" colspan="1" auto="false">
+                        <cell id="{db5ffa57-84e0-49f7-9f67-9244c11aef9e}" showlabel="true" rowspan="12" colspan="1" auto="false">
                           <labels>
                             <label description="Signals by horizon" languagecode="1033" />
                           </labels>
@@ -48,7 +48,7 @@
                             </parameters>
                           </control>
                         </cell>
-                        <cell id="{63951e98-cf8e-489d-83ea-051e2d2d32df}" showlabel="true" rowspan="12" colspan="1" auto="false">
+                        <cell id="{7c80a73e-0457-4f43-b8b9-511551e27e7c}" showlabel="true" rowspan="12" colspan="1" auto="false">
                           <labels>
                             <label description="Signals by source" languagecode="1033" />
                           </labels>
@@ -72,7 +72,7 @@
                         </cell>
                       </row>
                       <row>
-                        <cell id="{ea9ce010-bffe-4025-805f-083a2e7e0735}" showlabel="true" rowspan="12" colspan="2" auto="false">
+                        <cell id="{52219144-3b83-4636-b03c-993d94e31fe7}" showlabel="true" rowspan="12" colspan="2" auto="false">
                           <labels>
                             <label description="Now" languagecode="1033" />
                           </labels>
@@ -93,7 +93,7 @@
                         </cell>
                       </row>
                       <row>
-                        <cell id="{0d86d42d-38b3-4935-a8c2-4c402cc91f79}" showlabel="true" rowspan="12" colspan="2" auto="false">
+                        <cell id="{3e8c772b-bf90-4248-b2aa-ee572b2d3335}" showlabel="true" rowspan="12" colspan="2" auto="false">
                           <labels>
                             <label description="Imminent" languagecode="1033" />
                           </labels>
@@ -114,7 +114,7 @@
                         </cell>
                       </row>
                       <row>
-                        <cell id="{cd4fa163-ace0-43c1-bee6-c643bfe85e62}" showlabel="true" rowspan="12" colspan="2" auto="false">
+                        <cell id="{caa47866-54b3-43a5-a05a-bd2efdeb1736}" showlabel="true" rowspan="12" colspan="2" auto="false">
                           <labels>
                             <label description="Recent collection runs" languagecode="1033" />
                           </labels>

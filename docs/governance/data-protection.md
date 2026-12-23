@@ -7,7 +7,7 @@ date: 24 November 2026
 status: For review
 audience: Data protection officers and privacy teams
 owner: Simon Owen
-release: Change Radar 0.5.1
+release: Change Radar 0.6.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Data protection screening
 
 > **For:** data protection officers and privacy teams. **Kind:** reference, with a pre-filled screening and a processing record.
-> **Status:** pre-filled from the design of release 0.5.1. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
+> **Status:** pre-filled from the design of release 0.6.0. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection)
 
@@ -23,7 +23,7 @@ breaks: none
 
 ## 1. Purpose of the processing
 
-Change Radar helps the people who run Power Platform and Copilot keep up with Microsoft's changes: it collects Microsoft's announcements, works out which of the organisation's apps, flows, agents and prompts each change touches, rates the impact and alerts the right admins. The processing is about **technology assets, not people**. Personal data is incidental: who owns an asset, who made a decision, who receives alerts.
+Change Radar helps the people who run Power Platform and Copilot keep up with Microsoft's changes: it collects Microsoft's announcements, works out which of the organisation's apps, flows, agents and prompts each change touches, rates the impact and alerts the right admins. The processing is about **technology assets, not people**. Personal data is incidental: who owns an asset, who made a decision, who a change is assigned to, who receives alerts.
 
 ## 2. Personal data processed
 
@@ -31,7 +31,7 @@ Change Radar helps the people who run Power Platform and Copilot keep up with Mi
 |---|---|---|---|---|
 | Asset ownership | Entra object id of each app, flow, agent or prompt's owner (an identifier, not a name or email) | Makers and owners in the tenant | Power Platform inventory; Dataverse detail | To show who owns an affected asset (backlog: telling solution owners directly) |
 | Asset names | Names given by makers, which sometimes include a person's name | Makers | Power Platform inventory | To show which assets a change touches |
-| Decisions | Who confirmed, dismissed or overrode, with the reason; created by and modified by on every row | Change Radar's users | The app | Accountability for decisions about changes |
+| Decisions | The decision log: who confirmed, dismissed, changed a rating or assigned a change, when, with the reason and any note; for an assignment, the name and Microsoft Entra object id of the person assigned (anyone in the tenant, who need not use Change Radar) and the due date; created by and modified by on every row. The name of the person who last reviewed a change, with the date, is also shown on that change's rating cards in Teams and email, to whoever receives them. If the Create-Planner-Task handler is switched on (it ships off), the person assigned, the due date and the reviewer's name also go to a Planner task, which everyone who can see that plan can read | Change Radar's users, and anyone in the tenant a change is assigned to | The app, and the tenant's directory for the person assigned | Accountability for decisions about changes |
 | Alert recipients | Teams user ids, channels and email addresses set by an admin; the alert log of what was sent to whom | Admins who receive alerts | Configuration | To deliver alerts and keep a record of them |
 | Feed contact (from 0.4.0, if regulatory feeds are on) | `feed_user_agent`: an organisation name and a web address or email address, set by an admin and sent with every feed request | Whoever the admin names; use a team mailbox or web page, not a person | Configuration | legislation.gov.uk's fair use policy asks callers to name themselves and give contact details |
 | Questions to the agent (optional) | The question asked of Ask Change Radar, in Copilot Studio's conversation records | Users of the agent | The user | To answer the question |
@@ -45,7 +45,7 @@ Answer these with your own policy; the second column says what Change Radar does
 | Screening question | What Change Radar does | Likely answer |
 |---|---|---|
 | Is special category or criminal offence data processed? | No | No |
-| Is there large-scale or systematic monitoring of individuals? | No: it monitors technology assets. Owners are recorded as identifiers to route information about their assets | No |
+| Is there large-scale or systematic monitoring of individuals? | No: it monitors technology assets. Owners are recorded as identifiers to route information about their assets. From 0.6.0 a change can be assigned to a person with a due date, and the Radar page marks it overdue. Change Radar records the decisions people make in it (section 2), but not whether or when the person assigned did the work | No |
 | Is there automated decision-making with legal or similarly significant effects on people? | No. Decisions are about changes and assets, and people review and override them | No |
 | Is there profiling or scoring of individuals? | No | No |
 | Is new technology, such as AI, used? | Yes: AI writes ratings' rationale and describes Microsoft's announcements. It receives no personal data (section 4) | Yes, low risk |
@@ -54,7 +54,7 @@ Answer these with your own policy; the second column says what Change Radar does
 | Are vulnerable people's data processed? | No | No |
 | Could the processing prevent people exercising rights or using a service? | No | No |
 
-**Likely outcome:** a full data protection impact assessment is **not usually required**, because none of the high-risk indicators applies and the AI receives no personal data. Record the screening, and repeat it if you switch on an option that changes the answers: Ask Change Radar, email alerts to wide distribution lists, or a future feature that notifies owners directly.
+**Likely outcome:** a full data protection impact assessment is **not usually required**, because none of the high-risk indicators applies and the AI receives no personal data. Record the screening, and repeat it if you switch on an option that changes the answers: Ask Change Radar, email alerts to wide distribution lists, the Create-Planner-Task handler, or a future feature that notifies owners directly.
 
 ## 4. What the AI receives
 
@@ -77,18 +77,18 @@ Microsoft states that AI Builder prompt inputs and outputs aren't used to train 
 | Name of the processing | Change Radar: Power Platform and Copilot change monitoring |
 | Purpose | Keeping the organisation's Power Platform and Copilot estate safe and supported as Microsoft changes the platform |
 | Lawful basis | To decide. Legitimate interests (operating and securing IT services) is a common choice; record your balancing test |
-| Data subjects | Makers and owners of Power Platform assets; Change Radar's users; alert recipients |
-| Data categories | Entra object ids; asset names; user records of decisions; Teams ids and email addresses for alerts |
-| Recipients | The platform team and admins with a Change Radar role; alert destinations set by an admin; if regulatory feeds are on, the public sites they read receive the `feed_user_agent` contact |
-| Processors | Microsoft (Dataverse, Power Automate, AI Builder, Teams, Exchange), under your existing Microsoft agreements |
+| Data subjects | Makers and owners of Power Platform assets; Change Radar's users; anyone in the tenant a change is assigned to; alert recipients |
+| Data categories | Entra object ids; asset names; user records of decisions; the name and Entra object id of a person a change is assigned to, with the due date; Teams ids and email addresses for alerts |
+| Recipients | The platform team and admins with a Change Radar role; alert destinations set by an admin, where a rating card names the person who reviewed the change; if the Create-Planner-Task handler is on, everyone who can see its plan; if regulatory feeds are on, the public sites they read receive the `feed_user_agent` contact |
+| Processors | Microsoft (Dataverse, Power Automate, AI Builder, Teams, Exchange, and Planner if that handler is on), under your existing Microsoft agreements |
 | International transfers | None by design. AI prompts only if an administrator allows data movement across regions, and they contain no personal data |
 | Retention | To decide. Suggested: 13 months for run logs, events and the alert log; the life of the installation for decisions (see Security and Data Handling, section 4) |
 | Security measures | See Security and Data Handling: least privilege, read-only identities, certificate in Key Vault, Dataverse security roles, no telemetry |
 
 ## 6. People's rights
 
-- **Access:** an owner's assets can be found by their Entra object id in the Assets view; decisions by the user who made them.
-- **Erasure and correction:** asset data is refreshed from Microsoft's inventory every night, so an asset deleted or reassigned in the tenant changes in Change Radar. Decisions and the alert log can be deleted by a Change Radar admin; deleting them removes the audit trail, so record why.
+- **Access:** an owner's assets can be found by their Entra object id in the Assets view; decisions by the user who made them, and assignments by the person assigned, in the app's Decisions view.
+- **Erasure and correction:** asset data is refreshed from Microsoft's inventory every night, so an asset reassigned in the tenant changes in Change Radar. An asset deleted in the tenant keeps its row, with the date it was last seen and, from 0.6.0, the date it was marked as gone, until a Change Radar admin deletes it. The alert log can be deleted by a Change Radar admin. From 0.6.0 the decision log is append-only: no Change Radar role can change or delete a row, so correcting or erasing one is for a System Administrator, and Dataverse auditing records the deletion if the environment's auditing is on. Deleting either removes the audit trail, so record why. A Planner task the handler made is never deleted by Change Radar: delete it in Planner.
 - **Objection:** the asset data comes from Microsoft's tenant inventory, which every Power Platform administrator can already see. Change Radar has no per-owner exclusion today; if your balancing test calls for one, raise it as an issue in the repository.
 
 ## 7. Decisions for your organisation
@@ -99,3 +99,4 @@ Microsoft states that AI Builder prompt inputs and outputs aren't used to train 
 4. Who receives alerts, and whether email is used.
 5. Whether Ask Change Radar is enabled, and for whom.
 6. Whether the privacy notice for staff needs a line about IT asset monitoring (it usually already covers it).
+7. Whether the Create-Planner-Task handler is switched on, and who can see its plan.

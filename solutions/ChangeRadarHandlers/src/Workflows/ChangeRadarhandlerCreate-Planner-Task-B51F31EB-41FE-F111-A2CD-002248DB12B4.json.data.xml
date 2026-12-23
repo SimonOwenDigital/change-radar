@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{b51f31eb-41fe-f111-a2cd-002248db12b4}" Name="Change Radar handler: Create-Planner-Task" Description="Change Radar handler Create-Planner-Task: for a queued handler run, make one Planner task for the assigned change, or update the task it made before, in the plan named in the environment variable crdr_plannerplan, as the account behind the Planner connection (crdr_planner). Never makes a second task for a change and never deletes one. Writes outside Change Radar (writes = yes; ADR 0042). Ships off, with its subscription disabled." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/ChangeRadarhandlerCreate-Planner-Task-B51F31EB-41FE-F111-A2CD-002248DB12B4.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>0</StateCode>
+  <StatusCode>1</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>0.5.1.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="Change Radar handler: Create-Planner-Task" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Change Radar handler Create-Planner-Task: for a queued handler run, make one Planner task for the assigned change, or update the task it made before, in the plan named in the environment variable crdr_plannerplan, as the account behind the Planner connection (crdr_planner). Never makes a second task for a change and never deletes one. Writes outside Change Radar (writes = yes; ADR 0042). Ships off, with its subscription disabled." />
+  </Descriptions>
+</Workflow>

@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{dffa5a18-42fe-f111-a2cd-002248db12b4}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="createdon" select="1" icon="1" preview="1">
+        <row name="result" id="crdr_decisionid">
+          <cell name="createdon" width="130" />
+          <cell name="crdr_kind" width="140" />
+          <cell name="crdr_fromvalue" width="150" />
+          <cell name="crdr_tovalue" width="150" />
+          <cell name="crdr_name" width="380" />
+          <cell name="crdr_reason" width="150" />
+          <cell name="crdr_note" width="260" />
+          <cell name="createdby" width="150" />
+          <cell name="crdr_source" width="90" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="crdr_decision">
+          <attribute name="createdon" />
+          <attribute name="crdr_kind" />
+          <attribute name="crdr_fromvalue" />
+          <attribute name="crdr_tovalue" />
+          <attribute name="crdr_name" />
+          <attribute name="crdr_reason" />
+          <attribute name="crdr_note" />
+          <attribute name="createdby" />
+          <attribute name="crdr_source" />
+          <attribute name="crdr_decisionid" />
+          <order attribute="createdon" descending="true" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>0.5.1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Decisions" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="The decision log, newest first: every confirm, dismiss, rating change and assignment made on the Radar page, with who decided, when and why. Filter by date or kind, and use Export to Excel for an audit pack (ADR 0033)." languagecode="1033" />
+    </Descriptions>
+  </savedquery>
+</savedqueries>

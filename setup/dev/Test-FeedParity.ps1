@@ -6,8 +6,8 @@
     For each active crdr_feed (or the keys given with -Feed): fetches the live page or feed, runs engine
     Invoke-FeedAdapter on it for today (UTC), reads the crdr_signal rows linked to that feed, and compares them by
     external id: the set of ids, and title, key date, horizon, action required, date label, products and URL per signal
-    (summary: the flow keeps the same text for tables and sections; RSS summaries are stored as HTML and stripped on
-    display, so only their start is compared). Also prints the feed's marker and its latest collection run.
+    (summary: the flow keeps the same text for tables and sections; RSS summaries, and JSON summaries that hold HTML,
+    are stored as HTML and stripped on display, so only their start is compared). Also prints the feed's marker and its latest collection run.
     Exits 1 on any difference.
 #>
 [CmdletBinding()]
@@ -83,7 +83,9 @@ foreach ($f in $feeds) {
             title = @($e.title, $s.crdr_title); keydate = @("$($e.keydate)".Substring(0, 10), ([datetime]$s.crdr_keydate).ToString('yyyy-MM-dd'))
             horizon = @($e.horizon, (Get-Label 'horizon' $s.crdr_horizon)); actionrequired = @([bool]$e.actionrequired, [bool]$s.crdr_actionrequired)
             datelabel = @($e.datelabel, $s.crdr_datelabel); products = @($e.products, $s.crdr_products); url = @($e.url, $s.crdr_url) }
-        if ($kind -eq 'rss') { $checks.summary = @($true, (ConvertTo-ReadableText "$($s.crdr_summary)").Contains(($e.summary -split ' ' | Select-Object -First 4) -join ' ')) }  # RSS: stored HTML read as people see it (entities decoded)
+        # A json source whose summaries are HTML (Azure updates, ADR 0042 item 5) is stored as HTML too, as RSS is; one whose
+        # summaries are plain text (the regulatory sources) is still compared in full.
+        if ($kind -eq 'rss' -or ($kind -eq 'json' -and "$($s.crdr_summary)" -match '</?[a-zA-Z][^>]*>')) { $checks.summary = @($true, (ConvertTo-ReadableText "$($s.crdr_summary)").Contains(($e.summary -split ' ' | Select-Object -First 4) -join ' ')) }  # RSS: stored HTML read as people see it (entities decoded)
         else {
             $checks.summary = @($e.summary, $s.crdr_summary)
             if ($FixSummaries -and $kind -eq 'learnpage_tables' -and "$($e.summary)" -cne "$($s.crdr_summary)") {

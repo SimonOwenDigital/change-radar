@@ -7,6 +7,8 @@
       - engine Get-EstateImpact, using the generic impact the flow stored (the prompt's judgement isn't re-asked),
         must match crdr_estateimpact, affectedcount, unknownenvcount, productionbonus and actionbonus;
       - engine Get-ExposureSummary must match crdr_exposuresummary exactly (when there are open exposures);
+      - 'who acts' must be in its stored form (ADR 0042), and an assessment whose texts are Change Radar's own (ADR 0043)
+        must have no open exposures, the engine's Get-NothingAffectedTexts wording and its earlier texts kept;
       - every signal and source with open exposures must have an assessment, and every assessment must belong to one
         that has, or had, exposures.
     Override fields are reported, not checked: the flow must never have written them (overriddenby empty unless set).
@@ -42,7 +44,7 @@ $ex = @(Get-All "crdr_exposures?`$select=crdr_name,crdr_group,crdr_status,crdr_s
         [pscustomobject]@{ signal = $_._crdr_signal_value; source = (Get-Label 'assetsource' $_.crdr_source); kind = $(if ($isSetting) { 'setting' } else { 'asset' }); assetId = $_._crdr_asset_value
             settingKey = $(if ($isSetting) { ($_.crdr_name -split ' \| setting: ')[-1] }); resourceType = $(if (-not $isSetting) { $_.crdr_asset.crdr_resourcetype })
             environmentType = $(if (-not $isSetting) { Get-Label 'environmenttype' $_.crdr_asset.crdr_environmenttype }); group = $_.crdr_group; status = (Get-Label 'exposurestatus' $_.crdr_status) } })
-$assessments = @(Get-All 'crdr_assessments?$select=crdr_name,_crdr_signal_value,crdr_source,crdr_genericimpact,crdr_estateimpact,crdr_affectedcount,crdr_unknownenvcount,crdr_productionbonus,crdr_actionbonus,crdr_exposuresummary,crdr_overrideimpact,_crdr_overriddenby_value,crdr_rationale,crdr_recommendedaction')
+$assessments = @(Get-All 'crdr_assessments?$select=crdr_name,_crdr_signal_value,crdr_source,crdr_genericimpact,crdr_estateimpact,crdr_affectedcount,crdr_unknownenvcount,crdr_productionbonus,crdr_actionbonus,crdr_exposuresummary,crdr_overrideimpact,_crdr_overriddenby_value,crdr_rationale,crdr_recommendedaction,crdr_model,crdr_whoacts,crdr_assessedon,crdr_earlierassessedon,crdr_earlierrationale')
 $signalIds = @(@($ex.signal) + @($assessments._crdr_signal_value) | Where-Object { $_ } | Sort-Object -Unique)
 $problems = [Collections.Generic.List[string]]::new(); $rows = [Collections.Generic.List[object]]::new()
 foreach ($sid in $signalIds) {
@@ -70,6 +72,20 @@ foreach ($sid in $signalIds) {
             if ("$($a.crdr_exposuresummary)".Replace("`r`n", "`n") -cne $sum) { $problems.Add("$key`: summary differs`n  flow:   $("$($a.crdr_exposuresummary)".Replace("`n", ' / '))`n  engine: $($sum.Replace("`n", ' / '))") }
         }
         if (-not "$($a.crdr_rationale)".Trim() -or -not "$($a.crdr_recommendedaction)".Trim()) { $problems.Add("$key`: rationale or action missing") }
+        # ADR 0042 item 2: who acts is codes in the one fixed order, 'none', or empty (a prompt not yet changed).
+        if ("$($a.crdr_whoacts)" -cnotmatch '^(|none|makers(;admins)?(;end_users)?|admins(;end_users)?|end_users)$') { $problems.Add("$key`: who acts is '$($a.crdr_whoacts)'") }
+        # ADR 0043: fixed texts only where nothing counts, worded as the engine words them from the exposures closed by then,
+        # with the earlier texts kept.
+        $fixed = "$($a.crdr_model)" -ceq (Get-FixedTextModel)
+        if ($fixed -and $srcEx) { $problems.Add("$key`: fixed 'nothing affected' texts, but exposures count") }
+        if ($fixed -and -not $srcEx) {
+            $closed = @(Get-All "crdr_exposures?`$select=crdr_status,modifiedon&`$filter=_crdr_signal_value eq $sid and crdr_source eq $(Get-Opt 'assetsource' $src) and (crdr_status eq $(Get-Opt 'exposurestatus' 'dismissed') or crdr_status eq $(Get-Opt 'exposurestatus' 'unmatched'))" |
+                    Where-Object { -not $a.crdr_assessedon -or ([datetime]$_.modifiedon) -le ([datetime]$a.crdr_assessedon) } | ForEach-Object { [pscustomobject]@{ status = (Get-Label 'exposurestatus' $_.crdr_status); closedOn = $_.modifiedon } })
+            $texts = Get-NothingAffectedTexts -Closed $closed
+            if ("$($a.crdr_exposuresummary)" -cne $texts.summary) { $problems.Add("$key`: nothing-affected summary: flow '$($a.crdr_exposuresummary)', engine '$($texts.summary)'") }
+            if ("$($a.crdr_rationale)" -cne $texts.rationale -or "$($a.crdr_recommendedaction)" -cne $texts.action) { $problems.Add("$key`: nothing-affected rationale or action differs") }
+            if (-not $a.crdr_earlierassessedon -or -not "$($a.crdr_earlierrationale)".Trim()) { $problems.Add("$key`: fixed texts, but the earlier assessment wasn't kept") }
+        }
         $rows.Add([pscustomobject]@{ Assessment = $key; Generic = $generic; Estate = $got.estateImpact; Affected = $got.affectedCount; Unknown = $got.unknownEnvironmentCount; Prod = $got.productionBonus; Action = $got.actionBonus; Override = (Get-Label 'impact' $a.crdr_overrideimpact) })
     }
 }
