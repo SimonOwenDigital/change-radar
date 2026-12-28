@@ -863,8 +863,10 @@ function getPlannerLine(handlerOn: boolean | null | undefined, taskId: string | 
 // Say when a source stops (ADR 0039, decision 8; engine ChangeRadar.Sources Get-StoppedLine; cases in tests/sources/sources.json
 // "lines" and "names"). Rows are crdr_sourcestatus as the Check sources flow left them. Times are UTC.
 type SourceRow = { source: string; name: string; stopped: boolean; firstWatched?: string | null; lastGoodRun?: string | null; latestError?: string | null; lastChecked?: string | null };
-type StoppedSource = { source: string; name: string; lastGoodRun: string | null; lastGood: string; latestError: string; sinceMs: number | null };
-type StoppedLine = { kind: 'none' | 'stopped' | 'unchecked'; lead: string; text: string; hours: number; sources: StoppedSource[] };
+// From 0.6.1 (ADR 0044): readNothing marks a source whose latest run succeeded but read nothing; shown is its table cell (the
+// latest error, led by 'Read nothing: ' for such a run); column is the heading of the table's third column.
+type StoppedSource = { source: string; name: string; lastGoodRun: string | null; lastGood: string; latestError: string; sinceMs: number | null; readNothing: boolean; shown: string };
+type StoppedLine = { kind: 'none' | 'stopped' | 'unchecked'; lead: string; text: string; hours: number; sources: StoppedSource[]; column: string };
 const SOURCE_IN_TEXT: Record<string, string> = { 'service-health': 'service health', 'message-center': 'Message Center', roadmap: 'the roadmap', 'estate-inventory': 'the estate inventory', horizons: 'horizons', fingerprint: 'fingerprinting', match: 'matching', assess: 'rating', 'dataverse-detail': 'Dataverse detail' };
 const SOURCES_PAUSED_HOURS = 8;
 function toUtcMs(value: string | null | undefined): number | null {
@@ -886,25 +888,52 @@ function joinSourceNames(names: string[]): string {
   if (n.length <= 1) return n.join('');
   return n.slice(0, n.length - 1).join(', ') + ' and ' + n[n.length - 1];
 }
+// Whether a stopped source's latest run succeeded but read nothing (ADR 0044; engine Test-ReadNothing; cases "readNothing" in
+// tests/sources/sources.json). The stored latest error is the run's name, then ' | ' and its gaps: the name ends at the first
+// ' | '. It read nothing when all three of these hold. The gaps say 'page shape changed' and neither part says the run failed
+// or was incomplete (the engine's run verdict 'shape-changed'). The name says 'in scope 0,', as a feed collector's run name
+// does when the run read no row in scope: a partly read page (one table's rows not read, another's read) that gave a row in
+// scope says 'in scope 1' or more and is shown as before 0.6.1, and so is a name with no count; one that gave none says
+// 'in scope 0,' and is marked. And the text is shorter than the 4,000 characters the row stores: one that fills them may
+// have been cut, and what was cut may have said the run failed. The length is measured on the text as stored, as the engine
+// measures it: toLowerCase can lengthen a text (U+0130 becomes two characters). Case is ignored.
+const SOURCE_SCOPE_STATES = ['failed', 'timedout', 'cancelled', 'aborted', 'skipped', 'not run'];
+const SOURCE_ERROR_MAX = 4000;
+function testReadNothing(latestError: string | null | undefined): boolean {
+  const stored = String(latestError || '');
+  if (stored.length >= SOURCE_ERROR_MAX) return false;
+  const t = stored.toLowerCase();
+  const i = t.indexOf(' | ');
+  if (i < 0) return false;
+  const name = t.slice(0, i), gaps = t.slice(i + 3);
+  if (!name.includes('in scope 0,')) return false;
+  if (name.startsWith('incomplete ') || name.includes('failed')) return false;
+  if (SOURCE_SCOPE_STATES.some((s) => gaps.includes('collect ' + s) || gaps.includes('collect scope: ' + s))) return false;
+  return gaps.includes('page shape changed');
+}
 function getStoppedLine(rows: SourceRow[], nowMs: number): StoppedLine {
   const checked = rows.map((r) => toUtcMs(r.lastChecked)).filter((t): t is number => t !== null).sort((a, b) => b - a);
   if (checked.length > 0 && (nowMs - checked[0]) / 3600000 > SOURCES_PAUSED_HOURS) {
     const h = Math.floor((nowMs - checked[0]) / 3600000);
-    return { kind: 'unchecked', lead: '', text: "Change Radar hasn't checked its sources for " + h + ' hours.', hours: h, sources: [] };
+    return { kind: 'unchecked', lead: '', text: "Change Radar hasn't checked its sources for " + h + ' hours.', hours: h, sources: [], column: '' };
   }
   const down: StoppedSource[] = rows.filter((r) => r.stopped).map((r) => {
     const g = toUtcMs(r.lastGoodRun), w = toUtcMs(r.firstWatched);
-    return { source: r.source, name: r.name, lastGoodRun: r.lastGoodRun || null, lastGood: formatSourceDay(g, true), latestError: r.latestError || '', sinceMs: g !== null && (w === null || g > w) ? g : w };
+    const error = r.latestError || '', readNothing = testReadNothing(error);
+    return { source: r.source, name: r.name, lastGoodRun: r.lastGoodRun || null, lastGood: formatSourceDay(g, true), latestError: error, sinceMs: g !== null && (w === null || g > w) ? g : w, readNothing, shown: readNothing ? 'Read nothing: ' + error : error };
   }).sort((a, b) => {
     // By name in lower case, then key, character by character, as the engine and the flow order them (a tab sorts before a space).
     const x = String(a.name || '').toLowerCase() + '\t' + a.source, y = String(b.name || '').toLowerCase() + '\t' + b.source;
     return x < y ? -1 : x > y ? 1 : 0;
   });
-  if (down.length === 0) return { kind: 'none', lead: '', text: '', hours: 0, sources: [] };
+  if (down.length === 0) return { kind: 'none', lead: '', text: '', hours: 0, sources: [], column: '' };
   const since = down.map((d) => d.sinceMs).filter((t): t is number => t !== null).sort((a, b) => a - b);
   const lead = down.length === 1 ? '1 source has stopped:' : down.length + ' sources have stopped:';
   const names = joinSourceNames(down.map((d) => SOURCE_IN_TEXT[d.source] || d.name));
-  return { kind: 'stopped', lead, text: names + ', since ' + formatSourceDay(since.length ? since[0] : null, false) + '.', hours: 0, sources: down };
+  // ADR 0044: say so when a latest run succeeded but read nothing, after the day; the table's third heading follows.
+  const rn = down.filter((d) => d.readNothing).length;
+  const said = rn === 0 ? '' : rn < down.length ? ' ' + rn + ' of them ran but read nothing.' : rn === 1 ? ' Its latest run read nothing.' : ' Their latest runs read nothing.';
+  return { kind: 'stopped', lead, text: names + ', since ' + formatSourceDay(since.length ? since[0] : null, false) + '.' + said, hours: 0, sources: down, column: rn > 0 ? 'Latest run' : 'Latest error' };
 }
 
 // What people see of the estate at scale (ADR 0040, sections 3 to 5): mirrors engine Get-EstateLoading,
@@ -2599,7 +2628,7 @@ const useReviewStyles = makeStyles({
   dt: { color: tokens.colorNeutralForeground3 },
   dd: { marginLeft: '0' },
   late: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
-  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
+  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium },
   who: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   facts: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalS },
   fact: { paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingLeft: tokens.spacingHorizontalS, paddingRight: tokens.spacingHorizontalS, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium, fontSize: tokens.fontSizeBase200 },
@@ -2611,6 +2640,11 @@ const useReviewStyles = makeStyles({
   soft: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   found: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' },
   err: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold, minHeight: '20px', marginTop: tokens.spacingVerticalXS },
+  // Amber, not red: the page can't say that nothing was written, or the message only asks for the reader's next step.
+  errPart: { color: tokens.colorPaletteDarkOrangeForeground1, fontWeight: tokens.fontWeightSemibold, minHeight: '20px', marginTop: tokens.spacingVerticalXS },
+  lineTurn: { backgroundColor: tokens.colorPaletteYellowBackground2 },
+  // The red is the lightest one, so that links keep their contrast, with a thin edge in the same red.
+  lineLate: { backgroundColor: tokens.colorPaletteRedBackground1, boxShadow: 'inset 0 0 0 1px ' + tokens.colorPaletteRedBorder2 },
   notReviewed: { color: tokens.colorPaletteDarkOrangeForeground1, fontSize: tokens.fontSizeBase200 },
   reviewed: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   earlier: { display: 'block', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, marginTop: '2px' },
@@ -2721,7 +2755,7 @@ function WaitingLine(props: { mine: OutcomeItem[]; late: number; onlyMine: boole
   const w = formatWaitingLine(props.mine.length, props.late);
   if (!w.text) return null;
   return (
-    <div className={r.line} role="status">
+    <div className={r.line + ' ' + (props.late > 0 ? r.lineLate : r.lineTurn)} role="status">
       <span aria-hidden="true">📋</span>
       <span><strong>Waiting for you:</strong>{' ' + w.text + ' '}
         {props.onlyMine
@@ -2763,6 +2797,8 @@ function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; data
   const [found, setFound] = React.useState<{ people: Person[]; note: string } | null>(null);
   const [ownRole, setOwnRole] = React.useState<boolean | null>(null);
   const [error, setError] = React.useState('');
+  // The message's colour is decided where its words are written: red when nothing was changed, amber otherwise.
+  const [errorPart, setErrorPart] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   // The writes still to make after a failure part-way, so a retry never writes a decision twice.
   const [pending, setPending] = React.useState<{ plan: ReviewPlan; steps: ReviewStep[]; at: number; stateOnly: boolean } | null>(null);
@@ -2823,10 +2859,12 @@ function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; data
     } catch (failure) {
       const refused = isRefused(failure);
       if (at === 0 && !wroteDecision) {
+        setErrorPart(false);
         setError(refused ? "Your role can't record decisions, so nothing was changed. Ask a Change Radar admin for the Change Radar User role." : 'The decision could not be recorded, and nothing was changed. Try again.');
         setPending(null);
       } else {
         const where = wroteDecision ? 'The decision "' + cut(steps[at].decision.name, 80) + '" was recorded, but the change it describes was not saved' : at + ' of ' + steps.length + ' decisions were recorded, then one could not be';
+        setErrorPart(true);
         setError(where + (refused ? ": your role can't make that change." : '.') + ' Select Try again to finish.');
         setPending({ plan, steps, at, stateOnly: wroteDecision });
       }
@@ -2845,17 +2883,19 @@ function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; data
         const row = now.rows[0] as Record<string, unknown> | undefined;
         const status = row ? EXPOSURE_STATUS_ORDER[Number(row.crdr_status) - CHOICE_BASE] || '' : '';
         if (!row || status !== 'dismissed') {
+          setErrorPart(true);
           setError(row ? 'This item is no longer dismissed (it is now ' + (EXPOSURE_STATUS_LABELS[status] || 'in another state') + '), so there is nothing to reopen.' : 'This item no longer exists, so there is nothing to reopen.');
           return;
         }
         exposures = [{ id: t.reopen.exposureId, label: t.reopen.record, status, source: SOURCE_NAMES[Number(row.crdr_source)] || c.source }];
       } catch (_e) {
+        setErrorPart(false);
         setError("The item's status could not be read, so nothing was changed. Try again.");
         return;
       }
     }
     const plan = getReviewPlan(t.signal, exposures, t.assessment, c.source, review, t.assignment);
-    if (plan.error) { setError(plan.error); return; }
+    if (plan.error) { setErrorPart(true); setError(plan.error); return; }
     const used: Record<number, boolean> = {};
     const steps: ReviewStep[] = plan.decisions.map((d) => {
       const i = plan.updates.findIndex((u, n) => !used[n] && ((u.table === 'exposure' && u.id === d.exposure) || (u.table === 'assessment' && d.kind !== 'assigned' && u.id === d.assessment)));
@@ -2949,7 +2989,7 @@ function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; data
               <Label htmlFor="rv-note">Note <span className={r.soft}>{reason === 'other' ? '(needed for Other)' : '(optional)'}</span></Label>
               <Textarea id="rv-note" rows={2} value={note} placeholder="For example: makers told at Thursday's community call" onChange={(_e, d) => { setNote(d.value); setError(''); }} />
             </div>
-            <div className={r.err} role="alert">{error}</div>
+            <div className={errorPart ? r.errPart : r.err} role="alert">{error}</div>
           </DialogContent>
           <DialogActions>
             <Button onClick={props.onClose} disabled={saving}>{pending ? 'Close' : 'Cancel'}</Button>
@@ -3158,7 +3198,7 @@ function ItemCard(props: { s: OutcomeItem; todayMs: number; solutionLabel: Recor
       <div className={v.right}>
         {regulatory ? <span>For awareness</span> : <span><strong>{RATING_LABEL[rating] || 'Not rated'}</strong>{BASIS_LABEL[i.impact.basis] ? ' · ' + BASIS_LABEL[i.impact.basis] : ''}</span>}
         <div className={v.chips}>
-          {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
+          {s.newExposures > 0 && <Badge appearance="outline" color="warning">{s.newExposures + ' to review'}</Badge>}
           {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
           <WhoActsChips i={i} />
           {props.extra}
@@ -3191,6 +3231,8 @@ function OutcomeItemList(props: { items: OutcomeItem[]; todayMs: number; solutio
 // Say when a source stops (ADR 0039, decision 8; mock-up 0.6, sections 1 and 5): one line above "Needs you", and behind
 // "See which, and why" the table of stopped sources. It reads crdr_sourcestatus itself, so nothing else on the page waits
 // for it; if the table can't be read (before the 0.6 upgrade, say) there is no line. Times are UTC.
+// From 0.6.1 (ADR 0044) a source whose latest run succeeded but read nothing is said to have read nothing: in the line, in
+// the third column's heading ('Latest run' when any did, otherwise 'Latest error') and at the start of its cell.
 function StoppedSourcesLine(props: { dataApi: GeneratedComponentProps['dataApi'] }) {
   const [rows, setRows] = React.useState<SourceRow[]>([]);
   const [open, setOpen] = React.useState(false);
@@ -3210,7 +3252,7 @@ function StoppedSourcesLine(props: { dataApi: GeneratedComponentProps['dataApi']
   if (line.kind === 'none') return null;
   const cell: React.CSSProperties = { textAlign: 'left', verticalAlign: 'top', paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingRight: tokens.spacingHorizontalM, borderBottom: '1px solid ' + tokens.colorNeutralStroke2 };
   return (
-    <div data-line="sources-stopped" role="status" style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorPaletteYellowBackground1 }}>
+    <div data-line="sources-stopped" role="status" style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorPaletteRedBackground1, boxShadow: 'inset 0 0 0 1px ' + tokens.colorPaletteRedBorder2 }}>
       <div style={{ display: 'flex', gap: tokens.spacingHorizontalS }}>
         <span aria-hidden="true">⚠️</span>
         <span>
@@ -3222,10 +3264,10 @@ function StoppedSourcesLine(props: { dataApi: GeneratedComponentProps['dataApi']
       {open && line.kind === 'stopped' && (
         <div id="stopped">
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead><tr><th style={cell}>Source</th><th style={cell}>Last good run</th><th style={cell}>Latest error</th></tr></thead>
+            <thead><tr><th style={cell}>Source</th><th style={cell}>Last good run</th><th style={cell}>{line.column}</th></tr></thead>
             <tbody>
               {line.sources.map((s) => (
-                <tr key={s.source}><td style={cell}>{s.name}</td><td style={cell}>{s.lastGood || 'None seen'}</td><td style={{ ...cell, overflowWrap: 'anywhere' }}>{s.latestError}</td></tr>
+                <tr key={s.source}><td style={cell}>{s.name}</td><td style={cell}>{s.lastGood || 'None seen'}</td><td style={{ ...cell, overflowWrap: 'anywhere' }}>{s.shown}</td></tr>
               ))}
             </tbody>
           </table>
@@ -3241,7 +3283,7 @@ function StatusLines(props: { estateLoading: EstateLoading | null }) {
   if (!props.estateLoading) return null;
   return (
     <div role="status" aria-label="Before you read the list">
-      <MessageBar intent="info">
+      <MessageBar intent="warning" politeness="polite">
         <MessageBarBody><strong>Your estate is still loading:</strong>{' ' + props.estateLoading.text}</MessageBarBody>
       </MessageBar>
     </div>
@@ -3465,10 +3507,10 @@ function CapabilityView(props: ViewProps) {
           <ul className={v.list} style={{ margin: 0, paddingLeft: tokens.spacingHorizontalL }}>
             {n.its.slice(0, 3).map((s) => <li key={s.id}><Link as="button" className={v.title} onClick={() => props.onOpen(s.id)}>{cut(s.title, 120)}</Link></li>)}
           </ul>
-          <div className={v.chips} role="group" aria-label={'Resourcing for ' + n.c + ', recorded from 0.6'}>
+          <div className={v.chips} role="group" aria-label={'Resourcing for ' + n.c + ', not recorded yet'}>
             <Caption1>Resourcing:</Caption1>
             {RESOURCING.map(([r, why]) => <Button key={r} size="small" disabled title={why}>{r}</Button>)}
-            <Caption1>recorded from 0.6</Caption1>
+            <Caption1>not recorded yet</Caption1>
           </div>
         </Card>
       )) : <EmptyState title={'No capability needs in ' + label + '.'}>Try 12 months.</EmptyState>}
@@ -3484,7 +3526,7 @@ function AdoptionView(props: ViewProps) {
   return (
     <>
       <CountTiles tiles={AUDIENCE_GROUPS.map((g) => ({ label: g, value: all.filter((s) => getAudienceGroup(s) === g).length, sub: label }))} />
-      <ViewSection title={'New capabilities reaching people (' + all.length + ')'} note="Enablement (comms, training, champions) is owned by people. Its status is recorded from 0.6.">
+      <ViewSection title={'New capabilities reaching people (' + all.length + ')'} note="Enablement (comms, training, champions) is owned by people. Change Radar doesn't record its status yet.">
         <OutcomeItemList items={all} todayMs={props.todayMs} solutionLabel={props.solutionLabel} onOpen={props.onOpen}
           extra={(s) => <Badge appearance="outline" color="informative">{getAudienceGroup(s)}</Badge>}
           empty={<EmptyState title={'Nothing new reaches people in ' + label + '.'}>Try a longer range.</EmptyState>} />
@@ -3540,7 +3582,7 @@ function ItemTable(props: { items: OutcomeItem[]; todayMs: number; solutionLabel
               <TableCell>{regulatory ? 'For awareness' : (RATING_LABEL[rating] || 'Not rated') + (BASIS_LABEL[s.item.impact.basis] ? ' · ' + BASIS_LABEL[s.item.impact.basis] : '')}</TableCell>
               <TableCell>
                 <div className={v.chips}>
-                  {s.newExposures > 0 && <Badge appearance="outline" color="danger">{s.newExposures + ' to review'}</Badge>}
+                  {s.newExposures > 0 && <Badge appearance="outline" color="warning">{s.newExposures + ' to review'}</Badge>}
                   {s.actionRequired && <Badge appearance="filled" color="danger">Action</Badge>}
                   <WhoActsChips i={s.item} />
                   {props.extra ? props.extra(s) : null}
@@ -3737,7 +3779,7 @@ function PageBody(props: GeneratedComponentProps) {
       const detail = (() => { try { return JSON.stringify(reason) + String(reason); } catch (_e) { return String(reason); } })().toLowerCase();
       const refused = detail.indexOf('privilege') >= 0 || detail.indexOf('403') >= 0 || detail.indexOf('0x80040220') >= 0 || detail.indexOf('access') >= 0;
       setDemoNote(refused
-        ? { intent: 'warning', text: 'Only Change Radar admins can switch demo data. Nothing was changed.' }
+        ? { intent: 'error', text: 'Only Change Radar admins can switch demo data. Nothing was changed.' }
         : { intent: 'error', text: 'Demo data could not be switched. Nothing was changed; refresh and try again.' });
     } finally {
       setDemoSaving(false);
@@ -4119,7 +4161,7 @@ function PageBody(props: GeneratedComponentProps) {
   // How an item relates to the chosen solution: it affects it (an exposure) or is related (shares a facet).
   const relationOf = (item: Item | undefined): React.ReactNode => {
     if (!filters.solution || !item) return null;
-    if (item.solutionKeys.indexOf(filters.solution) >= 0) return <Badge appearance="tint" color="danger">Affects this solution</Badge>;
+    if (item.solutionKeys.indexOf(filters.solution) >= 0) return <Badge appearance="tint" color="informative">Affects this solution</Badge>;
     const links = item.related[filters.solution];
     return links ? <Badge appearance="outline" color="informative">{'Related: ' + links.join(', ')}</Badge> : null;
   };
@@ -4492,7 +4534,7 @@ function PageBody(props: GeneratedComponentProps) {
             <MessageBar intent="warning"><MessageBarBody>No outcome rules are loaded, so the outcome views are empty. Run setup/Import-Config.ps1 -Apply to load seed/outcome-rules.csv and seed/capability-map.csv.</MessageBarBody></MessageBar>
           )}
           {outcomeModel.problems.length > 0 && (
-            <MessageBar intent="warning"><MessageBarBody>{outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map((p) => p.key).join(', ') + '. Fix them in Settings.'}</MessageBarBody></MessageBar>
+            <MessageBar intent="error"><MessageBarBody>{outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map((p) => p.key).join(', ') + '. Fix them in Settings.'}</MessageBarBody></MessageBar>
           )}
           <ListModeContext.Provider value={listMode}>
           <DecisionsProvider dataApi={dataApi} source={model.showingDemo ? 'synthetic' : 'live'} todayMs={todayMs} reloadKey={reloadKey} onReload={reload}>

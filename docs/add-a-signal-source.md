@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Adding a Signal Source
 document: CR-SRC-01
-version: "0.4"
-date: 30 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -67,10 +67,11 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - `surface`: where the change happens, used in titles ("retires from *prompts in Copilot Studio, Power Automate and Power Apps*").
 - `retiredWithinDays`: rows already retired more than this many days ago are skipped.
 - `tables`: one entry per table shape:
-  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position. Every table that has them is read, so a list the page splits into several tables is read whole (from 0.6.0; before that, only the first such table was read). Three known limits in 0.6.0, none of which the shipped feeds reach (ADR 0013, addendum of 23 December 2026):
-    - **A model listed in two matching tables:** the engine keeps the first row in page order, but the collector doesn't remove the repeat, so it may write the signal twice or let the later row win.
-    - **`dateFrom: "heading"` with more than one matching table:** every table gets one date, and the engine takes it from the first such heading on the page where the collector takes the last. Don't use it on a page with two such headings.
-    - **A date column the profile can't find** (Microsoft renamed it, say): the engine reports a gap for each row, but the collector skips those rows without recording a gap, so the collection run looks clean. The parity check in step 6 shows it.
+  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position. Every table that has them is read, so a list the page splits into several tables is read whole (from 0.6.0; before that, only the first such table was read). 0.6.0 left three limits here (ADR 0013, addendum of 23 December 2026). From 0.6.1 the engine and the collector treat each in the same way (ADR 0044; tested in memory). In a test environment, 0.6.1's upgrade trial ran the collector on the three Learn table feeds: two stored their count, and the third gave the heading gap described below. The other cases haven't been seen in a live environment:
+    - **A model listed in two matching tables** is taken once, from its first row in scope in page order: a row retired longer ago than `retiredWithinDays` is passed over.
+    - **`dateFrom: "heading"`** gives each table its own date: with a `headingPrefix`, from the nearest place the prefix appears before that table; without one, from the nearest `h2` or `h3` heading before it. A heading holds a date only where an English month name is followed by a day of one or two digits, a comma and a four-digit year ("March 1, 2027"). A table whose heading holds no such date gives the gap `page shape changed: no date in the heading before the table`, and its rows aren't read; other matching tables are. As for any `page shape changed` gap, the page isn't recorded as read, the gap repeats each day, and the feed is reported as stopped after 48 hours (step 6), until the heading holds a date again or you correct the profile. `-AcceptEmptyPage` doesn't clear it. Use it only where the heading holds one date: the collector takes the first month of the year that the heading names, the engine the first date in the text.
+    - **A model or date column the profile names but the table doesn't have** (Microsoft renamed it, say) gives one gap for that table, `page shape changed: no column '<name>' in a table with headers …`. That table's rows aren't read; other matching tables are. As for any `page shape changed` gap, the page isn't recorded as read, the gap repeats each day, and the feed is reported as stopped after 48 hours (step 6).
+  - Two limits remain. A date cell that is there but can't be read as a date: the engine gives the gap `unreadable date` for that row and reads the rest, but the collector's run fails for that feed, which is reported as any failed run is. And a column other than the model and the date (`status`, `replacement` and so on) that the page no longer has: the rows are read without it, and nothing says so.
   - `columns`: which header holds `model`, `date`, `status`, `replacement` and so on.
   - `status`: a fixed status when the table has no status column.
   - Optional: `dateFrom: "heading"` with `headingPrefix`, when the date is in the heading above the table; and `split`, when one cell lists several items.
@@ -159,6 +160,7 @@ Add cases to `tests/feeds/cases.json` **before** turning the feed on (tests befo
 
 - Check the **count** against the page by eye, and list at least two signals in full: one ordinary, and one edge case (a missing date, a cell with two items, a retired row).
 - A Learn page without the expected tables or dated sections gives the gap `page shape changed: …`, and the page isn't recorded as read, so the gap repeats each day until you fix the address or the profile.
+- From 0.6.1 a `learnpage_tables` case can give the count the feed stored at its last read, as `"options": { "lastInScope": 5 }`, and expect the count this run would store, as `"inScope": 3` (or `null` when the run leaves it alone). Add a case for the page with a column renamed, and one for the page with nothing left in scope (ADR 0044; cases `feed-51` and `feed-53` to `feed-71` are examples). `pwsh -File engine/Invoke-FeedFlowTests.ps1` then runs the generated Learn tables flow on every such case, in memory, and compares it with the case and with the engine.
 - Add a **near miss**: a row or item that must not become a signal (out of scope, too old, the wrong table). An RSS feed has none, because every item is a signal; its "must not happen" is an old item coming back, which the forward-only marker prevents and the parity check in step 6 shows.
 - For a model source, also add lifecycle fingerprint cases to `tests/models/models.json`. Every model spelling on the page must map to a row in `seed/vocabulary.csv` (`allMapped`, expected gaps 0). An unknown model is a gap, never a guess: add the model with its spellings to the vocabulary.
 
@@ -176,12 +178,13 @@ Run `pwsh -File engine/Invoke-FeedTests.ps1` (and `Invoke-ModelTests.ps1` for mo
 ## 6. Check the first run
 
 - **Collection run:** the feed's row in the Collection runs view shows the item count, and lists any **gaps** (unmapped models, tables not found). A gap is a reason to fix the profile or vocabulary, never to ignore it. From 0.6.0 the Check sources flow also watches every feed that's switched on: one that goes 48 hours (by default) without a good run is reported as stopped, on the Radar page and, if those subscriptions are on, by card or email (`collection.stopped`). A run that says `page shape changed` isn't a good run.
+- **A Learn tables feed that reads nothing (from 0.6.1, ADR 0044):** each feed remembers how many rows were in scope the last time it read its page (the feed row's `crdr_lastinscope` column, "In scope when last read"; no view or form in the app shows it yet). When a later run reads the page, finds no fault of its own in any table, and has nothing in scope where it had some before, it records `page shape changed: nothing in scope (N when last read)`, and the feed is reported as stopped like any other. If the page really has nothing due, accept it: `pwsh -File setup/Import-Feeds.ps1 -EnvironmentUrl <url> -ExpectedEnvironmentName '<name>' -AcceptEmptyPage <key>`, then again with `-Apply`. That sets the stored count to 0, so the next run is a good one. A feed that has never read a row is never flagged this way.
 - **Parity:** `pwsh -File setup/dev/Test-FeedParity.ps1 -EnvironmentUrl <dev url> -Feed <key>` compares the stored signals with the engine on today's page. It must report no differences. For an RSS feed, a retry may be needed if the CDN served a stale copy.
 - **Model sources:** `pwsh -File setup/dev/Test-ModelFingerprints.ps1 -EnvironmentUrl <dev url>` checks the rule fingerprints. Then `Test-ExposureParity.ps1` checks the exposures after the 06:00 match.
 - **Look at it:** open two or three of the new signals in the app. Check that the title reads well, the date and horizon are right, and the readable summary makes sense.
 - **Readable summaries:** `pwsh -File setup/dev/Test-ReadableSummaries.ps1 -EnvironmentUrl <dev url>` must report no differences. A new source can bring HTML the readable text doesn't yet handle. For example, the Power Platform blog uses numeric entities such as `&#8217;` for a curly apostrophe. Add a case to `tests/text/readable.json`, extend the table in `engine/ChangeRadar.Text.psm1` (the flow takes it from there), regenerate and deploy the flows, then rewrite the stored text with `-Rewrite`.
 
-New signals raise `signal.new` events, which go into the Monday digest; regulatory signals raise none. Ratings and fingerprints follow on the next daily runs, within the per-run caps (`rating_max_per_run`, `fingerprint_max_per_run`).
+New signals raise `signal.new` events, which go into the Monday digest. A new regulatory signal raises `regulatory.new` instead, never `signal.new`: it goes only to the digests' Regulatory change block, if those subscriptions are switched on. A changed regulatory signal raises no event. (`regulatory.date`, the date cards, is raised by the daily check of the EYW register's provisions, not by a feed.) Ratings and fingerprints follow on the next daily runs, within the per-run caps (`rating_max_per_run`, `fingerprint_max_per_run`).
 
 ## 7. Record it
 

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{2f1952d4-ace5-f111-84ea-002248db5401}" Name="Change Radar: assess signals" Description="Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale and recommended action; never touches overrides (ADR 0010)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{2f1952d4-ace5-f111-84ea-002248db5401}" Name="Change Radar: assess signals" Description="Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale, recommended action and who acts (ADR 0010; ADR 0042 item 2). Waits up to two hours for the night's matching to end, then rates whether or not it has (ADR 0040). When nothing is affected any more, writes fixed texts itself, with no prompt call (ADR 0043). Never touches overrides." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarassesssignals-2F1952D4-ACE5-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: assess signals" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale and recommended action; never touches overrides (ADR 0010)." />
+    <Description languagecode="1033" description="Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale, recommended action and who acts (ADR 0010; ADR 0042 item 2). Waits up to two hours for the night's matching to end, then rates whether or not it has (ADR 0040). When nothing is affected any more, writes fixed texts itself, with no prompt call (ADR 0043). Never touches overrides." />
   </Descriptions>
 </Workflow>

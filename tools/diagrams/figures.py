@@ -14,7 +14,7 @@ FIGURES = {}
 
 # The release these figures were last reviewed for (ADR 0034). setup/dev/New-DocsPack.ps1 refuses a release pack while it
 # names another release, as it does for a document whose front matter does: change it only after reading every figure.
-REVIEWED_FOR = "0.6.0"
+REVIEWED_FOR = "0.6.1"
 
 # Counts and role names come from the unpacked solutions, never typed (ADR 0034).
 _SRC = Path(__file__).parents[2] / "solutions"
@@ -148,7 +148,7 @@ def process():
              ("Leadership", 830, 140, C["data"])]
     for label, y, h, fill in lanes:
         f.lane(y, h, label, fill, label_w=190)
-    for x, t in ((300, "As it happens"), (840, "Nightly, 04:00 to 07:00 UTC"), (1150, "Each working day"), (1470, "Weekly")):
+    for x, t in ((300, "As it happens"), (840, "Nightly, from 04:00 UTC"), (1150, "Each working day"), (1470, "Weekly")):
         f.text(x, 14, t, 13, 700, C["muted"], "middle")
     bw, bh = 168, 96
 
@@ -163,7 +163,7 @@ def process():
     b(605, 232, "Match", ["Each fingerprint against", "every asset (rules)"])
     b(800, 232, "Rate", ["Generic and estate", "impact"], "ai")
     b(995, 232, "Raise events", ["Dispatch to the", "handlers that are on"])
-    b(1395, 232, "Weekly digest", ["Monday: the week's", "changes, exposures"])
+    b(1395, 232, "Weekly digest", ["Monday: Needs you,", "the week's changes"])
     b(410, 470, "Review fingerprints", ["Below the confidence", "threshold"], "ppl")
     b(800, 470, "Triage the Radar", ["Confirm or dismiss;", "override a rating"], "ppl")
     b(995, 470, "Receive cards", ["Incidents, High or", "Critical, deadlines"], "ppl")
@@ -290,7 +290,9 @@ def data_model():
     f.link([(530, 293), (530, 390)], V, 1.8, dash="5 4", label="uses", at=(530, 352))
     f.link([(1470, 293), (1470, 480), (620, 480)], V, 1.8, dash="5 4", label="uses", at=(1230, 474))
     f.link([(380, 479), (440, 479)], V)
-    f.link([(710, 309), (655, 309), (655, 552), (135, 552), (135, 650)], B, 1.8, dash="5 4", label="raises events", at=(400, 546))
+    # Down beside the groups, then along under the Events group's title to the Event box: a line straight down to the box
+    # would cross the title's words.
+    f.link([(710, 309), (655, 309), (655, 628), (135, 628), (135, 650)], B, 1.8, dash="5 4", label="raises events", at=(655, 556))
     for i in range(3):
         x = 45 + i * 225 + W
         f.link([(x, 679), (x + 45, 679)], B)
@@ -336,7 +338,7 @@ def application():
     f.lines(640, 874, [f"{TABLES} Dataverse tables (crdr_), organisation-owned", f"Roles: {ROLE_LIST}",
                        "Settings, vocabulary, rules, feeds, subscriptions", "Environment variables and connection references"], 14, 500, C["ink"], gap=1.6)
 
-    f.group(1200, 20, 380, 640, "ChangeRadarHandlers", C["business"], C["business_e"], "Alerts and tasks; every handler arrives off")
+    f.group(1200, 20, 380, 610, "ChangeRadarHandlers", C["business"], C["business_e"], "Alerts and tasks; every handler arrives off")
     for i, (t, s) in enumerate([("Notify-Teams", "a card per event"), ("Digest-Weekly", "Monday card"), ("Notify-Email", "the same, by email"),
                                 ("Digest-Email", "Monday email"), ("Create-Planner-Task", "a task per assigned change"),
                                 ("Handler template", "start your own")]):
@@ -350,7 +352,8 @@ def application():
     f.arrow([(320, 380), (320, 400)], A)
     f.arrow([(885, 380), (885, 400)], D)
     f.arrow([(595, 565), (595, 585)], A)
-    f.arrow([(1130, 667), (1182, 667), (1182, 300), (1200, 300)], C["business_e"], width=2.2, label="queued\nhandler runs", at=(1182, 540))
+    # Across the space under the Handlers group and up into it: the space between Core and Handlers is too narrow for the label.
+    f.arrow([(1130, 667), (1390, 667), (1390, 630)], C["business_e"], width=2.2, label="queued handler runs", at=(1290, 654))
     f.arrow([(1200, 944), (1150, 944)], C["ai_e"], width=2, label="reads", at=(1176, 924))
     return f
 
@@ -507,7 +510,7 @@ def roadmap():
               "Outcome views by role, Teams cards, digest, Ask", "Decisions recorded: who, when and why; changes assigned",
               "Three solutions; every release install tested"]),
             ("Next", "Planned or near term", C["business"], C["business_e"],
-             ["Who acts, reviewer, assignee in the digest; assignee, overdue in Ask", "Regulatory register refreshed each release", "One-step install (Package Deployer), an idea"]),
+             ["Assignee and what is overdue in Ask", "Regulatory register refreshed each release", "One-step install (Package Deployer), an idea"]),
             ("Target", "Backlog and enhancements", C["technology"], C["technology_e"],
              ["Solution owners manage their exposures", "Weight impact by solution risk tier", "Match changes to an ideas backlog",
               "Multi-tenant mode for client estates", "Open the signal and fingerprint model"])]

@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Requirements
 document: CR-REQ-01
-version: "0.3"
-date: 24 November 2026
-status: Draft
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Whoever plans an install, and the people who approve it: platform owners, licensing and security reviewers
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -48,7 +48,7 @@ Scheduled and automated flows run under their **owner's** licence; the connectio
 |---|---|---|---|
 | Licence | **Power Automate Premium** for the flow owner (or Process licences on the flows) | The flows use premium features: Dataverse, HTTP, and AI Builder actions (a flow with any AI Builder action is premium) | Learn, 2026-11-24 |
 | Power Platform for Admins V2 connection | The connection's account must be a **Global Reader** (read-only, the least privilege), Global Administrator, Power Platform administrator or Dynamics 365 administrator. The inventory query only supports delegated (user) authentication, not a service principal | Estate inventory, and the type and managed state of each detail environment | Learn, 2026-11-24 ([Power Platform inventory](https://learn.microsoft.com/power-platform/admin/power-platform-inventory)) |
-| Dataverse connection | Write access to Change Radar's own tables (System Administrator today; the Change Radar Admin role is built, see section 5) | The flows write signals, exposures, assessments and events | measured |
+| Dataverse connection | Write access to Change Radar's own tables (System Administrator; no record shows the flows running under the Change Radar Admin role alone, see section 5) | The flows write signals, exposures, assessments and events | measured |
 | Teams connection (handlers only) | Can post to the chats and channels named in `alert_destinations` | Cards and the weekly digest (ChangeRadarHandlers, ADR 0023) | measured |
 | Office 365 Outlook connection (handlers only, optional) | A mailbox | Email alerts | measured |
 | Planner connection (handlers only, optional; from 0.6.0) | An account that is a member of the group that owns the plan named in `crdr_plannerplan` | The Create-Planner-Task handler makes and updates tasks as this account (ADR 0042). It ships off | to verify: no Planner task has been made yet |
@@ -150,6 +150,6 @@ If a run's summary shows **deferred** estate assessments every night, `assessmen
 
 ## 5. Gaps found while writing this (product work, ADR 0022)
 
-- **Security roles for people: built 2026-11-24.** **Change Radar User** (read every table; write exposure status, assessment overrides, a signal's Watched flag and fingerprint review) and **Change Radar Admin** (full rights on Change Radar's tables, except, from 0.6.0, changing or deleting a decision), both linked to the app and shipped in Core. **Change Radar Viewer** (read every table, change nothing) joined them in 0.5.0 (`solutions/design/roles.json`, `setup/dev/Deploy-RolesToDev.ps1`). Tested at the install test with a real account holding only Basic User and Change Radar User (`install-test-log.md`, finding 22). In the development environment everything had run as System Administrator, which hid the gap. From 0.6.0 the User and Admin roles also add rows to the decision log, no Change Radar role can change or delete one, and the Reader role can't read it (ADR 0033). The install check confirms those privileges; the User-role test hasn't been run again on 0.6.0.
-- **The connection owner holds System Administrator** in the development environment. With the admin role above, the flows can run as a less privileged account.
+- **Security roles for people: built 2026-11-24.** **Change Radar User** (read every table; write exposure status, assessment overrides, a signal's Watched flag and fingerprint review) and **Change Radar Admin** (full rights on Change Radar's tables, except, from 0.6.0, changing or deleting a decision), both linked to the app and shipped in Core. **Change Radar Viewer** (read every table, change nothing) joined them in 0.5.0 (`solutions/design/roles.json`, `setup/dev/Deploy-RolesToDev.ps1`). Tested at the install test with a real account holding only Basic User and Change Radar User (`install-test-log.md`, finding 22). In the development environment everything had run as System Administrator, which hid the gap. From 0.6.0 the User and Admin roles also add rows to the decision log, no Change Radar role can change or delete one, and the Reader role can't read it (ADR 0033). The install check confirms those privileges; the User-role test hasn't been run again on 0.6.0 or 0.6.1.
+- **The connection owner holds System Administrator** in the development environment, and the Prerequisites ask for it. No record shows the flows running under the Change Radar Admin role alone. Trying it was on the list for the upgrade trial of 0.6.1 in the install test environment, and was not run (install test, run 8, step 18).
 - **Everything still marked "to verify"** needs something the clean installs could not provide (a real data policy, a least-privilege Entra role, a year of data, a capacity report). Each is checked when an installing organisation can, and this page is corrected from what it finds.

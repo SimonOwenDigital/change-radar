@@ -182,3 +182,13 @@ Known limits, none of which today's three pages reach (no page lists a model in 
 3. **A date column that can't be found.** As below.
 
 A table whose date column the profile can't find gives a gap for each row in the engine (case `feed-51`), but the flow skips those rows without a gap, which is why no collection run reported the change.
+
+## Addendum, 2026-12-23: the three limits, as built on the 0.6.1 build branch (ADR 0044)
+
+Claude's note. ADR 0044 took up the three limits above, and its build on the 0.6.1 build branch closes them in the engine and in the Learn tables flow alike. They are tested in memory and not yet run in an environment:
+
+1. **A model in two matching tables** is taken once by the flow too, from its first row in scope in page order: a row retired longer ago than the profile's `retiredWithinDays` is passed over, as the engine already did (ADR 0044, item 4; cases `feed-52` and `feed-60`).
+2. **A date taken from a heading** belongs to its own table: with a `headingPrefix`, the nearest place the prefix appears before that table; without one, the nearest heading before it (item 5; cases `feed-61` to `feed-63` and `feed-67` to `feed-71`). From 24 December 2026 a table whose heading has lost its date is a changed page: the gap is `page shape changed: no date in the heading before the table`, the marker and the stored count stay, and the feed is reported as stopped (ADR 0044, item 5, as changed that day; until then it was an open point there).
+3. **A model or date column that can't be found** gives one gap for the table, `page shape changed: no column '<name>' in a table with headers ...`, in the engine and the flow, and the table isn't read (item 1; cases `feed-51`, `feed-53` and `feed-54`). A matched table with no rows is read as nothing in scope (cases `feed-65` and `feed-66`). The engine's gap for each row stays only for a date cell that is there but can't be parsed.
+
+Flow cases `val-17` and `val-18`, named above, still hold; `val-18`'s expected step changed with the flow. The flow is now also run whole, in memory, on every Learn tables case (`engine/Invoke-FeedFlowTests.ps1`).

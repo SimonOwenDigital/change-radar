@@ -370,7 +370,7 @@ Simon's own instance can wire `Create-BacklogItem` to the EYW Backlog in Planner
 
 - **Where:** `change-radar` under an EYW GitHub organisation (e.g. `github.com/<eyw-org>/change-radar`). Private while building; switch to public at phase 7.
 - **Why not build in pp-lab and extract later:** the git history goes public with the code. Tenant ids, environment URLs, sample responses with real names or a stray secret in any old commit would be published, and scrubbing history afterwards is error-prone. Mixing in other experiments also clutters the history, issues and releases.
-- **Why not inside one big Empower-your-world repo:** a product needs its own issues, releases, GitHub Actions, licence and README. Code here is MIT, while EYW materials carry delivery-licensing terms, so mixing the two in one repo blurs which licence applies to what. Link to Change Radar from the EYW repo and website instead.
+- **Why not inside one big Empower-your-world repo:** a product needs its own issues, releases, GitHub Actions, licence and README. Code here is under the Apache License 2.0 (ADR 0024), while EYW materials carry delivery-licensing terms, so mixing the two in one repo blurs which licence applies to what. Link to Change Radar from the EYW repo and website instead.
 - **pp-lab's role:** throwaway spikes for the tests in §3 (T1–T5), whose findings feed into `change-radar` as documented decisions, not copied code.
 - **Environments are separate from repos:** develop in the pp-lab Power Platform environment (or a dedicated dev environment), and test installs in a clean developer environment or tenant.
 

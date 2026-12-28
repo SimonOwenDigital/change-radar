@@ -2090,7 +2090,7 @@
           }
         }
       },
-      "description": "Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale and recommended action; never touches overrides (ADR 0010)."
+      "description": "Change Radar: rate each exposed signal per source (generic impact from the AI hub assessment prompt + production + action date), with rationale, recommended action and who acts (ADR 0010; ADR 0042 item 2). Waits up to two hours for the night's matching to end, then rates whether or not it has (ADR 0040). When nothing is affected any more, writes fixed texts itself, with no prompt call (ADR 0043). Never touches overrides."
     },
     "templateName": ""
   },

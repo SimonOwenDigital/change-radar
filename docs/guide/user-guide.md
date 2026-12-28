@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: User Guide
 document: CR-USE-01
-version: "0.4"
-date: 30 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Platform owners and admins, solution owners and makers, and leadership
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # User guide
 
 > **For:** Platform Admins, CoE Leads, governance and compliance, architects, business sponsors, FinOps, solution owners and makers, and leadership. **Kind:** how-to, by role, then a reference to each screen.
-> **Status:** describes release 0.6.0. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
+> **Status:** describes release 0.6.1. Screens are described in words; all names and examples come from the demo organisation, never a real tenant.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=user-guide)
 
@@ -115,8 +115,8 @@ The Radar page is the first entry in the app menu.
 | **Obligations** | Tiles by risk area; changes to your risk posture; **Regulatory change**; **Evidence of response** (from 0.6) | Filter Regulatory change by jurisdiction, sector and dates (**This range**, **Past dates**, **Any date**). The Sector filter shows only when the loaded register has sector rows: the register in the release has none, so you see it only with a full edition (EYW's live register subscription). A sector also keeps the items with no sector, which apply to every sector |
 | **Estate** | **Technical debt** (breaking or retiring changes that touch your assets, while their exposures are open), what's breaking or retiring in the range, and **By solution** | |
 | **Value** | **Opportunities** (new capabilities rated as one, by theme) and **Cost watch** (licensing, credits and capacity) | |
-| **Capability** | **Capability needs**: what the coming changes point at, from the capability map, and whether each helps you benefit or cope. Recording a choice to build, buy, borrow, automate or defer isn't in 0.6.0: the **Resourcing** buttons can't be selected, and the page's "recorded from 0.6" beside them is out of date | |
-| **Adoption** | Tiles by audience; **New capabilities reaching people**. Whether people use them needs usage data Change Radar doesn't read yet. The page says an enablement status "is recorded from 0.6"; 0.6.0 doesn't record one | |
+| **Capability** | **Capability needs**: what the coming changes point at, from the capability map, and whether each helps you benefit or cope. Change Radar doesn't record a choice to build, buy, borrow, automate or defer yet: the **Resourcing** buttons can't be selected, and the page says "not recorded yet" beside them | |
+| **Adoption** | Tiles by audience; **New capabilities reaching people**. Whether people use them needs usage data Change Radar doesn't read yet. Change Radar doesn't record an enablement status yet, and the page says so | |
 | **What lands when** | At the foot of each outcome: a column per week (or month over 12 months), stacked by rating, with a count on each | Select a column to list its changes, or **Show every week**. Switch to **Matrix** for the priority grid: rating by time to land |
 
 **Each change** shows as a card, or a table row: an edge coloured by its rating (one hue, light for Low to dark for Critical, always with the rating in words), its date and how many days away it is (red within 14 days), its reference and solutions, its rating and what it's based on, and chips for **N to review** and **Action**. Where your estate has a rating, **Why it matters here** gives the AI's reasons and recommended action, labelled as an assessment. When a regulatory document arrives both from a feed and from the EYW register, both are kept and each says **Also in the EYW register** or **Also from the … feed**.
@@ -131,10 +131,12 @@ The Radar page is the first entry in the app menu.
 **Above Needs you,** on Keep running, up to three lines show, each only when it applies:
 
 - **Waiting for you** says how many changes are assigned to you, and how many are overdue. **Show it** (or **Show them**) narrows Needs you to those; **Show everything** brings the rest back. A change assigned to you is listed in Needs you whatever its date, while something it touches is still open.
-- **1 source has stopped** (or **N sources have stopped**) names the sources that have gone too long without a good run, and since when: by default 48 hours, or 6 for service health and Message Center. **See which, and why** lists each one's last good run and latest error. A source that has stopped looks the same as a quiet week, so read this line before you trust an empty list. Sources are checked every 4 hours; if they haven't been checked for more than 8, the line says that instead.
+- **1 source has stopped** (or **N sources have stopped**) names the sources that have gone too long without a good run, and since when: by default 48 hours, or 6 for service health and Message Center. **See which, and why** lists each one's last good run and latest error. From 0.6.1, when a source's latest run succeeded but read nothing in scope (a page whose layout changed, say), the line says so ("Its latest run read nothing", or how many of them did), the table's last column is headed **Latest run**, and that source's cell begins "Read nothing:". A page that was read only in part, and gave at least one row in scope, is shown as a latest error, as before. A source that has stopped looks the same as a quiet week, so read this line before you trust an empty list. Sources are checked every 4 hours; if they haven't been checked for more than 8, the line says that instead.
 - **Your estate is still loading** says how many items are still to be read, so counts may be low until it finishes. It shows while the nightly collection has more to save than one night allows, as on the first nights of a large estate.
 
-The 0.6.0 parts of the page pass their tests against the same cases as the rules behind them. They hadn't been checked in a browser when 0.6.0 was released.
+**Colours, from 0.6.1.** These lines, and the page's other messages, take their colour from what they say. Red means something has stopped, failed with nothing written, or is overdue: the stopped-sources line, on a light red background with a thin red edge, and **Waiting for you** when any of the changes it counts is overdue. Amber means it is your turn, or something isn't complete yet: **Waiting for you** otherwise, **Your estate is still loading**, and the amber outline of a change's **N to review** chip. Every message keeps its words and its mark, so the colour only adds to them.
+
+The 0.6.0 parts of the page pass their tests against the same cases as the rules behind them. They hadn't been checked in a browser when 0.6.0 was released. In 0.6.1's upgrade trial the stopped-sources line was seen in a browser, with 0.6.1's wording and colour; the review dialog and the other lines above Needs you were not. On 28 December 2026 the page as 0.6.1 builds it, the review dialog included, was walked through with the keyboard in the development environment, without recording a decision (Accessibility Statement, section 2).
 
 **The rules behind the outcomes** are settings an admin can change (configure.md): which changes belong to which outcome, and the capability map.
 
@@ -163,7 +165,7 @@ A note is optional, and needed when the reason is Other. Each decision is record
 
 **Planner.** If your Admin has switched on the **Create a Planner task** handler, assigning a change makes a task in your organisation's plan for the person assigned, with the change's summary, the due date and a link back. Assigning it again, or changing the date, updates the same task. Beside an assigned change, **Planner** says "Task made", "No task yet", "No task: the handler is off" or "Task made; the handler is now off, so it is no longer updated", and the review dialog says which applies before you record. With demo data shown, the page says nothing about Planner. The task is a copy to work from: complete it in Planner, and change who it is assigned to in Change Radar. The handler ships switched off. It has passed its tests, but it hadn't made a task in a real plan when 0.6.0 was released, so check the first task it makes.
 
-**Who acts, and whether a person has reviewed it.** Each change shows who has to act, as the AI rated it: **Makers**, **Admins**, **End users**, or **No action**. Above the Needs you list, **Who acts** narrows the list to one group; **Everyone** shows it all. A change the AI gave no group for shows only under Everyone, as does one marked No action. Who acts is new in 0.6.0 and not yet proven: in the release's upgrade trial, the only two ratings made with it both came back as No action, though each one's recommended action asked makers or owners to test. Read the recommended action as well.
+**Who acts, and whether a person has reviewed it.** Each change shows who has to act, as the AI rated it: **Makers**, **Admins**, **End users**, or **No action**. Above the Needs you list, **Who acts** narrows the list to one group; **Everyone** shows it all. A change the AI gave no group for shows only under Everyone, as does one marked No action. Who acts is new in 0.6.0 and not yet proven: in 0.6.0's upgrade trial, the only two ratings made with it both came back as No action, though each one's recommended action asked makers or owners to test; in 0.6.1's, the weekly digest showed two High-rated retirements as "No action" (stored ratings, which may be the same two). Read the recommended action as well.
 
 Under each change rated for your estate, one line says whether a person has looked at it:
 
@@ -217,12 +219,31 @@ When nothing is waiting, the page offers to check the accepted AI fingerprints i
 | Model change | An agent's or prompt's model changed without anyone editing it |
 | Watch | A signal matched a watched topic, or a watched signal changed |
 | Regulatory date | A provision in the EYW regulatory register starts to apply in 14 or 3 days (for awareness) |
-| Source stopped (from 0.6.0; ships off) | A source has gone too long without a good run (section 3.1), and again every 7 days while any is still stopped. One card lists the stopped sources: the first five, and how many more |
-| Weekly digest | Each Monday at 08:00 UTC: the week's new and changed signals, exposures, ratings, model changes and watch list items, and a Regulatory change block |
+| Source stopped (from 0.6.0; ships off) | A source has gone too long without a good run (section 3.1), and again every 7 days while any is still stopped. One card lists the stopped sources: the first five, and how many more. From 0.6.1 it says "Latest run read nothing" for a source whose latest run succeeded but read nothing, where it says "Latest error" for the others, and its next step points to the page the feed reads and the feed's profile, not to a failing step |
+| Weekly digest | Each Monday at 08:00 UTC, in a week when something is queued for it. From 0.6.1, where your admin has it switched on, it starts with **Needs you**: the changes in your live estate that still need someone, whenever they were rated (below). Then the week's new and changed signals, exposures, model changes and watch list items, and a Regulatory change block. Each block shows its first ten lines and says how many more there are |
 
 A card shows the signal's title, key date, up to five affected assets and the recommended action. The same can be sent as email if your admin has switched it on.
 
-**From 0.6.0** a rating card also has a **Who acts** line, and says **Reviewed by**, **Dismissed by** or **Not yet reviewed** as the page does (section 3.3), or **Fixed text from Change Radar, not AI**. Rating, deadline and watch cards show both dates when a notice's text gives one (section 3.1). These lines, and the stopped-source card and email, have passed their tests; none had been sent from a live environment when 0.6.0 was released. **The weekly digest carries none of this:** it doesn't say who acts, who reviewed a change, or who it is assigned to, and it doesn't list stopped sources.
+**From 0.6.0** a rating card also has a **Who acts** line, and says **Reviewed by**, **Dismissed by** or **Not yet reviewed** as the page does (section 3.3), or **Fixed text from Change Radar, not AI**. Rating, deadline and watch cards show both dates when a notice's text gives one (section 3.1). These lines, and the stopped-source card and email, have passed their tests; none had been sent from a live environment when 0.6.0 was released. Since then, 0.6.1's upgrade trial has sent a stopped-source card in Teams from a test environment, saying that its source's latest run read nothing.
+
+**From 0.6.1 the weekly digest starts with "Needs you", where your admin has switched it on.** The switch is the digest's own "Ratings" subscription (**Ratings in the digest** for Teams, **Ratings in the email digest** for email; Operations, **Subscriptions**): the block shows only while a subscription that sends ratings to that digest is enabled, normally its own, and with none enabled Change Radar reads nothing for the block. An admin who adds a subscription of their own that sends ratings to a digest switches its block on too. The block lists each change in your live estate that still needs someone, whenever it was rated: a change with an exposure waiting for review, or one assigned to someone with something still open. It takes the place of the "New or changed ratings" block, which listed only the ratings made or changed that week. So a change stays in the digest each week a digest is sent, until someone decides it; and a change rated that week and already dismissed no longer appears. The heading gives the number of changes, and the most serious come first: by rating, then by key date (a change with no key date before one that has one). The block shows the first ten and then says "and N more". Each line starts with a colour mark and the rating, then gives the change's title. For example:
+
+- `🔴 High: Prompt actions in cloud flows need a new connection · Makers, Admins · Not yet reviewed`
+- `🟠 Medium: Agents: a new limit on actions in one run · Admins · Reviewed by Priya Shah, 10 December 2026 · Assigned to Sam Taylor, overdue`
+
+The parts, in order:
+
+| Part | What it says |
+|---|---|
+| Mark and rating | 🔴 **Critical** or **High**, 🟠 **Medium**, 🟡 **Low**, ⚪ **No impact** or **Not rated**. The word always says which; the mark only adds colour. The rating is the one the Radar page shows for the change: a person's rating if there is one, then the rating for your estate unless that is None, then the notice's own |
+| Title | The change's title. If it has none, its reference (such as its message centre id) |
+| Who acts | **Makers**, **Admins**, **End users**, or **No action**. Left out when the rating doesn't say |
+| Reviewed | **Not yet reviewed** until someone confirms the change, dismisses it or changes its rating; then **Reviewed by** or **Dismissed by** with the person's name and the date, from the decision log ("Reviewed by Priya Shah, 10 December 2026"), or **Reviewed** or **Dismissed** with the date alone when the name can't be read. The date is the day the decision was recorded, in UTC, written as on the page and the rating card. What was decided and the reason are on the page and on the rating card. A change not yet rated for your estate has no such part. A rating with fixed text reads **Fixed text from Change Radar, not AI**, and its line then says nothing about who acts or an assignment |
+| Assigned | **Assigned to** and the person's name, then **due** and the date, or **overdue** once the due day has passed. A date with nobody assigned reads **Nobody yet**, and a person whose name isn't held reads **Assigned**. Left out when the change is assigned to nobody and has no date, and on a rating with fixed text, where the page shows the assignment under **Earlier assessment** (section 3.3) |
+
+The block uses the Radar page's own rule for these changes in **Needs you** (section 3.1), with two differences. It is for everyone the digest goes to, where the page's **Waiting for you** line is for the person signed in. And it adds nothing for a service incident or an action date, as the page's Needs you does: those have cards of their own as they happen. A change with an action date is still listed when it has an exposure waiting or is assigned, like any other. The lines for new and changed signals, newly exposed assets, model changes, watched items and regulatory change are as before. Needs you comes from your live estate only, never from demo data, and it says how things stand when the digest is sent. In a week when nothing needs anyone, the block is left out. **A digest is sent only in a week when something is queued for it** (a new or changed signal, a newly exposed asset and so on), as before. So in a week with nothing new no digest goes, and Needs you is not sent that week, even if changes still need someone: the Radar page shows them every day. And in a week when the only thing queued was a rating and nothing needs anyone, the digest arrives with its introduction and its link alone. If Change Radar can't read what Needs you is made from that morning, the digest still arrives: the block then reads "Needs you is missing this week: Change Radar could not read it." and lists nothing, and the detail of each handler run the digest included says so too. The digest doesn't list stopped sources. In the email digest, **Not yet reviewed** is bold and amber, and **overdue** bold and red; Teams can't colour text, so there they are bold.
+
+**What has been seen in a live environment.** In 0.6.1's upgrade trial, a digest with the block was sent in Teams from a test environment: ten lines, the most serious first, then "and N more". In the development environment, the record of an email digest's run showed the block, with **Not yet reviewed** set in bold and amber (how Outlook shows it hasn't been looked at), and a digest whose **Ratings in the digest** subscription was disabled arrived without the block. A line with **Reviewed by** or an assignment, and the "missing" block, hadn't been seen in a live environment when this was written.
 
 **Regulatory change in cards and the digest** (if your admin has switched these subscriptions on; they ship off). New regulatory items appear in the digest's "Regulatory change, for awareness" block. A register provision gets a card 14 and 3 days before it starts to apply. These cards name the law, its jurisdiction and the date, link to the official text, and list none of your assets. Each card, and the digest block, ends with: "Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you." Regulatory items never go on your watch list.
 
@@ -234,7 +255,7 @@ Ask questions in Teams or Microsoft 365 Copilot, for example:
 - "Which of our prompts use a model that's retiring?"
 - "What does MC1234567 mean for our flows?"
 
-It answers from Change Radar's data, reading as you: it sees only what your Change Radar role allows, and it can't change anything. To change something, use the app. In 0.6.0 it doesn't say who a change is assigned to, or what is overdue: use the Radar page for that.
+It answers from Change Radar's data, reading as you: it sees only what your Change Radar role allows, and it can't change anything. To change something, use the app. In 0.6.1 it doesn't say who a change is assigned to, or what is overdue: use the Radar page for that.
 
 ## 4. Who can do what
 

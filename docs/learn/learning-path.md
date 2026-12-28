@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Learning Path
 document: CR-LRN-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Learning path
 
 > **For:** people new to Change Radar, including those who don't build apps or flows themselves. **Kind:** tutorial: six short modules, about two hours in all.
-> **Status:** written for release 0.6.0. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples. Labs 3 and 4 use the review dialog, which is new in 0.6.0: their steps were written from the page as built, and hadn't been walked through in a browser when 0.6.0 was released.
+> **Status:** written for release 0.6.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples. Labs 3 and 4 use the review dialog, which is new in 0.6.0: their steps were written from the page as built, and hadn't been walked through in a browser when 0.6.0 was released; 0.6.1's upgrade trial didn't use it either. On 28 December 2026 it was opened and closed with the keyboard in the development environment, without recording a decision.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path)
 
@@ -167,7 +167,7 @@ Find each part, top to bottom:
 2. Read its parts: words to find (any of), also one of (regions), words to ignore ("Windows Autopilot", a different product).
 3. Leave it as it is: an active topic sends real cards.
 
-**Read a card and a digest.** Demo data never sends cards or email, so this part uses a real card in your platform team's channel, if there is one, or the description in the User Guide, section 3.7. Find on the card: the title, the key date, up to five affected assets, the recommended action, and the **Open in Change Radar** and **Open source** buttons. From 0.6.0 a rating card also says who acts and whether a person has reviewed the change. The weekly digest doesn't.
+**Read a card and a digest.** Demo data never sends cards or email, so this part uses a real card in your platform team's channel, if there is one, or the description in the User Guide, section 3.7. Find on the card: the title, the key date, up to five affected assets, the recommended action, and the **Open in Change Radar** and **Open source** buttons. From 0.6.0 a rating card also says who acts and whether a person has reviewed the change. From 0.6.1 the weekly digest starts with **Needs you**, where your admin has switched it on: each line there gives the rating and the change's title, says the same, and says who the change is assigned to.
 
 **Ask Change Radar (if your organisation uses it).** In Teams, ask "Which changes are rated High?" Then ask it to change something, such as "Dismiss that exposure". It should refuse: it can read, never change.
 

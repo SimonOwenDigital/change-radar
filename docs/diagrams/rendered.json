@@ -8,20 +8,20 @@
     "png": "bda8957e9584bd4d648c79c917beda9979fdc4a56649b5a8f4c13c9545193b0f"
   },
   "03-process": {
-    "svg": "3c292e0c5e48df9d5264b21c9f2ee19d6004c4d1f32f66bce970a50bcf7b671b",
-    "png": "409051550cb14c3746261fc4c44ec356d2bc9f7455f7a16182c008db3c63875f"
+    "svg": "d194b5ee983e9b08a3dfa09d3dbedd8aa5ed932a1cb3e75cb438451ee2e1ee70",
+    "png": "9696dabfca5177fbe21fbeb8cd8ed6d3928796bb05b0a34d360f53abd1aad436"
   },
   "04-capabilities": {
     "svg": "dab5e8175b9eeb9fedb509446a8e60dbd488dd96893c00ccfb309dd865d1c4e4",
     "png": "f574b39ffe1ab03f0bdc0aa6c89a9d74dd7661bfb83de361cc2d5071355b8094"
   },
   "05-data": {
-    "svg": "5511ff8b75bf25206c0ae2a30a6b73b3ea45db4037939e946b928a3724dfde5a",
-    "png": "f62999396016e27fd6be81b448ca3f52ff329e96ffbdf492d03f7340c932d3d6"
+    "svg": "446ce888e03802ded283e495106670935bf12dfcb665b095ab0c3997d54f4bd1",
+    "png": "3218b28f5766856962fcec296e2db88ed6326feac4629e30fb1c3870754a2c43"
   },
   "06-application": {
-    "svg": "aef3a99d92e5b0a95dbaf2c43fb52516e65a5503e652b051ae23e51712c27337",
-    "png": "a580fea59820a7913660fbd73d75c4e97efc16e1c5e8b9e5668c16c190cc01ed"
+    "svg": "6e8f0d4f0db189f627fe0bd51c2dac5006e03d995fc556fc520e2e4c4bea1b80",
+    "png": "abbfcfe5360de1937d019e5c305defe0d0086e6ff669cb60a9c4385b59bab3e7"
   },
   "07-schedule": {
     "svg": "5fbcf64a759233c786f53f3328fccdb5edbdfad758a495a42060a484358894ef",
@@ -36,8 +36,8 @@
     "png": "c84b463b68f204ea7fea90aba5f13fb538f10659b9385b72b8129889da6a346f"
   },
   "10-roadmap": {
-    "svg": "d1360fcbf96be654488a23fc3749c3e71ed9f4f03379f394c9d87dd86f87f19c",
-    "png": "f73a27ab8bbd99191fbf8b7b627f008a4bad6d48f88c7c2eedabd04fde8838d9"
+    "svg": "c9dfa502043c416abe27622fb51c49bbdf8aa7bfcb1019bde547ace51d905fad",
+    "png": "d70ecd7f840be35d273b3162d0937d4ccc99aa364c957bddbeeca533a554f045"
   },
   "11-install": {
     "svg": "720f11ae723ff211afa267c22d2c06f5bbc9ae4c5d94cc7bac21a1cb516bf231",

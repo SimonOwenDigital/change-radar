@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{3b2cf918-80e6-f111-84ea-002248db5401}" Name="Change Radar: collect Learn page tables (feeds)" Description="Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables (ADR 0013, ADR 0014, spike T9)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{3b2cf918-80e6-f111-84ea-002248db5401}" Name="Change Radar: collect Learn page tables (feeds)" Description="Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables. Reads every table on a page that has the profile's headers, in page order, and takes a repeated model once. A table without the profile's model or date column, a table whose heading gives no date where the profile takes the date from it, and a page that reads nothing in scope where it read rows before, are recorded as a changed page (ADR 0013 and its addendum of 23 December 2026, ADR 0014, ADR 0044, spike T9)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarcollectLearnpagetablesfeeds-3B2CF918-80E6-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar: collect Learn page tables (feeds)" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables (ADR 0013, ADR 0014, spike T9)." />
+    <Description languagecode="1033" description="Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables. Reads every table on a page that has the profile's headers, in page order, and takes a repeated model once. A table without the profile's model or date column, a table whose heading gives no date where the profile takes the date from it, and a page that reads nothing in scope where it read rows before, are recorded as a changed page (ADR 0013 and its addendum of 23 December 2026, ADR 0014, ADR 0044, spike T9)." />
   </Descriptions>
 </Workflow>

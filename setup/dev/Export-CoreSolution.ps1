@@ -82,12 +82,12 @@ $roleBad = foreach ($r in $roleFiles) {
     foreach ($t in @($own | Where-Object { $closed -contains $_ } | Select-Object -Unique)) { "$($r.BaseName): holds a privilege on $t, which $readerRole must not have (ADR 0033 section 2)" }
 }
 if ($roleFiles -and $SolutionName -eq 'ChangeRadarCore' -and -not @($roleFiles | Where-Object { [string]([xml](Get-Content $_.FullName -Raw)).Role.name -eq $readerRole })) { $roleBad = @($roleBad | Where-Object { $_ }) + "No role named '$readerRole' was found, so its decision-log exception couldn't be checked" }
-# 4. ADR 0023: Core holds no handler and no Teams or Outlook connection reference; Handlers ships every flow off
+# 4. ADR 0023: Core holds no handler and no Teams, Outlook or Planner connection reference; Handlers ships every flow off
 #    (a managed import brings a flow in the state it was exported in), whatever state it is in here.
 if ($SolutionName -eq 'ChangeRadarCore') {
-    $leak = @(Get-ChildItem "$work/src" -Recurse -File | Where-Object { $_.Name -match 'ChangeRadarhandler' -or ($_.Extension -in '.xml', '.json' -and (Select-String -Path $_.FullName -Pattern 'crdr_teams|crdr_outlook' -Quiet)) } | ForEach-Object { $_.FullName.Substring($work.Length) })
+    $leak = @(Get-ChildItem "$work/src" -Recurse -File | Where-Object { $_.Name -match 'ChangeRadarhandler' -or ($_.Extension -in '.xml', '.json' -and (Select-String -Path $_.FullName -Pattern 'crdr_teams|crdr_outlook|crdr_planner\b' -Quiet)) } | ForEach-Object { $_.FullName.Substring($work.Length) })
     if ($leak) { $leak | ForEach-Object { Write-Host "In Core, belongs in ChangeRadarHandlers: $_" }; throw 'Core contains handler components (ADR 0023); src left unchanged.' }
-    'Core: no handler flows, no Teams or Outlook connection reference.'
+    'Core: no handler flows, no Teams, Outlook or Planner connection reference.'
 }
 if ($SolutionName -eq 'ChangeRadarHandlers') {
     $n = 0

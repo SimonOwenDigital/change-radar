@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Licensing and Cost Summary
 document: CR-COS-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Procurement, licensing and budget holders
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -27,6 +27,7 @@ breaks: none
 - **Hosting:** none. It runs entirely in your own tenant.
 - **Matching, collection and alerts:** no AI, so no credits.
 - **Recording decisions and assigning changes** (from 0.6.0): no AI, so no credits.
+- **The weekly digest's Needs you block, and saying when a Learn table feed reads nothing** (from 0.6.1): no AI, so no credits. Each digest flow reads one row a week to see whether its block is switched on and, where it is, makes four more Dataverse reads a week, also in a week when it sends nothing. A Learn table feed flagged for reading nothing has the page it already fetches each day read again in full, until it reads a row, an admin accepts an empty table (`-AcceptEmptyPage`), or, for a heading with no date, the page or the feed's profile gives a date again: no extra page request.
 - **Reading public sources:** no cost.
 - **Regulatory change** (from 0.4.0, off by default): no credits. Regulatory items are never fingerprinted or rated, and the register is loaded by a script.
 
@@ -75,6 +76,7 @@ The flows spend AI Builder credits while your environment has any, then Copilot 
 | Email alerts | An Office 365 Outlook connection; no extra licence |
 | Azure updates on AI services (the `AZ-AI` feed, from 0.6.0; ships switched off) | Nothing until you switch it on. Each item it then brings is fingerprinted and rated, at the cost of a prompt call each (section 4), within the same caps. How many items it adds is **not yet measured**: a test on 22 December 2026 brought in 20 from the 30 days before |
 | Planner tasks for assigned changes (the Create-Planner-Task handler, from 0.6.0; ships switched off) | No AI credits. A Planner connection and a plan; Planner's own licensing isn't covered here |
+| AI tools reading Change Radar through the Dataverse MCP server (from 0.6.1, a guide: Connecting AI Tools) | Microsoft says billable use of the server is measured in Copilot Credits, and that whether it is billed depends on how you reach the server and on your licence (Learn, checked 28 December 2026). The credit estimate script doesn't count it |
 
 ## 6. What to budget
 

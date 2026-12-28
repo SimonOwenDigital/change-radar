@@ -197,7 +197,9 @@ if ($null -ne $status) {
     elseif ($line.kind -eq 'none') { Add-Check 'sources' 'check sources' 'PASS' ("{0} sources, none stopped; last checked {1:yyyy-MM-dd HH:mm}" -f $status.Count, $newest) }
     foreach ($s in @($line.sources)) {
         $good = if ($s.lastGoodRun) { 'last good run {0:yyyy-MM-dd HH:mm}' -f ([datetime]$s.lastGoodRun).ToUniversalTime() } else { 'no good run seen' }
-        Add-Check 'sources' "$($s.name)" 'FAIL' "stopped: $good. Latest error: $($s.latestError)" 'Open the flow''s run history in Power Automate to find the failing step (troubleshooting.md).'
+        # ADR 0044 (0.6.1): a source whose latest run succeeded but read nothing (the engine's readNothing: no row in scope) has no failing step. A page read in part that gave a row in scope is listed as a latest error, as before.
+        if ($s.readNothing) { Add-Check 'sources' "$($s.name)" 'FAIL' "stopped: $good. Latest run read nothing: $($s.latestError)" 'The run didn''t fail, so there''s no failing step to find: compare the page the feed reads with the feed''s profile (troubleshooting.md).' }
+        else { Add-Check 'sources' "$($s.name)" 'FAIL' "stopped: $good. Latest error: $($s.latestError)" 'Open the flow''s run history in Power Automate to find the failing step (troubleshooting.md).' }
     }
 }
 

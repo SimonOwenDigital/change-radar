@@ -5,6 +5,11 @@
 #>
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'ChangeRadar.Text.psm1')   # Format-TextDateLine (ADR 0041)
+# The digest's "Needs you" lines (ADR 0042) use the page's and the cards' own rules: Format-WhoActs, Get-ReviewState (its short
+# form and its day), Get-CurrentAssignment, Test-Overdue, Format-DigestAssignment and, for the rating shown, Get-ItemImpact.
+Import-Module (Join-Path $PSScriptRoot 'ChangeRadar.Assessment.psm1')
+Import-Module (Join-Path $PSScriptRoot 'ChangeRadar.Decisions.psm1')
+Import-Module (Join-Path $PSScriptRoot 'ChangeRadar.Radar.psm1')
 
 $script:Levels = @('none', 'low', 'medium', 'high', 'critical')
 $script:OpenStatuses = @('new', 'confirmed')
@@ -119,18 +124,178 @@ function Get-AssetLabel {
 }
 
 function Format-DigestLine {
-    <# One digest line from an event name 'type | part | ...': the parts after the type joined by ' · '. Ratings show the source and
-       rating capitalised, as on the cards; exposures show the asset label. #>
+    <# One digest line from an event name 'type | part | ...': the parts after the type joined by ' · '. Exposures show the
+       asset label. A rating ('assessment.rated') has no line, and gives '': from 0.6.1 the digest's "Needs you" block
+       (Get-DigestNeeds), read from the tables, took the place of 'New or changed ratings', and a rating queued for the
+       digest adds nothing of its own. #>
     param([string]$EventName)
     $parts = @($EventName -split ' \| ')
     $type = $parts[0]; $rest = @($parts | Select-Object -Skip 1)
-    if ($type -eq 'assessment.rated' -and $rest.Count -ge 3) { $rest[1] = Format-Impact $rest[1]; $rest[2] = Format-Impact $rest[2] }
+    if ($type -eq 'assessment.rated') { return '' }
     if ($type -eq 'exposure.found' -and $rest.Count -ge 2) { $rest[1] = Get-AssetLabel $rest[1] }
     if ($type -eq 'asset.modelchanged' -and $rest.Count -ge 3) { return "$(Get-AssetLabel $rest[0]) · moved from $($rest[1]) to $($rest[2])" }
     # ADR 0015: 'watch.matched | ext | title | watch' and 'watch.updated | ext | title | what changed'.
     if ($type -eq 'watch.matched' -and $rest.Count -ge 3) { return "$($rest[0]) · $($rest[1]) · watch: $($rest[2])" }
     if ($type -eq 'watch.updated' -and $rest.Count -ge 3) { return "$($rest[0]) · $($rest[1]) · changed: $($rest[2])" }
     $rest -join ' · '
+}
+
+# The weekly digest's "Needs you" (ADR 0042, "The digest laid out as the mock-up draws it"; the mock-up, section 4).
+# The marks: one warm hue, light to dark, as the page's rating edges (ADR 0029); Critical and High share the red one,
+# and the word beside it tells them apart. The labels and the order of the ratings are the page's for Needs you
+# (RATING_LABEL and RATING_RANK in radar-home.tsx).
+$script:NeedsHeading = 'Needs you'
+$script:NeedsMarks = @{ critical = '🔴'; high = '🔴'; medium = '🟠'; low = '🟡'; none = '⚪'; unrated = '⚪' }
+$script:NeedsLabels = @{ critical = 'Critical'; high = 'High'; medium = 'Medium'; low = 'Low'; none = 'No impact'; unrated = 'Not rated' }
+$script:NeedsRank = @{ critical = 0; high = 1; medium = 2; low = 3; none = 4; unrated = 5 }
+$script:NeedsShown = 10
+# The mock-up's colours for 'Not yet reviewed' and 'overdue' (its --amber and --red), in the email only.
+$script:NeedsAmber = '#8a5d00'; $script:NeedsRed = '#b10e1c'
+
+function Get-DigestNeedsWords {
+    <# The fixed words of the digest's "Needs you" block, for the flows' generator and the tests: heading, marks,
+       labels, how many lines show, missingNote (the block's line when Needs you could not be read: no change is listed
+       then, and nothing says 'Not yet reviewed' unread) and missingDetail (the words the digest flows add to each
+       included handler run's detail, crdr_detail, before the delivery's words, in that case; they end with a space). #>
+    [pscustomobject]@{
+        heading = $script:NeedsHeading; marks = $script:NeedsMarks.Clone(); labels = $script:NeedsLabels.Clone(); rank = $script:NeedsRank.Clone(); shown = $script:NeedsShown
+        amber = $script:NeedsAmber; red = $script:NeedsRed
+        missingNote = 'Needs you is missing this week: Change Radar could not read it.'
+        missingDetail = 'Needs you could not be read. '
+    }
+}
+
+function ConvertTo-DigestHtml([string]$s) { $s.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;') }
+
+function Get-DigestNeeds {
+    <#
+    .SYNOPSIS
+        The changes the weekly digest lists under "Needs you", in the order shown, each with its line (ADR 0042, "The
+        digest laid out as the mock-up draws it"; Simon, 24 December 2026: "everything that still needs someone, as
+        recommended").
+    .DESCRIPTION
+        Which changes: the page's own rule for a change in Needs you, in the live estate only. A change is listed when
+        it has an exposure waiting for review (status New; the page's newExposures > 0 in outcomeNeeds), or when it is
+        assigned to someone and still has something open (New or Confirmed; the page's assignedToMe, for anyone, not
+        only the person signed in). Nothing is added for being an incident or for having an action date, as the page
+        adds them: those are sent as they happen. A change whose signal has been deactivated ('inactive') is never
+        listed: the page reads active signals only. The page's rule has no engine function of its own (Test-RadarPageParity.mjs runs the
+        page's text); the parity script runs the page's outcomeNeeds on these cases too.
+        The order: the most serious rating first (the page's RATING_RANK), then the earliest key date, a change with no
+        key date before those with one (as the page sorts them), then the change's id, so the order is always the same.
+        The rating is the one the page shows (Get-ItemImpact): a person's rating, else the estate's unless it is None,
+        else the signal's generic rating, else 'Not rated'.
+        The line, as the mock-up draws it: the mark and the rating, the title, who acts, the review, the assignment.
+          - The title; with none, the reference; with neither, 'No title'.
+          - Who acts (Format-WhoActs): the estate rating's, or the signal's own when the live estate has no rating.
+          - The review (Get-ReviewState's short form and its day, ADR 0042 decision 3), only where the live estate has
+            a rating; on fixed text (ADR 0043) 'Fixed text from Change Radar, not AI' in its place, with no who acts
+            and no assignment.
+          - The assignment (Format-DigestAssignment).
+        A part with nothing to say is left out. The digest flows' Needs steps must agree
+        (engine/Invoke-DigestFlowTests.ps1).
+    .PARAMETER Changes
+        One object for each change: signal (its id), title, reference, keyDate, genericImpact, whoActs (the signal's own
+        codes), inactive ($true when the signal has been deactivated), exposures (status and source of each), assessment (the
+        live estate's rating, or $null: estateImpact, overrideImpact, whoActs, fixedText), or assessments (more than
+        one, each also with assessedOn: the newest counts, as the page's latestFor; of two with the same time, or with
+        none, the first as they are given here, where the page takes the first in its own read and the flow the first
+        Dataverse returns: each one's own read, a known difference), and decisions (the change's rows of the decision log: kind, source,
+        createdOn, by, assigneeId, assigneeName, dueBy).
+    .OUTPUTS
+        For each change listed, in order: signal, rating, text (the plain line), teams (as the card writes it) and html
+        (as the email writes it).
+    #>
+    [CmdletBinding()]
+    param([object[]]$Changes = @(), [datetime]$Today = [datetime]::UtcNow.Date)
+    $found = foreach ($c in @($Changes | Where-Object { $_ })) {
+        if (Get-Prop $c 'inactive') { continue }
+        $decisions = @(Get-Prop $c 'decisions' | Where-Object { $_ })
+        $open = @(Get-Prop $c 'exposures' | Where-Object { $_ -and "$(Get-Prop $_ 'source')" -eq 'live' -and $script:OpenStatuses -contains "$(Get-Prop $_ 'status')" })
+        if (-not $open.Count) { continue }
+        $waiting = @($open | Where-Object { "$(Get-Prop $_ 'status')" -eq 'new' }).Count -gt 0
+        $assignment = Get-CurrentAssignment -Decisions $decisions -Source 'live'
+        if (-not $waiting -and -not ($assignment -and $assignment.assigneeId)) { continue }
+
+        $a = Get-Prop $c 'assessment'
+        $several = @(Get-Prop $c 'assessments' | Where-Object { $_ })
+        if ($several.Count) {
+            $when = { param($x) $v = Get-Prop $x 'assessedOn'; if ($v -is [datetime]) { $v.ToUniversalTime() } elseif ($v) { [datetimeoffset]::Parse("$v", [Globalization.CultureInfo]::InvariantCulture).UtcDateTime } else { [datetime]::MinValue } }
+            $a = $several[0]; foreach ($x in $several) { if ((& $when $x) -gt (& $when $a)) { $a = $x } }
+        }
+        $rating = "$((Get-ItemImpact $c $a).impact)".ToLowerInvariant(); if (-not $script:NeedsRank.ContainsKey($rating)) { $rating = 'unrated' }
+        $fixed = [bool](Get-Prop $a 'fixedText')
+        $title = "$(Get-Prop $c 'title')".Trim(); if (-not $title) { $title = "$(Get-Prop $c 'reference')".Trim() }; if (-not $title) { $title = 'No title' }
+        $who = if ($fixed) { '' } elseif ($null -ne $a) { Format-WhoActs "$(Get-Prop $a 'whoActs')" } else { Format-WhoActs "$(Get-Prop $c 'whoActs')" }
+        $review = ''
+        if ($null -ne $a) {
+            $r = Get-ReviewState -Decisions $decisions -Source 'live' -FixedText:$fixed
+            $review = if ($r.state -eq 'fixed') { $r.text } elseif ($r.day) { "$($r.short), $($r.day)" } else { $r.short }
+        }
+        $assigned = if ($fixed) { '' } else { Format-DigestAssignment -Decisions $decisions -Source 'live' -Today $Today }
+        $late = [bool]($assigned -and $assignment -and $assignment.dueBy -and (Test-Overdue $assignment.dueBy $Today))
+        $assignedLead = if ($late) { $assigned.Substring(0, $assigned.Length - ', overdue'.Length) } else { $assigned }
+        $mark = $script:NeedsMarks[$rating]; $label = $script:NeedsLabels[$rating]; $notYet = $review -ceq 'Not yet reviewed'
+
+        $text = @("${mark} ${label}: $title", $who, $review, $assigned | Where-Object { $_ }) -join ' · '
+        $teams = @(
+            "${mark} **${label}:** $title"
+            $who
+            $(if ($notYet) { "**$review**" } else { $review })
+            $(if ($late) { "$assignedLead, **overdue**" } else { $assigned })
+        )
+        $html = @(
+            "<span aria-hidden=`"true`">${mark}</span> <strong>$(ConvertTo-DigestHtml $label):</strong> $(ConvertTo-DigestHtml $title)"
+            (ConvertTo-DigestHtml $who)
+            $(if ($notYet) { "<strong style=`"color:$($script:NeedsAmber)`">$(ConvertTo-DigestHtml $review)</strong>" } else { ConvertTo-DigestHtml $review })
+            $(if ($late) { "$(ConvertTo-DigestHtml $assignedLead), <strong style=`"color:$($script:NeedsRed)`">overdue</strong>" } else { ConvertTo-DigestHtml $assigned })
+        )
+        $day = ConvertTo-UtcDay (Get-Prop $c 'keyDate')
+        $id = "$(Get-Prop $c 'signal')".ToLowerInvariant()
+        [pscustomobject]@{
+            signal = $id; rating = $rating; text = $text
+            teams = @($teams | Where-Object { $_ }) -join ' · '; html = @($html | Where-Object { $_ }) -join ' · '
+            key = "$($script:NeedsRank[$rating])|$(if ($day) { $day.ToString('yyyy-MM-dd') } else { '0000-00-00' })|$($id.Replace('-', ''))"
+        }
+    }
+    $found = @($found); if (-not $found.Count) { return @() }
+    $sorted = [Collections.Generic.List[object]]::new(); foreach ($f in $found) { $sorted.Add($f) }
+    $sorted.Sort([Comparison[object]] { param($x, $y) [string]::CompareOrdinal($x.key, $y.key) })
+    @($sorted | Select-Object signal, rating, text, teams, html)
+}
+
+function Test-DigestNeedsOn {
+    <# Whether a digest shows "Needs you" at all (ADR 0042, addendum of 24 December 2026): Simon's "as recommended"
+       (24 December 2026, relayed) to option (a), which read: "make them the switch for Needs you, so the block appears
+       only where an admin has turned it on". The switch for a digest is its own subscription to ratings: a row for that handler and the event type
+       assessment.rated ('Ratings in the digest' for Digest-Weekly, 'Ratings in the email digest' for Digest-Email in
+       seed/subscriptions.csv) that is enabled. Not its name: an admin may have renamed the row. With the switch off
+       the flows make none of the Needs reads (their Needs_switch step; engine/Invoke-DigestFlowTests.ps1).
+       Subscriptions: handler, eventType, enabled. #>
+    param([object[]]$Subscriptions = @(), [Parameter(Mandatory)][string]$Handler)
+    foreach ($s in @($Subscriptions | Where-Object { $_ })) {
+        if ("$(Get-Prop $s 'handler')" -eq $Handler -and "$(Get-Prop $s 'eventType')" -eq 'assessment.rated' -and [bool](Get-Prop $s 'enabled')) { return $true }
+    }
+    $false
+}
+
+function Format-DigestNeedsBlock {
+    <# The digest's "Needs you" block from Get-DigestNeeds' list, as the card ('teams') or the email ('html') writes it:
+       the heading with how many changes need someone, the first ten lines, then 'and N more'. '' when nothing needs
+       anyone: the block is left out, as every empty block is. -Missing gives the block when Needs you could not be
+       read: the heading with no count, and the line that says so. #>
+    [CmdletBinding()]
+    param([object[]]$Needs = @(), [Parameter(Mandatory)][ValidateSet('teams', 'html')][string]$As, [switch]$Missing)
+    $w = Get-DigestNeedsWords; $nl = "`n"
+    if ($Missing) {
+        if ($As -eq 'html') { return "<p><strong>$($w.heading)</strong><br><em>$($w.missingNote)</em></p>" }
+        return "**$($w.heading)**$nl${nl}_$($w.missingNote)_$nl$nl"
+    }
+    $all = @($Needs | Where-Object { $_ }); if (-not $all.Count) { return '' }
+    $lines = @($all | Select-Object -First $w.shown | ForEach-Object { $_.$As })
+    if ($all.Count -gt $w.shown) { $lines += "and $($all.Count - $w.shown) more" }
+    if ($As -eq 'html') { return "<p><strong>$($w.heading) ($($all.Count))</strong><br>$($lines -join '<br>')</p>" }
+    "**$($w.heading) ($($all.Count))**$nl$nl$($lines -join "$nl$nl")$nl$nl"
 }
 
 function Get-AlertCard {
@@ -158,14 +323,25 @@ function Get-AlertCard {
     if ($type -eq 'collection.stopped') {
         # ADR 0039, decisions 5 and 6: one card for every stopped source, made from the event alone (Get-StoppedEvent in
         # ChangeRadar.Sources.psm1). Five sources are described; the Keep running page lists them all.
+        # ADR 0044 (0.6.1): a source whose latest run succeeded but read nothing is marked by the event (readNothing on
+        # the source, readNothingCount among all the stopped sources). Its line says 'Latest run read nothing:' where it
+        # said 'Latest error:', and the action line doesn't send anyone to look for a failing step in a run that didn't
+        # fail. The card goes by the event's marks, never by the text, which is cut to 300 characters; an event written
+        # before 0.6.1 has no marks and gives the card as it was.
         $count = [int](Get-Prop $Event 'count'); $names = "$(Get-Prop $Event 'names')"
         $heading = if ((Get-Prop $Event 'reason') -eq 'reminder') { "Still stopped: $names" } elseif ($count -eq 1) { "1 source has stopped: $names" } else { "$count sources have stopped: $names" }
         $first = @(@(Get-Prop $Event 'sources') | Where-Object { $_ } | Select-Object -First 5)
-        $each = @($first | ForEach-Object { $g = "$(Get-Prop $_ 'lastGood')"; "$(Get-Prop $_ 'name'): $(if ($g) { "last good run $g" } else { 'no good run seen' }). Latest error: $(Get-Prop $_ 'latestError')" })
+        $each = @($first | ForEach-Object { $g = "$(Get-Prop $_ 'lastGood')"; "$(Get-Prop $_ 'name'): $(if ($g) { "last good run $g" } else { 'no good run seen' }). $(if ((Get-Prop $_ 'readNothing') -eq $true) { 'Latest run read nothing:' } else { 'Latest error:' }) $(Get-Prop $_ 'latestError')" })
+        $rn = Get-Prop $Event 'readNothingCount'; $rn = if ($null -eq $rn) { 0 } else { [int]$rn }
+        # One feed that read nothing, or several: the words for what to compare suit the number.
+        $compare = if ($rn -eq 1) { "compare the page the feed reads with the feed's profile." } else { 'compare the page each feed reads with its profile.' }
+        $then = if ($rn -le 0) { "Then open the flow's run history in Power Automate to find the failing step." }
+                elseif ($rn -ge $count) { "A run that read nothing didn't fail, so there's no failing step to find: $compare" }
+                else { "Where the latest run read nothing, it didn't fail: $compare For the others, open the flow's run history in Power Automate to find the failing step." }
         return [pscustomobject]@{ heading = $heading
             why = (@("No good run since $(Get-Prop $Event 'since'). A source that has stopped looks the same as a quiet week: no new changes.") + $each) -join ' '
             assets = @($first | ForEach-Object { "$(Get-Prop $_ 'name')" }); more = [math]::Max(0, $count - 5); keyDate = ''
-            action = "Open Keep running in Change Radar to see which, and why. Then open the flow's run history in Power Automate to find the failing step."
+            action = "Open Keep running in Change Radar to see which, and why. $then"
             textLine = ''; links = [pscustomobject]@{ app = $AppUrl; source = '' } }
     }
     if ($null -eq $Signal) { throw "Event type '$type' needs a signal." }
@@ -314,4 +490,4 @@ function Get-AlertEmail {
     [pscustomobject]@{ subject = "$(Get-Prop $Card 'heading')"; html = $html }
 }
 
-Export-ModuleMember -Function Get-RecordEvents, Test-DeadlineApproaching, Test-RegulatoryDate, Format-RegulatoryDate, Get-DigestSectionNote, Get-AlertActionTitle, Get-EventHandlers, Get-AlertCard, Get-EffectiveImpact, Get-AssetLabel, Format-DigestLine, Get-AlertDestinations, Get-AlertEmail, Get-AlertFooter
+Export-ModuleMember -Function Get-RecordEvents, Test-DeadlineApproaching, Test-RegulatoryDate, Format-RegulatoryDate, Get-DigestSectionNote, Get-AlertActionTitle, Get-EventHandlers, Get-AlertCard, Get-EffectiveImpact, Get-AssetLabel, Format-DigestLine, Get-DigestNeeds, Test-DigestNeedsOn, Format-DigestNeedsBlock, Get-DigestNeedsWords, Get-AlertDestinations, Get-AlertEmail, Get-AlertFooter

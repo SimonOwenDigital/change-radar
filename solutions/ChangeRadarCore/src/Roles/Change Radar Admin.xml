@@ -2,7 +2,7 @@
 <Role id="{b54f1008-01e8-f111-84ea-002248db5401}" name="Change Radar Admin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <IsCustomizable>1</IsCustomizable>
   <IsAutoAssigned>0</IsAutoAssigned>
-  <Description>Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write), except the decision log, where it creates and reads rows but can't change or delete them (ADR 0033: the log is append-only for every role). The connection owner whose Dataverse connection the flows use can hold this role instead of System Administrator.</Description>
+  <Description>Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write), except the decision log, where it creates and reads rows but can't change or delete them (ADR 0033: the log is append-only for every role). The connection owner, whose Dataverse connection the flows use, holds System Administrator (Prerequisites); no record shows the flows running under this role alone.</Description>
   <RolePrivileges>
     <RolePrivilege name="prvAppendcrdr_alertlog" level="Global" />
     <RolePrivilege name="prvAppendcrdr_assessment" level="Global" />

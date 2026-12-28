@@ -13,6 +13,13 @@ function Get-CaseRunText($Spec, [string]$Result, [string]$Key, [datetime]$Starte
     $at = $Started.ToString('yyyy-MM-dd HH:mm')
     [pscustomobject]@{ name = $t.name.Replace('{key}', $Key).Replace('{at}', $at); gaps = $t.gaps }
 }
+function Get-CaseLatestError($Case) {
+    <# A 'readNothing' case's stored text. 'padTo' fills it on the right with 'x' to that many characters, for a text that
+       reaches the 4,000 the row stores without the case file holding one. #>
+    $e = $Case.latestError
+    if ($null -ne $Case.PSObject.Properties['padTo']) { return "$e".PadRight([int]$Case.padTo, 'x') }
+    $e
+}
 function Get-SourceTimeline($Case, $Spec) {
     <# Returns the case's happenings in time order. kind 'run' (collector, name, gaps, startedOn), 'set' (feedOn, feedOff or
        detail), 'check' (expect, or $null when the step list doesn't mention that slot). A run or a switch at the same time
@@ -49,7 +56,7 @@ function Format-CaseTime($Value, [string]$Day0) {
 }
 function Compare-SourceCheck($Expect, $Rows, $Event, [string]$Day0, $Line) {
     <# The problems with one check, given what it left: rows (source, state, lastGoodRun, latestError), the event raised
-       ($null, or reason and sources) and the page's line. None means it is as the case expects. #>
+       ($null, or reason and sources, each source with readNothing) and the page's line. None means it is as the case expects. #>
     $has = { param($o, $n) $null -ne $o -and $null -ne $o.PSObject.Properties[$n] }
     if ($null -eq $Expect) { if ($Event) { "an event ($($Event.reason)) that no step expects" }; return }
     $down = @($Rows | Where-Object state -eq 'stopped' | ForEach-Object source | Sort-Object) -join ', '
@@ -60,6 +67,16 @@ function Compare-SourceCheck($Expect, $Rows, $Event, [string]$Day0, $Line) {
         $want = if (& $has $Expect 'listed') { @($Expect.listed) } else { @($Expect.stopped) }
         $listed = @($Event.sources | ForEach-Object source | Sort-Object) -join ', '
         if ($listed -cne (@($want | Sort-Object) -join ', ')) { "the event lists '$listed'" }
+        # ADR 0044 (0.6.1): which of the listed sources the event marks as having run but read nothing.
+        if (& $has $Expect 'readNothing') {
+            $marked = @($Event.sources | Where-Object { (& $has $_ 'readNothing') -and $_.readNothing -eq $true } | ForEach-Object source | Sort-Object) -join ', '
+            if ($marked -cne (@($Expect.readNothing | Sort-Object) -join ', ')) { "the event marks as read nothing '$marked', expected '$(@($Expect.readNothing | Sort-Object) -join ', ')'" }
+        }
+        # How many of all the stopped sources read nothing, listed or not.
+        if (& $has $Expect 'readNothingCount') {
+            $n = if (& $has $Event 'readNothingCount') { "$($Event.readNothingCount)" } else { 'none' }
+            if ($n -cne "$($Expect.readNothingCount)") { "the event counts $n that read nothing, expected $($Expect.readNothingCount)" }
+        }
     }
     if (& $has $Expect 'rows') { if (@($Rows).Count -ne $Expect.rows) { "rows: expected $($Expect.rows), got $(@($Rows).Count)" } }
     foreach ($f in 'lastGoodRun', 'error', 'errorHas') {

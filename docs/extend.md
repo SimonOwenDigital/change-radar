@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Extending Change Radar
 document: CR-EXT-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Extend
 
 > **For:** platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings. **Kind:** how-to.
-> **Status:** describes release 0.6.0. Every extension here is data or a flow of your own: none needs a change to the core solution.
+> **Status:** describes release 0.6.1. Every extension here is data or a flow of your own: none needs a change to the core solution.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend)
 
@@ -61,7 +61,7 @@ A handler is a flow that does something when Change Radar raises an event: post 
 
 **Two event types are new in 0.6.0:**
 
-- `collection.stopped`: a source has gone too long without a good run. One event lists the stopped sources (the first 20, with a count of the rest), with each one's last good run and latest error, and it is raised again every 7 days while any is still stopped. It points to no signal: everything is in its payload.
+- `collection.stopped`: a source has gone too long without a good run. One event lists the stopped sources (the first 20, with a count of the rest), with each one's last good run and latest error, and it is raised again every 7 days while any is still stopped. From 0.6.1 each listed source also carries `readNothing` (true when its latest run succeeded but read no row in scope: its gaps say `page shape changed`, its name says `in scope 0,`, the run didn't fail, and its stored text is shorter than the 4,000 characters the row holds; false for a page read in part that gave a row in scope, whose run name says `in scope 1` or more), and the payload carries `readNothingCount`, how many of all the stopped sources that is true of. An event written by 0.6.0 has neither, and reads as none. It points to no signal: everything is in its payload.
 - `decision.assigned`: someone assigned a change in the Radar page's review dialog, or changed who it is assigned to or when it is due. Its payload carries the change's reference, the estate, the person's name and id (`assigneeId`), the due date and the decision's id (`decisionId`). The decision log (`crdr_decision`) holds every assignment, so a handler that must end up right after a retry reads the newest one there, as Create-Planner-Task does.
 
 **Start from the template.** `ChangeRadarHandlers` ships a **Handler template** flow, switched off, that keeps this contract:

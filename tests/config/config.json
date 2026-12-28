@@ -136,6 +136,126 @@
       "note": "one key, unchanged"
     }
   ],
+  "feedStateDescription": "What Import-Feeds -AcceptEmptyPage and -ClearTableMarkers would change (ADR 0044, items 3 and 2), given the feeds an environment holds. Engine Get-FeedStateSteps. Only Learn tables feeds are ever touched. The expected value lists each feed changed with its columns, 'key: -' for a feed named but left alone, or the refusal.",
+  "feedState": [
+    {
+      "id": "fst-01",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "expected": "",
+      "note": "neither switch: nothing is planned"
+    },
+    {
+      "id": "fst-02",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "clear": true,
+      "expected": "ML-CSM: crdr_lastmarker=null | ML-PR: crdr_lastmarker=null",
+      "note": "the one-off clear: every Learn tables feed with a marker loses it; a Learn sections feed and a licensing guide keep theirs, and a tables feed with no marker is left alone"
+    },
+    {
+      "id": "fst-03",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ML-CSM" ],
+      "expected": "ML-CSM: crdr_lastinscope=0",
+      "note": "accepting an empty page sets the stored count to 0 and leaves the marker alone"
+    },
+    {
+      "id": "fst-04",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ML-PR" ],
+      "expected": "ML-PR: -",
+      "note": "a count that is already empty is left alone, and said"
+    },
+    {
+      "id": "fst-05",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ML-NEW" ],
+      "expected": "ML-NEW: -",
+      "note": "a count that is already 0 is left alone, and said"
+    },
+    {
+      "id": "fst-06",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "PP-RN" ],
+      "expected": "error: Not a Learn tables feed in this environment: PP-RN. Nothing changed.",
+      "note": "a feed of another kind is refused"
+    },
+    {
+      "id": "fst-07",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ML-CSM", "ML-XYZ" ],
+      "expected": "error: Not a Learn tables feed in this environment: ML-XYZ. Nothing changed.",
+      "note": "a key the environment does not hold refuses the whole call, the good key included"
+    },
+    {
+      "id": "fst-08",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ML-CSM" ],
+      "clear": true,
+      "expected": "ML-CSM: crdr_lastinscope=0, crdr_lastmarker=null | ML-PR: crdr_lastmarker=null",
+      "note": "both switches together: the named feed gets both changes"
+    },
+    {
+      "id": "fst-09",
+      "feeds": [
+        { "key": "ML-CSM", "kind": "learnpage_tables", "lastMarker": "2026-12-16", "lastInScope": 5 },
+        { "key": "ML-PR", "kind": "learnpage_tables", "lastMarker": "2026-12-01", "lastInScope": null },
+        { "key": "ML-NEW", "kind": "learnpage_tables", "lastMarker": null, "lastInScope": 0 },
+        { "key": "PP-RN", "kind": "learnpage_sections", "lastMarker": "2026-12-10", "lastInScope": null },
+        { "key": "LIC-PP", "kind": "pdf_changelog", "lastMarker": "November 2026", "lastInScope": null }
+      ],
+      "accept": [ "ml-csm" ],
+      "expected": "error: Not a Learn tables feed in this environment: ml-csm. Nothing changed.",
+      "note": "keys are matched exactly, as -Activate matches them"
+    }
+  ],
   "userAgentDescription": "Import-Config -FeedUserAgent (install test Run 3, 2026-12-01): the User-Agent every feed collector sends. It must name you and give a contact (a web address or an email address), as legislation.gov.uk fair use requires; one line, at most 200 characters. The value is the reason it is refused, or empty when it is fine.",
   "userAgent": [
     {

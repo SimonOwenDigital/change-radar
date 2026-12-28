@@ -46,3 +46,22 @@ Facts checked in the repo (2026-11-24):
 - In the test environment, the upgrade keeps the handler flows, their run history and the existing handler runs, and `Set-Handlers.ps1 -On Notify-Teams,Digest-Weekly` brings cards back (a test incident card arrives).
 - A fresh install of Core alone passes `Test-Install.ps1` with alerts reported as not installed; adding Handlers and switching them on passes it fully.
 - Release 0.3.0 contains three solutions, checked and checksummed.
+
+## Addendum, 24 December 2026: a second Dataverse connection reference, for registry calls only (ADR 0046)
+
+Claude's note, added in #152. Nothing here is built: an install today has one Dataverse connection, as decision 5 says, and no sentence above is reworded.
+
+ADR 0046 (publishing assets and proposed links to the tenant registry of ADR 0032) is agreed as a design. Simon merged its pull request 148 on 24 December 2026 ("merge 148"), and its merge line said "Merging agrees to no build, no permission, no write to any registry and no release. It agrees to these choices as a design". It is held back from the public repository, because it names designs that aren't public, so this addendum says what it changes here.
+
+- **Decision 5 gets one exception when that design is built.** "One Dataverse connection per install" becomes two connection references: Core's, which the handlers still reuse, and a second, `crdr_registry`, in `ChangeRadarCore`, used only for calls to the registry (ADR 0046, item 5). The publish step and ADR 0045's read of the registry use it. Removing that one connection stops every registry call.
+- **Simon's words for it** (recorded on pull request 148). Asked "As whom should Change Radar write to the registry: (A) a connection of its own, which can be limited to the registry's roles for Change Radar, at the cost of one more connection at install and a change to ADR 0023's "one Dataverse connection per install"; or (B) the flows' existing Dataverse connection? I recommend A.", he answered "So my chosen option is A : first confirmed link and own connection, as recommended". The reference's name, its place in the core solution and the read using it too are details the merge line named, which he agreed as a design by merging it.
+- **Why:** where the registry shares Change Radar's environment, the owner of the flows' existing connection holds System Administrator, so no registry role would limit what it could write (ADR 0046, item 5).
+- **Two points about this ADR are left to that build** (ADR 0046, item 7; its merge line named both). The publish step is a scheduled flow in `ChangeRadarHandlers`, shipped switched off, that no event starts.
+  - `setup/Set-Handlers.ps1` (decision 3) learns that a handler writes outside Change Radar from its subscription, and this flow has none.
+  - Whether each run is recorded as a handler run (decision 4, "the contract every handler keeps") or as a row of another kind; a handler run is preferred.
+- **Not settled by ADR 0046:** whether an install that names no registry must still make the second connection. That is for the build.
+
+**Proposed (not Simon's).** Each is "Proposed; agreed if Simon merges #152", which agrees to no build and no release:
+
+1. The wording and place of this addendum. The status line is untouched.
+2. Naming the two points left to the build here, and the unsettled point about an install with no registry.

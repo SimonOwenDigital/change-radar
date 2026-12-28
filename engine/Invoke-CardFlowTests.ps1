@@ -9,8 +9,9 @@
     engine/FlowRunner.cs evaluates the flows' own expressions (the Source_lines and Source_names steps, each field of the
     Fields step, and Email_html), given what the earlier steps would have read: the event, its payload, the signal, the
     assessment and the asset names. So these cases check the designs, not a copy of their logic. The other card types are
-    compared with the engine live, by setup/dev/Test-EventParity.ps1. Nothing is read from or written to any environment,
-    and nothing is sent.
+    compared with the engine live, by setup/dev/Test-EventParity.ps1. The card fields are worked out from Notify-Teams;
+    three more cases ('email-same-*') check that Notify-Email holds the same three steps, since its email is made from
+    them. Nothing is read from or written to any environment, and nothing is sent.
 .PARAMETER TeamsFlowPath
     Another copy of the Notify-Teams flow, for example one broken on purpose to show that these tests fail.
 .PARAMETER EmailFlowPath
@@ -76,6 +77,12 @@ foreach ($c in @($ds.email.cases | Where-Object { $_.id -like 'mail-src-*' -or $
         $wantHtml = $c.expected.html.Replace('{appUrl}', [Net.WebUtility]::HtmlEncode($ds.email.appUrl))
         Add-Row $c.id ("$html" -ceq $wantHtml) $(if ("$html" -ceq $wantHtml) { '' } else { $html }) $null
     } catch { Add-Row $c.id $false "stopped: $($_.Exception.Message)" $null }
+}
+# The card cases above work the fields out from Notify-Teams. Notify-Email makes its email from the same three steps, so
+# they must be the same in both designs: otherwise an email could differ from the card with every case passing.
+foreach ($step in 'Source_lines', 'Source_names', 'Fields') {
+    $a = $teams.properties.definition.actions[$step] | ConvertTo-Json -Depth 50 -Compress; $b = $email.properties.definition.actions[$step] | ConvertTo-Json -Depth 50 -Compress
+    Add-Row "email-same-$step" ($a -and $a -ceq $b) $(if ($a -ceq $b) { '' } else { "Notify-Email's $step step differs from Notify-Teams'" }) 'the email is made from the same card fields as the Teams card'
 }
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 220
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count

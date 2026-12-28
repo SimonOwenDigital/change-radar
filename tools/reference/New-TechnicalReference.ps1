@@ -51,14 +51,18 @@ Add '---'
 Add 'title: Change Radar'
 Add 'subtitle: Technical Reference'
 Add 'document: CR-REF-01'
-Add 'version: "0.3"'
-Add 'date: 24 November 2026'
-Add 'status: For review'
+# The cover's version, date and status are stamped by hand at each release, as on every other document, so keep the
+# ones already in the file; a new file takes the defaults below.
+$existing = if (Test-Path -LiteralPath $OutFile) { Get-Content -LiteralPath $OutFile -Encoding utf8 -TotalCount 20 } else { @() }
+foreach ($key in 'version', 'date', 'status') {
+    $kept = $existing | Where-Object { $_ -match "^${key}: " } | Select-Object -First 1
+    Add $(if ($kept) { "$kept" } else { @{ version = 'version: "0.3"'; date = 'date: 24 November 2026'; status = 'status: For review' }[$key] })
+}
 Add 'audience: Platform admins, developers and architects'
 Add 'owner: Simon Owen'
 # The release line is the docs pack's (New-DocsPack bumps it), so keep the one already in the file; a new file takes the
 # solution's major.minor.patch.
-$releaseLine = if (Test-Path -LiteralPath $OutFile) { Get-Content -LiteralPath $OutFile -Encoding utf8 | Where-Object { $_ -match '^release: ' } | Select-Object -First 1 }
+$releaseLine = $existing | Where-Object { $_ -match '^release: ' } | Select-Object -First 1
 Add $(if ($releaseLine) { "$releaseLine" } else { 'release: Change Radar ' + (($release -split '\.')[0..2] -join '.') })
 Add 'intro: keep'
 Add 'breaks: none'

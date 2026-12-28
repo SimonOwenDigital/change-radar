@@ -3,7 +3,7 @@
   "roles": [
     {
       "name": "Change Radar User",
-      "description": "Uses Change Radar: reads every Change Radar table, and changes what the pages and forms let people act on: an exposure's status (confirm or dismiss), an assessment's override, a signal's Watched flag, and a fingerprint's review status. Can't change settings, rules, vocabulary, feeds or subscriptions. Records decisions and assignments in the decision log (ADR 0033): creates rows there, and can't change or delete them.",
+      "description": "Uses Change Radar: reads every Change Radar table, and changes what Change Radar lets people act on. An exposure's status (confirm, dismiss or reopen) and an assessment's override are changed through the Radar page's review dialog, and are read-only on the forms. A signal's Watched flag and its Planner task id are changed on its form, and a fingerprint's review status on the Fingerprint review page or on its form, where its other fields can be changed too. Can't change settings, rules, vocabulary, feeds or subscriptions. Records decisions and assignments in the decision log (ADR 0033): creates rows there, and can't change or delete them.",
       "read": "all",
       "write": ["exposure", "assessment", "signal", "signalfingerprint"],
       "create": ["decision"],
@@ -23,7 +23,7 @@
     },
     {
       "name": "Change Radar Admin",
-      "description": "Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write), except the decision log, where it creates and reads rows but can't change or delete them (ADR 0033: the log is append-only for every role). The connection owner whose Dataverse connection the flows use can hold this role instead of System Administrator.",
+      "description": "Runs Change Radar: full rights on every Change Radar table (settings, rules, vocabulary, feeds, watch topics, subscriptions, and the records the flows write), except the decision log, where it creates and reads rows but can't change or delete them (ADR 0033: the log is append-only for every role). The connection owner, whose Dataverse connection the flows use, holds System Administrator (Prerequisites); no record shows the flows running under this role alone.",
       "read": "all",
       "write": "all",
       "create": "all",

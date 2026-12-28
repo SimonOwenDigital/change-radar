@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{ba537b10-c4e5-f111-84ea-002248db5401}" Name="Change Radar handler: Digest-Weekly" Description="Change Radar handler Digest-Weekly: every Monday, one card summarising the week's queued digest runs (new and changed signals, exposures, ratings) to each chat: and channel: entry in alert_destinations (and alert_recipient). Posts only (writes = no; ADR 0011 and its addendum)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{ba537b10-c4e5-f111-84ea-002248db5401}" Name="Change Radar handler: Digest-Weekly" Description="Change Radar handler Digest-Weekly: every Monday, one card with what still needs someone in the live estate (Needs you) and the week's queued digest runs (new and changed signals, exposures, model changes) to each chat: and channel: entry in alert_destinations (and alert_recipient). Posts only (writes = no; ADR 0011 and its addendum)." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarhandlerDigest-Weekly-BA537B10-C4E5-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar handler: Digest-Weekly" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar handler Digest-Weekly: every Monday, one card summarising the week's queued digest runs (new and changed signals, exposures, ratings) to each chat: and channel: entry in alert_destinations (and alert_recipient). Posts only (writes = no; ADR 0011 and its addendum)." />
+    <Description languagecode="1033" description="Change Radar handler Digest-Weekly: every Monday, one card with what still needs someone in the live estate (Needs you) and the week's queued digest runs (new and changed signals, exposures, model changes) to each chat: and channel: entry in alert_destinations (and alert_recipient). Posts only (writes = no; ADR 0011 and its addendum)." />
   </Descriptions>
 </Workflow>

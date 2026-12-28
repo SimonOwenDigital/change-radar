@@ -12,7 +12,7 @@ const m = /\/\/ ENGINE:BEGIN\r?\n([\s\S]*?)\/\/ ENGINE:END/.exec(page);
 if (!m) { console.error('ENGINE markers not found in radar-home.tsx'); process.exit(2); }
 const dir = mkdtempSync(join(tmpdir(), 'radar-parity-'));
 const mod = join(dir, 'engine.mts');
-writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument, getEstateLoading, formatAssetPresence, getPlacementDate, getSignalPlacementDate, textDateLine, getStoppedLine, joinSourceNames, formatSourceDay, toUtcMs, SOURCE_IN_TEXT, decisionKindLabel, decisionReasonLabel, getDecisionReasons, getRatingChoices, testReviewInput, getReviewPlan, getAssignmentView, formatWaitingLine, getDecisionMismatches, selectRecentDecisions, formatWhoActs, testWhoActs, getReviewState, getFixedTextView, getPlannerLine };\n');
+writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument, getEstateLoading, formatAssetPresence, getPlacementDate, getSignalPlacementDate, textDateLine, getStoppedLine, testReadNothing, joinSourceNames, formatSourceDay, toUtcMs, SOURCE_IN_TEXT, decisionKindLabel, decisionReasonLabel, getDecisionReasons, getRatingChoices, testReviewInput, getReviewPlan, getAssignmentView, formatWaitingLine, getDecisionMismatches, selectRecentDecisions, formatWhoActs, testWhoActs, getReviewState, getFixedTextView, getPlannerLine };\n');
 const e = await import(pathToFileURL(mod).href);
 
 const spec = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'radar', 'radar.json'), 'utf8'));
@@ -99,10 +99,46 @@ for (const c of out.keepRunning) { const g = e.getKeepRunningItems(c.signals, ou
 const needsText = /const RATING_RANK[\s\S]*?\r?\nfunction outcomeNeeds[\s\S]*?\r?\n}\r?\n/.exec(page);
 if (!needsText) { console.error('outcomeNeeds not found in radar-home.tsx'); process.exit(2); }
 const needsMod = join(dir, 'needs.mts');
-writeFileSync(needsMod, m[1] + '\n' + needsText[0] + '\nexport { outcomeNeeds };\n');
+// assignedToMe ('Waiting for you') and the function it reads exposures with, for the digest's cases below. Their types
+// are only named, so they are declared as 'any' here.
+const mineText = /function reviewExposuresOf[\s\S]*?\r?\n}\r?\n/.exec(page), toMeText = /function assignedToMe[\s\S]*?\r?\n}\r?\n/.exec(page);
+if (!mineText || !toMeText) { console.error('assignedToMe or reviewExposuresOf not found in radar-home.tsx'); process.exit(2); }
+writeFileSync(needsMod, m[1] + '\ntype OutcomeItem = any; type OutcomeModel = any; type DecisionsValue = any; type ReviewExposure = any;\n' + needsText[0] + '\n' + mineText[0] + '\n' + toMeText[0] + '\nexport { outcomeNeeds, assignedToMe };\n');
 const needs = await import(pathToFileURL(needsMod).href);
 if (!(out.needs || []).length) { console.error('no "needs" cases in outcomes.json'); process.exit(2); }
 for (const c of out.needs) check(c.id, needs.outcomeNeeds({ items: c.items }, c.range, outToday).map((s) => s.id), c.expected);
+// The weekly digest's "Needs you" (ADR 0042; tests/events/digest-lines.json) takes the page's rule for a change, in the live
+// estate. The page's own functions are run on the digest's cases here, so the two can't drift apart unseen: a change is
+// listed when an exposure waits for review (outcomeNeeds) or when it is assigned to someone and has something open
+// (assignedToMe itself, run as the person the change is assigned to, so that it answers for anyone); and the changes
+// with an exposure waiting come in the digest's order (the rating from getItemImpact, then the key date). The items go
+// in by id, which is the digest's last tie-break; the page keeps the order it was given. With several ratings for a
+// change the newest counts, as latestFor on the page takes it. A change whose signal is deactivated ('inactive') is
+// not run: the page reads active signals only (its read's filter, statecode eq 0), so it never builds such an item;
+// the check here is that the case expects it not to be listed.
+const dig = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'events', 'digest-lines.json'), 'utf8'));
+if (!(dig.lines || []).length || !dig.digests.cases.some((c) => (c.order || []).length > 1)) { console.error('no "Needs you" cases in digest-lines.json'); process.exit(2); }
+const digToday = dayOf(dig.today);
+const digLive = (c) => (c.exposures || []).map((x) => (typeof x === 'string' ? { status: x, source: 'live' } : x)).filter((x) => x.source === 'live');
+// The time a rating was assessed, as the page's timeOf reads it: 0 when it has none or it can't be read.
+const digTime = (a) => { const ms = Date.parse(String(a.assessedOn ?? '')); return isNaN(ms) ? 0 : ms; };
+const digRating = (c) => (c.assessments || []).slice().sort((a, b) => digTime(b) - digTime(a))[0] || c.assessment || null;
+const digItem = (c) => ({ id: c.id, newExposures: digLive(c).filter((x) => x.status === 'new').length, actionRequired: false, keyDate: c.change.keyDate || null,
+  reviewExposures: digLive(c).map((x, i) => ({ id: c.id + '-' + i, status: x.status })),
+  item: { impact: e.getItemImpact({ genericImpact: c.change.genericImpact || null }, digRating(c) ? { overrideImpact: digRating(c).overrideImpact || null, estateImpact: digRating(c).estateImpact || null } : null) } });
+for (const c of dig.lines) {
+  if (c.change.inactive) { check('digest-needs-' + c.id, c.expected, null); continue; }
+  const mine = (c.decisions || []).filter((d) => !d.signal || d.signal === c.change.signal);
+  const waiting = needs.outcomeNeeds({ items: [digItem(c)] }, 'now', digToday).length > 0;
+  const who = e.getAssignmentView(mine, 'live', digToday, '').assigneeId || 'nobody';
+  const assigned = needs.assignedToMe([digItem(c)], { ready: true, me: { objectId: who }, statusOf: (id, status) => status, bySignal: { [c.id]: mine }, source: 'live', todayMs: digToday }).mine.length > 0;
+  check('digest-needs-' + c.id, waiting || assigned, c.expected !== null);
+}
+for (const c of dig.digests.cases.filter((x) => x.order)) {
+  const byId = (id) => dig.lines.find((l) => l.id === id);
+  const items = c.changes.map(byId).sort((a, b) => (a.change.signal < b.change.signal ? -1 : 1)).map(digItem);
+  check('digest-needs-' + c.id + '-order', needs.outcomeNeeds({ items }, 'now', digToday).map((s) => s.id), c.order.filter((id) => digItem(byId(id)).newExposures > 0));
+}
 for (const c of out.personas) check(c.id, e.getPersonaDefaults(c.persona), c.expected);
 for (const c of out.configRows.fromRows) {
   const g = e.outcomeConfigFromRows(c.rows);
@@ -136,9 +172,13 @@ const src = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 
 for (const c of src.lines.cases) {
   const g = e.getStoppedLine(c.rows.map((r) => ({ ...r, stopped: r.state === 'stopped' })), Date.parse(c.now));
   const got = { kind: g.kind, lead: g.lead, text: g.text }; const want = { kind: c.expected.kind, lead: c.expected.lead, text: c.expected.text };
-  if (c.expected.table) { got.table = g.sources.map((s) => [s.name, s.lastGood, s.latestError]); want.table = c.expected.table; }
+  // The table as it is drawn: the third cell is 'shown' (the latest error, led by 'Read nothing: ' for a run that read nothing; ADR 0044).
+  if (c.expected.table) { got.table = g.sources.map((s) => [s.name, s.lastGood, s.shown]); want.table = c.expected.table; }
+  if (c.expected.column) { got.column = g.column; want.column = c.expected.column; }
   check('sources.' + c.id, got, want);
 }
+if (!src.readNothing?.cases?.length) { console.error("No 'readNothing' cases in sources.json."); process.exit(2); }
+for (const c of src.readNothing.cases) check('sources.' + c.id, e.testReadNothing(c.padTo ? String(c.latestError ?? '').padEnd(c.padTo, 'x') : c.latestError), c.expected);   // padTo: a text that reaches the 4,000 characters the row stores
 for (const c of src.names.cases) check('sources.' + c.id, e.joinSourceNames(c.names), c.expected);
 for (const c of src.inText || []) check('sources.' + c.id, e.SOURCE_IN_TEXT[c.source] || c.name, c.expected);
 // The decision log and the review dialog (ADR 0033, ADR 0042 item 1): the cases engine/ChangeRadar.Decisions.psm1 passes.

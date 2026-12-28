@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Accessibility Statement
 document: CR-GOV-07
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Accessibility leads, procurement and the service owner
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Accessibility statement
 
 > **For:** accessibility leads, procurement and the service owner. **Kind:** reference.
-> **Status:** describes release 0.6.0. Change Radar has not had a formal accessibility audit, and the parts of the Radar page added in 0.6.0 have not been checked (section 3). This statement says what was designed for, what was checked, and the known gaps.
+> **Status:** describes release 0.6.1. Change Radar has not had a formal accessibility audit. The Radar page as 0.6.1 builds it had a keyboard, focus, reflow and zoom walkthrough on 28 December 2026, and its colour contrast was worked out from its source (section 2). This statement says what was designed for, what was checked, and the known gaps.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility)
 
@@ -25,13 +25,25 @@ breaks: none
 |---|---|---|
 | The Radar page and the Fingerprint review page | Change Radar (generative pages: React with Microsoft's Fluent UI components) | Designed to WCAG 2.1 AA; partly checked (section 2) |
 | Forms, views and navigation in the Change Radar app | Microsoft (model-driven app) | Microsoft's own conformance |
-| Teams cards and the weekly digest | Microsoft (adaptive cards in Teams), content by Change Radar | Microsoft's own conformance for the card; Change Radar's text is plain and short |
-| Email alerts (optional) | Change Radar's HTML, sent through Outlook | Simple HTML with headings and lists; not separately checked |
+| Teams cards and the weekly digest | Microsoft (adaptive cards in Teams), content by Change Radar | Microsoft's own conformance for the card; Change Radar's text is plain and short. From 0.6.1 each line of the digest's Needs you block starts with a coloured mark, always followed by the rating in words |
+| Email alerts (optional) | Change Radar's HTML, sent through Outlook | Simple HTML with headings and lists; not separately checked. From 0.6.1, in the email digest's Needs you block, "Not yet reviewed" and "overdue" are bold as well as coloured, and each line's coloured mark is hidden from screen readers, since the rating follows it in words |
 | Ask Change Radar (optional) | Microsoft (Copilot Studio in Teams and Microsoft 365 Copilot) | Microsoft's own conformance |
 
 ## 2. What was checked
 
-On the two generative pages, in a walkthrough on 23 November 2026, before the parts added in 0.6.0:
+On the Radar page as 0.6.1 builds it, in a walkthrough on 28 December 2026 in a development environment, with the keyboard only, then a reflow and zoom check:
+
+- **Keyboard:** the views down the side, "Viewing as", the time control and the filters, "Who acts" among them, and a column or count in "What lands when" can all be reached and used. On a change's card, the "Reviewed by" or "Not yet reviewed" line, the folded "What it touches" table (opened with Enter) and the "Assigned to" and "Due by" lines can be reached and read, as can the decision log in the Obligations view ("Evidence of response"). The review dialog's fields, the search for a person to assign and the due date included, can be reached without a mouse; Escape or Cancel closes it, and the focus goes back to a sensible place. The lines at the top of the page that were showing can be read, and their links reached.
+- **Visible focus:** the keyboard focus is visible throughout the keyboard steps.
+- **Messages:** each coloured bar and status line says in words what it means.
+- **Reflow:** at about half the browser's width, apart from the long-name overlap below, nothing overlaps or is cut off, and the page doesn't scroll sideways. The same at 200% zoom at full width.
+- **One fault found:** in "What it touches", an item name with no spaces (a long technical name) runs into the "Kind" column beside it, so the two overlap (section 3).
+
+The folded "Earlier assessment", the Planner line and the line that gives both dates show only on some changes, and weren't reported on separately (section 3).
+
+**Contrast,** worked out from the page's colours (Fluent UI's light theme) with the WCAG 2.1 formula, not measured on screen: every text colour meets 4.5:1 on the backgrounds it sits on, except the small red "action" label in a low-impact cell of "What lands when", shown as a matrix (section 3). The focus outline is black.
+
+Earlier, on the two generative pages, in a walkthrough on 23 November 2026, before the parts added in 0.6.0:
 
 - **Keyboard:** the outcome list, filters, buttons, the Overview's sectors and the chart's columns can all be reached with Tab and used with Enter or Space, without a mouse.
 - **Visible focus:** the keyboard focus is visible throughout.
@@ -44,10 +56,13 @@ The pages were also built to these rules: accessible names (ARIA labels) on cont
 
 - **No formal audit** against WCAG 2.1 AA has been done.
 - **Screen reader testing** (NVDA, JAWS, VoiceOver, Narrator) has not been done.
-- **The parts of the Radar page added in 0.6.0** were built to the same rules but have not been checked, with a keyboard or otherwise. They include: the review dialog, with its search for a person to assign and its due date; the "Review again", "Reopen" and "Change assignment" buttons; the "Who acts" filter and labels; the "Reviewed by" line; the folded "Earlier assessment"; the "What it touches" table; the list of decisions; the Planner line and the line that gives both dates; and the lines for a stopped source, an estate that is still loading and "Waiting for you".
-- **Colour:** ratings use one hue, light to dark from Low to Critical, and the Overview uses orange (push) and blue (pull); every colour has a legend, and each item also has its rating or kind in words. Colour contrast has not been measured.
+- **The Fingerprint review page** has not been checked since 23 November 2026.
+- **Long names in "What it touches"** on the Radar page: a name with no spaces overlaps the column beside it (found on 28 December 2026). A fix is a change to the page, proposed for the release after 0.6.1.
+- **The small red "action" label** in a low-impact cell of the Radar page's "What lands when", shown as a matrix, has a contrast of 3.95:1, below the 4.5:1 that small text needs; the count and the cell's red outline still show it. A fix is proposed for the release after 0.6.1.
+- **Not all the parts added in 0.6.0 were seen on 28 December 2026:** only one of the review dialog's ways in (Review, Review again, Reopen or Change assignment) was used; the folded "Earlier assessment", the Planner line and the line that gives both dates weren't reported on; and the lines at the top of the page were checked only where they were showing.
+- **Colour:** ratings use one hue, light to dark from Low to Critical, and the Overview uses orange (push) and blue (pull); every colour has a legend, and each item also has its rating or kind in words. From 0.6.1 the Radar page's messages take their colour from what they mean: red for something stopped, refused or overdue, amber for something that is your turn or not yet complete, grey for information. Each keeps its words, so colour is never the only sign.
 - **Charts:** how the Overview radar, the What lands when chart and the matrix read to a screen reader is **to verify**. Each has the same numbers as text: the Overview's table, each column's label, and the lists (cards or a table).
-- **Zoom** beyond half width (for example 400%) has not been tested.
+- **Zoom** beyond 200% (for example 400%) has not been tested.
 
 ## 4. Reporting a problem
 

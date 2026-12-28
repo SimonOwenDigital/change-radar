@@ -34,6 +34,16 @@ $rows += @(foreach ($c in @($d.PSObject.Properties['keyList'] ? $d.keyList : @()
     $got = try { @(ConvertTo-KeyList -Value @($c.value)) -join ',' } catch { "error: $($_.Exception.Message)" }
     [pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq (@($c.expected) -join ',')) { 'PASS' } else { 'FAIL' }); Got = $got; Value = (@($c.value) -join ' | ') }
 })
+$rows += @(foreach ($c in @($d.PSObject.Properties['feedState'] ? $d.feedState : @())) {
+    # ADR 0044: what Import-Feeds -AcceptEmptyPage and -ClearTableMarkers would change. 'key: column=value, ...' per
+    # feed changed, 'key: -' for a feed named but left alone, or the refusal.
+    $got = try {
+        @(Get-FeedStateSteps -Feeds @($c.feeds) -AcceptEmptyPage @($c.PSObject.Properties['accept'] ? $c.accept : @()) -ClearTableMarkers:([bool]($c.PSObject.Properties['clear'] -and $c.clear)) | ForEach-Object {
+            $b = $_.Body; "$($_.Key): " + $(if ($b.Count) { @($b.Keys | ForEach-Object { "$_=$(if ($null -eq $b[$_]) { 'null' } else { $b[$_] })" }) -join ', ' } else { '-' })
+        }) -join ' | '
+    } catch { "error: $($_.Exception.Message)" }
+    [pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq "$($c.expected)") { 'PASS' } else { 'FAIL' }); Got = $got; Value = $c.note }
+})
 $rows += @(foreach ($c in @($d.PSObject.Properties['userAgent'] ? $d.userAgent : @())) {
     $got = try { "$(Test-FeedUserAgent -Value $c.value)" } catch { "error: $($_.Exception.Message)" }
     [pscustomobject]@{ Case = $c.id; Result = $(if ($got -ceq $c.expected) { 'PASS' } else { 'FAIL' }); Got = $got; Value = "'$("$($c.value)".Substring(0, [math]::Min(50, "$($c.value)".Length)))'" }

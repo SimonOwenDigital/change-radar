@@ -3,18 +3,23 @@
 .SYNOPSIS
     Builds the document diagrams: runs figures.py (SVG), then renders each SVG to a 2x PNG with Microsoft Edge headless,
     which uses the same Segoe UI fonts as Word. Word embeds the SVG and uses the PNG as its fallback.
+.PARAMETER EdgeTimeoutSeconds
+    The longest the script waits for one figure's PNG, in seconds (60 by default). An Edge still running then is stopped.
+.PARAMETER Edge
+    The program to run in place of the installed Microsoft Edge: the full path of an executable or a .cmd file.
+    For tests of the time limit; leave it out for a real build.
 .EXAMPLE
     pwsh -File tools/diagrams/render.ps1
 #>
 [CmdletBinding()]
-param([string]$OutDir = (Join-Path $PSScriptRoot '..' '..' 'docs' 'diagrams'), [int]$Scale = 2)
+param([string]$OutDir = (Join-Path $PSScriptRoot '..' '..' 'docs' 'diagrams'), [int]$Scale = 2, [int]$EdgeTimeoutSeconds = 60, [string]$Edge)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $OutDir = (Resolve-Path $OutDir).Path
 uv run --no-project --python 3.13 (Join-Path $PSScriptRoot 'figures.py') $OutDir
 if ($LASTEXITCODE) { throw 'figures.py failed.' }
-$edge = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Program Files\Microsoft\Edge\Application\msedge.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $edge) { throw 'Microsoft Edge not found.' }
+$edgeExe = if ($Edge) { $Edge } else { @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Program Files\Microsoft\Edge\Application\msedge.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+if (-not $edgeExe) { throw 'Microsoft Edge not found.' }
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('crdr-diagrams-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $tmp | Out-Null
 foreach ($svg in Get-ChildItem $OutDir -Filter *.svg) {
@@ -26,11 +31,33 @@ foreach ($svg in Get-ChildItem $OutDir -Filter *.svg) {
     $png = Join-Path $OutDir ($svg.BaseName + '.png')
     # The old PNG goes first, so an Edge that returns early can't leave it in place (7 December 2026: one did).
     Remove-Item $png -ErrorAction SilentlyContinue
-    & $edge --headless=new --disable-gpu --hide-scrollbars --no-first-run --force-device-scale-factor=$Scale "--window-size=$w,$h" "--screenshot=$png" ("file:///" + ($html -replace '\\', '/')) 2>$null | Out-Null
-    $last = -1
-    for ($i = 0; $i -lt 80; $i++) {
-        Start-Sleep -Milliseconds 250
-        if (Test-Path $png) { $size = (Get-Item $png).Length; if ($size -gt 0 -and $size -eq $last) { break }; $last = $size }
+    # Edge is started as its own process and given a time limit: on 23 December 2026 one wrote its PNG and never exited,
+    # and the build waited on it for 10 minutes until it was stopped by hand.
+    $edgeArgs = @('--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', "--force-device-scale-factor=$Scale", "--window-size=$w,$h", "`"--screenshot=$png`"", ('"file:///' + ($html -replace '\\', '/') + '"'))
+    # Its output goes to pipes that are read and dropped, not to files: an Edge child can hold a file open after it ends.
+    $start = [System.Diagnostics.ProcessStartInfo]::new($edgeExe, ($edgeArgs -join ' '))
+    $start.UseShellExecute = $false; $start.CreateNoWindow = $true; $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    $proc = [System.Diagnostics.Process]::Start($start)
+    try {
+        $proc.BeginOutputReadLine(); $proc.BeginErrorReadLine()
+        $last = -1; $stable = 0; $deadline = (Get-Date).AddSeconds($EdgeTimeoutSeconds)
+        while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Milliseconds 250
+            $size = if (Test-Path $png) { (Get-Item $png).Length } else { 0 }
+            if ($size -gt 0 -and $size -eq $last) { $stable++ } else { $stable = 0 }
+            $last = $size
+            # Done when Edge has exited and the PNG has stopped growing, or the PNG has been unchanged for 5 seconds.
+            if (($proc.HasExited -and $stable -ge 1) -or $stable -ge 20) { break }
+        }
+    }
+    finally {
+        # Whatever happened above, no Edge is left running. Only the Edge this script started, and what it started.
+        if (-not $proc.HasExited) {
+            # It can exit between the check and the stop; that is not a failure.
+            try { $proc.Kill($true); $null = $proc.WaitForExit(5000) } catch { Write-Verbose "Stopping Edge: $($_.Exception.Message)" }
+            Write-Host ("{0,-34} stopped an Edge that had not exited" -f $svg.Name)
+        }
+        $proc.Dispose()
     }
     if (-not (Test-Path $png) -or (Get-Item $png).Length -eq 0) { throw "Rendering $($svg.Name) failed." }
     Write-Host ("{0,-34} {1}x{2} -> {3}" -f $svg.Name, $w, $h, (Split-Path $png -Leaf))

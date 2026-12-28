@@ -324,6 +324,7 @@ export type crdr_feed = TableRow<{
     crdr_key: string,
     crdr_kind: crdr_feed_crdr_kind,
     crdr_lastcheckedon: Date,
+    crdr_lastinscope: number,
     crdr_lastmarker: string,
     crdr_name: string,
     crdr_products: string,

@@ -35,3 +35,18 @@ ADR 0032 proposes where solution owners and sizes come from once the EYW tenant 
 - **Question 1:** the owner comes from the registry when one is present. When there's none, option A (a mapping kept in Change Radar) is the fallback. Option B stays a hint only. Option C (the SG Sizer) now reaches Change Radar through the registry.
 - **Question 6:** the size comes from the registry, where the risk sizer writes it. Whether it feeds the rating is still open.
 - **Questions 2 to 5** are still open.
+
+## Addendum, 24 December 2026: the size is shown beside a change first (ADR 0045)
+
+Claude's note, added in #152. Nothing here is built, and this ADR's status is unchanged.
+
+ADR 0045 (showing the sized solutions a change reaches) is the design for reading a solution's size from the tenant registry. Simon agreed it as a design on 24 December 2026, by merging its pull request 146 ("merge 146"); its merge line said "Merging it agrees to these choices as a design, not to building it or to a release". It is held back from the public repository, because it names designs that aren't public, so this addendum says what it means here.
+
+- **Question 6.** The addendum above says "Whether it feeds the rating is still open."
+  - ADR 0045 shows a solution's size and, where the solution is AI, its AI risk tier beside a rated change, and leaves the rating as it is.
+  - It records the question Simon was shown, "Should a solution's size change how Change Radar rates a Microsoft change?", whose option (a) was "Show the size and AI risk tier beside the change first, and decide on rating by size once it has been tried on real changes." His reply to that question and four others was "acce pt all recommendations", which the record reads as option (a) (relayed to this repo; quoted in ADR 0045's Context).
+  - So whether the size feeds the rating is still open, to be decided once showing it has been tried on real changes.
+- **Question 1.** ADR 0045 reads no owners from the registry: "owners are ADR 0021's subject". The addendum above is unchanged on it.
+- **Questions 2 to 5** are still open.
+
+Proposed (not Simon's), each "Proposed; agreed if Simon merges #152", which agrees to no build and no release: the wording and place of this addendum.

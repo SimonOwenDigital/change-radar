@@ -1,5 +1,5 @@
 {
-  "description": "Display labels for cards and the weekly digest (phase 6 polish, ADR 0011 polish list). Asset label: a Copilot-created flow's generated name OAI_<guid>_<Name>_... shows as '<Name> (created by Copilot)'; any other name is unchanged. Digest line: the event name 'type | part | part ...' without its type, parts joined by ' · '; in assessment.rated lines the source and rating are capitalised (matching the cards); in exposure.found lines the asset name gets the asset label.",
+  "description": "Display labels for cards and the weekly digest (phase 6 polish, ADR 0011 polish list). Asset label: a Copilot-created flow's generated name OAI_<guid>_<Name>_... shows as '<Name> (created by Copilot)'; any other name is unchanged. Digest line: the event name 'type | part | part ...' without its type, parts joined by ' · '; an assessment.rated event has no line ('expected' is empty): from 0.6.1 the digest's 'Needs you' block, read from the tables, took the place of 'New or changed ratings' (ADR 0042, addendum of 24 December 2026; tests/events/digest-lines.json), and a rating queued for the digest adds nothing of its own; in exposure.found lines the asset name gets the asset label.",
   "assetLabel": [
     { "id": "label-01", "name": "OAI_833cbcf1-a9f4-4abb-a27c-3e2ccfdac44b_MemoryAgent_OfficeAgent-Undefined_aud-Microsoft", "expected": "MemoryAgent (created by Copilot)" },
     { "id": "label-02", "name": "OAI_833CBCF1-A9F4-4ABB-A27C-3E2CCFDAC44B_Inbox-Triage", "expected": "Inbox-Triage (created by Copilot)" },
@@ -10,8 +10,8 @@
     { "id": "label-07", "name": "", "expected": "" }
   ],
   "digestLine": [
-    { "id": "digest-01", "eventName": "assessment.rated | RM570671 | synthetic | high", "expected": "RM570671 · Synthetic · High" },
-    { "id": "digest-02", "eventName": "assessment.rated | MC1550533 | live | critical (override)", "expected": "MC1550533 · Live · Critical (override)" },
+    { "id": "digest-01", "eventName": "assessment.rated | RM570671 | synthetic | high", "expected": "" },
+    { "id": "digest-02", "eventName": "assessment.rated | MC1550533 | live | critical (override)", "expected": "" },
     { "id": "digest-03", "eventName": "exposure.found | MC1550533 | OAI_833cbcf1-a9f4-4abb-a27c-3e2ccfdac44b_MemoryAgent_OfficeAgent-Undefined_aud-Microsoft", "expected": "MC1550533 · MemoryAgent (created by Copilot)" },
     { "id": "digest-04", "eventName": "exposure.found | MC1557754 | copilot_spending_policy", "expected": "MC1557754 · copilot_spending_policy" },
     { "id": "digest-05", "eventName": "signal.new | MC1239927 | (Updated) Microsoft Teams: Consecutive interpretation", "expected": "MC1239927 · (Updated) Microsoft Teams: Consecutive interpretation" },

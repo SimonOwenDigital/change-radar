@@ -8,6 +8,11 @@
     external id: the set of ids, and title, key date, horizon, action required, date label, products and URL per signal
     (summary: the flow keeps the same text for tables and sections; RSS summaries, and JSON summaries that hold HTML,
     are stored as HTML and stripped on display, so only their start is compared). Also prints the feed's marker and its latest collection run.
+    For a Learn tables feed (ADR 0044) the engine is given the feed's stored in-scope count (crdr_lastinscope), so it
+    records 'nothing in scope' as the flow would, and the stored count is printed beside the one the engine would store
+    today. The two counts are printed, not compared: the stored one is from the last run that read the page, and a page
+    or a date can have moved since. A count that can't be read (no such column in a solution before 0.6.1, or any other
+    error) is said with its reason, and doesn't fail the check.
     Exits 1 on any difference.
 #>
 [CmdletBinding()]
@@ -44,6 +49,16 @@ $bad = 0
 foreach ($f in $feeds) {
     $kind = Get-Label 'feedkind' $f.crdr_kind
     $feedRow = [pscustomobject]@{ key = $f.crdr_key; kind = $kind; url = $f.crdr_url; products = $f.crdr_products }
+    # ADR 0044: the stored in-scope count, read on its own so that an environment without the column still compares.
+    $lastInScope = $null; $countNote = $null
+    if ($kind -eq 'learnpage_tables') {
+        try { $lastInScope = (Invoke-RestMethod -Headers (Get-Headers) -Uri "$dv/crdr_feeds($($f.crdr_feedid))?`$select=crdr_lastinscope").crdr_lastinscope }
+        catch {
+            # HTTP 400 is what an environment without the column answers; anything else is said as it came.
+            $code = try { [int]$_.Exception.Response.StatusCode } catch { 0 }
+            $countNote = if ($code -eq 400) { 'the stored count couldn''t be read: the request was refused (HTTP 400), as it is where the solution is older than 0.6.1 and has no such column' } else { "the stored count couldn't be read: $($_.Exception.Message)" }
+        }
+    }
     # An RSS feed's CDN can serve an older cached copy; fetch again (up to 5 times) until the copy is at least as new as
     # the stored marker, as the collector only ever moves forward.
     for ($try = 1; $try -le 5; $try++) {
@@ -65,7 +80,7 @@ foreach ($f in $feeds) {
         $content = (Invoke-WebRequest -Uri $url -UserAgent $ua -Headers @{ Accept = $accept; 'Accept-Language' = 'en-GB,en;q=0.9' }).Content
         if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
         }
-        $r = Invoke-FeedAdapter -Content $content -Feed $feedRow -FeedProfile ($f.crdr_profile | ConvertFrom-Json -Depth 20) -Today $today -Config $config
+        $r = Invoke-FeedAdapter -Content $content -Feed $feedRow -FeedProfile ($f.crdr_profile | ConvertFrom-Json -Depth 20) -Today $today -Config $config -LastInScope $lastInScope
         if ($kind -ne 'rss' -or -not $f.crdr_lastmarker -or ([datetimeoffset]"$($r.marker)") -ge ([datetimeoffset]"$($f.crdr_lastmarker)")) { break }
     }
     if ($kind -eq 'rss' -and $f.crdr_lastmarker -and ([datetimeoffset]"$($r.marker)") -lt ([datetimeoffset]"$($f.crdr_lastmarker)")) { "== $($f.crdr_key): only stale copies of the feed in 5 tries (newest item $($r.marker), stored $($f.crdr_lastmarker)); not compared."; continue }
@@ -74,6 +89,7 @@ foreach ($f in $feeds) {
     # A date-like marker (RSS newest item, Book of News dateModified) comes back from ConvertFrom-Json as a DateTime: compare as dates.
     "== $($f.crdr_key) ($kind): engine $($r.signals.Count), stored $($stored.Count); marker $(if ("$($f.crdr_lastmarker)" -eq "$($r.marker)" -or ($f.crdr_lastmarker -is [datetime] -and $r.marker -and ([datetimeoffset]$f.crdr_lastmarker).UtcDateTime -eq ([datetimeoffset]"$($r.marker)").UtcDateTime) -or ($kind -eq 'rss' -and $f.crdr_lastmarker -and ([datetimeoffset]"$($f.crdr_lastmarker)") -eq ([datetimeoffset]"$($r.marker)"))) { 'matches the live page' } else { "'$($f.crdr_lastmarker)' vs live '$($r.marker)'" })"
     if ($run) { "   last run: $($run.crdr_name)$(if ($run.crdr_gaps) { "; gaps: $($run.crdr_gaps)" })" }
+    if ($kind -eq 'learnpage_tables') { "   in scope: $(if ($countNote) { $countNote } else { "stored $(if ($null -eq $lastInScope) { '(empty)' } else { $lastInScope }); the engine would $(if ($null -eq $r.inScope) { 'leave it alone today' } else { "store $($r.inScope) today" })" })" }
     $problems = [Collections.Generic.List[string]]::new()
     $byId = @{}; foreach ($s in $stored) { $byId[$s.crdr_externalid] = $s }
     foreach ($e in $r.signals) {

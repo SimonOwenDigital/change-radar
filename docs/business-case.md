@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Business Case Kit
 document: CR-BUS-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Sponsors, platform owners and whoever writes the case for adopting Change Radar
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---

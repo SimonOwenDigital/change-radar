@@ -37,6 +37,16 @@ function Add-DestinationActions([Collections.Specialized.OrderedDictionary]$a, [
 # The card and email footer (engine Get-AlertFooter). $t: the event type expression.
 # ADR 0028 claim limit 1 (engine $RegulatoryClaim): on every regulatory card, digest block and email. Simon approves any change.
 $RegulatoryClaim = 'Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.'
+# The weekly digest's "Needs you" block (engine Get-DigestNeedsWords; ADR 0042): its heading, the mark and the label for each
+# rating (the page's labels for Needs you), and the mock-up's colours for 'Not yet reviewed' and 'overdue' in the email.
+$NeedsHeading = 'Needs you'
+$NeedsMarks = [ordered]@{ critical = '🔴'; high = '🔴'; medium = '🟠'; low = '🟡'; none = '⚪'; unrated = '⚪' }
+$NeedsLabels = [ordered]@{ critical = 'Critical'; high = 'High'; medium = 'Medium'; low = 'Low'; none = 'No impact'; unrated = 'Not rated' }
+$NeedsAmber = '#8a5d00'; $NeedsRed = '#b10e1c'
+# The block's line when Needs you could not be read (engine Get-DigestNeedsWords, missingNote).
+$DigestMissingNote = 'Needs you is missing this week: Change Radar could not read it.'
+# The words added to each included handler run's detail in that case (missingDetail).
+$DigestMissingDetail = 'Needs you could not be read. '
 function IsRegulatoryType([string]$t) { "startsWith(string($t), 'regulatory.')" }
 function AlertFooter([string]$t) { "if(equals($t, 'assessment.rated'), 'Rating: generic impact (LLM) plus production and action-date bonuses. The action is written by an LLM: check it before acting.', if($(IsRegulatoryType $t), '$RegulatoryClaim', 'From Change Radar.'))" }
 # The heading over a card's action (engine Get-AlertActionTitle): a regulatory card has a next step, never a recommended action.

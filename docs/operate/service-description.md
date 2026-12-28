@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Service Description Template
 document: CR-OPS-04
-version: "0.4"
-date: 30 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Service owners writing Change Radar's entry in an internal service catalogue
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Service description template
 
 > **For:** service owners writing Change Radar's entry in an internal service catalogue. **Kind:** template.
-> **Status:** a starting point for release 0.6.0. Replace every `<placeholder>` and delete what doesn't apply.
+> **Status:** a starting point for release 0.6.1. Replace every `<placeholder>` and delete what doesn't apply.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=service-description)
 
@@ -35,7 +35,7 @@ breaks: none
 - The Radar page, the Fingerprint review page and the Change Radar app.
 - Teams cards for service incidents, High or Critical ratings, deadlines, model changes and watch list matches, to `<destinations>`.
 - `<A Teams card or an email when a source of changes has stopped>` (delete if those alerts aren't switched on; the Radar page says so either way).
-- The weekly digest each `<Monday>` at 08:00 UTC.
+- The weekly digest each `<Monday>` at 08:00 UTC`<, starting with what still needs someone, with the names of who reviewed each change and who it is assigned to>` (delete the second part if the digest's Needs you block is switched off).
 - A record of each decision made on the Radar page: confirm, dismiss, a changed rating, and who a change is assigned to and by when.
 - `<A Planner task for each assigned change, in your plan>` (delete if the Create-Planner-Task handler isn't switched on).
 - `<Ask Change Radar in Teams and Microsoft 365 Copilot>` (delete if not enabled).

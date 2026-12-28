@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: AI Use Statement
 document: CR-GOV-04
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: AI governance boards, risk, and architecture review
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # AI use statement
 
 > **For:** AI governance boards, risk, and architecture review. **Kind:** explanation.
-> **Status:** describes release 0.6.0. The accuracy figures come from the test sets in the repository and the development build (November 2026). What 0.6.0 adds is built and tested in code; where it has not yet been seen in a live environment, this statement says so.
+> **Status:** describes release 0.6.1. The accuracy figures come from the test sets in the repository and the development build (November 2026). What 0.6.0 and 0.6.1 add is built and tested in code; where it has not yet been seen in a live environment, this statement says so.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=ai-use)
 
@@ -41,7 +41,7 @@ breaks: none
 - **Every exposure shows its evidence:** which rule matched which facet of which asset.
 - **People confirm or dismiss exposures, and change ratings** (raise or lower) with a required reason, in the Radar page's review dialog. Each decision is kept in a decision log that no Change Radar role can change or delete. The AI never overwrites a rating a person has changed.
 - **Ratings are labelled as assessments,** with their rationale, so readers know what the AI wrote.
-- **Each rated change says whether a person has reviewed it.** On the Radar page, and on rating cards in Teams and email, a change reads "Not yet reviewed: written by AI from your estate's facts" until someone confirms it, dismisses it or changes its rating. Then it reads "Reviewed by" or "Dismissed by", with the person's name and the date, from the decision log. No card with this line has yet been sent from a live environment, and the weekly digest doesn't carry it.
+- **Each rated change says whether a person has reviewed it.** On the Radar page, and on rating cards in Teams and email, a change reads "Not yet reviewed: written by AI from your estate's facts" until someone confirms it, dismisses it or changes its rating. Then it reads "Reviewed by" or "Dismissed by", with the person's name and the date, from the decision log. From 0.6.1 a change's line in the weekly digest's Needs you block, where that block is switched on, says "Not yet reviewed", or "Reviewed by" or "Dismissed by" with the person's name and the date. A digest whose lines say "Not yet reviewed" was first sent from a live environment in the install test of 0.6.1; no card with this line, and no digest line saying "Reviewed by" or "Dismissed by", has yet been sent from one.
 - **A Planner task says which of its words the AI wrote.** If the Create-Planner-Task handler is switched on, each task's description carries the AI's recommended action and reason, followed by the "Reviewed by" line and then "The action and the reason were written by AI from your estate's facts." No task has yet been made in any environment.
 - **When nothing in the estate is affected any more, the AI is not asked.** Change Radar writes three fixed sentences itself and labels them "Fixed text from Change Radar, not AI". What the AI wrote before is kept, and shown as the earlier assessment. This has passed its tests but hasn't yet happened in a live environment.
 
@@ -53,7 +53,7 @@ breaks: none
 | Matching engine against the platform's flows (44 cases) | 44 of 44 identical (parity) |
 | Rule test suites (config, credits, handlers, events) | Cases written before the rules; all pass at release |
 | Ask Change Radar test set | Answers from the data, refuses to change anything, a user without a role gets nothing |
-| Who acts (from 0.6.0) | Unproven. The rules that read and show the AI's answer pass their cases. The AI's answer itself has been seen twice, in the install test: both times it said nobody has to act, though each recommended action asked makers or owners to test |
+| Who acts (from 0.6.0) | Unproven. The rules that read and show the AI's answer pass their cases. The AI's answer itself has been seen twice, in the install test of 0.6.0: both times it said nobody has to act, though each recommended action asked makers or owners to test. In the install test of 0.6.1 the weekly digest showed two High-rated retirements as "No action": stored ratings, which may be the same two as in 0.6.0 (not checked), since 0.6.1 made no new ones |
 
 The test sets are in the repository, so you can rerun them after a model change.
 
@@ -70,7 +70,7 @@ Microsoft retires and replaces prompt models on its own schedule; prompts move t
 - The prompts receive Microsoft's announcement text and counts and facets of affected assets, **never asset, owner or environment names** (Data Protection Screening, section 4).
 - Microsoft states that prompt inputs and outputs aren't used to train foundation models (Learn, 2026-11-24, [AI Builder architecture](https://learn.microsoft.com/ai-builder/ai-builder-architecture)).
 - Prompts run in the environment's region unless an administrator allows data movement across regions.
-- No AI service outside Microsoft is used. An option to use a non-Microsoft model through Microsoft (ADR 0004, A+) is deferred and not enabled.
+- Change Radar uses no AI service outside Microsoft. An option to use a non-Microsoft model through Microsoft (ADR 0004, A+) is deferred and not enabled. The one exception is your choice: if you connect an AI tool from outside Microsoft ([Connect AI tools to Change Radar](../connect-ai-tools.md)), what it reads goes to that tool's provider.
 
 ## 6. Cost control
 

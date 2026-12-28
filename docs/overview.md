@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Solution Brief
 document: CR-OVR-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Solution brief
 
 > **For:** sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look. **Kind:** explanation.
-> **Status:** describes release 0.6.0; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
+> **Status:** describes release 0.6.1; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview)
 
@@ -43,13 +43,13 @@ It can also show **what's changing in law** for AI and data (EU, UK and US feder
 
 ## How it works
 
-Each night Change Radar collects Microsoft's announcements and refreshes its copy of your estate. An AI prompt describes each new or changed announcement in a fixed vocabulary; rules then match it against your assets, with no AI involved; a second prompt rates the impact, and rules add weight for production assets and near deadlines. Service health is checked every 15 minutes. The results appear on one page in a model-driven app, as cards in Teams for what's urgent, and as a digest every Monday. People confirm, dismiss and override; every rating is labelled as an AI assessment. Each decision is recorded with who, when and why, and a confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it.
+Each night Change Radar collects Microsoft's announcements and refreshes its copy of your estate. An AI prompt describes each new or changed announcement in a fixed vocabulary; rules then match it against your assets, with no AI involved; a second prompt rates the impact, and rules add weight for production assets and near deadlines. Service health is checked every 15 minutes. The results appear on one page in a model-driven app, as cards in Teams for what's urgent, and as a digest every Monday. People confirm, dismiss and override; every rating is labelled as an AI assessment. Each decision is recorded with who, when and why, and a confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it. From 0.6.1 the Monday digest can open with the changes that still need someone, naming, on its first ten lines, who reviewed a change and who it is assigned to; an admin can switch that part off.
 
 ## What it reads, and never writes
 
 - **Reads:** Microsoft's announcements (service health and Message Center through Microsoft Graph; the public roadmap, Learn pages, blogs and licensing guides) and metadata about your apps, flows, agents and prompts.
 - **Writes:** only its own tables, in its own environment. It never changes your estate. One optional handler, which ships switched off, makes Planner tasks for assigned changes in a plan you name.
-- **Sends:** nothing outside Microsoft's cloud. There is no telemetry. Alerts go only to the Teams chats, channels or email addresses you choose, and they ship switched off.
+- **Sends:** nothing outside Microsoft's cloud. There is no telemetry. Alerts go only to the Teams chats, channels or email addresses you choose, and they ship switched off. The one exception is your choice: if you connect an AI tool from outside Microsoft ([Connect AI tools to Change Radar](connect-ai-tools.md)), what it reads goes to that tool's provider.
 
 ## Who it's for
 
