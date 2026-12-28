@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Configuration Reference
 document: CR-CFG-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: The platform admin
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -75,7 +75,7 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 
 | Reference | Connector | Whose connection |
 |---|---|---|
-| `crdr_dataverse` | Microsoft Dataverse | The connection owner (Change Radar Admin role) |
+| `crdr_dataverse` | Microsoft Dataverse | The connection owner (System Administrator in the Change Radar environment, as the Prerequisites say) |
 | `crdr_powerplatformadmin` | Power Platform for Admins V2 | An account that is a Global Reader (least privilege) or Power Platform administrator |
 | `crdr_teams` | Microsoft Teams | The account cards are posted as (ChangeRadarHandlers, `deploymentSettings.handlers.template.json`) |
 | `crdr_outlook` | Office 365 Outlook | The mailbox email alerts are sent from (ChangeRadarHandlers; optional) |
@@ -105,7 +105,9 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | Stopped sources by email | `collection.stopped` | Notify-Email | The same as email |
 | Assigned change to Planner | `decision.assigned` | Create-Planner-Task | A Planner task for each assigned change (above). It writes outside Change Radar |
 
-`setup/Set-Handlers.ps1 -On <handler> -Apply` enables every subscription of that handler, these included. No stopped-source card or email has been sent for real yet.
+`setup/Set-Handlers.ps1 -On <handler> -Apply` enables every subscription of that handler, these included. A stopped-source card was sent to Teams in the upgrade trial of 0.6.1 (install test, run 8); no stopped-source email has yet been sent for real.
+
+**From 0.6.1, two subscriptions switch the digests' Needs you block.** **Ratings in the digest** (Digest-Weekly) and **Ratings in the email digest** (Digest-Email) keep their names, ship disabled, and now decide whether that digest starts with **Needs you**: what in the live estate still needs someone, which can name who reviewed a change and who it is assigned to. Each digest has its own, so the block can be on in Teams and off by email. `setup/Set-Handlers.ps1 -On` enables it with the digest's other subscriptions; to have the digest without names, disable it here afterwards. The digest looks for any enabled row with its handler and the event `assessment.rated`, not for this name, so a renamed row, or one of your own that sends ratings to the same digest, also switches the block on: disable those too. An enabled row whose handler was typed in another case (`digest-weekly`) still switched the block on in the development environment on 28 December 2026; whether ratings are still queued for the digest through such a row hasn't been tried.
 
 ## Outcome rules and the capability map
 

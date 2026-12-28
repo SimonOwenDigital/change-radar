@@ -14,10 +14,21 @@
     date for a Learn sections feed), so a profile change that only words a row differently shows once that date changes.
     -Activate and -Deactivate take keys separated by commas, as a list or as one string (pwsh -File passes one string;
     install test Run 3). A key that isn't in the seed, or is in both, is refused before anything changes.
+    Two switches change what a Learn tables feed remembers (ADR 0044), and nothing else about it:
+    -AcceptEmptyPage <keys> accepts that a page now has nothing in scope: it sets the feed's stored count
+    (crdr_lastinscope) to 0, so its next run, reading nothing, is good and no longer reported as stopped. It takes keys
+    as -Activate does. A key that isn't a Learn tables feed already in the environment is refused before anything
+    changes; a feed whose count is already empty or 0 is left alone.
+    -ClearTableMarkers clears the marker of every Learn tables feed in the environment that has one, the feeds not in
+    the seed included, so each one's next run reads its page and stores its count. Run it once after upgrading to
+    0.6.1: a feed's next run writes its marker again, so running the switch on a later day has every page read once
+    more. It accepts nothing: each page is still judged against the feed's stored count.
 .EXAMPLE
     ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>'
     ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -Apply -Activate ML-CSM
     pwsh -File ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -Apply -Activate EU-AIA,UK-DUAA
+    ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -ClearTableMarkers -Apply
+    ./Import-Feeds.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<name>' -AcceptEmptyPage ML-CSM -Apply
 #>
 [CmdletBinding()]
 param(
@@ -26,6 +37,8 @@ param(
     [string[]]$Activate = @(),
     [string[]]$Deactivate = @(),
     [switch]$UseSeedActive,     # new feeds take the seed's 'active' column instead of starting off
+    [string[]]$AcceptEmptyPage = @(),   # ADR 0044 item 3: these Learn tables feeds' stored count becomes 0
+    [switch]$ClearTableMarkers,         # ADR 0044 item 2: every Learn tables feed's marker is cleared, once on upgrade
     [string]$FeedsPath = (Join-Path $PSScriptRoot '..' 'seed' 'feeds.csv'),
     [string]$ProfileDir = (Join-Path $PSScriptRoot '..' 'seed' 'feed-profiles'),
     [string]$SchemaPath = (Join-Path $PSScriptRoot '..' 'solutions' 'design' 'schema.json'),
@@ -37,9 +50,10 @@ $EnvironmentUrl = $EnvironmentUrl.TrimEnd('/')
 $dv = "$EnvironmentUrl/api/data/v9.2"
 Import-Module Az.Accounts -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Feeds.psm1') -Force   # Get-FeedQuery (ADR 0028)
-Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Config.psm1') -Force  # ConvertTo-KeyList
+Import-Module (Join-Path $PSScriptRoot '..' 'engine' 'ChangeRadar.Config.psm1') -Force  # ConvertTo-KeyList, Get-FeedStateSteps
 $Activate = @(ConvertTo-KeyList -Value $Activate)
 $Deactivate = @(ConvertTo-KeyList -Value $Deactivate)
+$AcceptEmptyPage = @(ConvertTo-KeyList -Value $AcceptEmptyPage)
 $seedFeedKeys = @(Import-Csv $FeedsPath -Encoding utf8 | ForEach-Object key)
 $unknown = @(@($Activate) + @($Deactivate) | Where-Object { $seedFeedKeys -cnotcontains $_ })
 if ($unknown) { throw "Not a feed in the seed: $($unknown -join ', '). Nothing changed." }
@@ -58,8 +72,22 @@ $schema = Get-Content -Raw $SchemaPath | ConvertFrom-Json -Depth 50
 $base = [int]"$($schema.publisher.optionValuePrefix)0000"
 function Get-Opt([string]$choice, [string]$value) { $i = [array]::IndexOf(@($schema.choices.$choice), $value); if ($i -lt 0) { throw "'$value' is not a $choice choice." }; $base + $i }
 
-$cols = 'crdr_feedid,crdr_key,crdr_name,crdr_kind,crdr_url,crdr_products,crdr_horizonrule,crdr_profile,crdr_active,crdr_description,crdr_unrated'
+$cols = 'crdr_feedid,crdr_key,crdr_name,crdr_kind,crdr_url,crdr_products,crdr_horizonrule,crdr_profile,crdr_active,crdr_description,crdr_unrated,crdr_lastmarker'
+# The stored count (ADR 0044) is read only when it is asked about, so the rest of this script still runs against an
+# environment whose solution is older than the column.
+if ($AcceptEmptyPage) { $cols += ',crdr_lastinscope' }
 $current = @{}; foreach ($r in @((Invoke-Dv "crdr_feeds?`$select=$cols").value)) { $current[$r.crdr_key] = $r }
+# ADR 0044: what -AcceptEmptyPage and -ClearTableMarkers would change, worked out (and refused) before any step is planned.
+$stateSteps = @()
+if ($AcceptEmptyPage -or $ClearTableMarkers) {
+    $kindNames = @($schema.choices.feedkind)
+    $held = @(foreach ($r in $current.Values) {
+        $i = [int]$r.crdr_kind - $base
+        [pscustomobject]@{ key = $r.crdr_key; kind = $(if ($i -ge 0 -and $i -lt $kindNames.Count) { $kindNames[$i] } else { '' }); lastMarker = $r.crdr_lastmarker
+            lastInScope = $(if ($r.PSObject.Properties['crdr_lastinscope']) { $r.crdr_lastinscope }) }
+    })
+    $stateSteps = @(Get-FeedStateSteps -Feeds $held -AcceptEmptyPage $AcceptEmptyPage -ClearTableMarkers:$ClearTableMarkers)
+}
 $steps = [Collections.Generic.List[object]]::new()
 $seedKeys = @()
 foreach ($f in Import-Csv $FeedsPath -Encoding utf8) {
@@ -90,9 +118,20 @@ foreach ($f in Import-Csv $FeedsPath -Encoding utf8) {
     else { $steps.Add([pscustomobject]@{ Key = $f.key; Status = 'exists'; Path = $null; Method = $null; Body = $null }) }
 }
 foreach ($k in $current.Keys) { if ($seedKeys -notcontains $k) { $steps.Add([pscustomobject]@{ Key = $k; Status = 'not in seed (left alone)'; Path = $null; Method = $null; Body = $null }) } }
+# ADR 0044: each is its own step, after the feed's own, and changes only the marker or the stored count.
+foreach ($s in $stateSteps) {
+    $changes = $s.Body.Count -gt 0
+    $steps.Add([pscustomobject]@{ Key = $s.Key; Status = $(if ($changes) { 'update' } else { 'exists' }); Path = $(if ($changes) { "crdr_feeds($($current[$s.Key].crdr_feedid))" }); Method = $(if ($changes) { 'PATCH' })
+            Body = $(if ($changes) { $s.Body }); Detail = $s.Detail })
+}
 
 "PLAN ($ExpectedEnvironmentName)"
-$steps | ForEach-Object { "  {0,-26} {1,-8} {2}" -f $_.Status, $_.Key, $(if ($_.Body) { "active=$($_.Body.crdr_active)" + $(if ($_.PSObject.Properties['Detail']) { "; changes: $($_.Detail)" }) }) }
+$steps | ForEach-Object {
+    $note = @()
+    if ($null -ne $_.Body -and $_.Body.Contains('crdr_active')) { $note += "active=$($_.Body['crdr_active'])" }
+    if ($_.PSObject.Properties['Detail'] -and $_.Detail) { $note += $(if ($null -ne $_.Body -and $_.Body.Contains('crdr_active')) { "changes: $($_.Detail)" } else { $_.Detail }) }
+    "  {0,-26} {1,-8} {2}" -f $_.Status, $_.Key, ($note -join '; ')
+}
 if (-not $Apply) { 'Plan only. Nothing was changed. Re-run with -Apply.'; return }
 $i = 0
 foreach ($s in @($steps | Where-Object Status -in 'create', 'update')) { $i++; Invoke-Dv $s.Path $s.Method $s.Body | Out-Null }

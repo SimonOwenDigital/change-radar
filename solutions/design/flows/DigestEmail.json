@@ -80,10 +80,27 @@
             ]
           }
         },
+        "Init_needs": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Init_results": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "needs",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
         "List_config": {
           "type": "OpenApiConnection",
           "runAfter": {
-            "Init_results": [
+            "Init_needs": [
               "Succeeded"
             ]
           },
@@ -245,10 +262,466 @@
             }
           }
         },
+        "Needs_switch": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Queued": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "$filter": "crdr_handler eq 'Digest-Email' and crdr_eventtype eq 169890005 and crdr_enabled eq true",
+              "$select": "crdr_subscriptionid",
+              "$top": 1,
+              "entityName": "crdr_subscriptions"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Needs": {
+          "type": "If",
+          "runAfter": {
+            "Needs_switch": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@empty(body('Needs_switch')?['value'])",
+              false
+            ]
+          },
+          "actions": {
+            "Needs_exposures": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$expand": "crdr_signal($select=crdr_title,crdr_externalid,crdr_keydate,crdr_genericimpact,crdr_whoacts,statecode)",
+                  "$filter": "crdr_source eq 169890000 and (crdr_status eq 169890000 or crdr_status eq 169890001)",
+                  "$select": "crdr_status,_crdr_signal_value",
+                  "entityName": "crdr_exposures"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Needs_assessments": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Needs_exposures": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_source eq 169890000",
+                  "$orderby": "crdr_assessedon desc",
+                  "$select": "_crdr_signal_value,crdr_estateimpact,crdr_overrideimpact,crdr_whoacts,crdr_model,crdr_assessedon",
+                  "entityName": "crdr_assessments"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Needs_assigned": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Needs_assessments": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$filter": "crdr_source eq 169890000 and crdr_kind eq 169890005",
+                  "$orderby": "createdon desc",
+                  "$select": "crdr_assigneeid,crdr_assigneename,crdr_dueby,createdon,_crdr_signal_value",
+                  "entityName": "crdr_decisions"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Needs_active": {
+              "type": "Query",
+              "runAfter": {
+                "Needs_assigned": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_exposures')?['value']",
+                "where": "@equals(item()?['crdr_signal']?['statecode'], 0)"
+              }
+            },
+            "Needs_exposure_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_active": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_active')",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_new": {
+              "type": "Query",
+              "runAfter": {
+                "Needs_exposure_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_active')",
+                "where": "@equals(item()?['crdr_status'], 169890000)"
+              }
+            },
+            "Needs_new_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_new": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_new')",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_assessment_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_new_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_assessments')?['value']",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_assigned_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_assessment_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_assigned')?['value']",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_index": {
+              "type": "Compose",
+              "runAfter": {
+                "Needs_assigned_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "exposures": "@join(body('Needs_exposure_keys'), '')",
+                "new": "@join(body('Needs_new_keys'), '')",
+                "assessments": "@join(body('Needs_assessment_keys'), '')",
+                "assigned": "@join(body('Needs_assigned_keys'), '')"
+              }
+            },
+            "Needs_rows": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_index": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@union(body('Needs_exposure_keys'), body('Needs_exposure_keys'))",
+                "select": {
+                  "signal": "@take(item(), 36)",
+                  "waiting": "@contains(outputs('Needs_index')?['new'], item())",
+                  "s": "@first(skip(body('Needs_active'), if(less(indexOf(outputs('Needs_index')?['exposures'], item()), 0), length(body('Needs_active')), div(indexOf(outputs('Needs_index')?['exposures'], item()), 37))))?['crdr_signal']",
+                  "a": "@first(skip(body('Needs_assessments')?['value'], if(less(indexOf(outputs('Needs_index')?['assessments'], item()), 0), length(body('Needs_assessments')?['value']), div(indexOf(outputs('Needs_index')?['assessments'], item()), 37))))",
+                  "d": "@first(skip(body('Needs_assigned')?['value'], if(less(indexOf(outputs('Needs_index')?['assigned'], item()), 0), length(body('Needs_assigned')?['value']), div(indexOf(outputs('Needs_index')?['assigned'], item()), 37))))"
+                }
+              }
+            },
+            "Needs_listed": {
+              "type": "Query",
+              "runAfter": {
+                "Needs_rows": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_rows')",
+                "where": "@or(item()?['waiting'], not(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), '')))"
+              }
+            },
+            "Needs_ranked": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_listed": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_listed')",
+                "select": {
+                  "signal": "@item()?['signal']",
+                  "s": "@item()?['s']",
+                  "a": "@item()?['a']",
+                  "d": "@item()?['d']",
+                  "rating": "@if(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_overrideimpact'], ''))], '')), '')), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_overrideimpact'], ''))], '')), if(and(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), '')), not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), 'none'))), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), if(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['s']?['crdr_genericimpact'], ''))], '')), '')), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['s']?['crdr_genericimpact'], ''))], '')), 'unrated')))",
+                  "key": "@concat(string(json('{\"critical\":\"0\",\"high\":\"1\",\"medium\":\"2\",\"low\":\"3\",\"none\":\"4\",\"unrated\":\"5\"}')?[if(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_overrideimpact'], ''))], '')), '')), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_overrideimpact'], ''))], '')), if(and(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), '')), not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), 'none'))), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['a']?['crdr_estateimpact'], ''))], '')), if(not(equals(string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['s']?['crdr_genericimpact'], ''))], '')), '')), string(coalesce(json('{\"169890000\":\"none\",\"169890001\":\"low\",\"169890002\":\"medium\",\"169890003\":\"high\",\"169890004\":\"critical\"}')?[string(coalesce(item()?['s']?['crdr_genericimpact'], ''))], '')), 'unrated')))]), '|', take(concat(string(coalesce(item()?['s']?['crdr_keydate'], '')), '0000-00-00'), 10), '|', replace(item()?['signal'], '-', ''))"
+                }
+              }
+            },
+            "Needs_sorted": {
+              "type": "Compose",
+              "runAfter": {
+                "Needs_ranked": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@sort(body('Needs_ranked'), 'key')"
+            },
+            "Needs_shown": {
+              "type": "Compose",
+              "runAfter": {
+                "Needs_sorted": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@take(outputs('Needs_sorted'), 10)"
+            },
+            "Needs_signal_filters": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_shown": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Needs_shown')",
+                "select": "@concat('_crdr_signal_value eq ', item()?['signal'])"
+              }
+            },
+            "Needs_decisions": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Needs_signal_filters": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "$expand": "createdby($select=fullname)",
+                  "$filter": "@concat('crdr_source eq 169890000 and (', join(union(createArray('_crdr_signal_value eq 00000000-0000-0000-0000-000000000000'), body('Needs_signal_filters')), ' or '), ') and (crdr_kind eq 169890000 or crdr_kind eq 169890001 or crdr_kind eq 169890002 or crdr_kind eq 169890003 or crdr_kind eq 169890004)')",
+                  "$orderby": "createdon desc",
+                  "$select": "crdr_kind,crdr_tovalue,crdr_reason,createdon,_crdr_signal_value",
+                  "entityName": "crdr_decisions"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Needs_reviews_exposure": {
+              "type": "Query",
+              "runAfter": {
+                "Needs_decisions": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_decisions')?['value']",
+                "where": "@or(equals(item()?['crdr_kind'], 169890000), equals(item()?['crdr_kind'], 169890001), equals(item()?['crdr_kind'], 169890002))"
+              }
+            },
+            "Needs_reviews_rating": {
+              "type": "Query",
+              "runAfter": {
+                "Needs_reviews_exposure": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_decisions')?['value']",
+                "where": "@or(equals(item()?['crdr_kind'], 169890003), equals(item()?['crdr_kind'], 169890004))"
+              }
+            },
+            "Needs_exposure_review_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_reviews_rating": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_reviews_exposure')",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_rating_review_keys": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_exposure_review_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_reviews_rating')",
+                "select": "@concat(toLower(string(coalesce(item()?['_crdr_signal_value'], '00000000-0000-0000-0000-000000000000'))), ',')"
+              }
+            },
+            "Needs_review_index": {
+              "type": "Compose",
+              "runAfter": {
+                "Needs_rating_review_keys": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "exposure": "@join(body('Needs_exposure_review_keys'), '')",
+                "rating": "@join(body('Needs_rating_review_keys'), '')"
+              }
+            },
+            "Needs_reviewed": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_review_index": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Needs_shown')",
+                "select": {
+                  "signal": "@item()?['signal']",
+                  "s": "@item()?['s']",
+                  "a": "@item()?['a']",
+                  "d": "@item()?['d']",
+                  "rating": "@item()?['rating']",
+                  "e": "@first(skip(body('Needs_reviews_exposure'), if(less(indexOf(outputs('Needs_review_index')?['exposure'], concat(item()?['signal'], ',')), 0), length(body('Needs_reviews_exposure')), div(indexOf(outputs('Needs_review_index')?['exposure'], concat(item()?['signal'], ',')), 37))))",
+                  "r": "@first(skip(body('Needs_reviews_rating'), if(less(indexOf(outputs('Needs_review_index')?['rating'], concat(item()?['signal'], ',')), 0), length(body('Needs_reviews_rating')), div(indexOf(outputs('Needs_review_index')?['rating'], concat(item()?['signal'], ',')), 37))))"
+                }
+              }
+            },
+            "Needs_parts": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_reviewed": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_reviewed')",
+                "select": {
+                  "mark": "@string(json('{\"critical\":\"🔴\",\"high\":\"🔴\",\"medium\":\"🟠\",\"low\":\"🟡\",\"none\":\"⚪\",\"unrated\":\"⚪\"}')?[item()?['rating']])",
+                  "label": "@string(json('{\"critical\":\"Critical\",\"high\":\"High\",\"medium\":\"Medium\",\"low\":\"Low\",\"none\":\"No impact\",\"unrated\":\"Not rated\"}')?[item()?['rating']])",
+                  "title": "@if(equals(trim(string(coalesce(item()?['s']?['crdr_title'], ''))), ''), if(equals(trim(string(coalesce(item()?['s']?['crdr_externalid'], ''))), ''), 'No title', trim(string(coalesce(item()?['s']?['crdr_externalid'], '')))), trim(string(coalesce(item()?['s']?['crdr_title'], ''))))",
+                  "who": "@if(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), '', if(equals(if(not(empty(item()?['a'])), string(coalesce(item()?['a']?['crdr_whoacts'], '')), string(coalesce(item()?['s']?['crdr_whoacts'], ''))), 'none'), 'No action', replace(replace(replace(replace(if(not(empty(item()?['a'])), string(coalesce(item()?['a']?['crdr_whoacts'], '')), string(coalesce(item()?['s']?['crdr_whoacts'], ''))), 'makers', 'Makers'), 'admins', 'Admins'), 'end_users', 'End users'), ';', ', ')))",
+                  "review": "@if(not(empty(item()?['a'])), if(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), 'Fixed text from Change Radar, not AI', if(and(and(not(empty(item()?['r'])), equals(item()?['r']?['crdr_kind'], 169890003)), or(not(and(not(empty(item()?['e'])), not(equals(item()?['e']?['crdr_kind'], 169890002)))), greater(ticks(coalesce(item()?['r']?['createdon'], '1900-01-01T00:00:00Z')), ticks(coalesce(item()?['e']?['createdon'], '1900-01-01T00:00:00Z'))))), concat(if(equals(trim(string(coalesce(item()?['r']?['createdby']?['fullname'], ''))), ''), 'Reviewed', concat('Reviewed by ', trim(string(coalesce(item()?['r']?['createdby']?['fullname'], ''))))), ', ', formatDateTime(coalesce(item()?['r']?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy')), if(and(not(empty(item()?['e'])), not(equals(item()?['e']?['crdr_kind'], 169890002))), concat(if(equals(item()?['e']?['crdr_kind'], 169890001), if(equals(trim(string(coalesce(item()?['e']?['createdby']?['fullname'], ''))), ''), 'Dismissed', concat('Dismissed by ', trim(string(coalesce(item()?['e']?['createdby']?['fullname'], ''))))), if(equals(trim(string(coalesce(item()?['e']?['createdby']?['fullname'], ''))), ''), 'Reviewed', concat('Reviewed by ', trim(string(coalesce(item()?['e']?['createdby']?['fullname'], '')))))), ', ', formatDateTime(coalesce(item()?['e']?['createdon'], '1900-01-01T00:00:00Z'), 'd MMMM yyyy')), 'Not yet reviewed'))), '')",
+                  "assigned": "@if(not(or(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), and(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), ''), equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), '')))), if(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), ''), 'Nobody yet', if(equals(trim(string(coalesce(item()?['d']?['crdr_assigneename'], ''))), ''), 'Assigned', concat('Assigned to ', trim(string(coalesce(item()?['d']?['crdr_assigneename'], '')))))), '')",
+                  "late": "@and(not(or(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), and(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), ''), equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), '')))), not(equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), '')), less(ticks(concat(take(concat(string(coalesce(item()?['d']?['crdr_dueby'], '')), '1900-01-01'), 10), 'T00:00:00Z')), ticks(formatDateTime(utcNow(), 'yyyy-MM-dd'))))",
+                  "due": "@if(or(not(not(or(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), and(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), ''), equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), ''))))), equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), ''), and(not(or(equals(string(coalesce(item()?['a']?['crdr_model'], '')), 'Change Radar: nothing affected'), and(equals(trim(string(coalesce(item()?['d']?['crdr_assigneeid'], ''))), ''), equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), '')))), not(equals(string(coalesce(item()?['d']?['crdr_dueby'], '')), '')), less(ticks(concat(take(concat(string(coalesce(item()?['d']?['crdr_dueby'], '')), '1900-01-01'), 10), 'T00:00:00Z')), ticks(formatDateTime(utcNow(), 'yyyy-MM-dd'))))), '', concat(', due ', formatDateTime(concat(take(concat(string(coalesce(item()?['d']?['crdr_dueby'], '')), '1900-01-01'), 10), 'T00:00:00Z'), 'd MMMM yyyy')))"
+                }
+              }
+            },
+            "Needs_lines": {
+              "type": "Select",
+              "runAfter": {
+                "Needs_parts": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Needs_parts')",
+                "select": "@concat('<span aria-hidden=\"true\">', item()?['mark'], '</span> <strong>', replace(replace(replace(replace(string(item()?['label']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), ':</strong> ', replace(replace(replace(replace(string(item()?['title']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), if(equals(item()?['who'], ''), '', concat(' · ', replace(replace(replace(replace(string(item()?['who']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'))), if(equals(item()?['review'], ''), '', concat(' · ', if(equals(item()?['review'], 'Not yet reviewed'), '<strong style=\"color:#8a5d00\">Not yet reviewed</strong>', replace(replace(replace(replace(string(item()?['review']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')))), if(equals(item()?['assigned'], ''), '', concat(' · ', concat(replace(replace(replace(replace(string(item()?['assigned']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), if(item()?['late'], ', <strong style=\"color:#b10e1c\">overdue</strong>', replace(replace(replace(replace(string(item()?['due']), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'))))))"
+              }
+            },
+            "Needs_text": {
+              "type": "Compose",
+              "runAfter": {
+                "Needs_lines": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@if(equals(length(outputs('Needs_sorted')), 0), '', concat('<p><strong>Needs you (', string(length(outputs('Needs_sorted'))), ')</strong><br>', join(body('Needs_lines'), '<br>'), if(greater(length(outputs('Needs_sorted')), 10), concat('<br>and ', string(sub(length(outputs('Needs_sorted')), 10)), ' more'), ''), '</p>'))"
+            },
+            "Set_needs": {
+              "type": "SetVariable",
+              "runAfter": {
+                "Needs_text": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "name": "needs",
+                "value": "@outputs('Needs_text')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "Needs_block": {
+          "type": "Compose",
+          "runAfter": {
+            "Needs": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "inputs": "@if(equals(actions('Needs')?['status'], 'Succeeded'), variables('needs'), '<p><strong>Needs you</strong><br><em>Needs you is missing this week: Change Radar could not read it.</em></p>')"
+        },
         "Rows_watch_matched": {
           "type": "Query",
           "runAfter": {
-            "Queued": [
+            "Needs_block": [
               "Succeeded"
             ]
           },
@@ -470,55 +943,10 @@
             "select": "@replace(replace(replace(replace(string(item()), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')"
           }
         },
-        "Rows_assessment_rated": {
-          "type": "Query",
-          "runAfter": {
-            "Html_exposure_found": [
-              "Succeeded"
-            ]
-          },
-          "inputs": {
-            "from": "@body('Queued')?['value']",
-            "where": "@equals(item()?['crdr_event']?['crdr_eventtype'], 169890005)"
-          }
-        },
-        "Lines_assessment_rated": {
-          "type": "Select",
-          "runAfter": {
-            "Rows_assessment_rated": [
-              "Succeeded"
-            ]
-          },
-          "inputs": {
-            "from": "@body('Rows_assessment_rated')",
-            "select": "@concat('- ', coalesce(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | ')?[1], ''), ' · ', concat(toUpper(take(coalesce(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | ')?[2], ''), 1)), substring(coalesce(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | ')?[2], ''), min(1, length(coalesce(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | ')?[2], ''))))), ' · ', concat(toUpper(take(join(skip(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | '), 3), ' · '), 1)), substring(join(skip(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | '), 3), ' · '), min(1, length(join(skip(split(coalesce(item()?['crdr_event']?['crdr_name'], ''), ' | '), 3), ' · '))))))"
-          }
-        },
-        "Unique_assessment_rated": {
-          "type": "Compose",
-          "runAfter": {
-            "Lines_assessment_rated": [
-              "Succeeded"
-            ]
-          },
-          "inputs": "@union(body('Lines_assessment_rated'), body('Lines_assessment_rated'))"
-        },
-        "Html_assessment_rated": {
-          "type": "Select",
-          "runAfter": {
-            "Unique_assessment_rated": [
-              "Succeeded"
-            ]
-          },
-          "inputs": {
-            "from": "@outputs('Unique_assessment_rated')",
-            "select": "@replace(replace(replace(replace(string(item()), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')"
-          }
-        },
         "Rows_asset_modelchanged": {
           "type": "Query",
           "runAfter": {
-            "Html_assessment_rated": [
+            "Html_exposure_found": [
               "Succeeded"
             ]
           },
@@ -612,7 +1040,7 @@
               "Succeeded"
             ]
           },
-          "inputs": "@concat(if(empty(outputs('Unique_watch_matched')), '', concat('<p><strong>Added to your watch list (', string(length(outputs('Unique_watch_matched'))), ')</strong><br>', join(take(body('Html_watch_matched'), 10), '<br>'), if(greater(length(outputs('Unique_watch_matched')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_matched')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_watch_updated')), '', concat('<p><strong>Watched items updated (', string(length(outputs('Unique_watch_updated'))), ')</strong><br>', join(take(body('Html_watch_updated'), 10), '<br>'), if(greater(length(outputs('Unique_watch_updated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_updated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_new')), '', concat('<p><strong>New signals (', string(length(outputs('Unique_signal_new'))), ')</strong><br>', join(take(body('Html_signal_new'), 10), '<br>'), if(greater(length(outputs('Unique_signal_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_new')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_changed')), '', concat('<p><strong>Changed signals (', string(length(outputs('Unique_signal_changed'))), ')</strong><br>', join(take(body('Html_signal_changed'), 10), '<br>'), if(greater(length(outputs('Unique_signal_changed')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_changed')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_exposure_found')), '', concat('<p><strong>Newly exposed assets (', string(length(outputs('Unique_exposure_found'))), ')</strong><br>', join(take(body('Html_exposure_found'), 10), '<br>'), if(greater(length(outputs('Unique_exposure_found')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_exposure_found')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_assessment_rated')), '', concat('<p><strong>New or changed ratings (', string(length(outputs('Unique_assessment_rated'))), ')</strong><br>', join(take(body('Html_assessment_rated'), 10), '<br>'), if(greater(length(outputs('Unique_assessment_rated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_assessment_rated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_asset_modelchanged')), '', concat('<p><strong>Model changes (', string(length(outputs('Unique_asset_modelchanged'))), ')</strong><br>', join(take(body('Html_asset_modelchanged'), 10), '<br>'), if(greater(length(outputs('Unique_asset_modelchanged')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_asset_modelchanged')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_regulatory_new')), '', concat('<p><strong>Regulatory change, for awareness (', string(length(outputs('Unique_regulatory_new'))), ')</strong><br>', join(take(body('Html_regulatory_new'), 10), '<br>'), if(greater(length(outputs('Unique_regulatory_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_regulatory_new')), 10)), ' more'), ''), '<br><em>Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</em>', '</p>')))"
+          "inputs": "@concat(outputs('Needs_block'), if(empty(outputs('Unique_watch_matched')), '', concat('<p><strong>Added to your watch list (', string(length(outputs('Unique_watch_matched'))), ')</strong><br>', join(take(body('Html_watch_matched'), 10), '<br>'), if(greater(length(outputs('Unique_watch_matched')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_matched')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_watch_updated')), '', concat('<p><strong>Watched items updated (', string(length(outputs('Unique_watch_updated'))), ')</strong><br>', join(take(body('Html_watch_updated'), 10), '<br>'), if(greater(length(outputs('Unique_watch_updated')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_watch_updated')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_new')), '', concat('<p><strong>New signals (', string(length(outputs('Unique_signal_new'))), ')</strong><br>', join(take(body('Html_signal_new'), 10), '<br>'), if(greater(length(outputs('Unique_signal_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_new')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_signal_changed')), '', concat('<p><strong>Changed signals (', string(length(outputs('Unique_signal_changed'))), ')</strong><br>', join(take(body('Html_signal_changed'), 10), '<br>'), if(greater(length(outputs('Unique_signal_changed')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_signal_changed')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_exposure_found')), '', concat('<p><strong>Newly exposed assets (', string(length(outputs('Unique_exposure_found'))), ')</strong><br>', join(take(body('Html_exposure_found'), 10), '<br>'), if(greater(length(outputs('Unique_exposure_found')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_exposure_found')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_asset_modelchanged')), '', concat('<p><strong>Model changes (', string(length(outputs('Unique_asset_modelchanged'))), ')</strong><br>', join(take(body('Html_asset_modelchanged'), 10), '<br>'), if(greater(length(outputs('Unique_asset_modelchanged')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_asset_modelchanged')), 10)), ' more'), ''), '</p>')), if(empty(outputs('Unique_regulatory_new')), '', concat('<p><strong>Regulatory change, for awareness (', string(length(outputs('Unique_regulatory_new'))), ')</strong><br>', join(take(body('Html_regulatory_new'), 10), '<br>'), if(greater(length(outputs('Unique_regulatory_new')), 10), concat('<br>- and ', string(sub(length(outputs('Unique_regulatory_new')), 10)), ' more'), ''), '<br><em>Regulatory change for awareness. This is not legal advice and does not say whether a law applies to you.</em>', '</p>')))"
         },
         "Digest_html": {
           "type": "Compose",
@@ -812,7 +1240,7 @@
                         },
                         "parameters": {
                           "entityName": "crdr_handlerruns",
-                          "item/crdr_detail": "@if(greater(length(coalesce(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', outputs('Delivery')?['text']), '')), 4000), substring(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', outputs('Delivery')?['text']), 0, 4000), coalesce(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', outputs('Delivery')?['text']), ''))",
+                          "item/crdr_detail": "@if(greater(length(coalesce(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', if(equals(actions('Needs')?['status'], 'Succeeded'), '', 'Needs you could not be read. '), outputs('Delivery')?['text']), '')), 4000), substring(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', if(equals(actions('Needs')?['status'], 'Succeeded'), '', 'Needs you could not be read. '), outputs('Delivery')?['text']), 0, 4000), coalesce(concat('Included in the digest of ', formatDateTime(utcNow(), 'yyyy-MM-dd'), '. ', if(equals(actions('Needs')?['status'], 'Succeeded'), '', 'Needs you could not be read. '), outputs('Delivery')?['text']), ''))",
                           "item/crdr_outcome": "@if(outputs('Delivery')?['ok'], 169890000, 169890002)",
                           "item/crdr_ranon": "@utcNow()",
                           "recordId": "@items('Each_included')?['crdr_handlerrunid']"
@@ -833,7 +1261,7 @@
           }
         }
       },
-      "description": "Change Radar handler Digest-Email: every Monday, the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled."
+      "description": "Change Radar handler Digest-Email: every Monday, what still needs someone in the live estate (Needs you) and the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled."
     },
     "templateName": ""
   },

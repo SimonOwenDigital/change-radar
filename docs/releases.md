@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Release Notes
 document: CR-REL-01
-version: "0.4.0 draft"
-date: 30 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Whoever installs or upgrades Change Radar
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -17,6 +17,57 @@ breaks: none
 > Each release is a set of managed solutions (Core, Handlers and the optional Ask agent since 0.3.0) built by `setup/dev/New-Release.ps1` from the commit named. Check a download against its SHA-256 before importing. Newest first.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
+
+## 0.6.1 (25 December 2026)
+
+Built from commit `68b5924`. ChangeRadarCore: 22 tables, 22 flows, 4 security roles.
+
+| File | Size | SHA-256 | Solution checker |
+|---|---|---|---|
+| `ChangeRadarCore_0.6.1_managed.zip` | 465 KB | `50343abe88f131f7a6fb91eef13b231601a7626a32c06b26f7569444f6559f6b` | 3 medium: flow-avoid-recursive-loop (readable summary.Write_readable); flow-avoid-recursive-loop (readable summary.Write_text_date); flow-avoid-recursive-loop (record assessment override.Record_who_and_when) |
+| `ChangeRadarHandlers_0.6.1_managed.zip` | 41 KB | `313ea40b90122e23c836b6932e647cf711f4781791bd4c3f403db0ecdabfc90c` | 54 medium: meta-include-missingunmanageddependencies (Change Radar Handlers) |
+| `ChangeRadarAsk_0.6.1_managed.zip` | 36 KB | `7ad42736138042010143cc9f503c886f886b621bb74c149a07890f9724eb2c5b` | no issues |
+
+**Install or upgrade:** [`install.md`](install.md). Upgrading keeps your settings and data; import with `--async`.
+
+> **Before you upgrade: the weekly digest now names people.** From 0.6.1 each weekly digest, the Monday card in Teams and the weekly email, starts with a **Needs you** block. A line can name the person who reviewed or dismissed a change, with the date, and the person it is assigned to, and everyone the digest goes to sees those names. No earlier release put names in the digest. The block shows only while a subscription that sends ratings to that digest is enabled, normally its own (**Ratings in the digest** for Teams, **Ratings in the email digest** for email), and `setup/Set-Handlers.ps1 -On` enables it with the rest, so a digest you switched on that way has the block after the upgrade. To keep the digest without names, disable that subscription in the app (Operations, Subscriptions), along with any subscription of your own that sends ratings (`assessment.rated`) to the same digest, before you upgrade or before the next Monday digest (08:00 UTC). [`install.md`](install.md#upgrade) says more.
+
+**What's new:**
+
+A patch release: the weekly digest says what still needs someone, a source that reads nothing is no longer taken for a quiet week, and a guide to reading Change Radar from AI tools. It also corrects what 0.6.0's documents and pages got wrong. **Read "Known limits" below:** some of it has been seen working only in the development environment.
+
+- **The weekly digest starts with "Needs you"** (ADR 0042, addendum of 24 December 2026), in Teams and by email. It lists each change in your live estate that still needs someone: an exposure waiting for review, or an assignment with something still open. The most serious come first; the first ten are shown, then "and N more". Each line leads with a colour mark and the rating, then the change's title, who acts, "Not yet reviewed" or "Reviewed by" (or "Dismissed by") with the name and the date, and who it is assigned to, with "overdue" once the due date has passed. It replaces 0.6.0's "New or changed ratings" block; the other blocks are as before. In the email, "Not yet reviewed" is bold and amber. If Change Radar can't read the block, the digest still goes and says Needs you is missing that week.
+- **A Learn table feed that reads nothing is reported** (ADR 0044). Each Learn table feed (`ML-CS`, `ML-CSM`, `ML-PR`, and any of your own) remembers how many rows were in scope when it last read its page. A run that then reads none, a matching table without the column its profile names, or a table whose heading gives no date, is recorded as a changed page, and the source is reported as stopped at the first of the 10:00, 14:00, 18:00 and 22:00 UTC checks once 48 hours (the default) have passed since its last good run. A model listed in two matching tables is taken once, and a date taken from a heading belongs to the table under that heading only. `setup/Import-Feeds.ps1` gains `-ClearTableMarkers`, run once after the upgrade, and `-AcceptEmptyPage <key>` for a page that really has nothing due.
+- **A stopped source that read nothing says so** (ADR 0039, addendum of 24 December 2026). Where a source's latest run succeeded but read no row in scope, the stopped-source card and email say "Latest run read nothing" in place of "Latest error", and tell you to compare the page the feed reads with its profile, not to look for a failing step. The Radar page's line and `Test-Install` say the same.
+- **The Radar page's messages follow one colour rule** (ADR 0029, addendum of 24 December 2026): red for a stopped source and for overdue work waiting for you, amber for work waiting for you and for an estate still loading. Each message still says in words what it means.
+- **Two captions corrected.** The Capability view's Resourcing caption and the Adoption view's enablement caption no longer say "recorded from 0.6": neither is recorded yet.
+- **A guide to connecting AI tools** ([Connecting AI tools](connect-ai-tools.md); ADR 0042, item 4). It sets out how to read Change Radar's tables from an AI tool through Microsoft's Dataverse MCP server, what a tenant administrator consents to, and how the Change Radar roles limit what the tool can do. It was followed in the development environment through the local proxy, as an account holding only Basic User and Change Radar Viewer: the account could read signals and was refused a write. The documents now say the one exception to "nothing is sent outside Microsoft's cloud": a tool from outside Microsoft that you connect sends what it reads to its provider. That is your organisation's choice; none is connected by the install.
+- **Smaller corrections:** the User role's description says where status and overrides are changed; the Configuration Reference gives the Dataverse connection's owner as System Administrator, as the Prerequisites do; two flow descriptions are brought up to date; figures 3, 5 and 6 are corrected.
+- **For maintainers:** the export check looks for the Planner connection as well as the Teams and Outlook ones.
+
+**Known limits:**
+- **Seen only in part.** A Teams digest with the Needs you block was sent in the upgrade trial (install test, run 8). Its lines named no one, since that environment's decision log was empty, so a line with "Reviewed by" or an assignment hasn't been seen in a live environment. The email digest, and a digest with its ratings subscription disabled, have been sent only in the development environment. How Outlook shows the marks and the lines hasn't been looked at, and the "Needs you is missing" message hasn't been seen anywhere.
+- **The Needs you block's cost on a large estate is untested.** Its work grows roughly with the square of the rows it reads. If its steps fail or time out, the digest still goes and says Needs you is missing, every week until they succeed.
+- **`ML-PR` is reported as stopped after the upgrade.** Microsoft's heading on that page gives a month with no day, so 0.6.1 takes no date from it and records the gap; the source is reported as stopped at the first of the 10:00, 14:00, 18:00 and 22:00 UTC checks once 48 hours have passed since its last good run, and `Test-Install` warns on the feed and fails on the source. This is a fault that was there before, now said. Correcting `ML-PR`'s profile is not in this release.
+- **A page read in part isn't told apart.** A run that read rows in scope from one table, and recorded a changed page for another, is still shown as a stopped source under "Latest error", with an action line that sends you to look for a failing step that isn't there.
+- **No stopped-source email has been sent,** and `-AcceptEmptyPage` hasn't been run in any environment.
+- **Who acts is still unproven.** In the upgrade trial two changes rated High showed "No action" as who acts in the digest, as two did in 0.6.0's trial. Read the recommended action as well as the label.
+- **Two older tiles on Keep running read wrongly.** "Active incidents" counts an incident for 14 days whatever its status, so it includes incidents that are over, and "Critical waiting" shows how many working days the oldest Critical exposure has waited, not how many there are. Both date from 0.5.0, and are to be corrected in the release after 0.6.1.
+- **Ask Change Radar** doesn't show the assignee or what is overdue, and hasn't been asked a question in the install test environment.
+- **Still not proved in a live environment** from 0.6.0: a Planner task made by the handler; a decision recorded through the page; the User-role test; the review dialog's search for a person anywhere in the tenant; the "nothing is affected now" texts; a rating card with "Reviewed by"; the Radar page's 0.6 parts in a browser, beyond the stopped-source line, the two corrected captions and the keyboard walkthrough below (no decision recorded); and a night on which rating has to wait for matching. 50,000 items, and matching with many matches, haven't been tested.
+- **Not in 0.6.1:** the resourcing and enablement decisions (ADR 0033).
+- **Accessibility** (Accessibility Statement, sections 2 and 3). The Radar page as 0.6.1 builds it was walked through with the keyboard on 28 December 2026, in the development environment. Two gaps were found, one in the walkthrough and one by working out the page's colour contrast, both proposed for a fix in the release after 0.6.1: in "What it touches", a long name with no spaces overlaps the column beside it, and the small red "action" label in a low-impact cell of "What lands when", shown as a matrix, has a contrast of 3.95:1, below the 4.5:1 that small text needs.
+- The other known limits of 0.6.0 still apply.
+
+**Upgrading from 0.6.0:** follow [`install.md`](install.md#upgrade), with the scripts and `seed/` folder from this release. Read its note on names in the digest first. 0.6.1 adds one column, on the feed table, and no table, flow, role, setting, subscription, connection reference or environment variable. The steps that matter for 0.6.1:
+1. Import ChangeRadarCore with `--stage-and-upgrade`, then ChangeRadarHandlers and ChangeRadarAsk if you use them, all with `--async`. Neither settings file needs anything new. The Radar page arrives changed with Core.
+2. `setup/Import-MatchingData.ps1 -Apply` and `setup/Import-Feeds.ps1 -Apply`: neither adds or changes anything for 0.6.1.
+3. **Once:** `setup/Import-Feeds.ps1 -ClearTableMarkers`, first without `-Apply` to read the plan, then with it. It clears each Learn table feed's marker so that the next run (05:15 UTC) reads every page and stores its count. Stopped-source cards for Learn table feeds can arrive in the first days after the upgrade, if those subscriptions are on.
+4. **After the next morning's runs,** `setup/Test-Install.ps1`.
+
+Install test run 8 upgraded a 0.6.0 environment this way: every step that was run matched its expected result (steps 14 to 16 were run later in the development environment instead, and 17 and 18 not at all), and no fault caused by the build was found. `Test-Install` gave 66 passes, 1 warning and 1 failure, both for `ML-PR` (above).
+
+**Solution checker review:** Core has the same three findings as 0.6.0. Handlers' count rose from 46 to 54, all of the kind already reviewed (dependencies on Core's tables that Handlers doesn't hold): four because the two digests now read Core's exposure and subscription tables, and four from exports made after 0.6.0.
 
 ## 0.6.0 (23 December 2026)
 

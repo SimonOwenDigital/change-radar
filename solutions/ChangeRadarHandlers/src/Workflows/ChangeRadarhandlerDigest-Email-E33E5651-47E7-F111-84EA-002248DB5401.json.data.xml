@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{e33e5651-47e7-f111-84ea-002248db5401}" Name="Change Radar handler: Digest-Email" Description="Change Radar handler Digest-Email: every Monday, the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Workflow WorkflowId="{e33e5651-47e7-f111-84ea-002248db5401}" Name="Change Radar handler: Digest-Email" Description="Change Radar handler Digest-Email: every Monday, what still needs someone in the live estate (Needs you) and the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/ChangeRadarhandlerDigest-Email-E33E5651-47E7-F111-84EA-002248DB5401.json</JsonFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
@@ -25,6 +25,6 @@
     <LocalizedName languagecode="1033" description="Change Radar handler: Digest-Email" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Change Radar handler Digest-Email: every Monday, the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled." />
+    <Description languagecode="1033" description="Change Radar handler Digest-Email: every Monday, what still needs someone in the live estate (Needs you) and the week's queued Digest-Email runs as one email to each email: entry in alert_destinations, as the owner of the Office 365 Outlook connection (crdr_outlook). Sends only (writes = no; ADR 0011 addendum). Ships off, with its subscriptions disabled." />
   </Descriptions>
 </Workflow>

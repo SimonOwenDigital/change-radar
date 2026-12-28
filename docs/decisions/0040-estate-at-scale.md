@@ -77,6 +77,8 @@ These rules cover only the items the estate flow finds: apps, flows and agents f
 - **The registry's `lastSeen`** (ADR 0032, section 2) becomes the last complete run for an item that's there, and `crdr_lastseen` for one that's gone. Prompts and loaded estates still use `crdr_lastseen`.
 - **On upgrade,** the first complete run also marks what was already missing: items whose last-seen date is older than the last good run before the upgrade. They keep that date.
 
+**Note, 24 December 2026:** the bullet above on the registry's `lastSeen` is changed by ADR 0046, a later design that isn't built: for an item that's there, the registry's `lastSeen` would be refreshed about weekly. See the note of the same date at the end of "Built so far". Nothing else in this section changes.
+
 ### 5. Something that has gone no longer counts as affected
 
 Matching leaves out assets with a gone-since date. Their open exposures become "No longer matches", as for any other exposure that stops matching, and the exposure's history stays. If the item comes back, its exposures reopen as new. An exposure someone dismissed stays dismissed.
@@ -306,3 +308,19 @@ Built in pp-lab, in stage 2 of the 0.6.0 plan. Choices marked proposed are Claud
 - **The registry's `lastSeen`** (section 4) isn't built. It waits for the registry's host, which ADR 0032 hasn't decided.
 
 **Not built yet:** the load test's results at 50,000 items (section 7), matching with many matches, the registry's `lastSeen`, a night on which rating has to wait, the Radar page's upload and a look at it in a browser, Ask Change Radar's import and scoring, and the documents' full read for the release (stage 5 of the plan). That read includes three documents that don't yet mention items that have gone or the wait: `docs/governance/data-protection.md` (what is kept about an item), `docs/reference/technical-reference.md` (generated from the unpacked solutions, so it follows the next export) and `docs/architecture.md` (the nightly chain). Also left: the page's "What it touches" table shows an environment's name without its type, where the mock-up shows both; and `Test-RadarParity.ps1` reads seven days of estate runs, where the page reads the newest 500 runs of every collector (about three and a half days here), which gives the same newest run unless the estate flow hasn't run for longer than that.
+
+**Note, 24 December 2026:** two items in the list above have moved on. The Radar page was uploaded to pp-lab on 23 December 2026 (`solutions/design/pages/radar-home/workflow-log.md`), and `docs/reference/technical-reference.md`, regenerated after the exports since, lists the item's `crdr_lastseen` and `crdr_gonesince` columns. The rest of the list was not re-checked for this note.
+
+**Note, 24 December 2026: the registry's `lastSeen` (ADR 0046).** Claude's note, added in #152. Nothing here is built.
+
+- **What ADR 0046 changes.** Section 4 has the registry's `lastSeen` become "the last complete run for an item that's there". ADR 0046 (publishing assets and proposed links to the tenant registry of ADR 0032) departs from that in its item 3.
+  - For an item that's still there, the registry's `lastSeen` would be refreshed about weekly, not after every complete run. The refresh is spread across the nights, about a seventh of the items each night, with its own share of the publish run's limit.
+  - Why: writing it every night for every item would cost a flow action for each, which this ADR was written to stop.
+  - So the registry's `lastSeen` can be a week behind for an item that's there, and more while a first publish is still under way.
+  - An item that has gone gets its final `lastSeen` once, and one that comes back is written the night it is found.
+  - The week and the share are starting figures, for that build's test to set.
+- **What Simon agreed.** ADR 0046 is agreed as a design: he merged its pull request 148 on 24 December 2026 ("merge 148"). Its merge line said "Merging agrees to no build, no permission, no write to any registry and no release. It agrees to these choices as a design", and named this choice: "the registry's `lastSeen` is refreshed about weekly for an asset that's still there, not nightly as ADR 0040 (estate at scale) has it". ADR 0046 is held back from the public repository, because it names designs that aren't public.
+- **What doesn't change:** `crdr_lastseen` and `crdr_gonesince` in Change Radar's own tables, and everything built for 0.6.0.
+- **"It waits for the registry's host, which ADR 0032 hasn't decided"** (the list above) has been overtaken. The registry now has a host (ADR 0045, "What has changed since ADR 0032", checked on 24 December 2026; ADR 0032 has an addendum of the same date). The registry's `lastSeen` still isn't built: it now waits for ADR 0046's publish step, which isn't built and needs Simon's yes to build.
+
+Proposed (not Simon's), each "Proposed; agreed if Simon merges #152", which agrees to no build and no release: the wording and place of these two notes. The status line is untouched.

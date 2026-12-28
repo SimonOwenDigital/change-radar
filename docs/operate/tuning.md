@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Admin Tuning Guide
 document: CR-OPS-02
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Change Radar admins who adjust what it collects, matches, rates and sends
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Admin tuning guide
 
 > **For:** Change Radar admins who adjust what it collects, matches, rates and sends. **Kind:** how-to.
-> **Status:** describes release 0.6.0. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
+> **Status:** describes release 0.6.1. Every setting named here is in the Configuration Reference with its default. Tune after the first month, when you have your own evidence: the monthly checks in the Operations Runbook tell you when.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=tuning)
 
@@ -33,7 +33,7 @@ Where a value also lives in `seed/` (the repository's starting data), know what 
 |---|---|---|
 | `Import-Config.ps1` | Every setting (it only creates missing ones) | Nothing |
 | `Import-Watches.ps1` | Every watch topic (it only creates missing ones, switched off) | Nothing |
-| `Import-Feeds.ps1` | Each feed's **Active** choice | The feed's other columns and profile. When a Learn page feed's profile changes, its page is read again on the next run |
+| `Import-Feeds.ps1` | Each feed's **Active** choice | The feed's other columns and profile. When a Learn page feed's profile changes, its page is read again on the next run. From 0.6.1, only when asked: a Learn table feed's stored count (`-AcceptEmptyPage <key>`) and every Learn table feed's marker (`-ClearTableMarkers`); section 5 |
 | `Import-MatchingData.ps1` | Vocabulary, rules, manual fingerprints and subscriptions (it only adds missing ones) | Nothing on a plain run. With `-UpdateToSeed`: all of these except a subscription's **enabled** choice, and vocabulary values not in the seed are deactivated |
 
 So changes made in the app are safe. Rows that differ from the seed show as `keep` in the importer's plan. If you keep your own copy of the seed, load a changed row from it with `-UpdateToSeed`, and read the plan first.
@@ -83,10 +83,10 @@ A rule says how a signal's facet joins an asset's facet. Each has a **role**:
 
 | | |
 |---|---|
-| **Symptoms** | Signals about a product you don't use (switch a feed off); a Microsoft source you rely on isn't collected (add one); a feed's collection run reports gaps every night (its page changed); a Learn table feed brings nothing for days though its runs succeed with no gap (a date column was renamed: Troubleshooting, section 3) |
-| **Change** | Operations, Feeds: the **Active** column. `Import-Feeds.ps1 -Activate <key>` or `-Deactivate <key>` does the same from the command line. To add a source, follow Adding a Signal Source |
+| **Symptoms** | Signals about a product you don't use (switch a feed off); a Microsoft source you rely on isn't collected (add one); a feed's collection run reports gaps every night (its page changed); a Learn table feed brings nothing for days though its runs succeed with no gap (0.6.0 and earlier: a date column was renamed); from 0.6.1, a Learn table feed's run says `page shape changed: no column …`, `page shape changed: no date in the heading before the table` or `page shape changed: nothing in scope (N when last read)`, and the feed is reported as stopped (Troubleshooting, section 3) |
+| **Change** | Operations, Feeds: the **Active** column. `Import-Feeds.ps1 -Activate <key>` or `-Deactivate <key>` does the same from the command line. To add a source, follow Adding a Signal Source. **To accept a Learn table page that now has nothing due (from 0.6.1, ADR 0044):** `Import-Feeds.ps1 -AcceptEmptyPage <key>`, first without `-Apply` to see the plan. Each Learn table feed remembers how many rows were in scope when it last read its page; a run that reads none, where it had some, is reported as a changed page until a run reads a row again or you accept it. Accepting sets the stored count to 0 and changes nothing else. Do it only after looking at the page: if its rows have moved to a table the profile doesn't match, fix the profile instead. There is no setting that turns this check off |
 | **Check** | The feed's collection run, and its signals in the Signals view filtered by source |
-| **Case first** | For a changed or new profile, cases in `tests/feeds/cases.json`, run with `engine/Invoke-FeedTests.ps1` |
+| **Case first** | For a changed or new profile, cases in `tests/feeds/cases.json`, run with `engine/Invoke-FeedTests.ps1`; for a Learn table feed, also `engine/Invoke-FeedFlowTests.ps1`, which runs the generated flow on the same cases (from 0.6.1) |
 
 Licensing guides use AI Builder text recognition when a guide changes (about 3 AI Builder credits a guide in the event log). Signals from licensing and event sources are information only and are never rated.
 
@@ -145,6 +145,7 @@ Matching is by word, on the title and readable summary, and costs no credits.
 - **Subscriptions** (Operations, Subscriptions) say which events go to which handler, with optional filters such as minimum impact. Switch whole handlers with `Set-Handlers.ps1`, which switches the flow and its subscriptions together. Disable a single subscription to stop one kind of card, for example `asset.modelchanged` cards if your makers change models deliberately.
 - **Stopped sources (from 0.6.0):** `source_stopped_hours` (default 48) is how long a daily source may go without a good run before it's reported as stopped, and `source_stopped_hours_polled` (default 6) is the same for service health and Message Center. Lower the first to be told sooner than the second failed morning, at the price of a card when a public page fails once and recovers; raise either if you get cards for faults that clear themselves. The two **Stopped sources** subscriptions ship disabled (Operations Runbook, 4.6).
 - **Planner tasks (from 0.6.0):** the **Assigned change to Planner** subscription belongs to the Create-Planner-Task handler, which writes outside Change Radar and ships off. Switch it on only with its handler (Operations Runbook, 5.12): a subscription that's on for a handler that's off leaves its runs queued.
+- **The digest's Needs you block (from 0.6.1):** **Ratings in the digest** and **Ratings in the email digest** switch it on and off, one for each digest. A line can name who reviewed or dismissed a change and who it is assigned to, and everyone the digest goes to sees them. To have that digest without the block, disable the subscription, along with any subscription of your own that sends ratings (`assessment.rated`) to the same digest (Operations Runbook, 5.14).
 - **Alert destinations:** see the Operations Runbook (5.2).
 
 **Case first:** a change to which events a handler receives belongs in `tests/handlers/handlers.json` or `tests/events/`, run with `engine/Invoke-HandlerTests.ps1` and `engine/Invoke-EventTests.ps1`.
@@ -157,6 +158,7 @@ The test suites run locally, on files only, with no tenant access:
 pwsh -File engine/Invoke-MatchingTests.ps1          # vocabulary, rules, matching
 pwsh -File engine/Invoke-WatchTests.ps1             # watch topics
 pwsh -File engine/Invoke-FeedTests.ps1              # source profiles
+pwsh -File engine/Invoke-FeedFlowTests.ps1          # the Learn tables flow on the same cases
 pwsh -File engine/Invoke-ConfigTests.ps1            # caps, catch-up, demo data
 ```
 

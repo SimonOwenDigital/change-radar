@@ -355,6 +355,7 @@ A configurable signal source read by the generic Collect feeds flow. Seeded from
 | `crdr_active` | Active | bool | yes |  |
 | `crdr_lastmarker` | Last marker | string(100) |  | Page git_commit_id or newest item date; an unchanged source is skipped |
 | `crdr_lastcheckedon` | Last checked on | datetime |  |  |
+| `crdr_lastinscope` | In scope when last read | int |  | Learn tables feeds only (ADR 0044): how many rows were in scope the last time a run read the page, succeeded and recorded no 'page shape changed' gap. Empty until then. A run that then reads nothing in scope is recorded as a changed page while this is 1 or more; setup/Import-Feeds.ps1 -AcceptEmptyPage sets it to 0 |
 | `crdr_description` | Description | memo(2000) |  |  |
 | `crdr_unrated` | Unrated | bool |  | Signals from this feed are never fingerprinted or rated by the LLM; they feed the watch list and Ask Change Radar only (ADR 0018, ADR 0019) |
 

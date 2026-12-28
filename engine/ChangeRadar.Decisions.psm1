@@ -188,6 +188,20 @@ function Get-AssignmentView {
     [pscustomobject]@{ assigned = $true; assigneeId = $a.assigneeId; text = $text; due = $due; overdue = $late }
 }
 
+function Format-DigestAssignment {
+    <# The weekly digest's words for a change's current assignment in the estate shown (ADR 0042 item 1; the mock-up,
+       section 4): 'Assigned to Sam Taylor', then ', due 15 January 2027' or, once the due day has passed, ', overdue'.
+       A date with no person reads 'Nobody yet, due 1 February 2027'. '' when nothing is assigned. The same rules as the
+       page's (Get-CurrentAssignment, Test-Overdue); the digest flows' Line_parts step must agree. Not used on fixed text
+       (Get-DigestNeeds). #>
+    param([object[]]$Decisions = @(), [Parameter(Mandatory)][string]$Source, [datetime]$Today = [datetime]::UtcNow.Date)
+    $a = Get-CurrentAssignment -Decisions $Decisions -Source $Source
+    if (-not $a) { return '' }
+    $who = if (-not $a.assigneeId) { 'Nobody yet' } elseif ("$($a.assigneeName)".Trim()) { "Assigned to $("$($a.assigneeName)".Trim())" } else { 'Assigned' }
+    if (-not $a.dueBy) { return $who }
+    if (Test-Overdue $a.dueBy $Today) { "$who, overdue" } else { "$who, due $(Format-LongDate $a.dueBy)" }
+}
+
 function Format-WaitingLine {
     <# The 'Waiting for you' line (after its bold lead) and its link; both empty when nothing is assigned to you. #>
     param([int]$Mine, [int]$Late)
@@ -222,12 +236,15 @@ function Get-ReviewState {
     <#
     .SYNOPSIS
         Whether a person has reviewed a change, from its decisions in the estate shown (ADR 0042 item 3): state
-        (not_reviewed, reviewed, dismissed or fixed), text (the page and the card), short (the digest) and earlier.
+        (not_reviewed, reviewed, dismissed or fixed), text (the page and the card), short and day (the digest, which
+        writes them as 'short, day': Get-DigestNeeds) and earlier.
     .DESCRIPTION
         The newest of two things shows: the latest confirm or dismiss (a reopen puts the change back to waiting), and
         the latest rating change (taking the changed rating off again cancels it). An assignment is not a review.
         FixedText (ADR 0043, proposed): the texts are Change Radar's own, so the line says so, and the review that was
         showing is given as 'earlier', for the earlier assessment.
+        day is the day of the decision that shows, in UTC, written as text writes it ('18 December 2026'); '' when
+        nobody has reviewed the change, and on fixed text.
         Decisions: kind, source, createdOn, by (who recorded it), to (the new rating's label), reason (code).
     #>
     param([object[]]$Decisions = @(), [Parameter(Mandatory)][string]$Source, [switch]$FixedText)
@@ -242,7 +259,7 @@ function Get-ReviewState {
         }
     }
     $last = if ($exposure -and $rating) { if ((Get-Time (Get-Prop $rating 'createdOn')) -gt (Get-Time (Get-Prop $exposure 'createdOn'))) { $rating } else { $exposure } } elseif ($rating) { $rating } else { $exposure }
-    $state = 'not_reviewed'; $text = "Not yet reviewed: written by AI from your estate's facts"; $short = 'Not yet reviewed'
+    $state = 'not_reviewed'; $text = "Not yet reviewed: written by AI from your estate's facts"; $short = 'Not yet reviewed'; $day = ''
     if ($last) {
         $by = "$(Get-Prop $last 'by')".Trim(); $day = Format-LongDate (Get-Prop $last 'createdOn')
         $reason = Get-DecisionReasonLabel "$(Get-Prop $last 'reason')"; $why = if ($reason) { " ($reason)" } else { '' }
@@ -255,8 +272,8 @@ function Get-ReviewState {
             $text = "$short, $($day): $what"
         }
     }
-    if ($FixedText) { return [pscustomobject]@{ state = 'fixed'; text = 'Fixed text from Change Radar, not AI'; short = ''; earlier = $(if ($last) { $text } else { '' }) } }
-    [pscustomobject]@{ state = $state; text = $text; short = $short; earlier = '' }
+    if ($FixedText) { return [pscustomobject]@{ state = 'fixed'; text = 'Fixed text from Change Radar, not AI'; short = ''; day = ''; earlier = $(if ($last) { $text } else { '' }) } }
+    [pscustomobject]@{ state = $state; text = $text; short = $short; day = $day; earlier = '' }
 }
 
-Export-ModuleMember -Function Get-ReviewState, Get-DecisionKindLabel, Get-DecisionReasonLabel, Get-DecisionReasons, Get-RatingChoices, Format-Assignment, Test-ReviewInput, Get-ReviewPlan, Get-CurrentAssignment, Test-Overdue, Get-AssignmentView, Format-WaitingLine, Get-DecisionMismatches, Select-RecentDecisions, Format-LongDate
+Export-ModuleMember -Function Get-ReviewState, Get-DecisionKindLabel, Get-DecisionReasonLabel, Get-DecisionReasons, Get-RatingChoices, Format-Assignment, Test-ReviewInput, Get-ReviewPlan, Get-CurrentAssignment, Test-Overdue, Get-AssignmentView, Format-DigestAssignment, Format-WaitingLine, Get-DecisionMismatches, Select-RecentDecisions, Format-LongDate

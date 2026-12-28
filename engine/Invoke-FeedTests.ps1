@@ -28,13 +28,21 @@ foreach ($c in $spec.cases) {
         # As the seed loader does: a profile's query file is inlined into the profile as 'query' (ADR 0028).
         $profile | Add-Member -NotePropertyName query -NotePropertyValue (Get-FeedQuery (Join-Path $SeedDir 'feed-queries' $profile.queryFile)) -Force
     }
+    if ($c.PSObject.Properties['profile']) { $profile = $c.profile }   # a case's own profile, for a shape no seeded feed has
     $content = Get-Content -Raw (Join-Path $casesDir $c.sample) -Encoding utf8
-    $opts = @{}; $last = $null
-    if ($c.PSObject.Properties['options']) { foreach ($p in $c.options.PSObject.Properties) { if ($p.Name -eq 'lastMarker') { $last = $p.Value } else { $opts[$p.Name] = $p.Value } } }
-    $r = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $today -Config $spec.config -LastMarker $last -Options $opts
+    $opts = @{}; $last = $null; $more = @{}
+    # lastMarker and lastInScope are what the feed's row holds before the run (ADR 0044: the stored in-scope count).
+    if ($c.PSObject.Properties['options']) { foreach ($p in $c.options.PSObject.Properties) { if ($p.Name -eq 'lastMarker') { $last = $p.Value } elseif ($p.Name -eq 'lastInScope') { $more.LastInScope = $p.Value } else { $opts[$p.Name] = $p.Value } } }
     $problems = [Collections.Generic.List[string]]::new()
     $x = $c.expect
+    try { $r = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $today -Config $spec.config -LastMarker $last -Options $opts @more }
+    catch { $rows.Add([pscustomobject]@{ Case = $c.id; Result = 'FAIL'; Detail = "stopped: $($_.Exception.Message)"; Note = $c.note }); continue }
     if ($r.signals.Count -ne $x.count) { $problems.Add("count $($r.signals.Count), expected $($x.count)") }
+    # inScope: the count the run leaves to be stored; null when the run leaves the stored count alone.
+    if ($x.PSObject.Properties['inScope']) {
+        if (-not $r.PSObject.Properties['inScope']) { $problems.Add('the run gives no in-scope count to store') }
+        elseif ("$($r.inScope)" -cne "$($x.inScope)" -or ($null -eq $r.inScope) -ne ($null -eq $x.inScope)) { $problems.Add("in-scope count to store '$($r.inScope)', expected '$($x.inScope)'") }
+    }
     if ((@($r.gaps) -join ' | ') -cne (@($x.gaps) -join ' | ')) { $problems.Add("gaps: $(@($r.gaps) -join ' | ')") }
     if ($x.PSObject.Properties['marker'] -and "$($r.marker)" -cne $x.marker) { $problems.Add("marker '$($r.marker)'") }
     if ($x.PSObject.Properties['status'] -and $r.status -ne $x.status) { $problems.Add("status $($r.status)") }

@@ -229,6 +229,32 @@
     </tbody>
   </table>
 
+  <div class="banner" id="stopped-061"><strong>For 0.6.1, agreed by Simon on 24 December 2026: when a source's latest run read nothing.</strong> Everything above this box in section 5, and the line in section 1, is as agreed on 22 December 2026 and is not changed. What follows is a variant, whose wording Simon agreed on 24 December 2026 ("agreed, the page's wording as the variant shows it"): a feed whose latest run succeeded but read no row in scope (ADR 0044; ADR 0039, addendum of 24 December 2026). The line above <strong>Needs you</strong> adds a sentence, the table's third heading becomes "Latest run", and that source's cell begins "Read nothing:". The feeds are made up, and each latest run is shown as the collector writes it. A source that failed, and the table when no stopped source read nothing, stay as agreed above.</div>
+
+  <p><strong>(a) One source, and its latest run read nothing.</strong> The line above Needs you, then the table:</p>
+  <div class="lines">
+    <div class="line stop"><span aria-hidden="true">⚠️</span><span><strong>1 source has stopped:</strong> Model retirements, since Sunday 20 December. Its latest run read nothing. <a href="#stopped-061">See which, and why</a></span></div>
+  </div>
+  <table>
+    <thead><tr><th>Source</th><th>Last good run</th><th>Latest run</th></tr></thead>
+    <tbody>
+      <tr><td>Model retirements</td><td>Sunday 20 December, 05:00</td><td>Read nothing: feed MODELS 2026-12-22 05:10: in scope 0, new or changed 0 | page shape changed: nothing in scope (5 when last read)</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>(b) A mix: one source failed, and one read nothing.</strong> The line above Needs you, then the table:</p>
+  <div class="lines">
+    <div class="line stop"><span aria-hidden="true">⚠️</span><span><strong>2 sources have stopped:</strong> Message Center and Model retirements, since Sunday 20 December. 1 of them ran but read nothing. <a href="#stopped-061">See which, and why</a></span></div>
+  </div>
+  <table>
+    <thead><tr><th>Source</th><th>Last good run</th><th>Latest run</th></tr></thead>
+    <tbody>
+      <tr><td>Message Center</td><td>Sunday 20 December, 05:00</td><td>message-center 2026-12-20 13:00: fetched 0, in scope 0, new or changed 0 | Get_items Failed HTTP 401. Collect scope: Failed</td></tr>
+      <tr><td>Model retirements</td><td>Sunday 20 December, 05:00</td><td>Read nothing: feed MODELS 2026-12-22 05:10: in scope 0, new or changed 0 | page shape changed: no date in the heading before the table</td></tr>
+    </tbody>
+  </table>
+  <p class="soft small">When every one of several stopped sources read nothing, the line's sentence is "Their latest runs read nothing." A page that was read only in part (one table not read, and a row in scope read from another) is not covered: it shows as a latest error, as agreed above.</p>
+
   <h2>What the roles can do on these screens</h2>
   <table>
     <thead><tr><th>Role</th><th>Sees</th><th>Can do</th></tr></thead>

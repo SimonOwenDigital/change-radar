@@ -159,6 +159,7 @@
     "profile": "Profile",
     "lastmarker": "Last marker",
     "lastcheckedon": "Last checked on",
+    "lastinscope": "In scope when last read",
     "summarytext": "Summary (readable)",
     "textdate": "Date in the text",
     "textdatesource": "Sentence the date came from",

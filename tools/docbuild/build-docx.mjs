@@ -123,7 +123,7 @@ const cellLength = (toks) => (toks || []).reduce((n, t) => n + (t.type === 'code
 
 function table(tok) {
   const cols = tok.header.length;
-  // Column widths from content length, with a floor, scaled to the text width.
+  // Column widths from content length, with a floor, filling the text width.
   const len = Array.from({ length: cols }, (_, c) => {
     // Code is set in a wider monospace face, so it counts for more. A single outlier (one very long default value)
     // should not take the column: use the 85th percentile, not the longest.
@@ -131,10 +131,37 @@ function table(tok) {
     const longest = lens[Math.min(lens.length - 1, Math.floor(lens.length * 0.85))], avg = lens.reduce((a, b) => a + b, 0) / lens.length;
     return Math.min(60, Math.max(8, avg * 0.6 + longest * 0.4));
   });
-  const total = len.reduce((a, b) => a + b, 0);
-  let widths = len.map((l) => Math.max(1400, Math.round((l / total) * TEXT_W)));
-  const scale = TEXT_W / widths.reduce((a, b) => a + b, 0);
-  widths = widths.map((wv) => Math.floor(wv * scale));
+  // A narrow column keeps its floor, and the other columns share what is left in proportion to their content. A column
+  // the sharing takes below its floor is held at its floor too, and the rest shared again. The floor is 1400 twips (or
+  // an equal share, where the columns are too many for that), or less where the column needs less: room for its longest
+  // word unbroken, a short value ("465 KB") on one line, and its heading on about two lines. A column left empty for
+  // the reader to fill in keeps the full floor. A width is estimated from the letters (narrow ones count half, m, w and
+  // capitals more), at 110 twips a letter in the body's 9-point Segoe UI, a tenth more in the bold heading, which is
+  // wider than 8-point Consolas too; and 250 for the cell's margins and to spare. Checked against rendered pages:
+  // "Likelihood" and "Medium" fit on one line.
+  const cap = Math.min(1400, Math.floor(TEXT_W / cols));
+  const units = (s) => [...s].reduce((n, ch) => n + (/[iljtfr.,:;'|!I ]/.test(ch) ? 0.5 : /[mwMW]/.test(ch) ? 1.5 : /[A-Z]/.test(ch) ? 1.2 : 1), 0);
+  const widest = (cell, k) => {
+    const s = plain(cell.tokens).trim();
+    return k * (units(s) <= 10 ? units(s) : Math.max(...s.split(/\s+/).map(units)));
+  };
+  const floor = Array.from({ length: cols }, (_, c) => {
+    if (tok.rows.length && tok.rows.every((r) => plain(r[c].tokens).trim() === '')) return cap;
+    const head = plain(tok.header[c].tokens).trim();
+    const half = units(head.slice(0, Math.ceil(head.length / 2) + 1)) * 1.1;
+    return Math.min(cap, Math.round(250 + 110 * Math.max(half, widest(tok.header[c], 1.1), ...tok.rows.map((r) => widest(r[c], 1)))));
+  });
+  const held = new Set();
+  let widths;
+  for (;;) {
+    const free = len.reduce((a, l, c) => (held.has(c) ? a : a + l), 0);
+    const room = TEXT_W - [...held].reduce((a, c) => a + floor[c], 0);
+    widths = len.map((l, c) => (held.has(c) ? floor[c] : Math.floor((l / free) * room)));
+    const under = widths.map((wv, c) => (!held.has(c) && wv < floor[c] ? c : -1)).filter((c) => c >= 0);
+    if (!under.length) break;
+    under.forEach((c) => held.add(c));
+  }
+  // Rounding leaves a few twips over: the last column takes them, so the table is exactly the text width.
   widths[widths.length - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
   const border = { style: BorderStyle.SINGLE, size: 4, color: RULE };
   const borders = { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border };
@@ -203,8 +230,9 @@ function blocks(toks) {
 
 // ----- cover and document control ---------------------------------------------------------------------------------------
 // Branding comes from the front matter, so another repository's documents carry their own; each key defaults to
-// Change Radar's, so a document that sets none builds as before. For the tagline, logo, second cover link and
-// diagrams line, "none" or an empty value leaves the item out (an empty value never brings back Change Radar's).
+// Change Radar's, so a document that sets none builds with Change Radar's branding (the banner only when `product` isn't
+// set). For the tagline, logo, banner, second cover link and diagrams line, "none" or an empty value leaves the item
+// out (an empty value never brings back Change Radar's).
 const none = (v) => v === 'none' || v === '';
 const product = front.product || 'Change Radar';
 const tagline = front.tagline || 'Change intelligence for Power Platform and Copilot';
@@ -225,6 +253,26 @@ if (!none(front.logo)) {
 }
 const markRun = (w) => new ImageRun({ type: 'svg', data: mark.svg, transformation: { width: w, height: w }, fallback: { type: 'png', data: mark.png },
   altText: { title: product, description: logoAlt, name: 'logo' } });
+// The banner: a wide strip across the top of the cover, the text width wide, above the logo. An SVG with a PNG of the
+// same name beside it; `banner` is relative to the source's repository. By default, the Change Radar banner (docs/brand),
+// but only for a document that doesn't set `product`: another product's document gets a banner only if it sets one.
+const bannerSvg = front.banner ? path.join(srcRoot, front.banner) : path.join(repo, 'docs', 'brand', 'change-radar-cover.svg');
+const bannerAlt = front.banner_alt || (front.banner ? `The ${product} banner`
+  : 'The Change Radar banner: "What\'s changing in Power Platform and Copilot, and what it means for your role." Change Radar, from Empower Your World. The decision stays with you. A radar on the right.');
+let banner = null;
+if (front.banner === undefined ? !front.product : !none(front.banner)) {
+  const bannerPng = bannerSvg.replace(/\.svg$/i, '.png');
+  if (!/\.svg$/i.test(bannerSvg)) { console.error(`banner must be an .svg file, with a .png of the same name beside it: ${bannerSvg}`); process.exit(1); }
+  for (const f of [bannerSvg, bannerPng]) if (!fs.existsSync(f)) { console.error(`Banner not found: ${f} (banner needs an .svg with a .png of the same name beside it)`); process.exit(1); }
+  const svg = fs.readFileSync(bannerSvg);
+  // Its shape from the SVG's width and height, or else its viewBox.
+  const s = svg.toString('utf8');
+  const wh = /<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(s) || /<svg[^>]*?\sviewBox="[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)"/.exec(s);
+  if (!wh) { console.error(`Banner has no width and height or viewBox: ${bannerSvg}`); process.exit(1); }
+  const w = Math.round(TEXT_W * PX_PER_DXA);
+  banner = new ImageRun({ type: 'svg', data: svg, transformation: { width: w, height: Math.round((w * +wh[2]) / +wh[1]) },
+    fallback: { type: 'png', data: fs.readFileSync(bannerPng) }, altText: { title: `${product} banner`, description: bannerAlt, name: 'banner' } });
+}
 const docTitle = `${front.title || product}: ${front.subtitle || ''}`.replace(/: $/, '');
 
 function metaTable(pairs) {
@@ -246,10 +294,13 @@ const eywLink = (page, label) => new ExternalHyperlink({ children: [new TextRun(
   link: `https://www.empoweryour.world/${encodeURI(page)}?utm_source=document&utm_medium=cover&utm_campaign=${encodeURIComponent(campaign)}&utm_content=${path.basename(src, '.md')}` });
 
 const cover = [
-  new Paragraph({ spacing: { before: 1800, after: 200 }, children: mark ? [markRun(96)] : [] }),
+  // With a banner, the banner takes the top of the page and the logo sits below it, and the space above the logo and
+  // below the tagline shrinks so that the cover still fits one page; without one, the page is as before.
+  ...(banner ? [new Paragraph({ spacing: { before: 0, after: 0 }, children: [banner] })] : []),
+  new Paragraph({ spacing: { before: banner ? 500 : 1800, after: 200 }, children: mark ? [markRun(96)] : [] }),
   new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: (front.title || product).toUpperCase(), color: TEAL, bold: true, size: 26, characterSpacing: 60 })] }),
   new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: front.subtitle || '', color: NAVY, bold: true, size: 60 })] }),
-  new Paragraph({ spacing: { after: 2400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 12 } },
+  new Paragraph({ spacing: { after: banner ? 1600 : 2400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 12 } },
     children: none(front.tagline) ? [] : [new TextRun({ text: tagline, color: MUTED, size: 26 })] }),
   metaTable([['Document', front.document || ''], ['Version', front.version || ''], ['Date', front.date || ''], ['Status', front.status || ''],
     ['Release', front.release || ''], ['Owner', front.owner || ''], ['Audience', front.audience || '']].filter(([, v]) => v)),

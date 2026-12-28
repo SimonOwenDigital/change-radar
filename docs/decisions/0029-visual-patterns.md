@@ -222,3 +222,48 @@ Regulatory change
 - **Page-only for M1, M2, M3 and M6:** no schema change, no credits, no new permissions.
 - **M4 and M5 write status and reasons from the page,** so they bring roles and audit into scope.
 - **Every adopted pattern keeps the claim limits** and the "assessment" label on ratings.
+
+## Addendum, 24 December 2026: message colours on the Radar page (Claude's note)
+
+Added with the build, in #150. It changes nothing above: rating colours, the coloured edge, the day counter and the chips for categories stay as they are.
+
+**What Simon asked.** Whether Change Radar's built pages are brought into line with eyw-system's message colour rule (its shared visual patterns, pattern 14, "One colour rule for messages, in every EYW app") was put to him for 0.6.1: asked "11. **Message colours:** in 0.6.1, or later? I recommend later.", he answered "11 - Now" (24 December 2026; the release plan for 0.6.1, open point 4, records the question and his answer). The merge line he merged in the same reply named message colours "outside the build"; the release plan reads "Now" as putting them in 0.6.1, and that reading is Claude's, not his words. Neither says which elements change or to what: everything below is proposed.
+
+**The rule, in short** (eyw-system, `docs/shared-visual-patterns.md`, read on its `origin/main` on 24 December 2026): a message bar, a badge, a status chip or coloured text that tells someone what happened, where something stands or what to do takes its colour from what it means.
+
+- Red: something stopped, failed, was refused, was sent back or is broken, and needs putting right; a refusal that wrote nothing; a message saying something is overdue.
+- Amber: it is your turn, or something is not complete or agreed yet, or what is on screen is not live or is not what it seems; and even a refusal or a failure when the page can't say that nothing was written, or when the message is about someone else's change.
+- Grey: information only. Green: done or confirmed.
+- A chip that labels a category, a level or a stage does not follow it. A message never borrows a level colour. A day counter keeps its own rule.
+- Every colour keeps its words and its icon. A screen reader is told no more urgently than before.
+- The colour is decided where the words are written.
+
+**Records read first:** this ADR (P1 to P3, the rules, Simon's choices); ADR 0031 (Keep running and Needs you); ADR 0033 (the statuses New, Confirmed and Dismissed); ADR 0039 and its addendum of 24 December 2026 (the stopped-sources line and its wording); ADR 0040 (the "still loading" line); ADR 0041 (key dates); ADR 0042 ("Not yet reviewed", "Reviewed by", the assignment, "Waiting for you" and "overdue"); ADR 0043 (fixed text). None of them sets, in its text, the colour of any element changed here; the 0.6 mock-ups (`docs/decisions/mockups/0.6-mockups.html`) draw three of them (proposals 3, 5 and 7). On the page, "Not yet reviewed" (dark orange) and the "Due by" cell's "overdue" (red) already follow the rule.
+
+**eyw-system's view** was asked before the design (a peer session's view, 24 December 2026; it informs this and decides nothing). It was given proposals 1 to 6 and the first five things left alone in proposal 10 (the marks "Action" and "Action required" only, and rating colours without the matrix's pills), and agreed with each. It corrected one reading: the day counter is not a message, so "nearly late" stays red as P3 has it, and is not made amber. It preferred neutral to the brand tint for "Affects this solution". Asked again about proposals 7 to 9, which came from the build's review, it agreed with each, said that red for the whole "Waiting for you" line when only some of its changes are overdue is a reading (the words carry the split), and asked that the change from the agreed mock-up be flagged to Simon; the merge line names it.
+
+**Proposed (not Simon's).** Each is proposed; agreed if Simon merges #150.
+
+1. **"Only Change Radar admins can switch demo data. Nothing was changed."** goes from amber to red: a refusal that wrote nothing.
+2. **"N outcome rule setting(s) can't be read and are ignored ..."** goes from amber to red: broken, and needs putting right.
+3. **The stopped-sources line** (both forms: sources have stopped, and Change Radar hasn't checked its sources for N hours) goes from a near-white yellow background (`colorPaletteYellowBackground1`) to a red one: something stopped. Its words, its warning mark and its table are unchanged. The 0.6 mock-ups already draw this line on a red background. The red is the lightest (`colorPaletteRedBackground1`), so that the line's link keeps its contrast, with a thin red edge. The priority matrix's High pill uses the same background token, and takes the same red as its outline when an item needs action; the line's mark and its words are what set a message apart from it, and the rule's "a message never borrows a level colour" is read as met by that. Fluent's own status tokens would be the cleaner choice; no page in this repo uses them and whether the platform's Fluent has them was not checked.
+4. **The "N to review" chip** on a change, in the cards and in the table, goes from a red outline to an amber one: it is your turn.
+5. **"Your estate is still loading"** goes from grey to amber: the counts on screen are not yet the whole estate. The 0.6 mock-ups already draw this line on a pale yellow (warning) background. It is still announced politely to a screen reader, as before.
+6. **"Affects this solution"** goes from a red tint to the neutral one: it labels a relationship, and red there did not mean that something was wrong.
+7. **"Waiting for you"** (the line above Needs you, ADR 0042) goes from a grey background to a yellow one (`colorPaletteYellowBackground2`: it is your turn, which the rule makes amber), and to the stopped-sources line's red with its edge when any of the changes it counts is overdue ("a message saying something is overdue"). Its words and its mark are unchanged. The 0.6 mock-ups, which Simon agreed, draw this line in a light blue. The rule gives a message its colour from what it means and says grey is "never a brand colour"; pattern 4's "Blue is for selection and focus only" (marked "(Risk Sizer)" there) points the same way. So the mock-up's colour is not followed here, and the merge line says so.
+8. **The message in the review dialog** (where a person confirms, dismisses, assigns or reopens) was always red. It stays red where nothing was changed (the role can't record decisions; the decision could not be recorded; the item's status could not be read). It is amber where part was written and "Try again" finishes it, where the item has changed since (no longer dismissed, or no longer there), and where the dialog's own check of what was entered asks for something before saving.
+9. **The three message bars that change colour also change their icon,** because Fluent gives each colour its own (proposals 1, 2 and 5), and the red lines gain a thin edge in the same red (proposals 3 and 7). No other shape, word or layout changes, so no mock-up was made: the release plan asks for one "if it changes what people see beyond colour", and this reads the icon and the edge as part of the colour, as the rule's "keeps its words and its icon" does for the icon.
+10. **Left as they are:**
+    - the day counter (red inside `deadline_days`, 14 by default; P3);
+    - the "Action" and "Action required" marks, the "N action" text and the red outline on the timeline and the matrix (the signal's own flag from its source, a category);
+    - "To benefit" and "To cope" (categories);
+    - rating colours (one warm hue), and the priority matrix's own level pills (red, marigold and light green: levels, in a palette this build doesn't touch);
+    - "Reviewed by" (plain: a record, not a message);
+    - the red target text on the "To review" and "Critical waiting" tiles (red only when the target is missed);
+    - the demo-data banner and chip (amber already), the "no outcome rules are loaded" bar (amber already) and the load-error bars (red already).
+11. **The Fingerprint review page is not changed.** Read against the rule: "To review: N" is amber when there is something to review and neutral at none; "Accepted" is green; "Rejected", "Below threshold" and "Not in the vocabulary" are red, amber and dark orange; its error bars are red. A strict reading would change two things: "Rejected: 0", red even at none; and "Not in the vocabulary, so it can't match any asset", which is nearer "broken, and needs putting right" (red) than its dark orange. Both are left, so that this build changes one page.
+12. **Nothing else is changed.** The model-driven app's own forms and views take the platform's colours, and the cards and emails are not pages.
+
+**Not done here.** The page is not uploaded to any environment and was not loaded in a browser, so the new colours have not been seen, in light or dark mode. eyw-system's pattern note still says Change Radar does not follow pattern 14; it is told when this merges, with the two points left on the Fingerprint review page (proposal 11).
+
+**Uploaded since (Claude's note, 24 December 2026).** After #150 merged, the page was uploaded to the development environment from `main`, at 20:48 UK time. Simon was asked "After the merge, shall I upload the Radar page to pp-lab, the dev environment, so the new colours can be seen on screen? I recommend yes.", and answered "merge 150, yes upload the page to pp-lab" (recorded on #150). It has still not been loaded in a browser by Claude, so nobody is recorded as having seen the new colours, in light or dark mode. eyw-system was told by a handover note the same evening.

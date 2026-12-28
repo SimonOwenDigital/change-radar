@@ -88,4 +88,30 @@ function Test-FeedUserAgent {
     if ($v -notmatch 'https?://\S+' -and $v -notmatch '[^\s@]+@[^\s@]+\.[^\s@]+') { return 'no contact' }
     ''
 }
-Export-ModuleMember -Function Test-DemoDataOn, Get-EstateShown, Get-DemoDataValue, Get-AssessmentStep, Get-EffectiveCap, Get-SeedStep, ConvertTo-KeyList, Test-FeedUserAgent
+function Get-FeedStateSteps {
+    <# Import-Feeds -AcceptEmptyPage and -ClearTableMarkers (ADR 0044, items 3 and 2). Given the feeds an environment
+       holds (key, kind by name, lastMarker, lastInScope), says what each switch would change, and changes nothing.
+       - AcceptEmptyPage: each key must be a Learn tables feed the environment holds, or the whole call is refused.
+         A stored count of 1 or more becomes 0; an empty or 0 count is already accepted and is left alone.
+       - ClearTableMarkers: every Learn tables feed with a marker loses it, so its next run reads the page and stores
+         its count. A feed with no marker is left alone, so a second run plans nothing. Other kinds are never touched:
+         for them an empty marker means something else (a silent first run, or no guard against stale copies).
+       Cases fst-01 to fst-09. #>
+    param([object[]]$Feeds = @(), [string[]]$AcceptEmptyPage = @(), [switch]$ClearTableMarkers)
+    $tables = @($Feeds | Where-Object { "$($_.kind)" -ceq 'learnpage_tables' })
+    $tableKeys = @($tables | ForEach-Object { "$($_.key)" })
+    $bad = @($AcceptEmptyPage | Where-Object { $tableKeys -cnotcontains $_ })
+    if ($bad) { throw "Not a Learn tables feed in this environment: $($bad -join ', '). Nothing changed." }
+    foreach ($f in $tables) {
+        $body = [ordered]@{}; $detail = [Collections.Generic.List[string]]::new()
+        if ($AcceptEmptyPage -ccontains "$($f.key)") {
+            $stored = 0; if ("$($f.lastInScope)" -match '^\d+$') { $stored = [int]"$($f.lastInScope)" }
+            if ($stored -ge 1) { $body['crdr_lastinscope'] = 0; $detail.Add("empty page accepted (stored count $stored to 0)") }
+            else { $detail.Add('empty page already accepted (stored count is empty or 0)') }
+        }
+        if ($ClearTableMarkers -and "$($f.lastMarker)" -ne '') { $body['crdr_lastmarker'] = $null; $detail.Add('marker cleared (its page is read again on the next run)') }
+        if ($detail.Count) { [pscustomobject]@{ Key = "$($f.key)"; Body = $body; Detail = ($detail -join '; ') } }
+    }
+}
+
+Export-ModuleMember -Function Test-DemoDataOn, Get-EstateShown, Get-DemoDataValue, Get-AssessmentStep, Get-EffectiveCap, Get-SeedStep, ConvertTo-KeyList, Test-FeedUserAgent, Get-FeedStateSteps

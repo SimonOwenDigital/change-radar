@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Operations Runbook
 document: CR-OPS-01
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operations runbook
 
 > **For:** the platform team who run Change Radar day to day. **Kind:** how-to and reference.
-> **Status:** describes release 0.6.0. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
+> **Status:** describes release 0.6.1. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook)
 
@@ -38,9 +38,9 @@ All times are UTC. The order matters: the estate is refreshed before matching, s
 | 06:30 | Assess signals (AI) | Ratings, up to the caps. From 0.6.0 it first waits for the night's matching to end, checking every five minutes for up to two hours |
 | 07:00 | Raise deadline events | Deadlines 14 and 3 days away |
 | As they happen | Raise signal events, Raise decision events (from 0.6.0), Dispatch events, Notify handlers, and Create-Planner-Task if it's switched on (from 0.6.0) | Events, queued handler runs, cards and email, and Planner tasks |
-| Monday 08:00 | Digest-Weekly, Digest-Email | The weekly digest |
+| Monday 08:00 | Digest-Weekly, Digest-Email | The weekly digest; from 0.6.1 it starts with Needs you where its ratings subscription is enabled (5.14) |
 
-A night's run took about 13 minutes in a small, newly installed environment, run by hand in schedule order (24 November 2026). It grows with the estate and with the number of matches: in the 0.6.0 upgrade trial, in the install test environment, matching alone took 16 minutes.
+A night's run took about 13 minutes in a small, newly installed environment, run by hand in schedule order (24 November 2026). It grows with the estate and with the number of matches: in the 0.6.0 and 0.6.1 upgrade trials, in the install test environment, matching alone took 16 and 17 minutes.
 
 ## 2. Routine checks
 
@@ -108,7 +108,8 @@ A night's run took about 13 minutes in a small, newly installed environment, run
 | Dataverse detail: 403 for one environment | The reader's application user is missing there | Run `New-ReaderIdentity.ps1` for that environment |
 | A public source: no rows, or a parse error | Microsoft changed the page | Check the page; adjust the feed's profile (Adding a Signal Source) |
 | A public source: `address redirects to <address>` | Microsoft moved the page | Check the new address, then set it with `Import-Feeds.ps1` (Troubleshooting, section 3) |
-| A Learn table feed: its run succeeds with `in scope 0` and no gap, and nothing new arrives | Microsoft renamed the table's date column. The collector skips a row whose date it can't find, and records no gap | Compare the page's table headings with the feed's profile (Troubleshooting, section 3) |
+| A Learn table feed: its run succeeds with `in scope 0` and no gap, and nothing new arrives (0.6.0 and earlier) | Microsoft renamed the table's date column. The collector skipped a row whose date it couldn't find, and recorded no gap | Compare the page's table headings with the feed's profile (Troubleshooting, section 3) |
+| A Learn table feed: `page shape changed: no column '<name>' …`, `page shape changed: no date in the heading before the table` or `page shape changed: nothing in scope (N when last read)` (from 0.6.1) | Microsoft renamed a column the feed reads, or the heading a table takes its date from no longer holds one, or the page now gives the feed nothing where it gave N rows before. The run didn't fail: it read nothing from that table, or nothing in scope from the page, and says so every day until it's put right | Fix the feed's profile, or accept the empty page with `Import-Feeds.ps1 -AcceptEmptyPage <key>` (Troubleshooting, section 3) |
 | Estate inventory: the run's name starts `INCOMPLETE` (from 0.6.0) | The run couldn't be sure it saw the whole estate, so it marked nothing as gone | Usually right the next night; if it repeats, see Troubleshooting, section 3 |
 | Any flow: throttled or timed out | A busy night | Usually clears the next night; rerun the flow by hand if needed |
 
@@ -140,25 +141,25 @@ A source **has stopped** when it has gone too long without a good run: 6 hours f
 
 **How you're told:**
 
-- The Radar page names the stopped sources on Keep running, above **Needs you**, with a table of each one's last good run and latest error.
-- `Test-Install.ps1` lists each stopped source as FAIL.
-- Notify-Teams or Notify-Email sends one card or email for the check, and another every 7 days while any source is still stopped, if its **Stopped sources** subscription is enabled. Both subscriptions ship disabled. `Set-Handlers.ps1 -On` enables them with the handler's others; where the handler was already on before the upgrade, enable them under Operations, Subscriptions. Nothing is sent when a source recovers.
+- The Radar page names the stopped sources on Keep running, above **Needs you**, with a table of each one's last good run and latest error. From 0.6.1, for a source whose latest run succeeded but read nothing, the line says so, the table's last column is headed **Latest run**, and the source's cell begins "Read nothing:".
+- `Test-Install.ps1` lists each stopped source as FAIL, with "Latest run read nothing" in place of "Latest error" for such a source (from 0.6.1).
+- Notify-Teams or Notify-Email sends one card or email for the check, and another every 7 days while any source is still stopped, if its **Stopped sources** subscription is enabled. Both subscriptions ship disabled. `Set-Handlers.ps1 -On` enables them with the handler's others; where the handler was already on before the upgrade, enable them under Operations, Subscriptions. Nothing is sent when a source recovers. From 0.6.1 the card and the email say "Latest run read nothing:" for a source whose latest run succeeded but read nothing, and their next step then points to the page the feed reads and the feed's profile; for a source that failed, and for one whose page was read in part, they say "Latest error:" and point to the flow's run history, as before.
 
 **What to do:**
 
-1. Read the source's latest error, then find and fix the cause as in 4.1. If it says no run was recorded, the source's flow is probably switched off or its connection is broken (4.3).
+1. Read the source's latest error, then find and fix the cause as in 4.1. If it says no run was recorded, the source's flow is probably switched off or its connection is broken (4.3). If it says the latest run read nothing (from 0.6.1), the run didn't fail and its run history shows no failing step: compare the page the feed reads with the feed's profile, or accept an empty page (4.1; Troubleshooting, section 3). A feed's page can also be read in part: one table isn't read (a renamed column, or a heading that has lost its date) and others are. Where the tables that were read gave a row in scope, that source is shown with "Latest error", and its text says `in scope 1` or more, then `page shape changed`; where they gave none, it is shown as having read nothing. Its run didn't fail either, so don't look for a failing step: fix the feed's profile as in 4.1.
 2. Run the flow (5.11), or wait for its next run. One good run clears the source at the next check.
 3. A feed you switched off on purpose needs nothing: its status is removed at the next check.
 
 If the page says Change Radar hasn't checked its sources for some hours, the Check sources flow is off or failing, or the Dataverse connection is broken (4.3). With the Dataverse connection broken nothing in Change Radar runs, so no card can be sent.
 
-**What it doesn't catch:** service health or Message Center down for less than 6 hours; and a source that runs but reads too little, such as a web page feed whose content markers are missing, a licensing guide whose change log isn't found, or a Learn table whose date column was renamed (4.1). A matching or rating run still going at 10:00, the morning after a failed one, is reported as stopped and clears at the next check.
+**What it doesn't catch:** service health or Message Center down for less than 6 hours; and a source that runs but reads too little, such as a web page feed whose content markers are missing or a licensing guide whose change log isn't found. From 0.6.1 three such cases are caught for Learn table feeds, and reported as a stopped source, with a gap that begins `page shape changed`: a table whose model or date column was renamed, a table whose heading has lost the date the feed takes from it, and a feed that read rows before and now reads none (4.1; Troubleshooting, section 3; ADR 0044). Where such a run read no row in scope, the source is shown as one whose latest run read nothing; where one table of several wasn't read and another gave a row in scope, it is shown with "Latest error", though the run didn't fail. A Learn table feed that drops from many rows to a few, or that reads nothing and has never read a row, still isn't caught. A matching or rating run still going at 10:00, the morning after a failed one, is reported as stopped and clears at the next check.
 
-In 0.6.0 the check and its event have been run in a test. The page's line hasn't yet been looked at in a browser, and no stopped-source card or email has been sent for real.
+In the upgrade trial of 0.6.1 (install test, run 8), Check sources reported a Learn table feed whose heading had lost its date as stopped, at the 10:00 UTC check after its 48 hours had passed, and a stopped-source card saying its latest run read nothing went to Teams. The card in Teams, and the page's line on Keep running, were looked at there. No stopped-source email has yet been sent for real.
 
 ### 4.7 An assigned change has no Planner task (from 0.6.0)
 
-The Create-Planner-Task handler ships off, and makes a task only while it's on, with a Planner connection and a plan set (5.12). `Set-Handlers.ps1` shows whether it's on, and warns when either is missing as you switch it on; `Test-Install.ps1` fails a missing plan while it's on. When one of its runs fails, the handler run's **Detail**, or the flow's run in Power Automate, says why: see Troubleshooting, section 6. No Planner task has yet been made for real with 0.6.0, so watch its first runs.
+The Create-Planner-Task handler ships off, and makes a task only while it's on, with a Planner connection and a plan set (5.12). `Set-Handlers.ps1` shows whether it's on, and warns when either is missing as you switch it on; `Test-Install.ps1` fails a missing plan while it's on. When one of its runs fails, the handler run's **Detail**, or the flow's run in Power Automate, says why: see Troubleshooting, section 6. No Planner task has yet been made for real with 0.6.0 or 0.6.1, so watch its first runs.
 
 ## 5. Common tasks
 
@@ -177,6 +178,7 @@ The Create-Planner-Task handler ships off, and makes a task only while it's on, 
 | 5.11 Run a flow now | Power Automate, the flow, **Run**. Run them in schedule order if you run several. From 0.6.0, rating waits up to two hours for a match run started the same day (UTC), so run matching first |
 | 5.12 Make Planner tasks for assigned changes (from 0.6.0) | Off as shipped, and it writes outside Change Radar. Set `crdr_plannerplan`, bind a connection to `crdr_planner`, then `./setup/Set-Handlers.ps1 ... -On Create-Planner-Task -Apply` (the Configuration Reference; Security and Data Handling, section 6) |
 | 5.13 Change the estate and stopped-source limits (from 0.6.0) | Config: `estate_max_changes_per_run`, `estate_gone_limit_percent`, `source_stopped_hours`, `source_stopped_hours_polled` (Admin Tuning Guide, sections 7 and 9) |
+| 5.14 Switch the digest's Needs you block on or off (from 0.6.1) | Operations, Subscriptions: enable or disable **Ratings in the digest** (Teams) or **Ratings in the email digest** (email). A line can name who reviewed or dismissed a change and who it is assigned to, and everyone the digest goes to sees them. Any enabled subscription that sends ratings (`assessment.rated`) to that digest switches the block on, so to switch it off, disable any of your own of that kind too. `Set-Handlers.ps1 -On` for a digest enables its ratings subscription again with the rest (5.1), so disable it again after that if you don't want the names (the Configuration Reference) |
 
 ## 6. Upgrades
 

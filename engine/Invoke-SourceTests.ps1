@@ -47,7 +47,9 @@ foreach ($c in $t.checks.cases) {
                     $p = @{ Now = $h.at; Expected = $expected; Runs = $runs.ToArray(); Rows = $state }
                     if ($limits) { if ($limits.PSObject.Properties['stopped']) { $p.StoppedHours = $limits.stopped }; if ($limits.PSObject.Properties['polled']) { $p.PolledHours = $limits.polled } }
                     $r = Invoke-SourceCheck @p; $state = @($r.rows)
-                    foreach ($x in @(Compare-SourceCheck $h.expect $state $r.event $day0 (Get-StoppedLine -Rows $state -Now $h.at))) { $bad.Add("$(Format-CaseTime $h.at $day0): $x") }
+                    # The event as it is written (Get-StoppedEvent): at most 20 sources listed, and the count of all that read nothing.
+                    $ev = if ($r.event) { $pl = (Get-StoppedEvent -Rows $state -Reason $r.event.reason).payload; [pscustomobject]@{ reason = $pl.reason; sources = @($pl.sources); readNothingCount = $pl.readNothingCount } } else { $null }
+                    foreach ($x in @(Compare-SourceCheck $h.expect $state $ev $day0 (Get-StoppedLine -Rows $state -Now $h.at))) { $bad.Add("$(Format-CaseTime $h.at $day0): $x") }
                 }
             }
         }
@@ -55,11 +57,20 @@ foreach ($c in $t.checks.cases) {
     Add-Row $c.id ($bad.Count -eq 0) $(if ($bad.Count) { $bad -join '; ' } else { "$checks checks" }) $c.name
 }
 foreach ($c in $t.lines.cases) {
-    $g = Get-StoppedLine -Rows @($c.rows) -Now ([datetimeoffset]::Parse($c.now, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime); $e = $c.expected
-    $ok = $g.kind -ceq $e.kind -and $g.lead -ceq $e.lead -and $g.text -ceq $e.text
-    $table = @($g.sources | ForEach-Object { "$($_.name)|$(Format-SourceDay $_.lastGoodRun -Time)|$($_.latestError)" }) -join ' ; '
-    if ($e.PSObject.Properties['table']) { $ok = $ok -and $table -ceq (@($e.table | ForEach-Object { $_ -join '|' }) -join ' ; ') }
-    Add-Row $c.id $ok "$($g.kind): $($g.lead) $($g.text) [$table]" (Opt $c 'note')
+    try {
+        $g = Get-StoppedLine -Rows @($c.rows) -Now ([datetimeoffset]::Parse($c.now, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime); $e = $c.expected
+        $ok = $g.kind -ceq $e.kind -and $g.lead -ceq $e.lead -and $g.text -ceq $e.text
+        # The table as the page shows it: the third cell is 'shown' (the latest error, led by 'Read nothing: ' for a run that read nothing).
+        $table = @($g.sources | ForEach-Object { "$($_.name)|$(Format-SourceDay $_.lastGoodRun -Time)|$($_.shown)" }) -join ' ; '
+        if ($e.PSObject.Properties['table']) { $ok = $ok -and $table -ceq (@($e.table | ForEach-Object { $_ -join '|' }) -join ' ; ') }
+        if ($e.PSObject.Properties['column']) { $ok = $ok -and $g.column -ceq $e.column }
+        Add-Row $c.id $ok "$($g.kind): $($g.lead) $($g.text) [$($g.column): $table]" (Opt $c 'note')
+    } catch { Add-Row $c.id $false "stopped: $($_.Exception.Message)" (Opt $c 'note') }
+}
+if (-not @($t.readNothing.cases).Count) { throw "No 'readNothing' cases." }
+foreach ($c in $t.readNothing.cases) {
+    try { $g = Test-ReadNothing (Get-CaseLatestError $c); Add-Row $c.id ($g -is [bool] -and $g -eq $c.expected) "$g" (Opt $c 'note') }
+    catch { Add-Row $c.id $false "stopped: $($_.Exception.Message)" (Opt $c 'note') }
 }
 foreach ($c in $t.events.cases) {
     $g = Get-StoppedEvent -Rows @($c.rows) -Reason $c.reason

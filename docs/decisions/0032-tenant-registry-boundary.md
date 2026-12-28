@@ -2,7 +2,7 @@
 
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=0032-tenant-registry-boundary) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=0032-tenant-registry-boundary)
 
-Date: 2026-12-01. Status: **Accepted** (Simon, 2026-12-01: "accept the ADR 0032 suggestions"; see [Decisions](#decisions-simon-2026-12-01)). Draft by Claude. Nothing here is scheduled to build: it waits for a registry host (decision 5).
+Date: 2026-12-01. Status: **Accepted** (Simon, 2026-12-01: "accept the ADR 0032 suggestions"; see [Decisions](#decisions-simon-2026-12-01)). Draft by Claude. Nothing here is scheduled to build: it waits for a registry host (decision 5). **Update, 24 December 2026:** the registry now has a host, and the read and the publish step each have a design, so "it waits for a registry host" no longer says what the work waits for: see the addendum of 24 December 2026 at the end. Nothing is built, and the pause on deepening `crdr_solution` and `crdr_solutionmember` isn't lifted by this update.
 
 ## Context
 
@@ -130,3 +130,32 @@ Simon accepted the suggestion on each question:
 ## Addendum, 2026-12-16: where `lastSeen` comes from (ADR 0040)
 
 Simon accepted ADR 0040 on 16 December 2026; its details are Claude's design. Once it's built, section 2's `lastSeen` is the start of the last complete run for an item that's there, and `crdr_lastseen` for one that's gone. Prompts, and demo or fixture estates loaded by script, still use `crdr_lastseen`.
+
+## Addendum, 24 December 2026: the read and the publish step each have a design (ADRs 0045 and 0046)
+
+Claude's note, added in #152. Nothing here is built, and no sentence above is reworded except the update added to the status line.
+
+Two later ADRs are the designs of the work this one names: ADR 0045 (showing the sized solutions a change reaches) for part of the read in section 3 (solutions, confirmed asset links and review state; it reads no owners), and ADR 0046 (publishing assets and proposed links to the tenant registry) for the publish step in section 2. Simon agreed each as a design on 24 December 2026, by merging its pull request ("merge 146" and "merge 148"). Each merge line said that merging agreed to its choices "as a design", and to no build and no release. Both ADRs are held back from the public repository, because they name designs that aren't public, so this addendum says what they change here.
+
+- **The status line** says "Nothing here is scheduled to build: it waits for a registry host (decision 5)."
+  - The registry now has a host. That host doesn't yet hold assets or asset links (ADR 0045, "What has changed since ADR 0032", checked on 24 December 2026). So decision 5's "not before a registry host exists" no longer holds the work back by itself.
+  - The Context's "Where the registry is hosted hasn't been decided." has been overtaken in the same way. It is left as it was written.
+  - **This note doesn't lift the pause** on deepening `crdr_solution` and `crdr_solutionmember` (decision 5; the Consequences have it continue "until Simon accepts this ADR and a registry host exists"). Ending that pause is Simon's to decide, and nothing here decides it.
+  - Nothing is scheduled to build still. The work now waits for what ADR 0045 item 6 lists, and for Simon's yes: neither design is agreed to be built, and the publish step also needs a separate yes each time it is switched on (ADR 0046, item 7).
+- **Section 2, what is published.** ADR 0046 narrows it in two ways, and differs from it in a third.
+  - **Kinds.** A resource type that maps to none of the four kinds in the table isn't published (its item 1). Its merge line named this: "a resource type with no contract kind isn't published, which narrows ADR 0032 (the tenant registry boundary), section 2".
+  - **Proposed links.** A member row doesn't produce a proposed link by itself. Change Radar proposes nothing for a Power Platform solution until a person has confirmed a first link from one of its assets to a business solution; it then proposes that solution's other members for the same business solution (its item 4). Simon was asked "Which business solution should a link proposed by Change Radar name: (A) proposals follow a person's first confirmed link, as explained above; (B) a mapping kept in Change Radar by its Admin; or (C) the registry's Solution names its Power Platform solutions, a contract change?", with A recommended, and answered "So my chosen option is A : first confirmed link and own connection, as recommended". The question, the explanation he asked for and his whole reply are recorded on pull request 148.
+  - **Demo and test assets.** Section 2 has them "published only to a registry that allows them". In ADR 0046 (its item 3) a setting of Change Radar's own decides: only live assets are published unless that setting is on, and synthetic and fixture assets are then published labelled by their data set. ADR 0046 names no check of whether the registry allows them.
+- **Section 2 and the addendum of 2026-12-16, `lastSeen`.** The registry's `lastSeen` for an asset that's still there would be refreshed about weekly, not after every complete run, so it can be a week behind, and more while a first publish is still under way (ADR 0046, item 3). An asset that has gone gets its final `lastSeen` once, and one that comes back is written the night it is found. The merge line of pull request 148 named this: "the registry's `lastSeen` is refreshed about weekly for an asset that's still there, not nightly as ADR 0040 (estate at scale) has it". Change Radar's own `crdr_lastseen` and `crdr_gonesince` are unchanged.
+- **Section 5, "Change Radar reads them and stores no copy".** The read in ADR 0045 keeps a copy: a daily flow copies the sized solutions and their confirmed links into one Change Radar table. Simon was asked "How should Change Radar read the registry for ADR 0045: Option A, a daily flow copying sized solutions and confirmed links into one Change Radar table, or Option B, the Radar page reading the registry's tables as the signed-in person? I recommend A.", and answered "go with the daily flow, as recommended" (recorded on pull request 146). The explanation he saw with the question said of option A: "It goes further than ADR 0032, which says Change Radar "stores no copy" of solutions unless a cache is needed for speed." The copy is kept for other reasons than speed, and it holds links as well as solutions (ADR 0045, item 3). Change Radar still writes nothing back from it.
+- **Section 5, "The connector or API it uses waits for the hosting decision".** Both designs use the Dataverse connector, through a connection of its own: a second Dataverse connection reference, `crdr_registry`, used only for registry calls (ADR 0046, item 5; ADR 0023 has an addendum of the same date). Simon chose a connection of its own for the write ("own connection, as recommended", in the reply quoted above). The reference's name, and the read using it too, are details the merge line of pull request 148 named.
+- **Section 5 and decision 2, the fallback for an asset someone else recorded first** (option A, a registry ID column) isn't part of ADR 0046's design. Its merge line: "ADR 0032's fallback for an asset someone else recorded first is put off, so a duplicate is possible in that case". Until it is built, such a pair is for a person to settle in the registry (ADR 0046, item 2).
+
+**Proposed (not Simon's).** Each is "Proposed; agreed if Simon merges #152", which agrees to no build and no release:
+
+1. Leaving the status line's words as they were and adding the dated update after them. "Accepted", and Simon's words for it, are untouched.
+2. The wording and place of this addendum.
+3. Covering section 2's two narrowings and the fallback here, as well as the status line, section 5 and `lastSeen`.
+4. Saying that this note doesn't lift the pause on deepening `crdr_solution` and `crdr_solutionmember`, and that ending it is Simon's to decide.
+5. Naming the Context's sentence on hosting as overtaken, and leaving it as written.
+6. The wording of the difference on demo and test assets.

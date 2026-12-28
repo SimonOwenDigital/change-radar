@@ -2,7 +2,7 @@
 <Role id="{0056ef01-01e8-f111-84ea-002248db5401}" name="Change Radar User" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <IsCustomizable>1</IsCustomizable>
   <IsAutoAssigned>0</IsAutoAssigned>
-  <Description>Uses Change Radar: reads every Change Radar table, and changes what the pages and forms let people act on: an exposure's status (confirm or dismiss), an assessment's override, a signal's Watched flag, and a fingerprint's review status. Can't change settings, rules, vocabulary, feeds or subscriptions. Records decisions and assignments in the decision log (ADR 0033): creates rows there, and can't change or delete them.</Description>
+  <Description>Uses Change Radar: reads every Change Radar table, and changes what Change Radar lets people act on. An exposure's status (confirm, dismiss or reopen) and an assessment's override are changed through the Radar page's review dialog, and are read-only on the forms. A signal's Watched flag and its Planner task id are changed on its form, and a fingerprint's review status on the Fingerprint review page or on its form, where its other fields can be changed too. Can't change settings, rules, vocabulary, feeds or subscriptions. Records decisions and assignments in the decision log (ADR 0033): creates rows there, and can't change or delete them.</Description>
   <RolePrivileges>
     <RolePrivilege name="prvAppendcrdr_decision" level="Global" />
     <RolePrivilege name="prvAppendTocrdr_assessment" level="Global" />

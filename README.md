@@ -2,7 +2,7 @@
 
 # Change Radar for Power Platform & Copilot
 
-> **Status: release 0.6.0.** The first public release was 0.3.0, proven by two clean installs; each release since is tried by an upgrade of an install test environment. Some parts of 0.6.0 are not yet proven in a live environment: see "Known limits" in the [release notes](docs/releases.md).
+> **Status: release 0.6.1.** The first public release was 0.3.0, proven by two clean installs; each release since is tried by an upgrade of an install test environment. Some parts of 0.6.0 and 0.6.1 are not yet proven in a live environment: see "Known limits" in the [release notes](docs/releases.md).
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=readme)
 
@@ -13,7 +13,7 @@ Microsoft changes Power Platform, Copilot Studio and Microsoft 365 Copilot every
 - **Future:** the roadmap, release notes and licensing changes
 - **So what:** which of your apps, flows, agents and prompts each change touches, with the evidence, an impact rating and a recommended action
 - **What it means for you (from 0.5.0):** the changes arranged by outcome (keeping things running, obligations, value, the capabilities you need, adoption and your estate) and by role, from the Platform Admin to FinOps. Deciding what to act on stays with people.
-- **From alert to action (from 0.6.0):** what people decide about each change is recorded, with who, when and why. A confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it. Change Radar also says when a source has stopped, and when something in your estate has gone.
+- **From alert to action (from 0.6.0):** what people decide about each change is recorded, with who, when and why. A confirmed change can be assigned to someone, with a due date. Each rating says who has to act, and whether a person has reviewed it. Change Radar also says when a source has stopped, and when something in your estate has gone. From 0.6.1 the weekly digest can open with what still needs someone, naming, on its first ten lines, who reviewed a change and who it is assigned to.
 - **Regulatory change (optional, from 0.4.0):** new acts, guidance and applies-from dates from official EU, UK and US federal sources, such as the EU AI Act. For awareness only: it isn't legal advice, and it never says whether a law applies to you.
 
 It reads; it never changes your apps, flows or agents. Alerts, and a handler that makes Planner tasks for assigned changes, are optional and ship switched off.
@@ -26,7 +26,7 @@ It reads; it never changes your apps, flows or agents. Alerts, and a handler tha
 4. **Rate** the impact for your estate, with a rationale you can override.
 5. **Show and alert:** a Radar page in a model-driven app, arranged by outcome and role, Teams cards, a weekly digest, and an optional agent you can ask questions.
 
-Everything runs in your own tenant: a Dataverse environment, Power Automate flows and AI Builder prompts. Nothing is sent outside Microsoft's cloud, and there is no telemetry.
+Everything runs in your own tenant: a Dataverse environment, Power Automate flows and AI Builder prompts. Nothing is sent outside Microsoft's cloud, and there is no telemetry. The one exception is your choice: if you connect an AI tool from outside Microsoft ([Connect AI tools to Change Radar](docs/connect-ai-tools.md)), what it reads goes to that tool's provider.
 
 ## Getting it
 
@@ -50,7 +50,7 @@ Every document is Markdown here. Each release also has them as Word and PDF, in 
 | **Install** | [Prerequisites](docs/prerequisites.md) · [Requirements](docs/requirements.md) · [Installation Guide](docs/install.md) · [Configuration Reference](docs/configure.md) · [ALM and deployment](docs/alm.md) · [Acceptance pack](docs/acceptance.md) · [Technical reference](docs/reference/technical-reference.md) |
 | **Use and learn** | [User guide](docs/guide/user-guide.md) · [Quick reference cards](docs/guide/cards.md) · [Learning path](docs/learn/learning-path.md) · [Operating model](docs/operating-model.md) |
 | **Run** | [Operations runbook](docs/operate/runbook.md) · [Tuning guide](docs/operate/tuning.md) · [Troubleshooting](docs/troubleshooting.md) · [Service description template](docs/operate/service-description.md) |
-| **Extend and contribute** | [Extend](docs/extend.md) · [Add a signal source](docs/add-a-signal-source.md) · [Developer guide](docs/developer-guide.md) · [Release notes](docs/releases.md) · [Roadmap](docs/roadmap.md) · [Design decisions](docs/decisions/) |
+| **Extend and contribute** | [Extend](docs/extend.md) · [Add a signal source](docs/add-a-signal-source.md) · [Connect AI tools](docs/connect-ai-tools.md) · [Developer guide](docs/developer-guide.md) · [Release notes](docs/releases.md) · [Roadmap](docs/roadmap.md) · [Design decisions](docs/decisions/) |
 
 ## About the author
 

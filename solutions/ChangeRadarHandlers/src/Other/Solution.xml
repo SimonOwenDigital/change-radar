@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Optional event handlers for Change Radar. Handlers that write outside Change Radar ship disabled." languagecode="1033" />
     </Descriptions>
-    <Version>0.6.0.0</Version>
+    <Version>0.6.1.0</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ChangeRadar</UniqueName>
@@ -108,7 +108,15 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_assessment" displayName="Assessment" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Weekly" id="{ba537b10-c4e5-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_assessment" displayName="Assessment" solution="Active" />
         <Dependent type="29" displayName="Change Radar handler: Notify-Email" id="{ce3e5651-47e7-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_assessment" displayName="Assessment" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Email" id="{e33e5651-47e7-f111-84ea-002248db5401}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_config" displayName="Config" solution="Active" />
@@ -140,7 +148,15 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_decision" displayName="Decision" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Weekly" id="{ba537b10-c4e5-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_decision" displayName="Decision" solution="Active" />
         <Dependent type="29" displayName="Change Radar handler: Notify-Email" id="{ce3e5651-47e7-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_decision" displayName="Decision" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Email" id="{e33e5651-47e7-f111-84ea-002248db5401}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_event" displayName="Event" solution="Active" />
@@ -164,7 +180,15 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_exposure" displayName="Exposure" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Weekly" id="{ba537b10-c4e5-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_exposure" displayName="Exposure" solution="Active" />
         <Dependent type="29" displayName="Change Radar handler: Notify-Email" id="{ce3e5651-47e7-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_exposure" displayName="Exposure" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Email" id="{e33e5651-47e7-f111-84ea-002248db5401}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="crdr_handlerrun" displayName="Handler run" solution="Active" />
@@ -201,6 +225,14 @@
       <MissingDependency>
         <Required type="1" schemaName="crdr_signal" displayName="Signal" solution="Active" />
         <Dependent type="29" displayName="Change Radar handler: Notify-Email" id="{ce3e5651-47e7-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_subscription" displayName="Subscription" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Weekly" id="{ba537b10-c4e5-f111-84ea-002248db5401}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="crdr_subscription" displayName="Subscription" solution="Active" />
+        <Dependent type="29" displayName="Change Radar handler: Digest-Email" id="{e33e5651-47e7-f111-84ea-002248db5401}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="connectionreference" displayName="crdr_dataverse" solution="Active" id.connectionreferencelogicalname="crdr_dataverse" />

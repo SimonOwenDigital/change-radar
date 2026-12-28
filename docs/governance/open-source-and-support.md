@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Open Source and Support
 document: CR-GOV-06
-version: "0.3"
-date: 24 November 2026
-status: For review
+version: "0.6.1"
+date: 28 December 2026
+status: Released
 audience: Procurement, third-party risk, architecture review, and the service owner
 owner: Simon Owen
-release: Change Radar 0.6.0
+release: Change Radar 0.6.1
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Open source and support
 
 > **For:** procurement, third-party risk, architecture review, and the service owner. **Kind:** reference.
-> **Status:** describes release 0.6.0, and was read against it on 23 December 2026. The support channels and repository settings in sections 2 and 3 were last checked on 1 December 2026.
+> **Status:** describes release 0.6.1, and was read against it on 28 December 2026. The support channels and repository settings in sections 2 and 3 were last checked on 1 December 2026.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support)
 
@@ -64,6 +64,7 @@ Check a download against its checksum before importing it (Installation Guide, s
 | Copilot Studio (Ask Change Radar, optional) | Microsoft service | Optional: remove the Ask solution |
 | Microsoft Release Communications (Azure updates on AI services; the `AZ-AI` feed, from 0.6.0) | Microsoft's public data, read at an address that was observed and that Microsoft doesn't document; switched off until chosen | Sources are data, as above |
 | Microsoft Planner (the Create-Planner-Task handler, from 0.6.0) | Microsoft service, through its Power Automate connector; the handler ships switched off | Optional: leave the handler off |
+| The Dataverse MCP server (AI tools reading Change Radar, from 0.6.1) | Part of Dataverse; a guide, with nothing installed | Optional: allow no client (Connecting AI Tools) |
 | Installer tools: PowerShell 7, Az.Accounts, Power Platform CLI | Microsoft tools | Tested versions are listed in Prerequisites |
 
 Change Radar has no third-party runtime code: no external services, no custom connectors, no plug-ins. Its generative pages are built on Microsoft's own framework.

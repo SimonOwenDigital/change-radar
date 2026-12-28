@@ -248,8 +248,8 @@
         "flow": "CollectLearnTables",
         "action": "T",
         "at": "inputs",
-        "expected": "@items('Each_match')",
-        "note": "the columns and rows are read from the table in hand"
+        "expected": "@xml(items('Each_match'))",
+        "note": "the columns and rows are read from the table in hand: the page's own text for it, read as XML (ADR 0044: the same text finds the part of the page before the table)"
       }
     ]
   },

@@ -1367,26 +1367,58 @@ function joinSourceNames(names) {
         return n.join('');
     return n.slice(0, n.length - 1).join(', ') + ' and ' + n[n.length - 1];
 }
+// Whether a stopped source's latest run succeeded but read nothing (ADR 0044; engine Test-ReadNothing; cases "readNothing" in
+// tests/sources/sources.json). The stored latest error is the run's name, then ' | ' and its gaps: the name ends at the first
+// ' | '. It read nothing when all three of these hold. The gaps say 'page shape changed' and neither part says the run failed
+// or was incomplete (the engine's run verdict 'shape-changed'). The name says 'in scope 0,', as a feed collector's run name
+// does when the run read no row in scope: a partly read page (one table's rows not read, another's read) that gave a row in
+// scope says 'in scope 1' or more and is shown as before 0.6.1, and so is a name with no count; one that gave none says
+// 'in scope 0,' and is marked. And the text is shorter than the 4,000 characters the row stores: one that fills them may
+// have been cut, and what was cut may have said the run failed. The length is measured on the text as stored, as the engine
+// measures it: toLowerCase can lengthen a text (U+0130 becomes two characters). Case is ignored.
+var SOURCE_SCOPE_STATES = ['failed', 'timedout', 'cancelled', 'aborted', 'skipped', 'not run'];
+var SOURCE_ERROR_MAX = 4000;
+function testReadNothing(latestError) {
+    var stored = String(latestError || '');
+    if (stored.length >= SOURCE_ERROR_MAX)
+        return false;
+    var t = stored.toLowerCase();
+    var i = t.indexOf(' | ');
+    if (i < 0)
+        return false;
+    var name = t.slice(0, i), gaps = t.slice(i + 3);
+    if (!name.includes('in scope 0,'))
+        return false;
+    if (name.startsWith('incomplete ') || name.includes('failed'))
+        return false;
+    if (SOURCE_SCOPE_STATES.some(function (s) { return gaps.includes('collect ' + s) || gaps.includes('collect scope: ' + s); }))
+        return false;
+    return gaps.includes('page shape changed');
+}
 function getStoppedLine(rows, nowMs) {
     var checked = rows.map(function (r) { return toUtcMs(r.lastChecked); }).filter(function (t) { return t !== null; }).sort(function (a, b) { return b - a; });
     if (checked.length > 0 && (nowMs - checked[0]) / 3600000 > SOURCES_PAUSED_HOURS) {
         var h = Math.floor((nowMs - checked[0]) / 3600000);
-        return { kind: 'unchecked', lead: '', text: "Change Radar hasn't checked its sources for " + h + ' hours.', hours: h, sources: [] };
+        return { kind: 'unchecked', lead: '', text: "Change Radar hasn't checked its sources for " + h + ' hours.', hours: h, sources: [], column: '' };
     }
     var down = rows.filter(function (r) { return r.stopped; }).map(function (r) {
         var g = toUtcMs(r.lastGoodRun), w = toUtcMs(r.firstWatched);
-        return { source: r.source, name: r.name, lastGoodRun: r.lastGoodRun || null, lastGood: formatSourceDay(g, true), latestError: r.latestError || '', sinceMs: g !== null && (w === null || g > w) ? g : w };
+        var error = r.latestError || '', readNothing = testReadNothing(error);
+        return { source: r.source, name: r.name, lastGoodRun: r.lastGoodRun || null, lastGood: formatSourceDay(g, true), latestError: error, sinceMs: g !== null && (w === null || g > w) ? g : w, readNothing: readNothing, shown: readNothing ? 'Read nothing: ' + error : error };
     }).sort(function (a, b) {
         // By name in lower case, then key, character by character, as the engine and the flow order them (a tab sorts before a space).
         var x = String(a.name || '').toLowerCase() + '\t' + a.source, y = String(b.name || '').toLowerCase() + '\t' + b.source;
         return x < y ? -1 : x > y ? 1 : 0;
     });
     if (down.length === 0)
-        return { kind: 'none', lead: '', text: '', hours: 0, sources: [] };
+        return { kind: 'none', lead: '', text: '', hours: 0, sources: [], column: '' };
     var since = down.map(function (d) { return d.sinceMs; }).filter(function (t) { return t !== null; }).sort(function (a, b) { return a - b; });
     var lead = down.length === 1 ? '1 source has stopped:' : down.length + ' sources have stopped:';
     var names = joinSourceNames(down.map(function (d) { return SOURCE_IN_TEXT[d.source] || d.name; }));
-    return { kind: 'stopped', lead: lead, text: names + ', since ' + formatSourceDay(since.length ? since[0] : null, false) + '.', hours: 0, sources: down };
+    // ADR 0044: say so when a latest run succeeded but read nothing, after the day; the table's third heading follows.
+    var rn = down.filter(function (d) { return d.readNothing; }).length;
+    var said = rn === 0 ? '' : rn < down.length ? ' ' + rn + ' of them ran but read nothing.' : rn === 1 ? ' Its latest run read nothing.' : ' Their latest runs read nothing.';
+    return { kind: 'stopped', lead: lead, text: names + ', since ' + formatSourceDay(since.length ? since[0] : null, false) + '.' + said, hours: 0, sources: down, column: rn > 0 ? 'Latest run' : 'Latest error' };
 }
 // What people see of the estate at scale (ADR 0040, sections 3 to 5): mirrors engine Get-EstateLoading,
 // Format-EstateLoadingLine and Format-AssetPresence, with the same cases (tests/radar/radar.json).
@@ -2836,7 +2868,7 @@ var useReviewStyles = makeStyles({
     dt: { color: tokens.colorNeutralForeground3 },
     dd: { marginLeft: '0' },
     late: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
-    line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
+    line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium },
     who: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
     facts: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalS, marginTop: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalS },
     fact: { paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingLeft: tokens.spacingHorizontalS, paddingRight: tokens.spacingHorizontalS, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium, fontSize: tokens.fontSizeBase200 },
@@ -2848,6 +2880,11 @@ var useReviewStyles = makeStyles({
     soft: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
     found: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' },
     err: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold, minHeight: '20px', marginTop: tokens.spacingVerticalXS },
+    // Amber, not red: the page can't say that nothing was written, or the message only asks for the reader's next step.
+    errPart: { color: tokens.colorPaletteDarkOrangeForeground1, fontWeight: tokens.fontWeightSemibold, minHeight: '20px', marginTop: tokens.spacingVerticalXS },
+    lineTurn: { backgroundColor: tokens.colorPaletteYellowBackground2 },
+    // The red is the lightest one, so that links keep their contrast, with a thin edge in the same red.
+    lineLate: { backgroundColor: tokens.colorPaletteRedBackground1, boxShadow: 'inset 0 0 0 1px ' + tokens.colorPaletteRedBorder2 },
     notReviewed: { color: tokens.colorPaletteDarkOrangeForeground1, fontSize: tokens.fontSizeBase200 },
     reviewed: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
     earlier: { display: 'block', color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, marginTop: '2px' },
@@ -2941,7 +2978,7 @@ function WaitingLine(props) {
     var w = formatWaitingLine(props.mine.length, props.late);
     if (!w.text)
         return null;
-    return (React.createElement("div", { className: r.line, role: "status" },
+    return (React.createElement("div", { className: r.line + ' ' + (props.late > 0 ? r.lineLate : r.lineTurn), role: "status" },
         React.createElement("span", { "aria-hidden": "true" }, "\uD83D\uDCCB"),
         React.createElement("span", null,
             React.createElement("strong", null, "Waiting for you:"),
@@ -2982,9 +3019,11 @@ function ReviewDialog(props) {
     var _h = React.useState(null), found = _h[0], setFound = _h[1];
     var _j = React.useState(null), ownRole = _j[0], setOwnRole = _j[1];
     var _k = React.useState(''), error = _k[0], setError = _k[1];
-    var _l = React.useState(false), saving = _l[0], setSaving = _l[1];
+    // The message's colour is decided where its words are written: red when nothing was changed, amber otherwise.
+    var _l = React.useState(false), errorPart = _l[0], setErrorPart = _l[1];
+    var _m = React.useState(false), saving = _m[0], setSaving = _m[1];
     // The writes still to make after a failure part-way, so a retry never writes a decision twice.
-    var _m = React.useState(null), pending = _m[0], setPending = _m[1];
+    var _o = React.useState(null), pending = _o[0], setPending = _o[1];
     // Search as the person types a name that isn't chosen yet.
     React.useEffect(function () {
         var text = person.name.trim();
@@ -3091,11 +3130,13 @@ function ReviewDialog(props) {
                         failure_1 = _a.sent();
                         refused = isRefused(failure_1);
                         if (at === 0 && !wroteDecision) {
+                            setErrorPart(false);
                             setError(refused ? "Your role can't record decisions, so nothing was changed. Ask a Change Radar admin for the Change Radar User role." : 'The decision could not be recorded, and nothing was changed. Try again.');
                             setPending(null);
                         }
                         else {
                             where = wroteDecision ? 'The decision "' + cut(steps[at].decision.name, 80) + '" was recorded, but the change it describes was not saved' : at + ' of ' + steps.length + ' decisions were recorded, then one could not be';
+                            setErrorPart(true);
                             setError(where + (refused ? ": your role can't make that change." : '.') + ' Select Try again to finish.');
                             setPending({ plan: plan, steps: steps, at: at, stateOnly: wroteDecision });
                         }
@@ -3131,6 +3172,7 @@ function ReviewDialog(props) {
                         row = now.rows[0];
                         status_1 = row ? EXPOSURE_STATUS_ORDER[Number(row.crdr_status) - CHOICE_BASE] || '' : '';
                         if (!row || status_1 !== 'dismissed') {
+                            setErrorPart(true);
                             setError(row ? 'This item is no longer dismissed (it is now ' + (EXPOSURE_STATUS_LABELS[status_1] || 'in another state') + '), so there is nothing to reopen.' : 'This item no longer exists, so there is nothing to reopen.');
                             return [2 /*return*/];
                         }
@@ -3138,11 +3180,13 @@ function ReviewDialog(props) {
                         return [3 /*break*/, 6];
                     case 5:
                         _e_3 = _a.sent();
+                        setErrorPart(false);
                         setError("The item's status could not be read, so nothing was changed. Try again.");
                         return [2 /*return*/];
                     case 6:
                         plan = getReviewPlan(t.signal, exposures, t.assessment, c.source, review, t.assignment);
                         if (plan.error) {
+                            setErrorPart(true);
                             setError(plan.error);
                             return [2 /*return*/];
                         }
@@ -3229,7 +3273,7 @@ function ReviewDialog(props) {
                             "Note ",
                             React.createElement("span", { className: r.soft }, reason === 'other' ? '(needed for Other)' : '(optional)')),
                         React.createElement(Textarea, { id: "rv-note", rows: 2, value: note, placeholder: "For example: makers told at Thursday's community call", onChange: function (_e, d) { setNote(d.value); setError(''); } })),
-                    React.createElement("div", { className: r.err, role: "alert" }, error)),
+                    React.createElement("div", { className: errorPart ? r.errPart : r.err, role: "alert" }, error)),
                 React.createElement(DialogActions, null,
                     React.createElement(Button, { onClick: props.onClose, disabled: saving }, pending ? 'Close' : 'Cancel'),
                     React.createElement(Button, { appearance: "primary", onClick: function () { void save(); }, disabled: saving }, saving ? 'Recording…' : pending ? 'Try again' : assign ? 'Record assignment' : 'Record decision'))))));
@@ -3435,7 +3479,7 @@ function ItemCard(props) {
                 React.createElement("strong", null, RATING_LABEL[rating] || 'Not rated'),
                 BASIS_LABEL[i.impact.basis] ? ' · ' + BASIS_LABEL[i.impact.basis] : ''),
             React.createElement("div", { className: v.chips },
-                s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "danger" }, s.newExposures + ' to review'),
+                s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "warning" }, s.newExposures + ' to review'),
                 s.actionRequired && React.createElement(Badge, { appearance: "filled", color: "danger" }, "Action"),
                 React.createElement(WhoActsChips, { i: i }),
                 props.extra),
@@ -3459,6 +3503,8 @@ function OutcomeItemList(props) {
 // Say when a source stops (ADR 0039, decision 8; mock-up 0.6, sections 1 and 5): one line above "Needs you", and behind
 // "See which, and why" the table of stopped sources. It reads crdr_sourcestatus itself, so nothing else on the page waits
 // for it; if the table can't be read (before the 0.6 upgrade, say) there is no line. Times are UTC.
+// From 0.6.1 (ADR 0044) a source whose latest run succeeded but read nothing is said to have read nothing: in the line, in
+// the third column's heading ('Latest run' when any did, otherwise 'Latest error') and at the start of its cell.
 function StoppedSourcesLine(props) {
     var _a = React.useState([]), rows = _a[0], setRows = _a[1];
     var _b = React.useState(false), open = _b[0], setOpen = _b[1];
@@ -3479,7 +3525,7 @@ function StoppedSourcesLine(props) {
     if (line.kind === 'none')
         return null;
     var cell = { textAlign: 'left', verticalAlign: 'top', paddingTop: tokens.spacingVerticalXS, paddingBottom: tokens.spacingVerticalXS, paddingRight: tokens.spacingHorizontalM, borderBottom: '1px solid ' + tokens.colorNeutralStroke2 };
-    return (React.createElement("div", { "data-line": "sources-stopped", role: "status", style: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorPaletteYellowBackground1 } },
+    return (React.createElement("div", { "data-line": "sources-stopped", role: "status", style: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, paddingBottom: tokens.spacingVerticalS, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorPaletteRedBackground1, boxShadow: 'inset 0 0 0 1px ' + tokens.colorPaletteRedBorder2 } },
         React.createElement("div", { style: { display: 'flex', gap: tokens.spacingHorizontalS } },
             React.createElement("span", { "aria-hidden": "true" }, "\u26A0\uFE0F"),
             React.createElement("span", null,
@@ -3494,11 +3540,11 @@ function StoppedSourcesLine(props) {
                     React.createElement("tr", null,
                         React.createElement("th", { style: cell }, "Source"),
                         React.createElement("th", { style: cell }, "Last good run"),
-                        React.createElement("th", { style: cell }, "Latest error"))),
+                        React.createElement("th", { style: cell }, line.column))),
                 React.createElement("tbody", null, line.sources.map(function (s) { return (React.createElement("tr", { key: s.source },
                     React.createElement("td", { style: cell }, s.name),
                     React.createElement("td", { style: cell }, s.lastGood || 'None seen'),
-                    React.createElement("td", { style: __assign(__assign({}, cell), { overflowWrap: 'anywhere' }) }, s.latestError))); }))),
+                    React.createElement("td", { style: __assign(__assign({}, cell), { overflowWrap: 'anywhere' }) }, s.shown))); }))),
             React.createElement(Caption1, null, "Times are UTC. It clears at the first check after a source recovers; the sources are checked every 4 hours.")))));
 }
 // The lines above "Needs you" on Keep running (0.6 mock-up, section 1). Today: an estate still loading (ADR 0040).
@@ -3506,7 +3552,7 @@ function StatusLines(props) {
     if (!props.estateLoading)
         return null;
     return (React.createElement("div", { role: "status", "aria-label": "Before you read the list" },
-        React.createElement(MessageBar, { intent: "info" },
+        React.createElement(MessageBar, { intent: "warning", politeness: "polite" },
             React.createElement(MessageBarBody, null,
                 React.createElement("strong", null, "Your estate is still loading:"),
                 ' ' + props.estateLoading.text))));
@@ -3680,13 +3726,13 @@ function CapabilityView(props) {
             n.why && React.createElement(Caption1, null, n.why),
             React.createElement("ul", { className: v.list, style: { margin: 0, paddingLeft: tokens.spacingHorizontalL } }, n.its.slice(0, 3).map(function (s) { return React.createElement("li", { key: s.id },
                 React.createElement(Link, { as: "button", className: v.title, onClick: function () { return props.onOpen(s.id); } }, cut(s.title, 120))); })),
-            React.createElement("div", { className: v.chips, role: "group", "aria-label": 'Resourcing for ' + n.c + ', recorded from 0.6' },
+            React.createElement("div", { className: v.chips, role: "group", "aria-label": 'Resourcing for ' + n.c + ', not recorded yet' },
                 React.createElement(Caption1, null, "Resourcing:"),
                 RESOURCING.map(function (_a) {
                     var r = _a[0], why = _a[1];
                     return React.createElement(Button, { key: r, size: "small", disabled: true, title: why }, r);
                 }),
-                React.createElement(Caption1, null, "recorded from 0.6")))); }) : React.createElement(EmptyState, { title: 'No capability needs in ' + label + '.' }, "Try 12 months.")),
+                React.createElement(Caption1, null, "not recorded yet")))); }) : React.createElement(EmptyState, { title: 'No capability needs in ' + label + '.' }, "Try 12 months.")),
         React.createElement(ChartAgenda, { items: capItems, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-cap" })));
 }
 var AUDIENCE_GROUPS = ['End users', 'Makers', 'Admins and others'];
@@ -3694,7 +3740,7 @@ function AdoptionView(props) {
     var all = inRangeFor(props.model, 'ado', props.range, props.todayMs), label = rangeLabel(props.range);
     return (React.createElement(React.Fragment, null,
         React.createElement(CountTiles, { tiles: AUDIENCE_GROUPS.map(function (g) { return ({ label: g, value: all.filter(function (s) { return getAudienceGroup(s) === g; }).length, sub: label }); }) }),
-        React.createElement(ViewSection, { title: 'New capabilities reaching people (' + all.length + ')', note: "Enablement (comms, training, champions) is owned by people. Its status is recorded from 0.6." },
+        React.createElement(ViewSection, { title: 'New capabilities reaching people (' + all.length + ')', note: "Enablement (comms, training, champions) is owned by people. Change Radar doesn't record its status yet." },
             React.createElement(OutcomeItemList, { items: all, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, extra: function (s) { return React.createElement(Badge, { appearance: "outline", color: "informative" }, getAudienceGroup(s)); }, empty: React.createElement(EmptyState, { title: 'Nothing new reaches people in ' + label + '.' }, "Try a longer range.") })),
         React.createElement(ChartAgenda, { items: all, range: props.range, todayMs: props.todayMs, solutionLabel: props.solutionLabel, onOpen: props.onOpen, idPrefix: "agenda-ado" }),
         React.createElement(ViewSection, { title: "Are people using it?" },
@@ -3743,7 +3789,7 @@ function ItemTable(props) {
                 React.createElement(TableCell, null, regulatory ? 'For awareness' : (RATING_LABEL[rating] || 'Not rated') + (BASIS_LABEL[s.item.impact.basis] ? ' · ' + BASIS_LABEL[s.item.impact.basis] : '')),
                 React.createElement(TableCell, null,
                     React.createElement("div", { className: v.chips },
-                        s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "danger" }, s.newExposures + ' to review'),
+                        s.newExposures > 0 && React.createElement(Badge, { appearance: "outline", color: "warning" }, s.newExposures + ' to review'),
                         s.actionRequired && React.createElement(Badge, { appearance: "filled", color: "danger" }, "Action"),
                         React.createElement(WhoActsChips, { i: s.item }),
                         props.extra ? props.extra(s) : null),
@@ -3946,7 +3992,7 @@ function PageBody(props) {
                         } })().toLowerCase();
                         refused = detail.indexOf('privilege') >= 0 || detail.indexOf('403') >= 0 || detail.indexOf('0x80040220') >= 0 || detail.indexOf('access') >= 0;
                         setDemoNote(refused
-                            ? { intent: 'warning', text: 'Only Change Radar admins can switch demo data. Nothing was changed.' }
+                            ? { intent: 'error', text: 'Only Change Radar admins can switch demo data. Nothing was changed.' }
                             : { intent: 'error', text: 'Demo data could not be switched. Nothing was changed; refresh and try again.' });
                         return [3 /*break*/, 8];
                     case 7:
@@ -4351,7 +4397,7 @@ function PageBody(props) {
         if (!filters.solution || !item)
             return null;
         if (item.solutionKeys.indexOf(filters.solution) >= 0)
-            return React.createElement(Badge, { appearance: "tint", color: "danger" }, "Affects this solution");
+            return React.createElement(Badge, { appearance: "tint", color: "informative" }, "Affects this solution");
         var links = item.related[filters.solution];
         return links ? React.createElement(Badge, { appearance: "outline", color: "informative" }, 'Related: ' + links.join(', ')) : null;
     };
@@ -4627,7 +4673,7 @@ function PageBody(props) {
                 filterBar,
                 !outcomeModel.hasRules && (React.createElement(MessageBar, { intent: "warning" },
                     React.createElement(MessageBarBody, null, "No outcome rules are loaded, so the outcome views are empty. Run setup/Import-Config.ps1 -Apply to load seed/outcome-rules.csv and seed/capability-map.csv."))),
-                outcomeModel.problems.length > 0 && (React.createElement(MessageBar, { intent: "warning" },
+                outcomeModel.problems.length > 0 && (React.createElement(MessageBar, { intent: "error" },
                     React.createElement(MessageBarBody, null, outcomeModel.problems.length + ' outcome rule setting(s) can\'t be read and are ignored: ' + outcomeModel.problems.map(function (p) { return p.key; }).join(', ') + '. Fix them in Settings.'))),
                 React.createElement(ListModeContext.Provider, { value: listMode },
                     React.createElement(DecisionsProvider, { dataApi: dataApi, source: model.showingDemo ? 'synthetic' : 'live', todayMs: todayMs, reloadKey: reloadKey, onReload: reload },

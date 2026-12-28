@@ -334,6 +334,7 @@
         { "name": "active", "type": "bool", "required": true },
         { "name": "lastmarker", "type": "string", "maxLength": 100, "description": "Page git_commit_id or newest item date; an unchanged source is skipped" },
         { "name": "lastcheckedon", "type": "datetime" },
+        { "name": "lastinscope", "type": "int", "min": 0, "description": "Learn tables feeds only (ADR 0044): how many rows were in scope the last time a run read the page, succeeded and recorded no 'page shape changed' gap. Empty until then. A run that then reads nothing in scope is recorded as a changed page while this is 1 or more; setup/Import-Feeds.ps1 -AcceptEmptyPage sets it to 0" },
         { "name": "description", "type": "memo", "maxLength": 2000 },
         { "name": "unrated", "type": "bool", "description": "Signals from this feed are never fingerprinted or rated by the LLM; they feed the watch list and Ask Change Radar only (ADR 0018, ADR 0019)" }
       ],

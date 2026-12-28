@@ -47,14 +47,23 @@ function Get-HorizonForDate([datetime]$date, [datetime]$today, $config) {
 }
 
 function Get-LifecycleSignals {
-    <# Model lifecycle tables (spike T9 profiles): one signal per model row. #>
-    param([string]$Html, $Feed, $FeedProfile, [datetime]$Today, $Config, [string]$LastMarker, $Options = @{}, [hashtable]$ModelMap)
+    <# Model lifecycle tables (spike T9 profiles): one signal per model row.
+       ADR 0044: a table that has the profile's headers but not its model column, or its date column, is a changed page
+       (item 1); so is a page that is read with no gap for any table and has no row in scope, when $LastInScope (the
+       feed's stored count, crdr_lastinscope) is 1 or more (item 2). 'inScope' is the count the run leaves to be stored:
+       the rows in scope, or $null when the stored count is left alone (the page wasn't read, or a gap begins 'page shape
+       changed'). A repeated model is taken once, from its first row in scope in page order (item 4). A date taken from
+       a heading is the one nearest before its own table, and a table whose heading gives no date is a changed page
+       too (item 5, as changed on 24 December 2026): its gap begins 'page shape changed', so the marker and the stored
+       count stay. #>
+    param([string]$Html, $Feed, $FeedProfile, [datetime]$Today, $Config, [string]$LastMarker, $Options = @{}, [hashtable]$ModelMap, $LastInScope = $null)
     $commit = Get-Meta $Html 'git_commit_id'; $updated = Get-Meta $Html 'updated_at'
-    $out = [ordered]@{ status = 'read'; marker = $commit; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new(); fingerprints = [Collections.Generic.List[object]]::new() }
+    $out = [ordered]@{ status = 'read'; marker = $commit; signals = [Collections.Generic.List[object]]::new(); gaps = [Collections.Generic.List[string]]::new(); fingerprints = [Collections.Generic.List[object]]::new(); inScope = $null }
     if ($LastMarker -and $commit -eq $LastMarker) { $out.status = 'unchanged'; return [pscustomobject]$out }
     $retiredWithin = [int](Get-Prop $Options 'retiredWithinDays' (Get-Prop $FeedProfile 'retiredWithinDays' 90))
     $tables = [regex]::Matches($Html, '(?s)<table\b.*?</table>')
     $seen = @{}
+    $tableGap = $false   # a gap of its own for any table: a missing table, a missing column or no date in the heading (ADR 0044, item 2). Each begins 'page shape changed'.
     foreach ($tp in @(Get-Prop $FeedProfile 'tables')) {
         # Every table with the profile's headers is read, in page order: a page can split one list into several tables
         # (the Microsoft Copilot harness page has had one retirements table per provider since December 2026).
@@ -63,22 +72,37 @@ function Get-LifecycleSignals {
             $heads = @([regex]::Matches($t.Value, '(?s)<th\b[^>]*>(.*?)</th>') | ForEach-Object { Get-Text $_.Groups[1].Value })
             if (@($tp.requires | Where-Object { $heads -notcontains $_ }).Count -eq 0) { $found.Add(@{ t = $t; heads = $heads }) }
         }
-        if ($found.Count -eq 0) { $out.gaps.Add("page shape changed: no table with headers '$(@($tp.requires) -join "', '")'"); continue }
+        $requires = "'$(@($tp.requires) -join "', '")'"
+        if ($found.Count -eq 0) { $out.gaps.Add("page shape changed: no table with headers $requires"); $tableGap = $true; continue }
+        $columns = Get-Prop $tp 'columns'
+        $fromHeading = (Get-Prop $tp 'dateFrom') -eq 'heading'
         foreach ($match in $found) {
             $col = @{}
-            foreach ($p in $tp.columns.PSObject.Properties) {
+            foreach ($p in @(if ($columns) { $columns.PSObject.Properties })) {
                 $i = [array]::IndexOf($match.heads, $p.Value)
                 if ($i -lt 0) { $i = [array]::FindIndex([string[]]$match.heads, [Predicate[string]] { param($h) $h.StartsWith($p.Value) }) }
                 if ($i -ge 0) { $col[$p.Name] = $i }
             }
+            # ADR 0044, item 1: the model column, and the date column unless the date comes from a heading, must be
+            # among the table's headers. One gap for the table, naming the first that is missing (the header the
+            # profile gives it, or 'model' or 'date' when the profile names none); its rows are not read.
+            $missing = @(foreach ($role in 'model', 'date') {
+                    if ($role -eq 'date' -and $fromHeading) { continue }
+                    if (-not $col.ContainsKey($role)) { $named = "$(Get-Prop $columns $role)"; if ($named) { $named } else { $role } }
+                })
+            if ($missing.Count) { $out.gaps.Add("page shape changed: no column '$($missing[0])' in a table with headers $requires"); $tableGap = $true; continue }
             $headingDate = $null
-            if ((Get-Prop $tp 'dateFrom') -eq 'heading') {
-                # The flow reads the text after the profile's headingPrefix up to ')'; without a prefix, the nearest heading.
-                $prefix = Get-Prop $tp 'headingPrefix'
-                $ht = if ($prefix -and $Html.Contains($prefix)) { ($Html.Substring($Html.IndexOf($prefix) + $prefix.Length) -split '\)')[0] }
-                      else { $h = [regex]::Matches($Html.Substring(0, $match.t.Index), '(?s)<h[23]\b[^>]*>(.*?)</h[23]>') | Select-Object -Last 1; if ($h) { Get-Text $h.Groups[1].Value } else { '' } }
+            if ($fromHeading) {
+                # ADR 0044, item 5: the date belongs to its own table. With a headingPrefix, the text after the nearest
+                # place the prefix appears before this table, up to ')'; without one, the nearest h2 or h3 before it.
+                $before = $Html.Substring(0, $match.t.Index)
+                $prefix = "$(Get-Prop $tp 'headingPrefix')"
+                $ht = ''
+                if ($prefix) { $at = $before.LastIndexOf($prefix, [StringComparison]::Ordinal); if ($at -ge 0) { $ht = ($before.Substring($at + $prefix.Length) -split '\)')[0] } }
+                else { $h = [regex]::Matches($before, '(?s)<h[23]\b[^>]*>(.*?)</h[23]>') | Select-Object -Last 1; if ($h) { $ht = Get-Text $h.Groups[1].Value } }
                 $dm = [regex]::Match($ht, '[A-Z][a-z]+ \d{1,2}, \d{4}')
-                if ($dm.Success) { $headingDate = ConvertTo-LifecycleDate $dm.Value } else { $out.gaps.Add('no date in the heading before the table'); continue }
+                if ($dm.Success) { $headingDate = ConvertTo-LifecycleDate $dm.Value }
+                if (-not $headingDate) { $out.gaps.Add('page shape changed: no date in the heading before the table'); $tableGap = $true; continue }
             }
             foreach ($tr in [regex]::Matches($match.t.Value, '(?s)<tr\b[^>]*>(.*?)</tr>')) {
                 $cells = @([regex]::Matches($tr.Groups[1].Value, '(?s)<td\b[^>]*>(.*?)</td>') | ForEach-Object { Get-Text $_.Groups[1].Value })
@@ -134,6 +158,13 @@ function Get-LifecycleSignals {
             }
         }
     }
+    # ADR 0044, item 2: a page that is read, has no gap of its own for any table and has no row in scope, for a feed
+    # whose stored count is 1 or more, is a changed page too. An empty or 0 stored count is never flagged (a feed that
+    # has never read a row, or an empty page an admin has accepted with setup/Import-Feeds.ps1 -AcceptEmptyPage).
+    $stored = 0; if ("$LastInScope" -match '^\d+$') { $stored = [int]"$LastInScope" }
+    if (-not $tableGap -and $out.signals.Count -eq 0 -and $stored -ge 1) { $out.gaps.Add("page shape changed: nothing in scope ($stored when last read)") }
+    # The count to store: only from a run that read the page and recorded no 'page shape changed' gap.
+    if (-not (@($out.gaps) -match '^page shape changed')) { $out.inScope = $out.signals.Count }
     [pscustomobject]$out
 }
 
@@ -504,9 +535,9 @@ function Resolve-FeedAddress {
 
 function Invoke-FeedAdapter {
     <# Dispatches on the feed's kind. $Feed: key, kind, url, products. $FeedProfile: the feed's profile JSON. #>
-    param([Parameter(Mandatory)][string]$Content, [Parameter(Mandatory)]$Feed, [Parameter(Mandatory)]$FeedProfile, [datetime]$Today, $Config = @{}, [string]$LastMarker, $Options = @{}, [hashtable]$ModelMap)
+    param([Parameter(Mandatory)][string]$Content, [Parameter(Mandatory)]$Feed, [Parameter(Mandatory)]$FeedProfile, [datetime]$Today, $Config = @{}, [string]$LastMarker, $Options = @{}, [hashtable]$ModelMap, $LastInScope = $null)
     $result = switch ($Feed.kind) {
-        'learnpage_tables' { Get-LifecycleSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -Today $Today -Config $Config -LastMarker $LastMarker -Options $Options -ModelMap $ModelMap }
+        'learnpage_tables' { Get-LifecycleSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -Today $Today -Config $Config -LastMarker $LastMarker -Options $Options -ModelMap $ModelMap -LastInScope $LastInScope }
         'learnpage_sections' { Get-ReleaseNoteSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -Today $Today -LastMarker $LastMarker -Options $Options }
         'rss' { Get-RssSignals -Xml $Content -Feed $Feed -FeedProfile $FeedProfile }
         'webpage_sections' { Get-WebSectionSignals -Html $Content -Feed $Feed -FeedProfile $FeedProfile -LastMarker $LastMarker -Today $Today -Config $Config -Options $Options }

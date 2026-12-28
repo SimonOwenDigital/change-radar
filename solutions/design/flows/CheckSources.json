@@ -531,6 +531,7 @@
               "lastGoodRun": "@if(empty(item()?['crdr_lastgoodrun']), null, formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'))",
               "lastGood": "@if(empty(item()?['crdr_lastgoodrun']), '', formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'dddd d MMMM, HH:mm'))",
               "latestError": "@if(greater(length(coalesce(item()?['crdr_latesterror'], '')), 300), substring(item()?['crdr_latesterror'], 0, 300), coalesce(item()?['crdr_latesterror'], ''))",
+              "readNothing": "@and(contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'page shape changed'), contains(first(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | ')), 'in scope 0,'), less(length(coalesce(item()?['crdr_latesterror'], '')), 4000), not(or(startsWith(first(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | ')), 'incomplete '), contains(first(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | ')), 'failed'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect failed'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: failed'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect timedout'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: timedout'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect cancelled'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: cancelled'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect aborted'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: aborted'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect skipped'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: skipped'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect not run'), contains(join(skip(split(toLower(coalesce(item()?['crdr_latesterror'], '')), ' | '), 1), ' | '), 'collect scope: not run'))))",
               "since": "@if(and(not(empty(item()?['crdr_lastgoodrun'])), greater(ticks(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z')), ticks(coalesce(item()?['crdr_firstwatched'], '2000-01-01T00:00:00Z')))), formatDateTime(coalesce(item()?['crdr_lastgoodrun'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'), formatDateTime(coalesce(item()?['crdr_firstwatched'], '2000-01-01T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ'))",
               "isNew": "@equals(ticks(coalesce(item()?['crdr_stoppedon'], '2000-01-01T00:00:00Z')), ticks(outputs('Now')))",
               "reported": "@if(empty(item()?['crdr_lastreported']), 0, ticks(coalesce(item()?['crdr_lastreported'], '2000-01-01T00:00:00Z')))"
@@ -626,14 +627,27 @@
               "name": "@item()?['name']",
               "lastGoodRun": "@item()?['lastGoodRun']",
               "lastGood": "@item()?['lastGood']",
-              "latestError": "@item()?['latestError']"
+              "latestError": "@item()?['latestError']",
+              "readNothing": "@item()?['readNothing']"
             }
+          }
+        },
+        "Read_nothing": {
+          "type": "Query",
+          "runAfter": {
+            "Listed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@body('Down')",
+            "where": "@equals(item()?['readNothing'], true)"
           }
         },
         "If_event": {
           "type": "If",
           "runAfter": {
-            "Listed": [
+            "Read_nothing": [
               "Succeeded"
             ]
           },
@@ -653,7 +667,8 @@
                 "names": "@outputs('Names')",
                 "since": "@formatDateTime(coalesce(first(sort(body('Since_days'))), outputs('Now')), 'dddd d MMMM')",
                 "sources": "@body('Listed')",
-                "more": "@max(0, sub(length(body('Down')), 20))"
+                "more": "@max(0, sub(length(body('Down')), 20))",
+                "readNothingCount": "@length(body('Read_nothing'))"
               }
             },
             "Stopped_event": {

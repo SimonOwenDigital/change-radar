@@ -13,6 +13,7 @@
       "sample": "../models/pages/authoring-agent-model-availability-2026-12-23.html",
       "expect": {
         "count": 10,
+        "inScope": 10,
         "gaps": [],
         "signals": {
           "ML-CSM-claude-sonnet-4-6": {
@@ -147,10 +148,12 @@
       "feed": "ML-CSM",
       "sample": "../models/pages/authoring-agent-model-availability-2026-12-23.html",
       "options": {
-        "lastMarker": "50dbb363278e18daac45107548e516dc78f3b43a"
+        "lastMarker": "50dbb363278e18daac45107548e516dc78f3b43a",
+        "lastInScope": 7
       },
       "expect": {
         "count": 0,
+        "inScope": null,
         "gaps": [],
         "status": "unchanged"
       }
@@ -162,6 +165,7 @@
       "sample": "../models/pages/prompt-model-availability.html",
       "expect": {
         "count": 0,
+        "inScope": null,
         "gaps": [
           "page shape changed: no table with headers 'Lifecycle status', 'Replacement model'"
         ]
@@ -169,11 +173,12 @@
     },
     {
       "id": "feed-52",
-      "note": "A synthetic page with two tables that have the profile's headers. Both are read. A model with a qualifier in brackets keeps it in its title and id. A model in both tables is taken once, from the first table in page order (15 February, not 1 March). The cloud flow doesn't remove such a repeat yet (ADR 0013, addendum of 23 December 2026)",
+      "note": "A synthetic page with two tables that have the profile's headers. Both are read. A model with a qualifier in brackets keeps it in its title and id. A model in both tables is taken once, from the first table in page order (15 February, not 1 March), by the engine and by the cloud flow (ADR 0013, addendum of 23 December 2026; ADR 0044, item 4)",
       "feed": "ML-CSM",
       "sample": "samples/lifecycle-two-tables-synthetic.html",
       "expect": {
         "count": 3,
+        "inScope": 3,
         "gaps": [],
         "signals": {
           "ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off": {
@@ -197,23 +202,293 @@
     },
     {
       "id": "feed-51",
-      "note": "The page as it was on 22 November 2026, when its date column was headed 'Date' and not 'Retirement date': the table is found but no row has a date the profile can read, so every row is a gap and none is a signal, never a guess",
+      "note": "The page as it was on 22 November 2026, when its date column was headed 'Date' and not 'Retirement date': the table has the profile's headers but not its date column, so it is a changed page: one gap for the table, none of its ten rows is read, and the old marker is kept so that the gap repeats (ADR 0044, item 1). Until 0.6.1 this was ten 'unreadable date' gaps, one for each row, and a run that looked good",
       "feed": "ML-CSM",
       "sample": "../models/pages/authoring-agent-model-availability.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001" },
       "expect": {
         "count": 0,
+        "inScope": null,
         "gaps": [
-          "unreadable date '' for 'GPT-5 Chat (EU/EFTA, data movement across regions turned off)'",
-          "unreadable date '' for 'Mistral Medium 3.5'",
-          "unreadable date '' for 'Claude Opus 4.8'",
-          "unreadable date '' for 'Claude Opus 5'",
-          "unreadable date '' for 'Claude Sonnet 4.6'",
-          "unreadable date '' for 'Claude Sonnet 5'",
-          "unreadable date '' for 'GPT-5 Chat'",
-          "unreadable date '' for 'GPT-5.6 Sol'",
-          "unreadable date '' for 'GPT-5.6 Luna'",
-          "unreadable date '' for 'GPT-5.5 Chat'"
-        ]
+          "page shape changed: no column 'Retirement date' in a table with headers 'Lifecycle status', 'Replacement model'"
+        ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-53",
+      "note": "The same page for a feed that read 5 rows in scope when it last read the page: still one gap. A run that a missing column has already marked isn't also flagged for reading nothing (ADR 0044, items 2 and 6)",
+      "feed": "ML-CSM",
+      "sample": "../models/pages/authoring-agent-model-availability.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [
+          "page shape changed: no column 'Retirement date' in a table with headers 'Lifecycle status', 'Replacement model'"
+        ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-54",
+      "note": "A synthetic page with two tables that have the profile's headers. The first has no 'Model' column (it is headed 'AI model'): one gap, and its row is not read. The second is read. The gap begins 'page shape changed', so the old marker is kept and the stored count is left alone (ADR 0044, item 1)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-column-missing-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 2 },
+      "expect": {
+        "count": 1,
+        "inScope": null,
+        "gaps": [
+          "page shape changed: no column 'Model' in a table with headers 'Lifecycle status', 'Replacement model'"
+        ],
+        "marker": "0000000000000000000000000000000000000001",
+        "signals": { "ML-CSM-claude-opus-5": { "keydate": "2027-02-15" } },
+        "absent": ["ML-CSM-gpt-5-chat"]
+      }
+    },
+    {
+      "id": "feed-55",
+      "note": "A synthetic page whose table has every column but whose rows all retired more than 90 days ago, for a feed that read 5 rows in scope when it last read the page: a drop to nothing is a changed page. The old marker is kept and the stored count stays 5, so the gap repeats (ADR 0044, item 2)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-nothing-in-scope-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: nothing in scope (5 when last read)" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-56",
+      "note": "The same page once an admin has accepted the empty page by setting the stored count to 0: no gap, the marker moves on and the count stays 0 (ADR 0044, item 3)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-nothing-in-scope-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 0 },
+      "expect": {
+        "count": 0,
+        "inScope": 0,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000003"
+      }
+    },
+    {
+      "id": "feed-57",
+      "note": "The same page for a feed with no stored count (it has never read a row, or this is its first run after the upgrade): not flagged, and 0 is stored (ADR 0044, item 2)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-nothing-in-scope-synthetic.html",
+      "expect": {
+        "count": 0,
+        "inScope": 0,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000003"
+      }
+    },
+    {
+      "id": "feed-58",
+      "note": "The same page, unchanged since the last run, for a feed that read 5 rows in scope: the page isn't read, so nothing is flagged and the stored count is left alone (ADR 0044, item 2)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-nothing-in-scope-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000003", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [],
+        "status": "unchanged",
+        "marker": "0000000000000000000000000000000000000003"
+      }
+    },
+    {
+      "id": "feed-59",
+      "note": "A synthetic page whose date cells are there but aren't dates, for a feed that read 3 rows in scope: the engine keeps its gap for each row (ADR 0044, item 1) and, as no row is in scope, records the drop to nothing too (item 2). The cloud flow can't read such a date at all: its run fails, which keeps the marker and the stored count and is reported as any failed run is (ADR 0044, 'What it doesn't cover')",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-unreadable-dates-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 3 },
+      "flow": { "fails": true, "failsAt": "Shaped", "failsWith": "parseDateTime" },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [
+          "unreadable date 'To be announced' for 'GPT-5 Chat'",
+          "unreadable date 'To be announced' for 'Claude Opus 5'",
+          "page shape changed: nothing in scope (3 when last read)"
+        ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-60",
+      "note": "A synthetic page with two tables. Claude Opus 5 is in both: its first row retired more than 90 days ago, so it is out of scope and the second row is the one taken (1 March 2027). GPT-5 Chat is in scope in both and is taken once, from the first (30 November, not 15 December). The first row in scope in page order wins, in the engine and in the cloud flow (ADR 0044, item 4)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-repeat-after-old-synthetic.html",
+      "expect": {
+        "count": 2,
+        "inScope": 2,
+        "gaps": [],
+        "signals": {
+          "ML-CSM-claude-opus-5": { "keydate": "2027-03-01", "datelabel": "Retiring · replacement Claude Sonnet 5.5" },
+          "ML-CSM-gpt-5-chat": { "keydate": "2026-11-30", "datelabel": "Retiring · replacement GPT-6 Luna" }
+        }
+      }
+    },
+    {
+      "id": "feed-61",
+      "note": "A synthetic page with two tables that take their date from a heading with the profile's prefix, each under its own heading: each table's rows get the date of the nearest such heading before that table (2 December 2026 and 20 January 2027), not the first on the page (the engine until 0.6.1) or the last (the cloud flow until 0.6.1) (ADR 0044, item 5)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-dates-synthetic.html",
+      "expect": {
+        "count": 3,
+        "inScope": 3,
+        "gaps": [],
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-12-02", "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps on 2 December 2026" },
+          "ML-PR-gpt-4-1": { "keydate": "2026-12-02" },
+          "ML-PR-claude-sonnet-4-6": { "keydate": "2027-01-20", "title": "Claude Sonnet 4.6 retires from prompts in Copilot Studio, Power Automate and Power Apps on 20 January 2027" }
+        }
+      }
+    },
+    {
+      "id": "feed-62",
+      "note": "A synthetic page for a profile that takes its date from a heading and names no prefix (the case's own profile; no seeded feed has one): each table takes the date in the nearest h2 or h3 before it, and a table whose nearest heading has no date is a changed page: its gap begins 'page shape changed' and its rows aren't read. The other tables' rows are still read, but the marker stays (this feed has none yet) and no count is stored (ADR 0044, item 5, as changed on 24 December 2026; the engine already read the nearest heading, the cloud flow had no such path)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-nearest-heading-synthetic.html",
+      "profile": { "surface": "prompts (synthetic)", "retiredWithinDays": 90,
+        "tables": [ { "requires": ["Retiring models", "Replacement model"], "status": "Retiring", "dateFrom": "heading",
+          "columns": { "model": "Retiring models", "replacement": "Replacement model", "tier": "Tier" } } ] },
+      "expect": {
+        "count": 2,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-12-02" },
+          "ML-PR-claude-sonnet-4-6": { "keydate": "2027-01-20" }
+        },
+        "absent": ["ML-PR-gpt-5-chat"]
+      }
+    },
+    {
+      "id": "feed-63",
+      "note": "A synthetic page whose 'Upcoming model updates' heading has lost its date, for a feed that read 5 rows in scope: that is a changed page. The table's own gap begins 'page shape changed' and its row isn't read; because the table has a gap of its own the run isn't also flagged for reading nothing. The old marker and the stored count are kept, so the page is read again and the gap repeats (ADR 0044, items 2 and 5, as changed on 24 December 2026; until then the gap didn't begin 'page shape changed', the marker moved on and 0 was stored)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-no-date-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-64",
+      "note": "The two-table page of feed-52, read again with an empty marker (as on the first run after the 0.6.1 upgrade) by a flow that already holds two of its rows with the page's own date. One was stored with the later table's date (1 March 2027), as the flow kept the last of a repeated model until 0.6.1. Proposed for ADR 0044's second effect of the one-off clear: a held row whose key date the page now gives differently is updated on that run, and a held row whose date is the same is left alone. For the engine, which holds no rows, this is feed-52 again",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-two-tables-synthetic.html",
+      "flow": { "held": [
+          { "externalid": "ML-CSM-claude-opus-5", "keydate": "2027-03-01", "lastchanged": "2026-11-20T09:00:00Z" },
+          { "externalid": "ML-CSM-mistral-medium-3-5", "keydate": "2026-11-12", "lastchanged": "2026-11-20T09:00:00Z" } ],
+        "created": ["ML-CSM-gpt-5-chat-eu-efta-data-movement-across-regions-turned-off"],
+        "updated": ["ML-CSM-claude-opus-5"],
+        "untouched": ["ML-CSM-mistral-medium-3-5"] },
+      "expect": {
+        "count": 3,
+        "inScope": 3,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000001",
+        "signals": { "ML-CSM-claude-opus-5": { "keydate": "2027-02-15" } }
+      }
+    },
+    {
+      "id": "feed-65",
+      "note": "A synthetic page whose table has the profile's headers and no rows at all, for a feed that read 5 rows in scope: the table is read, nothing is in scope, and the drop to nothing is a changed page. The old marker and the stored count are kept (ADR 0044, item 2). The cloud flow must read an empty table as the engine does, not fail on it",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-empty-table-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: nothing in scope (5 when last read)" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-66",
+      "note": "The same empty table for a feed whose stored count is 0 (an admin accepted the empty page, or it never read a row): a good run, the marker moves on and 0 is stored (ADR 0044, items 2 and 3)",
+      "feed": "ML-CSM",
+      "sample": "samples/lifecycle-empty-table-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 0 },
+      "expect": {
+        "count": 0,
+        "inScope": 0,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000009"
+      }
+    },
+    {
+      "id": "feed-67",
+      "note": "A synthetic page whose heading holds a month and a year but no day, '(December 2026, to be confirmed)': that isn't a date, so the table's gap is recorded and its row isn't read, in the engine and in the cloud flow alike (ADR 0044, item 5). As in feed-63, the gap begins 'page shape changed', so the old marker and the stored count are kept",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-only-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-68",
+      "note": "A synthetic page whose heading names two months and a year but no day, '(expected in May or June, 2027)': not a date either, so the same gap, and the old marker and the stored count kept, in the engine and in the cloud flow alike (ADR 0044, item 5)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-two-months-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-69",
+      "note": "A synthetic page whose heading holds a month and two years but no day, '(December 2026, 2027 at the latest)': four digits aren't a day, so the same gap, and the old marker and the stored count kept, in the engine and in the cloud flow alike (ADR 0044, item 5)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-year-twice-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-70",
+      "note": "The page of feed-63, whose heading has lost its date, for a feed with no stored count (it has never read a row): still a changed page. Unlike a drop to nothing (item 2), this gap doesn't depend on what the feed read before: the old marker is kept and no count is stored (ADR 0044, item 5, as changed on 24 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-no-date-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001" },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-71",
+      "note": "The same page for a feed whose stored count is 0 (an admin accepted an empty page earlier): accepting an empty page doesn't accept a heading with no date. The gap is recorded, the old marker is kept and the stored count stays 0 (ADR 0044, items 3 and 5, as changed on 24 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-no-date-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 0 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
       }
     },
     {

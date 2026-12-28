@@ -159,6 +159,16 @@ namespace ChangeRadar.FlowTests
                         }
                     case "IncrementVariable": { var o = (Obj)inputs; var n = (string)o["name"]; Store(n, (long)variables[n] + Int(Resolve(o["value"]))); return Ok(null); }
                     case "AppendToArrayVariable": { var o = (Obj)inputs; var n = (string)o["name"]; Store(n, new List<object>(List(variables[n], n)) { Resolve(o["value"]) }); return Ok(null); }
+                    case "AppendToStringVariable": { var o = (Obj)inputs; var n = (string)o["name"]; Store(n, Must(variables[n]) + Must(Resolve(o["value"]))); return Ok(null); }
+                    case "Http":
+                        {
+                            // A page the test has given the world, by its address (the Learn tables flow's tests, ADR 0044). Only a GET
+                            // that is answered 200 with text is modelled: any other address or method is the test's mistake, not a run's.
+                            var o = (Obj)Resolve(inputs); if ((string)o["method"] != "GET") throw new DesignError($"{name}: only GET is modelled");
+                            if (world.FailedActions.Contains(name)) throw new FlowError($"{name} was made to fail");
+                            if (!world.Pages.TryGetValue(Must(o["uri"]), out var page)) throw new DesignError($"{name}: no page given for {o["uri"]}");
+                            var w = new Obj(); w["statusCode"] = 200L; w["headers"] = new Obj(); w["body"] = page; return Ok(w);
+                        }
                     case "Compose": return Ok(Resolve(inputs));
                     case "Select": { var o = (Obj)inputs; return Ok(Each(List(Resolve(o["from"]), name), o["select"])); }
                     case "Query":
@@ -205,6 +215,7 @@ namespace ChangeRadar.FlowTests
             if (k == "or") return ((List<object>)e[k]).Any(x => Condition((Obj)x));
             if (k == "not") return !Condition((Obj)e[k]);
             if (k == "equals") { var v = ((List<object>)e[k]).Select(Resolve).ToList(); return J.Key(v[0]) == J.Key(v[1]); }
+            if (k == "greater") { var v = ((List<object>)e[k]).Select(Resolve).ToList(); return Num(v[0]) > Num(v[1]); }
             throw new DesignError("unknown condition " + k);
         }
 
@@ -282,7 +293,7 @@ namespace ChangeRadar.FlowTests
                 case "union": return Distinct(a.SelectMany(x => List(x, f)));
                 case "intersection": { var r = Distinct(List(a[0], f)); foreach (var o in a.Skip(1)) { var h = List(o, f).Select(J.Key).ToHashSet(); r = r.Where(x => h.Contains(J.Key(x))).ToList(); } return r; }
                 case "skip": { var c = Num(a[1]); if (c < 0) throw new FlowError("skip() of less than 0"); return List(a[0], f).Skip((int)Math.Min(c, int.MaxValue)).ToList(); }
-                case "take": { var c = Num(a[1]); if (c < 0) throw new FlowError("take() of less than 0"); return List(a[0], f).Take((int)Math.Min(c, int.MaxValue)).ToList(); }
+                case "take": { var c = Num(a[1]); if (c < 0) throw new FlowError("take() of less than 0"); if (a[0] is string ts) return ts.Substring(0, (int)Math.Min(c, ts.Length)); return List(a[0], f).Take((int)Math.Min(c, int.MaxValue)).ToList(); }   // of text: its first characters
                 case "chunk": { var l = List(a[0], f); var c = (int)Num(a[1]); if (c < 1) throw new FlowError("chunk() of less than 1"); return l.Chunk(c).Select(x => (object)x.ToList()).ToList(); }
                 case "createarray": return a.ToList();
                 case "range": { var c = Num(a[1]); if (c < 1 || c > 100000) throw new FlowError("range() gives 1 to 100,000 numbers"); var b = Num(a[0]); var l = new List<object>((int)c); for (var i = 0L; i < c; i++) l.Add(b + i); return l; }
@@ -312,11 +323,22 @@ namespace ChangeRadar.FlowTests
                 case "contains": return a[0] is string cs ? cs.Contains(Must(a[1]), StringComparison.Ordinal) : a[0] is Obj co ? co.Has(Must(a[1])) : List(a[0], f).Any(x => J.Key(x) == J.Key(a[1]));
                 case "string": return Str(a[0]);
                 case "int": return Int(a[0]);
+                case "isint": return long.TryParse(Must(a[0]), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out _);   // as .NET reads an integer: a sign and outer spaces pass, so a design that wants digits only must rule those out itself
                 case "json": return J.Parse(Must(a[0]));
                 case "addproperty": { var o = ((Obj)a[0]).Copy(); var k = Must(a[1]); if (o.Has(k)) throw new FlowError($"'{k}' is already there"); o[k] = a[2]; return o; }
                 case "setproperty": { var o = ((Obj)a[0]).Copy(); o[Must(a[1])] = a[2]; return o; }
                 case "xml": return XDocument.Parse(Must(a[0]));
-                case "xpath": { var r = ((XDocument)a[0]).XPathEvaluate(Must(a[1])); return r is string rs ? rs : throw new DesignError("xpath() gave " + r.GetType().Name); }
+                // Text, or a whole number from count(): any other result (a list of nodes, a fraction, true or false) stops the test.
+                case "xpath": { var r = ((XDocument)a[0]).XPathEvaluate(Must(a[1])); return r is string rs ? rs : r is double rd && rd == Math.Floor(rd) && Math.Abs(rd) < 1e15 ? (object)(long)rd : throw new DesignError("xpath() gave " + r.GetType().Name); }
+                // parseDateTime(text, locale, format): only the one locale and format the flows use, read exactly; text that isn't such a date fails the action.
+                case "parsedatetime":
+                    {
+                        if (a.Length != 3 || Must(a[1]) != "en-US" || Must(a[2]) != "MMMM d, yyyy") throw new DesignError("parseDateTime() with anything but 'en-US' and 'MMMM d, yyyy'");
+                        if (!DateTime.TryParseExact(Must(a[0]), "MMMM d, yyyy", CultureInfo.GetCultureInfo("en-US"), DateTimeStyles.None, out var pd)) throw new FlowError("parseDateTime() of text that isn't a date: " + a[0]);
+                        return DateTime.SpecifyKind(pd, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture);
+                    }
+                case "startofday": { var d = Date(Must(a[0])); return new DateTime(d.Year, d.Month, d.Day, 0, 0, 0, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture); }
+                case "urihost": return new Uri(Must(a[0]), UriKind.Absolute).Host;
                 case "ticks": return Date(Must(a[0])).Ticks;
                 case "formatdatetime": return Date(Must(a[0])).ToString(Must(a[1]), CultureInfo.InvariantCulture);
                 case "utcnow": return clock.ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture);
@@ -377,6 +399,7 @@ namespace ChangeRadar.FlowTests
         public DateTime Clock; public int PageSize = 1000;
         public readonly Dictionary<string, List<Obj>> Tables = new(); public readonly Dictionary<string, Dictionary<string, long>> Columns = new();   // table -> column -> max length (0 = none)
         public List<Obj> Inventory = new(); public readonly Dictionary<string, Obj> Environments = new();
+        public readonly Dictionary<string, string> Pages = new(StringComparer.Ordinal);   // address -> the text an Http GET of it returns
         // Faults, by item id in lower case or by action name.
         public HashSet<string> Missed = new(), Repeated = new(), FailedParts = new(), FailedActions = new(), CutShort = new(), FailedOnce = new(); public int FailPartAfterPages = 0;
         public bool TextErrors = false;   // a failed call's body is plain text, as from a gateway, not {"error":{"message"}}
@@ -406,7 +429,20 @@ namespace ChangeRadar.FlowTests
                     q = (by.EndsWith(" desc") ? q.OrderByDescending(x => Str(x[f]), StringComparer.OrdinalIgnoreCase) : q.OrderBy(x => Str(x[f]), StringComparer.OrdinalIgnoreCase)).ToList();
                 }
                 if (p["$top"] is long top) q = q.Take((int)top).ToList(); else if (!paged) q = q.Take(5000).ToList();
-                var o = new Obj(); o["value"] = q.Select(x => { var r = new Obj(); r[key] = x[key]; foreach (var c in ((string)p["$select"]).Split(',')) r[c] = x[c]; return (object)r; }).ToList(); return o;
+                // $expand of a row this row points to, in the one form the flows use: name($select=columns). The made-up row
+                // holds the other row under that name; only the columns asked for come back (the digest flows' tests).
+                var expands = new List<(string Name, string[] Columns)>();
+                if (p["$expand"] is string ex)
+                {
+                    var m = Regex.Match(ex, @"^([A-Za-z_]+)\(\$select=([A-Za-z_,]+)\)$"); if (!m.Success) throw new DesignError("unknown $expand: " + ex);
+                    expands.Add((m.Groups[1].Value, m.Groups[2].Value.Split(',')));
+                }
+                var o = new Obj(); o["value"] = q.Select(x =>
+                {
+                    var r = new Obj(); r[key] = x[key]; foreach (var c in ((string)p["$select"]).Split(',')) r[c] = x[c];
+                    foreach (var e in expands) if (x[e.Name] is Obj other) { var s = new Obj(); foreach (var c in e.Columns) s[c] = other[c]; r[e.Name] = s; }
+                    return (object)r;
+                }).ToList(); return o;
             }
             Writes++;
             if (op == "DeleteRecord") { var d = Find(rows, key, p); rows.Remove(d); return null; }

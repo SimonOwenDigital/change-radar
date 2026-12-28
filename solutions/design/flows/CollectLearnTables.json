@@ -181,7 +181,7 @@
             },
             "parameters": {
               "$filter": "crdr_active eq true and crdr_kind eq 169890000",
-              "$select": "crdr_feedid,crdr_key,crdr_name,crdr_url,crdr_products,crdr_profile,crdr_lastmarker",
+              "$select": "crdr_feedid,crdr_key,crdr_name,crdr_url,crdr_products,crdr_profile,crdr_lastmarker,crdr_lastinscope",
               "entityName": "crdr_feeds"
             },
             "authentication": "@parameters('$authentication')"
@@ -548,7 +548,7 @@
                   },
                   "inputs": {
                     "from": "@if(outputs('Changed_page'), skip(split(outputs('Page'), '<table'), 1), json('[]'))",
-                    "select": "@xml(concat('<table', first(split(item(), '</table>')), '</table>'))"
+                    "select": "@concat('<table', first(split(item(), '</table>')), '</table>')"
                   }
                 },
                 "Each_table": {
@@ -579,7 +579,7 @@
                       },
                       "inputs": {
                         "from": "@body('Tables')",
-                        "where": "@equals(int(xpath(item(), outputs('Header_test'))), length(items('Each_table')?['requires']))"
+                        "where": "@equals(int(xpath(xml(item()), outputs('Header_test'))), length(items('Each_table')?['requires']))"
                       }
                     },
                     "If_found": {
@@ -609,7 +609,7 @@
                             "T": {
                               "type": "Compose",
                               "runAfter": {},
-                              "inputs": "@items('Each_match')"
+                              "inputs": "@xml(items('Each_match'))"
                             },
                             "Cols": {
                               "type": "Compose",
@@ -627,32 +627,112 @@
                                 "tier": "@if(equals(coalesce(items('Each_table')?['columns']?['tier'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['tier'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
                                 "extension": "@if(equals(coalesce(items('Each_table')?['columns']?['extension'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['extension'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
                                 "provider": "@if(equals(coalesce(items('Each_table')?['columns']?['provider'], ''), ''), 0, if(equals(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')])'))), 0), 0, add(int(xpath(outputs('T'), concat('count(/table/thead/tr/th[starts-with(normalize-space(.),''', coalesce(items('Each_table')?['columns']?['provider'], ''), ''')][1]/preceding-sibling::th)'))), 1)))",
-                                "rows": "@int(xpath(outputs('T'), 'count(/table/tbody/tr)'))",
-                                "headingDate": "@trim(first(split(last(split(outputs('Page'), coalesce(items('Each_table')?['headingPrefix'], '{no heading}'))), ')')))"
+                                "rows": "@int(xpath(outputs('T'), 'count(/table/tbody/tr)'))"
                               }
                             },
-                            "Rows": {
-                              "type": "Select",
+                            "Before": {
+                              "type": "Compose",
                               "runAfter": {
                                 "Cols": [
                                   "Succeeded"
                                 ]
                               },
-                              "inputs": {
-                                "from": "@range(1, outputs('Cols')?['rows'])",
-                                "select": "@if(equals(coalesce(items('Each_table')?['split'], ''), ''), concat(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))), concat(replace(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), items('Each_table')?['split'], concat(concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])'))), '‖')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(items('Each_table')?['dateFrom'], 'heading'), outputs('Cols')?['headingDate'], xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))))"
-                              }
+                              "inputs": "@if(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), first(split(outputs('Page'), items('Each_match'))), '')"
                             },
-                            "Add_records": {
-                              "type": "AppendToStringVariable",
+                            "Heading": {
+                              "type": "Compose",
                               "runAfter": {
-                                "Rows": [
+                                "Before": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": "@if(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), if(equals(coalesce(items('Each_table')?['headingPrefix'], ''), ''), join(skip(split(first(split(if(and(contains(outputs('Before'), '<h2'), or(not(contains(outputs('Before'), '<h3')), less(length(last(split(outputs('Before'), '<h2'))), length(last(split(outputs('Before'), '<h3')))))), last(split(outputs('Before'), '<h2')), if(contains(outputs('Before'), '<h3'), last(split(outputs('Before'), '<h3')), '')), '</h')), '>'), 1), '>'), if(contains(outputs('Before'), if(equals(coalesce(items('Each_table')?['headingPrefix'], ''), ''), '{no heading prefix}', coalesce(items('Each_table')?['headingPrefix'], ''))), first(split(last(split(outputs('Before'), if(equals(coalesce(items('Each_table')?['headingPrefix'], ''), ''), '{no heading prefix}', coalesce(items('Each_table')?['headingPrefix'], '')))), ')')), '')), '')"
+                            },
+                            "Months_found": {
+                              "type": "Query",
+                              "runAfter": {
+                                "Heading": [
                                   "Succeeded"
                                 ]
                               },
                               "inputs": {
-                                "name": "records",
-                                "value": "@concat(join(body('Rows'), '‖'), '‖')"
+                                "from": "@createArray('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')",
+                                "where": "@contains(outputs('Heading'), concat(item(), ' '))"
+                              }
+                            },
+                            "Heading_rest": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Months_found": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": "@coalesce(first(skip(split(outputs('Heading'), concat(coalesce(first(body('Months_found')), ''), ' ')), 1)), '')"
+                            },
+                            "Heading_date": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Heading_rest": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": "@if(and(not(empty(body('Months_found'))), contains(outputs('Heading_rest'), ', '), lessOrEquals(length(first(split(outputs('Heading_rest'), ', '))), 2), and(isInt(first(split(outputs('Heading_rest'), ', '))), not(contains(first(split(outputs('Heading_rest'), ', ')), ' ')), not(contains(first(split(outputs('Heading_rest'), ', ')), '-')), not(contains(first(split(outputs('Heading_rest'), ', ')), '+'))), and(isInt(substring(concat(coalesce(first(skip(split(outputs('Heading_rest'), ', '), 1)), ''), '    '), 0, 4)), not(contains(substring(concat(coalesce(first(skip(split(outputs('Heading_rest'), ', '), 1)), ''), '    '), 0, 4), ' ')), not(contains(substring(concat(coalesce(first(skip(split(outputs('Heading_rest'), ', '), 1)), ''), '    '), 0, 4), '-')), not(contains(substring(concat(coalesce(first(skip(split(outputs('Heading_rest'), ', '), 1)), ''), '    '), 0, 4), '+')))), concat(coalesce(first(body('Months_found')), ''), ' ', first(split(outputs('Heading_rest'), ', ')), ', ', substring(concat(coalesce(first(skip(split(outputs('Heading_rest'), ', '), 1)), ''), '    '), 0, 4)), '')"
+                            },
+                            "Problem": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Heading_date": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": "@if(equals(outputs('Cols')?['model'], 0), concat('page shape changed: no column ''', if(equals(coalesce(items('Each_table')?['columns']?['model'], ''), ''), 'model', items('Each_table')?['columns']?['model']), ''' in a table with headers ''', join(items('Each_table')?['requires'], ''', '''), ''''), if(and(not(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading')), equals(outputs('Cols')?['date'], 0)), concat('page shape changed: no column ''', if(equals(coalesce(items('Each_table')?['columns']?['date'], ''), ''), 'date', items('Each_table')?['columns']?['date']), ''' in a table with headers ''', join(items('Each_table')?['requires'], ''', '''), ''''), if(and(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), equals(outputs('Heading_date'), '')), 'page shape changed: no date in the heading before the table', '')))"
+                            },
+                            "If_readable": {
+                              "type": "If",
+                              "runAfter": {
+                                "Problem": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "expression": {
+                                "equals": [
+                                  "@outputs('Problem')",
+                                  ""
+                                ]
+                              },
+                              "actions": {
+                                "Rows": {
+                                  "type": "Select",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "from": "@range(1, max(1, outputs('Cols')?['rows']))",
+                                    "select": "@if(equals(coalesce(items('Each_table')?['split'], ''), ''), concat(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), outputs('Heading_date'), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))), concat(replace(xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['model']), '])')), items('Each_table')?['split'], concat(concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), outputs('Heading_date'), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])'))), '‖')), concat('¶', if(equals(outputs('Cols')?['status'], 0), coalesce(items('Each_table')?['status'], ''), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['status']), '])'))), '¦', if(equals(coalesce(items('Each_table')?['dateFrom'], ''), 'heading'), outputs('Heading_date'), xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['date']), '])'))), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['replacement']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['harness']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['tier']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['extension']), '])')), '¦', xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['provider']), '])')))))"
+                                  }
+                                },
+                                "Add_records": {
+                                  "type": "AppendToStringVariable",
+                                  "runAfter": {
+                                    "Rows": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "name": "records",
+                                    "value": "@concat(join(body('Rows'), '‖'), '‖')"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Note_table_gap": {
+                                    "type": "AppendToArrayVariable",
+                                    "runAfter": {},
+                                    "inputs": {
+                                      "name": "gaps",
+                                      "value": "@outputs('Problem')"
+                                    }
+                                  }
+                                }
                               }
                             }
                           }
@@ -712,7 +792,7 @@
                     }
                   }
                 },
-                "Shape": {
+                "In_scope": {
                   "type": "Query",
                   "runAfter": {
                     "Shaped": [
@@ -724,10 +804,104 @@
                     "where": "@equals(item()?['skip'], false)"
                   }
                 },
+                "Id_list": {
+                  "type": "Select",
+                  "runAfter": {
+                    "In_scope": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('In_scope')",
+                    "select": "@item()?['externalid']"
+                  }
+                },
+                "Ids_padded": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Id_list": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@split(concat('|', join(body('Id_list'), '|'), '|'), '|')"
+                },
+                "First_ids": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Ids_padded": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@range(1, max(1, length(body('Id_list'))))",
+                    "where": "@and(lessOrEquals(item(), length(body('Id_list'))), not(contains(take(outputs('Ids_padded'), item()), outputs('Ids_padded')[item()])))"
+                  }
+                },
+                "Shape": {
+                  "type": "Select",
+                  "runAfter": {
+                    "First_ids": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@body('First_ids')",
+                    "select": "@setProperty(body('In_scope')[sub(item(), 1)], 'key', concat(body('In_scope')[sub(item(), 1)]?['key'], '|', body('In_scope')[sub(item(), 1)]?['keydate']))"
+                  }
+                },
+                "Flag_nothing": {
+                  "type": "If",
+                  "runAfter": {
+                    "Shape": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@outputs('Changed_page')",
+                          true
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@empty(body('Shape'))",
+                          true
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@greaterOrEquals(coalesce(items('Each_feed')?['crdr_lastinscope'], 0), 1)",
+                          true
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@contains(join(variables('gaps'), '; '), 'page shape changed')",
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Add_gap_nothing": {
+                      "type": "AppendToArrayVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "gaps",
+                        "value": "@concat('page shape changed: nothing in scope (', string(coalesce(items('Each_feed')?['crdr_lastinscope'], 0)), ' when last read)')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
                 "List_existing": {
                   "type": "OpenApiConnection",
                   "runAfter": {
-                    "Shape": [
+                    "Flag_nothing": [
                       "Succeeded"
                     ]
                   },
@@ -759,7 +933,7 @@
                   },
                   "inputs": {
                     "from": "@body('List_existing')?['value']",
-                    "select": "@concat(item()?['crdr_externalid'], '|', if(empty(item()?['crdr_lastchanged']), '', formatDateTime(item()?['crdr_lastchanged'], 'yyyy-MM-ddTHH:mm:ss')))"
+                    "select": "@concat(item()?['crdr_externalid'], '|', if(empty(item()?['crdr_lastchanged']), '', formatDateTime(item()?['crdr_lastchanged'], 'yyyy-MM-ddTHH:mm:ss')), '|', if(empty(item()?['crdr_keydate']), '', formatDateTime(item()?['crdr_keydate'], 'yyyy-MM-dd')))"
                   }
                 },
                 "Changed": {
@@ -1036,6 +1210,7 @@
                 "parameters": {
                   "entityName": "crdr_feeds",
                   "item/crdr_lastcheckedon": "@utcNow()",
+                  "item/crdr_lastinscope": "@if(and(equals(actions('Collect')?['status'], 'Succeeded'), equals(coalesce(actions('Changed_page')?['outputs'], false), true), not(contains(join(variables('gaps'), '; '), 'page shape changed'))), length(coalesce(actions('Shape')?['outputs']?['body'], json('[]'))), items('Each_feed')?['crdr_lastinscope'])",
                   "item/crdr_lastmarker": "@if(equals(actions('Collect')?['status'], 'Succeeded'), if(contains(join(variables('gaps'), '; '), 'page shape changed'), coalesce(items('Each_feed')?['crdr_lastmarker'], ''), outputs('Commit')), coalesce(items('Each_feed')?['crdr_lastmarker'], ''))",
                   "recordId": "@items('Each_feed')?['crdr_feedid']"
                 },
@@ -1108,7 +1283,7 @@
           }
         }
       },
-      "description": "Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables (ADR 0013, ADR 0014, spike T9)."
+      "description": "Change Radar: collect the active Learn page table feeds (crdr_feed kind learnpage_tables), such as the Copilot Studio and prompt model lifecycle tables. Reads every table on a page that has the profile's headers, in page order, and takes a repeated model once. A table without the profile's model or date column, a table whose heading gives no date where the profile takes the date from it, and a page that reads nothing in scope where it read rows before, are recorded as a changed page (ADR 0013 and its addendum of 23 December 2026, ADR 0014, ADR 0044, spike T9)."
     },
     "templateName": ""
   },

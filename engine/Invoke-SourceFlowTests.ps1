@@ -2,12 +2,14 @@
 <#
 .SYNOPSIS
     Runs the generated Check sources flow (solutions/design/flows/CheckSources.json) in memory on the cases for 'say when a
-    source stops' (tests/sources/sources.json, 'checks'; ADR 0039). Exit code 1 on any failure.
+    source stops' (tests/sources/sources.json, 'checks' and 'readNothing'; ADR 0039, ADR 0044). Exit code 1 on any failure.
 .DESCRIPTION
     engine/FlowRunner.cs runs the design against made-up tables, so these cases check the flow itself, not a copy of its
     logic. Each case is the same timeline engine/Invoke-SourceTests.ps1 gives the engine (engine/SourceCaseTimeline.ps1).
     After every check, the flow's crdr_sourcestatus rows must be what the case expects and, field by field, what the
     engine's Invoke-SourceCheck leaves; an event's name and payload must be what the engine's Get-StoppedEvent gives.
+    The 'readNothing' cases (cases 'flow-rn-*' here) run the flow's own expression for whether a source's latest run read
+    nothing, and compare it with the case and with the engine's Test-ReadNothing.
     Nothing is read from or written to any environment. What it can't show is whether Microsoft's connectors accept the
     design: that takes a run in the development environment.
 .PARAMETER FlowPath
@@ -99,7 +101,7 @@ foreach ($c in $t.checks.cases) {
                     $raised = $null
                     if ($new.Count) {
                         $payload = $new[0]['crdr_payloadjson'] | ConvertFrom-Json -Depth 10 -DateKind String
-                        $raised = [pscustomobject]@{ reason = $payload.reason; sources = @($payload.sources) }
+                        $raised = [pscustomobject]@{ reason = $payload.reason; sources = @($payload.sources); readNothingCount = $payload.readNothingCount }
                         if (-not $r.event) { $bad.Add("${at}: an event ($($payload.reason)) the engine doesn't raise"); continue }
                         $want = Get-StoppedEvent -Rows $state -Reason $r.event.reason
                         if ($new[0]['crdr_name'] -cne $want.name) { $bad.Add("${at}: event name '$($new[0]['crdr_name'])', the engine gives '$($want.name)'") }
@@ -118,6 +120,20 @@ foreach ($c in $t.checks.cases) {
         }
     } catch { $bad.Add("stopped: $($_.Exception.Message)") }
     Add-Row $c.id ($bad.Count -eq 0) $(if ($bad.Count) { ($bad | Select-Object -First 6) -join '; ' } else { "$checks checks" }) $c.name
+}
+# ADR 0044 (0.6.1): whether a stopped source's latest run read nothing, by the flow's own expression (the 'readNothing' field
+# of its Down step) on each 'readNothing' case, beside the engine's Test-ReadNothing. The event carries this answer.
+if (-not $Only) {
+    if (-not @($t.readNothing.cases).Count) { throw "No 'readNothing' cases." }
+    $downSelect = $definition['actions']['Down']['inputs']['select']
+    foreach ($c in $t.readNothing.cases) {
+        try {
+            $run = [ChangeRadar.FlowTests.FlowRunner]::new($json::Parse('{"actions":{}}'), [ChangeRadar.FlowTests.World]::new(), '2026-12-22T06:00:00Z')
+            $g = $run.SelectOne([string]$downSelect['readNothing'], (ConvertTo-Obj @{ crdr_latesterror = (Get-CaseLatestError $c); crdr_name = 'x'; crdr_source = 'feed:X' }), [Collections.Generic.Dictionary[string, object]]::new())
+            $e = Test-ReadNothing (Get-CaseLatestError $c)
+            Add-Row "flow-$($c.id)" ($g -is [bool] -and $g -eq $c.expected -and $g -eq $e) "$g (the engine: $e)" (Opt $c 'note')
+        } catch { Add-Row "flow-$($c.id)" $false "stopped: $($_.Exception.Message)" (Opt $c 'note') }
+    }
 }
 $rows | Format-Table -AutoSize -Wrap | Out-String -Width 220
 $failed = @($rows | Where-Object Result -eq 'FAIL').Count
