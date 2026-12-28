@@ -18,7 +18,7 @@ breaks: none
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=releases)
 
-## 0.6.1 (25 December 2026)
+## 0.6.1 (28 December 2026)
 
 Built from commit `68b5924`. ChangeRadarCore: 22 tables, 22 flows, 4 security roles.
 
