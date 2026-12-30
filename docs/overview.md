@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Solution Brief
 document: CR-OVR-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Solution brief
 
 > **For:** sponsors, platform owners, and anyone deciding whether Change Radar is worth a closer look. **Kind:** explanation.
-> **Status:** describes release 0.6.1; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
+> **Status:** describes release 0.7.0; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Costs are measured in a development environment and two clean installs (November 2026); your own figures will differ.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=overview)
 

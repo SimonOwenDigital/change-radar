@@ -14,7 +14,7 @@ FIGURES = {}
 
 # The release these figures were last reviewed for (ADR 0034). setup/dev/New-DocsPack.ps1 refuses a release pack while it
 # names another release, as it does for a document whose front matter does: change it only after reading every figure.
-REVIEWED_FOR = "0.6.1"
+REVIEWED_FOR = "0.7.0"
 
 # Counts and role names come from the unpacked solutions, never typed (ADR 0034).
 _SRC = Path(__file__).parents[2] / "solutions"

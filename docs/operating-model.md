@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Operating Model
 document: CR-OPM-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Platform owners, service owners and change managers deciding how Change Radar fits their organisation
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operating model
 
 > **For:** platform owners, service owners and change managers deciding how Change Radar fits their organisation. **Kind:** explanation, with a RACI and a rhythm to adapt.
-> **Status:** a starting point for release 0.6.1. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
+> **Status:** a starting point for release 0.7.0. The roles, rhythm and measures are suggestions to tailor, not requirements of the software.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=operating-model)
 
@@ -119,4 +119,4 @@ Choose two or three to start with, and report them in the weekly review.
 | **3. Solution owners** | Solution owners and makers | The User role, the Solution filter and Ask Change Radar for the people who fix their assets | Owners act on changes without being chased |
 | **4. Leadership and routine** | Leadership | The weekly digest and matrix in regular reporting; the measures reviewed monthly | Change Radar is part of how the platform is run |
 
-Telling solution owners directly about changes to their solutions is on the backlog (ADR 0021); until then, the platform owner passes them on, for example by assigning the change to its owner and telling them, since Change Radar doesn't tell the person assigned itself. From 0.6.1 the weekly digest names who a change is assigned to, on its first ten lines, where its Needs you block is on, but only to the digest's own destinations; the Create-Planner-Task handler, if on, puts a task in their Planner.
+Telling solution owners directly about changes to their solutions is on the backlog (ADR 0021); until then, the platform owner passes them on, for example by assigning the change to its owner and telling them, since Change Radar doesn't tell the person assigned itself. From 0.6.1 the weekly digest names who a change is assigned to, on its first ten lines, where its Needs you block is on, but only to the digest's own destinations; the Create-Planner-Task handler, if on, puts a task in their Planner. If you assign a change to someone else, take the person before off its Planner task by hand: the handler adds the new person, but the person before can stay on it (release notes, 0.7.0, "Known limits").

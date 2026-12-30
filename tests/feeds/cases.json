@@ -428,15 +428,19 @@
     },
     {
       "id": "feed-67",
-      "note": "A synthetic page whose heading holds a month and a year but no day, '(December 2026, to be confirmed)': that isn't a date, so the table's gap is recorded and its row isn't read, in the engine and in the cloud flow alike (ADR 0044, item 5). As in feed-63, the gap begins 'page shape changed', so the old marker and the stored count are kept",
+      "note": "A synthetic page whose heading holds a month and a year but no day, followed by other text, '(December 2026, to be confirmed)': a month's name, a space and a four-digit year is a date, the first of that month, whatever follows it, so the row is read with 1 December 2026, 'in December 2026', the marker moves on and the count is stored, in the engine and in the cloud flow alike (ADR 0044, item 5, as changed on 28 December 2026; until then this heading gave the table's gap, and the marker and the stored count were kept)",
       "feed": "ML-PR",
       "sample": "samples/lifecycle-heading-month-only-synthetic.html",
       "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
       "expect": {
-        "count": 0,
-        "inScope": null,
-        "gaps": [ "page shape changed: no date in the heading before the table" ],
-        "marker": "0000000000000000000000000000000000000001"
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "000000000000000000000000000000000000000a",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-12-01", "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in December 2026", "horizon": "now", "actionrequired": true, "datelabel": "Retiring · replacement GPT-6 Luna" }
+        },
+        "absent": ["ML-PR-gpt-4o"]
       }
     },
     {
@@ -454,15 +458,18 @@
     },
     {
       "id": "feed-69",
-      "note": "A synthetic page whose heading holds a month and two years but no day, '(December 2026, 2027 at the latest)': four digits aren't a day, so the same gap, and the old marker and the stored count kept, in the engine and in the cloud flow alike (ADR 0044, item 5)",
+      "note": "A synthetic page whose heading holds a month and two years but no day, '(December 2026, 2027 at the latest)': four digits aren't a day, so it isn't read as 'December 2026, 2027'; the month's name and the year that follows it give the first of that month, and the later year is passed over: 1 December 2026, in the engine and in the cloud flow alike (ADR 0044, item 5, as changed on 28 December 2026; until then this heading gave the table's gap)",
       "feed": "ML-PR",
       "sample": "samples/lifecycle-heading-year-twice-synthetic.html",
       "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
       "expect": {
-        "count": 0,
-        "inScope": null,
-        "gaps": [ "page shape changed: no date in the heading before the table" ],
-        "marker": "0000000000000000000000000000000000000001"
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "000000000000000000000000000000000000000c",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-12-01", "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in December 2026", "horizon": "now" }
+        }
       }
     },
     {
@@ -489,6 +496,216 @@
         "inScope": null,
         "gaps": [ "page shape changed: no date in the heading before the table" ],
         "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-72",
+      "note": "A synthetic page whose 'Upcoming model updates' heading gives a month and a year and nothing else, '(December 2026)', as Microsoft's heading on the ML-PR page did when read on 28 December 2026 (release plan 0.7, row 3; install test log, run 6, finding 4), for a feed that read 5 rows in scope: the table's rows are read with the first of that month, 1 December 2026, and 'in December 2026'. No gap, the marker moves on and the count is stored, in the engine and in the cloud flow alike (ADR 0044, item 5, as changed on 28 December 2026: Simon's option (s); until then this heading gave the table's gap and the feed was reported as stopped)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-year-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 2,
+        "inScope": 2,
+        "gaps": [],
+        "marker": "000000000000000000000000000000000000000d",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": {
+            "keydate": "2026-12-01",
+            "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in December 2026",
+            "horizon": "now",
+            "actionrequired": true,
+            "datelabel": "Retiring · replacement GPT-6 Luna",
+            "summary": "Replacement: GPT-6 Luna. Tier: Basic. Microsoft moves prompts on this model to their tier's replacement automatically. Nothing stops working, but answers may change."
+          },
+          "ML-PR-gpt-4-1": { "keydate": "2026-12-01", "horizon": "now" }
+        },
+        "absent": ["ML-PR-gpt-4o"]
+      }
+    },
+    {
+      "id": "feed-73",
+      "note": "The same kind of heading with a month that has ended by the cases' day (22 November 2026), '(October 2026)': the date is the first of that month, 1 October 2026, and the month ended on 31 October, so the row is taken as retired: 'retired from ... in October 2026', no action required and the horizon a retired row gets, in the engine and in the cloud flow alike (ADR 0044, item 5, addendum of 28 December 2026: Simon's option (v), 'due in that month')",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-passed-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "000000000000000000000000000000000000000e",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": {
+            "keydate": "2026-10-01",
+            "title": "GPT-4.1 mini retired from prompts in Copilot Studio, Power Automate and Power Apps in October 2026",
+            "horizon": "future",
+            "actionrequired": false,
+            "datelabel": "Retired · replaced by GPT-6 Luna",
+            "summary": "Replacement: GPT-6 Luna. Tier: Basic."
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-74",
+      "note": "A synthetic page for a profile that takes its date from a heading and names no prefix (the case's own profile, as in feed-62): the first table's nearest heading, an h2, gives a month and a year with no day ('Models retiring in January 2027'), the second's, an h3, gives a day ('on February 3, 2027'). Each table is read with its own heading's date: 1 January 2027 ('in January 2027') and 3 February 2027, in the engine and in the cloud flow alike (ADR 0044, item 5, as changed on 28 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-nearest-heading-month-synthetic.html",
+      "profile": { "surface": "prompts (synthetic)", "retiredWithinDays": 90,
+        "tables": [ { "requires": ["Retiring models", "Replacement model"], "status": "Retiring", "dateFrom": "heading",
+          "columns": { "model": "Retiring models", "replacement": "Replacement model", "tier": "Tier" } } ] },
+      "expect": {
+        "count": 2,
+        "inScope": 2,
+        "gaps": [],
+        "marker": "000000000000000000000000000000000000000f",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2027-01-01", "title": "GPT-4.1 mini retires from prompts (synthetic) in January 2027", "horizon": "imminent" },
+          "ML-PR-claude-sonnet-4-6": { "keydate": "2027-02-03", "title": "Claude Sonnet 4.6 retires from prompts (synthetic) on 3 February 2027", "horizon": "imminent" }
+        }
+      }
+    },
+    {
+      "id": "feed-75",
+      "note": "Near miss: a heading whose brackets hold a month and two digits, '(December 26)': two digits with no comma and year after them aren't a day, and aren't a four-digit year, so this isn't a date. The table's gap is recorded, and the old marker and the stored count are kept, in the engine and in the cloud flow alike (ADR 0044, item 5)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-short-year-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-76",
+      "note": "A heading of the month the cases' day is in, '(November 2026)', on 22 November 2026: the date is the first of that month, 1 November 2026, which has passed, but the month hasn't ended, so the row is still retiring: 'retires from ... in November 2026', action required, and the horizon its date gives (a date that has passed is now), in the engine and in the cloud flow alike (ADR 0044, item 5, addendum of 28 December 2026: Simon's option (v), 'due in that month'; until then this row was taken as retired)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-current-synthetic.html",
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000011",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": {
+            "keydate": "2026-11-01",
+            "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in November 2026",
+            "horizon": "now",
+            "actionrequired": true,
+            "datelabel": "Retiring · replacement GPT-6 Luna",
+            "summary": "Replacement: GPT-6 Luna. Tier: Basic. Microsoft moves prompts on this model to their tier's replacement automatically. Nothing stops working, but answers may change."
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-77",
+      "note": "The same page on the month's last day, 30 November 2026 (the case's own day): the month hasn't ended yet, so the row is still retiring, action required, now (ADR 0044, item 5, addendum of 28 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-current-synthetic.html",
+      "today": "2026-11-30",
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000011",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-11-01", "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in November 2026", "horizon": "now", "actionrequired": true, "datelabel": "Retiring · replacement GPT-6 Luna" }
+        }
+      }
+    },
+    {
+      "id": "feed-78",
+      "note": "Near miss: the same page on the day after the month's last day, 1 December 2026 (the case's own day): the month has ended, so the row is retired: 'retired from ... in November 2026', no action required and the horizon a retired row gets (ADR 0044, item 5, addendum of 28 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-current-synthetic.html",
+      "today": "2026-12-01",
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000011",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-11-01", "title": "GPT-4.1 mini retired from prompts in Copilot Studio, Power Automate and Power Apps in November 2026", "horizon": "future", "actionrequired": false, "datelabel": "Retired · replaced by GPT-6 Luna", "summary": "Replacement: GPT-6 Luna. Tier: Basic." }
+        }
+      }
+    },
+    {
+      "id": "feed-79",
+      "note": "The profile's 90-day cut on a month-only heading's date, which is measured from the date stored, the first of the month, as for any row: on 22 November 2026, August 2026's rows (1 August, 113 days before) are passed over though the month ended 83 days before, and September 2026's (1 September, 82 days before) are kept, retired (ADR 0044, item 5, addendum of 28 December 2026; the cut itself is unchanged)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-cut-synthetic.html",
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000012",
+        "signals": {
+          "ML-PR-claude-sonnet-4-6": { "keydate": "2026-09-01", "title": "Claude Sonnet 4.6 retired from prompts in Copilot Studio, Power Automate and Power Apps in September 2026", "horizon": "future", "actionrequired": false }
+        },
+        "absent": ["ML-PR-gpt-4-1-mini"]
+      }
+    },
+    {
+      "id": "feed-82",
+      "note": "Near miss: a heading that names two months joined by 'or' and one year, with no day, '(May or June 2027)': the first month in the year's order, May, is followed by 'or', not by a day or a year, so this isn't a date. The table's gap is recorded, and the old marker and the stored count are kept, in the engine and in the cloud flow alike (ADR 0044, item 5; until #168's review the engine passed over 'May or' and read 1 June 2027)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-or-month-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-83",
+      "note": "Near miss: the same with 'and', '(March and April 2027)': March is followed by 'and', so the same gap, in the engine and in the cloud flow alike (ADR 0044, item 5; until #168's review the engine read 1 April 2027)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-and-month-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 0,
+        "inScope": null,
+        "gaps": [ "page shape changed: no date in the heading before the table" ],
+        "marker": "0000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "feed-84",
+      "note": "A heading that gives a range of two months, each with its year, '(December 2026 – January 2027)': the month taken is the first of the twelve, in the year's order, that the heading names, January, and its year follows it, so the date is 1 January 2027, 'in January 2027', in the engine and in the cloud flow alike (ADR 0044, item 5; until #168's review the engine read December 2026, the first in the text)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-heading-month-range-synthetic.html",
+      "options": { "lastMarker": "0000000000000000000000000000000000000001", "lastInScope": 5 },
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000016",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2027-01-01", "title": "GPT-4.1 mini retires from prompts in Copilot Studio, Power Automate and Power Apps in January 2027", "horizon": "imminent", "actionrequired": true }
+        }
+      }
+    },
+    {
+      "id": "feed-80",
+      "note": "Near miss: a date cell, not a heading, that gives the month of the cases' day with no day, 'November 2026', in a table of retiring models (the case's own profile, which reads the date from a column): the month-only rule is for a date taken from a heading only, so the cell keeps the plain rule. 1 November 2026 is before today, so the row is retired, in the engine and in the cloud flow alike (ADR 0044, item 5, addendum of 28 December 2026)",
+      "feed": "ML-PR",
+      "sample": "samples/lifecycle-cell-month-current-synthetic.html",
+      "profile": { "surface": "prompts (synthetic)", "retiredWithinDays": 90,
+        "tables": [ { "requires": ["Model", "Retirement date", "Replacement"], "status": "Retiring",
+          "columns": { "model": "Model", "date": "Retirement date", "replacement": "Replacement" } } ] },
+      "expect": {
+        "count": 1,
+        "inScope": 1,
+        "gaps": [],
+        "marker": "0000000000000000000000000000000000000013",
+        "signals": {
+          "ML-PR-gpt-4-1-mini": { "keydate": "2026-11-01", "title": "GPT-4.1 mini retired from prompts (synthetic) in November 2026", "horizon": "future", "actionrequired": false }
+        }
       }
     },
     {
@@ -1071,7 +1288,7 @@
       }
     },
     {
-      "id": "feed-44", "note": "Learn deprecations page (ADR 0035): unit h2 (a section keeps its h3 parts), dated by the latest date in the section (keydateFrom body), action required, horizon as a lifecycle row (a past date is future). keepWithinDays 90 before 2026-11-22 leaves 14 of the page's 104 deprecations; count from an independent regex reader, not the engine. Undated sections and old ones are left out.",
+      "id": "feed-81", "note": "Learn deprecations page (ADR 0035): unit h2 (a section keeps its h3 parts), dated by the latest date in the section (keydateFrom body), action required, horizon as a lifecycle row (a past date is future). keepWithinDays 90 before 2026-11-22 leaves 14 of the page's 104 deprecations; count from an independent regex reader, not the engine. Undated sections and old ones are left out.",
       "feed": "PP-CHANGES", "sample": "samples/pp-changes.html",
       "expect": { "count": 14, "gaps": [],
         "signals": {

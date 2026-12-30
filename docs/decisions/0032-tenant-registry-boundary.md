@@ -159,3 +159,16 @@ Two later ADRs are the designs of the work this one names: ADR 0045 (showing the
 4. Saying that this note doesn't lift the pause on deepening `crdr_solution` and `crdr_solutionmember`, and that ending it is Simon's to decide.
 5. Naming the Context's sentence on hosting as overtaken, and leaving it as written.
 6. The wording of the difference on demo and test assets.
+
+## Addendum 2, 28 December 2026: the registry host holds assets and links, and proposals pause while a first link is ended
+
+Claude's note, for row 10a of the 0.7 release plan. Nothing here is built, and no sentence above is reworded. ADRs 0045 and 0046 each have an addendum of the same date that holds the detail; this public ADR records only what changes in its own account.
+
+- **The previous addendum's "That host doesn't yet hold assets or asset links"** was true when checked on 24 December 2026. The registry's host now holds asset and asset link tables, built on 26 December 2026 (ADR 0046, addendum 3). Nothing is built on Change Radar's side, and nothing is written to any registry.
+- **"it then proposes that solution's other members for the same business solution"** (the previous addendum, section 2) is now qualified. Simon was asked "When a person's first confirmed link is later ended, should Change Radar keep proposing that Power Platform solution's other and later members?", with options "(j) keep proposing" and "(k) pause while ended", and answered "2 k" (28 December 2026; the question as he saw it is in ADR 0046, addendum 3). So proposals follow only a first link whose latest decision is confirmed; proposals already made stay, and new ones resume only if a person confirms the ended link again. Asked whether other confirmed links keep proposals going while only the first is ended, Simon answered "s, first link only" (29 December 2026; the question is in ADR 0046, addendum 3): they don't.
+- **The read's contract versions:** Simon's "1 g" (28 December 2026) keeps ADR 0045's reading of a registry at either contract version it names; ADR 0045, addendum 3, holds the detail.
+
+**Proposed (not Simon's).** Each is "Proposed; agreed if Simon merges" the pull request that adds this addendum, which agrees to no build and no release:
+
+1. The wording and place of this addendum.
+2. Recording the host's new tables here only by pointing to ADR 0046, which isn't public, so this ADR names no private design.

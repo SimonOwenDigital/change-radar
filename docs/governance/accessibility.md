@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Accessibility Statement
 document: CR-GOV-07
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Accessibility leads, procurement and the service owner
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Accessibility statement
 
 > **For:** accessibility leads, procurement and the service owner. **Kind:** reference.
-> **Status:** describes release 0.6.1. Change Radar has not had a formal accessibility audit. The Radar page as 0.6.1 builds it had a keyboard, focus, reflow and zoom walkthrough on 28 December 2026, and its colour contrast was worked out from its source (section 2). This statement says what was designed for, what was checked, and the known gaps.
+> **Status:** describes release 0.7.0. Change Radar has not had a formal accessibility audit. The Radar page as 0.6.1 builds it had a keyboard, focus, reflow and zoom walkthrough on 28 December 2026, and its colour contrast was worked out from its source (section 2); 0.7's fix for long names was seen on screen in its upgrade trial on 30 December 2026. This statement says what was designed for, what was checked, and the known gaps.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=accessibility)
 
@@ -37,11 +37,11 @@ On the Radar page as 0.6.1 builds it, in a walkthrough on 28 December 2026 in a 
 - **Visible focus:** the keyboard focus is visible throughout the keyboard steps.
 - **Messages:** each coloured bar and status line says in words what it means.
 - **Reflow:** at about half the browser's width, apart from the long-name overlap below, nothing overlaps or is cut off, and the page doesn't scroll sideways. The same at 200% zoom at full width.
-- **One fault found:** in "What it touches", an item name with no spaces (a long technical name) runs into the "Kind" column beside it, so the two overlap (section 3).
+- **One fault found, fixed in 0.7:** in "What it touches", an item name with no spaces (a long technical name) ran into the "Kind" column beside it, so the two overlapped. 0.7 changes the page so that these cells wrap inside their columns. In 0.7's upgrade trial (install test, run 9, step 23, 30 December 2026) an 88-character name with no spaces was seen on screen wrapping over four lines inside the "Item" column, with "Kind", "Environment" and "Where it is" each in its own column and nothing overlapping.
 
 The folded "Earlier assessment", the Planner line and the line that gives both dates show only on some changes, and weren't reported on separately (section 3).
 
-**Contrast,** worked out from the page's colours (Fluent UI's light theme) with the WCAG 2.1 formula, not measured on screen: every text colour meets 4.5:1 on the backgrounds it sits on, except the small red "action" label in a low-impact cell of "What lands when", shown as a matrix (section 3). The focus outline is black.
+**Contrast,** worked out from the page's colours (Fluent UI's light theme) with the WCAG 2.1 formula, not measured on screen: every text colour meets 4.5:1 on the backgrounds it sits on, except the small red "action" label in a low-impact cell of "What lands when", shown as a matrix (section 3, which also records how its new colour looked on screen). The focus outline is black.
 
 Earlier, on the two generative pages, in a walkthrough on 23 November 2026, before the parts added in 0.6.0:
 
@@ -57,8 +57,7 @@ The pages were also built to these rules: accessible names (ARIA labels) on cont
 - **No formal audit** against WCAG 2.1 AA has been done.
 - **Screen reader testing** (NVDA, JAWS, VoiceOver, Narrator) has not been done.
 - **The Fingerprint review page** has not been checked since 23 November 2026.
-- **Long names in "What it touches"** on the Radar page: a name with no spaces overlaps the column beside it (found on 28 December 2026). A fix is a change to the page, proposed for the release after 0.6.1.
-- **The small red "action" label** in a low-impact cell of the Radar page's "What lands when", shown as a matrix, has a contrast of 3.95:1, below the 4.5:1 that small text needs; the count and the cell's red outline still show it. A fix is proposed for the release after 0.6.1.
+- **The small red "action" label** in a low-impact cell of the Radar page's "What lands when", shown as a matrix, had a contrast of 3.95:1, below the 4.5:1 that small text needs; the count and the cell's red outline also show it. 0.7 changes its colour to a darker red, calculated at 7.26:1 against that cell's background in Fluent UI's light theme (dark theme not calculated). On 28 December 2026, in the development environment with the 0.7 page uploaded, the label in its new colour was seen on screen on a medium-impact (amber) cell and found easy to read; no low-impact cell there had an action, so it has **not yet been seen on a low-impact cell**, and this stays listed until it has been. In 0.7's upgrade trial (install test, run 9, step 13, 29 December 2026) the Low row was empty, so it wasn't seen there either; the labels on the medium-impact cells were dark red on amber (read from screenshots of the page).
 - **Not all the parts added in 0.6.0 were seen on 28 December 2026:** only one of the review dialog's ways in (Review, Review again, Reopen or Change assignment) was used; the folded "Earlier assessment", the Planner line and the line that gives both dates weren't reported on; and the lines at the top of the page were checked only where they were showing.
 - **Colour:** ratings use one hue, light to dark from Low to Critical, and the Overview uses orange (push) and blue (pull); every colour has a legend, and each item also has its rating or kind in words. From 0.6.1 the Radar page's messages take their colour from what they mean: red for something stopped, refused or overdue, amber for something that is your turn or not yet complete, grey for information. Each keeps its words, so colour is never the only sign.
 - **Charts:** how the Overview radar, the What lands when chart and the matrix read to a screen reader is **to verify**. Each has the same numbers as text: the Overview's table, each column's label, and the lists (cards or a table).

@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Operations Runbook
 document: CR-OPS-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: The platform team who run Change Radar day to day
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Operations runbook
 
 > **For:** the platform team who run Change Radar day to day. **Kind:** how-to and reference.
-> **Status:** describes release 0.6.1. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
+> **Status:** describes release 0.7.0. Every check here is read-only unless it says otherwise. Commands take `-EnvironmentUrl` and `-ExpectedEnvironmentName`, plan by default, and change something only with `-Apply`.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=runbook)
 
@@ -40,7 +40,7 @@ All times are UTC. The order matters: the estate is refreshed before matching, s
 | As they happen | Raise signal events, Raise decision events (from 0.6.0), Dispatch events, Notify handlers, and Create-Planner-Task if it's switched on (from 0.6.0) | Events, queued handler runs, cards and email, and Planner tasks |
 | Monday 08:00 | Digest-Weekly, Digest-Email | The weekly digest; from 0.6.1 it starts with Needs you where its ratings subscription is enabled (5.14) |
 
-A night's run took about 13 minutes in a small, newly installed environment, run by hand in schedule order (24 November 2026). It grows with the estate and with the number of matches: in the 0.6.0 and 0.6.1 upgrade trials, in the install test environment, matching alone took 16 and 17 minutes.
+A night's run took about 13 minutes in a small, newly installed environment, run by hand in schedule order (24 November 2026). It grows with the estate and with the number of matches: in the 0.6.0, 0.6.1 and 0.7.0 upgrade trials, in the install test environment, matching alone took 16, 17 and 18 minutes.
 
 ## 2. Routine checks
 
@@ -155,11 +155,11 @@ If the page says Change Radar hasn't checked its sources for some hours, the Che
 
 **What it doesn't catch:** service health or Message Center down for less than 6 hours; and a source that runs but reads too little, such as a web page feed whose content markers are missing or a licensing guide whose change log isn't found. From 0.6.1 three such cases are caught for Learn table feeds, and reported as a stopped source, with a gap that begins `page shape changed`: a table whose model or date column was renamed, a table whose heading has lost the date the feed takes from it, and a feed that read rows before and now reads none (4.1; Troubleshooting, section 3; ADR 0044). Where such a run read no row in scope, the source is shown as one whose latest run read nothing; where one table of several wasn't read and another gave a row in scope, it is shown with "Latest error", though the run didn't fail. A Learn table feed that drops from many rows to a few, or that reads nothing and has never read a row, still isn't caught. A matching or rating run still going at 10:00, the morning after a failed one, is reported as stopped and clears at the next check.
 
-In the upgrade trial of 0.6.1 (install test, run 8), Check sources reported a Learn table feed whose heading had lost its date as stopped, at the 10:00 UTC check after its 48 hours had passed, and a stopped-source card saying its latest run read nothing went to Teams. The card in Teams, and the page's line on Keep running, were looked at there. No stopped-source email has yet been sent for real.
+In the upgrade trial of 0.6.1 (install test, run 8), Check sources reported a Learn table feed whose heading had lost its date as stopped, at the 10:00 UTC check after its 48 hours had passed, and a stopped-source card saying its latest run read nothing went to Teams. The card in Teams, and the page's line on Keep running, were looked at there. No stopped-source email has yet been sent for real: in the upgrade trial of 0.7.0 no source was seen to stop while the email handler was on (install test, run 9, step 36).
 
 ### 4.7 An assigned change has no Planner task (from 0.6.0)
 
-The Create-Planner-Task handler ships off, and makes a task only while it's on, with a Planner connection and a plan set (5.12). `Set-Handlers.ps1` shows whether it's on, and warns when either is missing as you switch it on; `Test-Install.ps1` fails a missing plan while it's on. When one of its runs fails, the handler run's **Detail**, or the flow's run in Power Automate, says why: see Troubleshooting, section 6. No Planner task has yet been made for real with 0.6.0 or 0.6.1, so watch its first runs.
+The Create-Planner-Task handler ships off, and makes a task only while it's on, with a Planner connection and a plan set (5.12). `Set-Handlers.ps1` shows whether it's on, and warns when either is missing as you switch it on; `Test-Install.ps1` fails a missing plan while it's on. When one of its runs fails, the handler run's **Detail**, or the flow's run in Power Automate, says why: see Troubleshooting, section 6. A task has been made once, in 0.7.0's upgrade trial (install test, run 9): watch its first runs. When a change is assigned to someone else, the person before stayed on the task in that trial: take them off in Planner by hand (release notes, 0.7.0, "Known limits").
 
 ## 5. Common tasks
 

@@ -90,7 +90,10 @@ foreach ($c in $cases) {
         $content = Get-Content -Raw (Join-Path $casesDir $c.sample) -Encoding utf8
         # the engine, on the same page, profile, marker and stored count, with the seed's model vocabulary
         $more = @{}; if ($null -ne $stored) { $more.LastInScope = $stored }
-        $e = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $today -Config $spec.config -LastMarker $last -Options $opts -ModelMap $map @more
+        # A case can give its own day ('today', yyyy-MM-dd), as engine/Invoke-FeedTests.ps1 reads it; otherwise the file's.
+        $caseDay = if ($c.PSObject.Properties['today']) { "$($c.today)" } else { "$($spec.today)" }
+        $caseToday = [datetime]::ParseExact($caseDay, 'yyyy-MM-dd', $null)
+        $e = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $caseToday -Config $spec.config -LastMarker $last -Options $opts -ModelMap $map @more
         # the flow
         $w = New-World
         $feedRow = ConvertTo-Obj ([ordered]@{ crdr_feedid = $w.NewId(); crdr_key = $feed.key; crdr_name = $feed.name; crdr_kind = (Get-Opt 'feedkind' $feed.kind); crdr_url = $feed.url; crdr_products = $feed.products
@@ -106,7 +109,7 @@ foreach ($c in $cases) {
             $w.Table('crdr_signals').Add((ConvertTo-Obj ([ordered]@{ crdr_signalid = $w.NewId(); crdr_externalid = $h.externalid; crdr_source = (Get-Opt 'signalsource' 'feed'); _crdr_feed_value = $feedId
                         crdr_title = 'held'; crdr_summary = 'held'; crdr_keydate = $h.keydate; crdr_lastchanged = $h.lastchanged; crdr_horizon = (Get-Opt 'horizon' 'future'); crdr_datelabel = 'held'; crdr_actionrequired = $true })))
         }
-        $run = [ChangeRadar.FlowTests.FlowRunner]::new($definition, $w, "$($spec.today)T05:15:00Z"); $run.Run()
+        $run = [ChangeRadar.FlowTests.FlowRunner]::new($definition, $w, "${caseDay}T05:15:00Z"); $run.Run()
         $mine = @($w.Table('crdr_collectionruns'))
         $after = @($w.Table('crdr_feeds') | Where-Object { $_['crdr_key'] -ceq $feed.key })
         if ($mine.Count -ne 1) { throw "$($mine.Count) collection runs, expected one" }

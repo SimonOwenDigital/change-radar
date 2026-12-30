@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Open Source and Support
 document: CR-GOV-06
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Procurement, third-party risk, architecture review, and the service owner
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Open source and support
 
 > **For:** procurement, third-party risk, architecture review, and the service owner. **Kind:** reference.
-> **Status:** describes release 0.6.1, and was read against it on 28 December 2026. The support channels and repository settings in sections 2 and 3 were last checked on 1 December 2026.
+> **Status:** describes release 0.7.0, and was read against it on 30 December 2026. The support channels and repository settings in sections 2 and 3 were last checked on 1 December 2026.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=open-source-and-support)
 

@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Data Protection Screening
 document: CR-GOV-03
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Data protection officers and privacy teams
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Data protection screening
 
 > **For:** data protection officers and privacy teams. **Kind:** reference, with a pre-filled screening and a processing record.
-> **Status:** pre-filled from the design of release 0.6.1. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
+> **Status:** pre-filled from the design of release 0.7.0. Your organisation is the controller and makes every decision here; the answers below describe what the software does, so that your assessment starts from facts. This is not legal advice.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=data-protection)
 
@@ -31,7 +31,7 @@ Change Radar helps the people who run Power Platform and Copilot keep up with Mi
 |---|---|---|---|---|
 | Asset ownership | Entra object id of each app, flow, agent or prompt's owner (an identifier, not a name or email) | Makers and owners in the tenant | Power Platform inventory; Dataverse detail | To show who owns an affected asset (backlog: telling solution owners directly) |
 | Asset names | Names given by makers, which sometimes include a person's name | Makers | Power Platform inventory | To show which assets a change touches |
-| Decisions | The decision log: who confirmed, dismissed, changed a rating or assigned a change, when, with the reason and any note; for an assignment, the name and Microsoft Entra object id of the person assigned (anyone in the tenant, who need not use Change Radar) and the due date; created by and modified by on every row. The name of the person who last reviewed a change, with the date, is also shown on that change's rating cards in Teams and email, to whoever receives them; a rating card doesn't name the person assigned. From 0.6.1 the weekly digest, in Teams and by email, also names people in its Needs you block, where an admin has that block switched on (the digest's "Ratings" subscription, which ships off and is enabled with the digest's other subscriptions when the digest is switched on by script), on the line of each change that still needs someone: the person who last reviewed the change, with the date, and the person the change is assigned to, with the due date or "overdue". The line is there in each week a digest is sent, until the change needs no one, and not only in the week it was rated. Everyone who can read the chat or channel, or who receives the email, sees them. The line of a rating with fixed text (nothing is affected any more) names nobody. If the Create-Planner-Task handler is switched on (it ships off), the person assigned, the due date and the reviewer's name also go to a Planner task, which everyone who can see that plan can read | Change Radar's users, and anyone in the tenant a change is assigned to | The app, and the tenant's directory for the person assigned | Accountability for decisions about changes |
+| Decisions | The decision log: who confirmed, dismissed, changed a rating or assigned a change, when, with the reason and any note; for an assignment, the name and Microsoft Entra object id of the person assigned (anyone in the tenant, who need not use Change Radar) and the due date; created by and modified by on every row. The name of the person who last reviewed a change, with the date, is also shown on that change's rating cards in Teams and email, to whoever receives them; a rating card doesn't name the person assigned. From 0.6.1 the weekly digest, in Teams and by email, also names people in its Needs you block, where an admin has that block switched on (the digest's "Ratings" subscription, which ships off and is enabled with the digest's other subscriptions when the digest is switched on by script), on the line of each change that still needs someone: the person who last reviewed the change, with the date, and the person the change is assigned to, with the due date or "overdue". The line is there in each week a digest is sent, until the change needs no one, and not only in the week it was rated. Everyone who can read the chat or channel, or who receives the email, sees them. The line of a rating with fixed text (nothing is affected any more) names nobody. If the Create-Planner-Task handler is switched on (it ships off), the person assigned, the due date and the reviewer's name also go to a Planner task, which everyone who can see that plan can read. When a change is assigned again, the person assigned before can stay on its task until someone takes them off in Planner (seen once, in the install test of 0.7.0; release notes, 0.7.0, "Known limits") | Change Radar's users, and anyone in the tenant a change is assigned to | The app, and the tenant's directory for the person assigned | Accountability for decisions about changes |
 | Alert recipients | Teams user ids, channels and email addresses set by an admin; the alert log of what was sent to whom | Admins who receive alerts | Configuration | To deliver alerts and keep a record of them |
 | Feed contact (from 0.4.0, if regulatory feeds are on) | `feed_user_agent`: an organisation name and a web address or email address, set by an admin and sent with every feed request | Whoever the admin names; use a team mailbox or web page, not a person | Configuration | legislation.gov.uk's fair use policy asks callers to name themselves and give contact details |
 | Questions to the agent (optional) | The question asked of Ask Change Radar, in Copilot Studio's conversation records | Users of the agent | The user | To answer the question |

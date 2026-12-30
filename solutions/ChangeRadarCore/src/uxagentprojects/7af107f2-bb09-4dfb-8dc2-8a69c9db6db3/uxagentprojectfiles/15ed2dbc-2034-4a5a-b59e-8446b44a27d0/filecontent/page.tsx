@@ -417,6 +417,8 @@ type OutcomeSignal = {
   keyDate?: string | null;
   textDate?: string | null;
   liveExposures?: number | null;
+  horizon?: string | null;
+  source?: string | null;
 };
 type OutcomeRule = { id: string; outcome: string; use: string; theme: string; nature: string; impacttype: string; audience: string; flag: string; description: string };
 type CapabilityRow = { id: string; capability: string; kind: string; theme: string; nature: string; audience: string; module: string; description: string };
@@ -437,6 +439,14 @@ const PERSONAS: Record<string, { lead: OutcomeId[]; part: OutcomeId[]; lands: st
 
 function isIncidentSignal(s: OutcomeSignal): boolean {
   return s.nature === 'incident' || s.theme === 'Service incidents';
+}
+// Only a service health issue (source graph_health) can be resolved: the service health flow stores the horizon future for a
+// resolved issue and now for one that isn't (ADR 0007 and its addendum of 28 December 2026). No horizon: not known to be resolved.
+function isServiceHealthSignal(s: OutcomeSignal): boolean {
+  return s.source === 'graph_health';
+}
+function isResolvedSignal(s: OutcomeSignal): boolean {
+  return isServiceHealthSignal(s) && s.horizon === 'future';
 }
 // One cell: alternatives separated by |; a leading ! means none of them. Exact, or a case-insensitive substring.
 function testRuleCell(cell: string | null | undefined, value: string | null | undefined, substring: boolean): boolean {
@@ -495,8 +505,11 @@ function getAudienceGroup(s: OutcomeSignal): string {
   return 'Admins and others';
 }
 // The outcome lists and their time range use the placement date; "Needs you" and "Action due" stay on the key date
-// (byKeyDate; ADR 0041, decision 6).
+// (byKeyDate; ADR 0041, decision 6). A service health issue is in every window while it isn't resolved, whatever its age,
+// and in none once it is (ADR 0007's addendum of 28 December 2026; release plan 0.7, row 1). Any other incident is in from
+// 14 days ago onwards, as before.
 function inOutcomeWindow(s: OutcomeSignal, range: string, todayMs: number, byKeyDate: boolean = false): boolean {
+  if (isIncidentSignal(s) && isServiceHealthSignal(s)) return !isResolvedSignal(s);
   const day = toUtcDayMs(byKeyDate ? s.keyDate : getSignalPlacementDate(s, todayMs));
   if (day === null) return false;
   const n = Math.round((day - todayMs) / DAY_MS);
@@ -515,8 +528,14 @@ function getTriageStatus(exposures: TriageExposure[], targets: { days: number; c
     const days = set.map((e) => toUtcDayMs(e.createdOn)).filter((d): d is number => d !== null).sort((a, b) => a - b);
     return days.length ? getWorkingDays(days[0], todayMs) : null;
   };
-  const all = oldest(open), crit = oldest(open.filter((e) => e.rating === 'critical'));
-  return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical };
+  const critical = open.filter((e) => e.rating === 'critical'), all = oldest(open), crit = oldest(critical);
+  return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical, criticalToReview: critical.length };
+}
+// The Critical waiting tile (release plan 0.7, row 1): the number of Critical exposures waiting, and the oldest one's working
+// days against the Critical target, red past it.
+function getCriticalTile(t: { criticalToReview: number; criticalWaiting: number | null; criticalBreach: boolean }, target: number): { value: number; sub: string; warn: boolean } {
+  if (t.criticalWaiting === null) return { value: 0, sub: 'no Critical exposure waiting', warn: false };
+  return { value: t.criticalToReview, sub: 'oldest ' + t.criticalWaiting + ' working day' + (t.criticalWaiting === 1 ? '' : 's') + ' · target ' + target, warn: t.criticalBreach };
 }
 function getKeepRunningItems<T extends OutcomeSignal>(signals: T[], todayMs: number): { actionDue: T[]; incidents: T[] } {
   return {
@@ -654,6 +673,12 @@ function isDayText(text: string): boolean {
 function dayText(value: string | null | undefined): string {
   const ms = toUtcDayMs(value);
   return ms === null ? '' : new Date(ms).toISOString().slice(0, 10);
+}
+// A date-only column is typed Date by the runtime (RuntimeTypes.ts), and its createRow calls toISOString() on it, so a
+// 'yyyy-MM-dd' text fails there. Midnight UTC of the chosen day keeps that calendar day in toISOString() for any user time zone.
+function dayToDate(value: string | null | undefined): Date | null {
+  const ms = toUtcDayMs(value);
+  return ms === null ? null : new Date(ms);
 }
 // 'Lee Okafor, due 15 January 2027', 'Lee Okafor', 'Nobody, due 1 February 2027' or 'Nobody'.
 function formatAssignment(a: AssignmentValue | null | undefined): string {
@@ -1734,7 +1759,7 @@ const useStyles = makeStyles({
     ':focus-visible': { outline: '2px solid ' + tokens.colorStrokeFocus2 },
   },
   tlCount: { fontSize: tokens.fontSizeBase300, fontWeight: tokens.fontWeightSemibold, lineHeight: tokens.lineHeightBase300 },
-  tlAction: { fontSize: '10px', lineHeight: '12px', color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold, whiteSpace: 'nowrap' },
+  tlAction: { fontSize: '10px', lineHeight: '12px', color: tokens.colorPaletteRedForeground2, fontWeight: tokens.fontWeightSemibold, whiteSpace: 'nowrap' },
   tlPanel: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, padding: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
   tlPanelItem: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
@@ -2429,6 +2454,8 @@ const useViewStyles = makeStyles({
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' },
   title: { display: 'inline', textAlign: 'left', fontWeight: tokens.fontWeightSemibold },
   meta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, overflowWrap: 'anywhere' },
+  // A cell of "What it touches": a name with no spaces wraps inside its column and does not run into the next.
+  touchCell: { minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' },
   right: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, alignItems: 'flex-start', fontSize: tokens.fontSizeBase200 },
   chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
   empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
@@ -2841,7 +2868,8 @@ function ReviewDialog(props: { target: ReviewTarget; value: DecisionsValue; data
           if (d.note) row.crdr_note = d.note;
           if (d.kind === 'assigned') {
             if (d.assigneeId) { row.crdr_assigneeid = d.assigneeId; row.crdr_assigneename = cut(d.assigneeName || '', 200); }
-            if (d.dueBy) row.crdr_dueby = d.dueBy;
+            const dueDate = dayToDate(d.dueBy);
+            if (dueDate) row.crdr_dueby = dueDate;
           }
           await api.createRow('crdr_decision', row);
         }
@@ -3189,7 +3217,7 @@ function ItemCard(props: { s: OutcomeItem; todayMs: number; solutionLabel: Recor
             <Table size="extra-small" aria-label={'What ' + cut(s.title, 80) + ' touches'}>
               <TableHeader><TableRow><TableHeaderCell>Item</TableHeaderCell><TableHeaderCell>Kind</TableHeaderCell><TableHeaderCell>Environment</TableHeaderCell><TableHeaderCell>Where it is</TableHeaderCell></TableRow></TableHeader>
               <TableBody>{s.touches.map((t) => (
-                <TableRow key={t.id} style={t.counted ? undefined : { color: tokens.colorNeutralForeground3 }}><TableCell>{t.name}</TableCell><TableCell>{t.kind}</TableCell><TableCell>{t.environment}</TableCell><TableCell>{t.where}</TableCell></TableRow>
+                <TableRow key={t.id} style={t.counted ? undefined : { color: tokens.colorNeutralForeground3 }}><TableCell className={v.touchCell}>{t.name}</TableCell><TableCell className={v.touchCell}>{t.kind}</TableCell><TableCell className={v.touchCell}>{t.environment}</TableCell><TableCell className={v.touchCell}>{t.where}</TableCell></TableRow>
               ))}</TableBody>
             </Table>
           </details>
@@ -3302,14 +3330,15 @@ function KeepRunningView(props: { model: OutcomeModel; range: string; todayMs: n
   const [acts, setActs] = React.useState('');
   const mineOrAll = onlyMine && waiting.mine.length ? everything.filter((s) => waiting.mine.indexOf(s) >= 0) : everything;
   const needs = mineOrAll.filter((s) => testWhoActs(whoActsOf(s.item), acts));
+  const crit = getCriticalTile(t, m.targets.critical);
   const waitText = t.oldestWaiting === null ? 'none waiting' : 'oldest waiting ' + t.oldestWaiting + ' working day' + (t.oldestWaiting === 1 ? '' : 's') + ' · target ' + m.targets.days;
   return (
     <>
       <CountTiles tiles={[
         { label: 'To review', value: t.toReview, sub: waitText, warn: t.breach },
-        { label: 'Critical waiting', value: t.criticalWaiting === null ? 0 : t.criticalWaiting, sub: t.criticalWaiting === null ? 'no Critical exposure waiting' : 'working days · target ' + m.targets.critical, warn: t.criticalBreach },
+        { label: 'Critical waiting', value: crit.value, sub: crit.sub, warn: crit.warn },
         { label: 'Action due in 14 days', value: kr.actionDue.length, sub: kr.actionDue.length ? 'needs someone to act' : 'none due' },
-        { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none in the last 14 days' },
+        { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none active' },
       ]} />
       {/* The lines above "Needs you", in this order: waiting for you (ADR 0042), sources stopped (ADR 0039), estate still loading (ADR 0040). */}
       <WaitingLine mine={waiting.mine} late={waiting.late} onlyMine={onlyMine} onShow={setOnlyMine} />
@@ -4345,7 +4374,7 @@ function PageBody(props: GeneratedComponentProps) {
       const ex = bySignal[i.id] || [];
       const rating = i.live ? i.live.overrideImpact || i.live.estateImpact : null;
       ex.forEach((x) => { x.rating = rating; triageAll.push(x); });
-      const s: OutcomeSignal = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, textDate: i.textDate, liveExposures: ex.length };
+      const s: OutcomeSignal = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, textDate: i.textDate, liveExposures: ex.length, horizon: i.horizon, source: i.source };
       return { ...s, id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter((x) => x.status === 'new').length, exposures: ex, reviewExposures: reviewBySignal[i.id] || [], sameAs: (same[i.ref] || []).map(sameLine),
         touches: Object.keys(touchedBySignal[i.id] || {}).map((k) => touchedBySignal[i.id][k]).sort((a, b) => Number(b.counted) - Number(a.counted) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)) };
     });

@@ -35,6 +35,10 @@ function ConvertTo-Day($value) {
 }
 
 function Test-IsIncident($Signal) { (Get-Field $Signal 'nature') -eq 'incident' -or (Get-Field $Signal 'theme') -eq 'Service incidents' }
+# Only a service health issue (source graph_health) can be resolved: the service health flow stores the horizon future for a
+# resolved issue and now for one that isn't (ADR 0007 and its addendum of 28 December 2026). No horizon: not known to be resolved.
+function Test-IsServiceHealth($Signal) { (Get-Field $Signal 'source') -eq 'graph_health' }
+function Test-IsResolved($Signal) { (Test-IsServiceHealth $Signal) -and (Get-Field $Signal 'horizon') -eq 'future' }
 
 function Read-OutcomeRules([string]$Path) { @(Import-Csv $Path) }
 function Read-CapabilityMap([string]$Path) { @(Import-Csv $Path) }
@@ -120,7 +124,10 @@ function Get-OutcomePlacementDay($Signal, [datetime]$Today) {
 
 function Test-InOutcomeWindow($Signal, [string]$Range, [datetime]$Today, [switch]$ByKeyDate) {
     # The outcome lists and their time range use the placement date; "Needs you" and "Action due" stay on the key date
-    # (-ByKeyDate; ADR 0041, decision 6).
+    # (-ByKeyDate; ADR 0041, decision 6). A service health issue is in every window while it isn't resolved, whatever its age,
+    # and in none once it is (ADR 0007's addendum of 28 December 2026; release plan 0.7, row 1). Any other incident is in from
+    # 14 days ago onwards, as before.
+    if ((Test-IsIncident $Signal) -and (Test-IsServiceHealth $Signal)) { return -not (Test-IsResolved $Signal) }
     $day = if ($ByKeyDate) { ConvertTo-Day (Get-Field $Signal 'keyDate') } else { Get-OutcomePlacementDay $Signal $Today }
     if ($null -eq $day) { return $false }
     $n = ($day - $Today.Date).Days
@@ -138,13 +145,27 @@ function Get-TriageStatus($Exposures, $Targets, [datetime]$Today) {
     $open = @($Exposures | Where-Object { (Get-Field $_ 'status') -eq 'new' -and (Get-Field $_ 'source') -eq 'live' })
     $oldestOf = { param($set) if ($set.Count) { Get-WorkingDays (@($set | ForEach-Object { ConvertTo-Day (Get-Field $_ 'createdOn') } | Sort-Object)[0]) $Today } else { $null } }
     $all = & $oldestOf $open
-    $crit = & $oldestOf @($open | Where-Object { (Get-Field $_ 'rating') -eq 'critical' })
+    $critical = @($open | Where-Object { (Get-Field $_ 'rating') -eq 'critical' })
+    $crit = & $oldestOf $critical
     [pscustomobject]@{
         toReview = $open.Count
         oldestWaiting = $all
         breach = ($null -ne $all -and $all -gt [int](Get-Field $Targets 'days'))
         criticalWaiting = $crit
         criticalBreach = ($null -ne $crit -and $crit -gt [int](Get-Field $Targets 'critical'))
+        criticalToReview = $critical.Count
+    }
+}
+
+# The Critical waiting tile (release plan 0.7, row 1): the number of Critical exposures waiting, and the oldest one's working
+# days against the Critical target, red past it.
+function Get-CriticalTile($Triage, [int]$Target) {
+    $days = Get-Field $Triage 'criticalWaiting'
+    if ($null -eq $days) { return [pscustomobject]@{ value = 0; sub = 'no Critical exposure waiting'; warn = $false } }
+    [pscustomobject]@{
+        value = [int](Get-Field $Triage 'criticalToReview')
+        sub = "oldest $days working day$(if ($days -eq 1) { '' } else { 's' }) · target $Target"
+        warn = [bool](Get-Field $Triage 'criticalBreach')
     }
 }
 
@@ -241,6 +262,6 @@ function Get-AgendaItemBin([datetime]$KeyDate, [string]$Range, [datetime]$Today)
 }
 
 Export-ModuleMember -Function Get-AgendaBins, Get-AgendaItemBin, Read-OutcomeRules, Read-CapabilityMap, Get-SignalOutcome, Get-OverviewSector, Get-SignalForce,
-    Get-CapabilityNeed, Get-RiskArea, Get-AudienceGroup, Test-InOutcomeWindow, Get-WorkingDays, Get-TriageStatus,
+    Get-CapabilityNeed, Get-RiskArea, Get-AudienceGroup, Test-InOutcomeWindow, Get-WorkingDays, Get-TriageStatus, Get-CriticalTile,
     Get-KeepRunningItems, Get-PersonaDefaults, Test-OutcomeSeed, ConvertTo-OutcomeConfigRow, ConvertFrom-OutcomeConfig,
     Get-TriageTargets

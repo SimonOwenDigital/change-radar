@@ -2,19 +2,20 @@
   "description": "Outcome views (ADR 0031, release plan 0.5.0): which outcomes a signal belongs to, where it sits on the Overview, push or pull, capability needs, risk area, audience group, time windows, the triage target and persona defaults. Written before seed/outcome-rules.csv, seed/capability-map.csv and engine/ChangeRadar.Outcomes.psm1 (CLAUDE.md). Outcome ids: run (Keep running), obl (Obligations), val (Value), cap (Capability), ado (Adoption), est (Estate). Natures and impact types use the schema choice names. 'today' is a Monday.",
   "today": "2026-12-07",
   "conventions": {
-    "signal": "title, nature, impactType, theme, audience (semicolon-separated, matched case-insensitively as a substring), products, actionRequired, keyDate, liveExposures (open live exposures: New or Confirmed). A missing field is null.",
-    "incident": "A signal is an incident when its nature is incident or its theme is Service incidents.",
+    "signal": "title, nature, impactType, theme, audience (semicolon-separated, matched case-insensitively as a substring), products, actionRequired, keyDate, liveExposures (open live exposures: New or Confirmed), horizon (now, imminent or future: the stored crdr_horizon), source (the signal source's choice name: graph_health for a service health issue). A missing field is null.",
+    "incident": "A signal is an incident when its nature is incident or its theme is Service incidents. Only a service health issue (source graph_health) can be resolved: it is resolved when its horizon is future, which the service health flow stores for a resolved issue, and now for one that isn't (ADR 0007; release plan 0.7, row 1).",
     "membership": "Every outcome whose rules match, sorted alphabetically by id. Capability membership comes from the capability map: any matching row.",
     "placement": "One outcome or null: the first whose placement rule matches, in the order est, run, obl, cap, ado, val. Placement rules are the membership rules, except cap, which places only its own rows (theme Agents and Work IQ platform or Capability moving into Copilot, or theme AI models and lifecycle with nature new_capability).",
     "force": "push when impact type is risk, or action is required, or nature is breaking, deprecation, incident, regulatory or licensing; otherwise pull when impact type is opportunity or risk_and_opportunity, or nature is new_capability; otherwise push.",
     "capabilities": "Every capability with a map row that matches, once each, in the order of its first row.",
     "seedFormat": "Both seed files: each row ANDs its non-empty conditions; a cell lists alternatives separated by |; a leading ! means none of them (an empty field counts as none). theme and nature match exactly; audience matches as a case-insensitive substring. outcome-rules.csv: id, outcome, use (both = membership and placement; place = placement only), theme, nature, impacttype, audience, flag (incident, action or exposure), description. capability-map.csv: id, capability, kind (benefit or cope), theme, nature, audience, module, description.",
-    "windows": "now = 0 to 14 days ahead, 90 = 0 to 90, 12 = 0 to 365, inclusive. An incident is in every window from 14 days ago onwards. No key date: in no window.",
+    "windows": "now = 0 to 14 days ahead, 90 = 0 to 90, 12 = 0 to 365, inclusive. A service health issue (source graph_health) is in every window while it isn't resolved, whatever its age or key date, and in none once it is (release plan 0.7, row 1). Any other incident (nature incident or theme Service incidents, from another source) is in every window from 14 days ago onwards, whatever its horizon. Anything else with no key date: in no window.",
     "riskArea": "The first that matches: Security (audience names security); Data and privacy (audience names privacy, compliance or data protection, or the title has the word data, privacy, retention or residency); AI (theme names AI models, Agents or Copilot, or products name Copilot or AI Builder); Governance controls (theme Governance and controls); otherwise Other.",
     "audienceGroup": "The first that matches: End users (audience names end users, or theme Copilot for end users); Makers (audience names maker or builder, or theme Maker experience); otherwise Admins and others.",
-    "keepRunning": "Action due: action required, keyed 0 to 14 days ahead. Incidents: incidents in the now window.",
+    "keepRunning": "Action due: action required, keyed 0 to 14 days ahead. Incidents: incidents in the now window, so only service health issues that aren't resolved, and other incidents from the last 14 days.",
+    "criticalTile": "The Critical waiting tile (release plan 0.7, row 1): the number of Critical exposures waiting (criticalToReview), and under it 'oldest N working days · target T' ('oldest 1 working day · target T' in the singular; 0 on the day one arrives), in red (warn) when the oldest waits more working days than T. With none: 0 and 'no Critical exposure waiting'.",
     "workingDays": "Monday to Friday after the given day, up to and including today.",
-    "triage": "Only New exposures from the live estate count; demo and test exposures never do. Breach when the oldest waits more working days than the target. The Critical target applies to exposures whose signal's estate rating is Critical."
+    "triage": "Only New exposures from the live estate count; demo and test exposures never do. Breach when the oldest waits more working days than the target. The Critical target applies to exposures whose signal's estate rating is Critical. criticalToReview counts them; criticalWaiting is the oldest one's working days."
   },
   "membership": [
     { "id": "mem-01", "kind": "positive", "signal": { "nature": "incident", "theme": "Service incidents" }, "expected": ["run"], "note": "incident" },
@@ -116,8 +117,19 @@
     { "id": "win-06", "signal": { "keyDate": "2027-12-07" }, "range": "12", "expected": true, "note": "365 days" },
     { "id": "win-07", "signal": { "keyDate": "2027-12-08" }, "range": "12", "expected": false, "note": "366 days" },
     { "id": "win-08", "signal": { "keyDate": "2026-12-06" }, "range": "12", "expected": false, "note": "landed yesterday" },
-    { "id": "win-09", "signal": { "keyDate": "2026-11-23", "nature": "incident" }, "range": "now", "expected": true, "note": "incident 14 days ago" },
-    { "id": "win-10", "signal": { "keyDate": "2026-11-22", "theme": "Service incidents" }, "range": "now", "expected": false, "note": "incident 15 days ago" },
+    { "id": "win-09", "signal": { "keyDate": "2026-11-23", "nature": "incident", "horizon": "now" }, "range": "now", "expected": true, "note": "not a service health issue: in from 14 days ago, as before" },
+    { "id": "win-10", "signal": { "keyDate": "2026-11-22", "theme": "Service incidents", "source": "graph_health", "horizon": "now" }, "range": "now", "expected": true, "note": "unresolved incident 15 days ago: in, whatever its age (0.7; was out under the 14-day rule)" },
+    { "id": "win-12", "signal": { "keyDate": "2026-12-04", "theme": "Service incidents", "source": "graph_health", "horizon": "future" }, "range": "now", "expected": false, "note": "resolved incident 3 days ago: out once resolved (0.7; was in under the 14-day rule)" },
+    { "id": "win-13", "signal": { "keyDate": "2026-12-07", "nature": "incident", "source": "graph_health", "horizon": "future" }, "range": "12", "expected": false, "note": "resolved today: in no window" },
+    { "id": "win-14", "signal": { "keyDate": "2026-09-01", "theme": "Service incidents", "source": "graph_health", "horizon": "now" }, "range": "12", "expected": true, "note": "unresolved for three months: still in" },
+    { "id": "win-15", "signal": { "keyDate": null, "theme": "Service incidents", "source": "graph_health", "horizon": "now" }, "range": "now", "expected": true, "note": "unresolved with no key date: in (age plays no part)" },
+    { "id": "win-16", "signal": { "keyDate": "2026-12-04", "theme": "Service incidents", "source": "graph_health" }, "range": "now", "expected": true, "note": "no horizon stored: not known to be resolved, so in" },
+    { "id": "win-17", "signal": { "keyDate": "2026-12-04", "nature": "incident", "source": "graph_mc", "horizon": "future" }, "range": "now", "expected": true, "note": "a Message Center post rated as an incident, 3 days ago, Future horizon: in, as before (only service health issues can be resolved)" },
+    { "id": "win-18", "signal": { "keyDate": "2026-12-04", "theme": "Service incidents", "source": "feed", "horizon": "now" }, "range": "now", "expected": true, "note": "a feed post themed Service incidents, 3 days ago, Now horizon: in, as before" },
+    { "id": "win-19", "signal": { "keyDate": "2026-11-17", "nature": "incident", "source": "graph_mc", "horizon": "now" }, "range": "now", "expected": false, "note": "a Message Center post rated as an incident, 20 days ago, Now horizon: out, as before" },
+    { "id": "win-20", "signal": { "keyDate": "2026-11-17", "theme": "Service incidents", "source": "feed", "horizon": "future" }, "range": "12", "expected": false, "note": "a feed post themed Service incidents, 20 days ago, Future horizon: out, as before" },
+    { "id": "win-21", "signal": { "keyDate": "2026-11-22", "nature": "incident", "source": "graph_mc", "horizon": "now" }, "range": "now", "expected": false, "note": "a Message Center post rated as an incident, exactly 15 days ago: out, as before (win-09 is the same rule at exactly 14 days: in)" },
+    { "id": "win-22", "signal": { "keyDate": "2026-12-04", "nature": "informational", "theme": "Other", "source": "graph_health", "horizon": "now" }, "range": "now", "expected": false, "note": "a service health signal that is neither themed Service incidents nor of nature incident is not an incident here, so it takes the ordinary rule: dated 3 days ago, so in no window, though unresolved. The Assess flow's theme rules set Service incidents on every graph_health signal that lacks it, so this is not expected to last" },
     { "id": "win-11", "signal": { "keyDate": null }, "range": "12", "expected": false, "note": "no key date" }
   ],
   "workingDays": [
@@ -136,28 +148,56 @@
         { "status": "confirmed", "source": "live", "createdOn": "2026-11-01" },
         { "status": "new", "source": "synthetic", "createdOn": "2026-10-01" }
       ],
-      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": null, "criticalBreach": false },
+      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": null, "criticalBreach": false, "criticalToReview": 0 },
       "note": "on target; confirmed and synthetic exposures don't count" },
     { "id": "tri-02", "targets": { "days": 2, "critical": 1 },
       "exposures": [ { "status": "new", "source": "live", "createdOn": "2026-12-02" } ],
-      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": true, "criticalWaiting": null, "criticalBreach": false } },
+      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": true, "criticalWaiting": null, "criticalBreach": false, "criticalToReview": 0 } },
     { "id": "tri-03", "targets": { "days": 2, "critical": 1 },
       "exposures": [
         { "status": "new", "source": "live", "createdOn": "2026-12-04", "rating": "critical" },
         { "status": "new", "source": "live", "createdOn": "2026-12-03", "rating": "critical" }
       ],
-      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": 2, "criticalBreach": true },
+      "expected": { "toReview": 2, "oldestWaiting": 2, "breach": false, "criticalWaiting": 2, "criticalBreach": true, "criticalToReview": 2 },
       "note": "within the general target, over the Critical one" },
     { "id": "tri-04", "targets": { "days": 2, "critical": 1 }, "exposures": [],
-      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false } },
+      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false, "criticalToReview": 0 } },
     { "id": "tri-05", "targets": { "days": 2, "critical": 1 },
       "exposures": [ { "status": "new", "source": "synthetic", "createdOn": "2026-11-01" }, { "status": "dismissed", "source": "live", "createdOn": "2026-11-01" } ],
-      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false },
+      "expected": { "toReview": 0, "oldestWaiting": null, "breach": false, "criticalWaiting": null, "criticalBreach": false, "criticalToReview": 0 },
       "note": "demo exposures and decided ones never count" },
     { "id": "tri-06", "targets": { "days": 5, "critical": 3 },
       "exposures": [ { "status": "new", "source": "live", "createdOn": "2026-12-02" } ],
-      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": false, "criticalWaiting": null, "criticalBreach": false },
-      "note": "the targets are settings" }
+      "expected": { "toReview": 1, "oldestWaiting": 3, "breach": false, "criticalWaiting": null, "criticalBreach": false, "criticalToReview": 0 },
+      "note": "the targets are settings" },
+    { "id": "tri-07", "targets": { "days": 2, "critical": 1 },
+      "exposures": [
+        { "status": "new", "source": "live", "createdOn": "2026-12-04", "rating": "critical" },
+        { "status": "new", "source": "live", "createdOn": "2026-12-02", "rating": "high" }
+      ],
+      "expected": { "toReview": 2, "oldestWaiting": 3, "breach": true, "criticalWaiting": 1, "criticalBreach": false, "criticalToReview": 1 },
+      "note": "one Critical waiting, 1 working day: on the Critical target" },
+    { "id": "tri-08", "targets": { "days": 2, "critical": 1 },
+      "exposures": [ { "status": "new", "source": "live", "createdOn": "2026-12-07", "rating": "critical" } ],
+      "expected": { "toReview": 1, "oldestWaiting": 0, "breach": false, "criticalWaiting": 0, "criticalBreach": false, "criticalToReview": 1 },
+      "note": "a Critical exposure that arrived today: 0 working days" },
+    { "id": "tri-09", "targets": { "days": 2, "critical": 1 },
+      "exposures": [
+        { "status": "new", "source": "live", "createdOn": "2026-12-07", "rating": "critical" },
+        { "status": "new", "source": "live", "createdOn": "2026-12-04", "rating": "critical" },
+        { "status": "new", "source": "live", "createdOn": "2026-12-02", "rating": "critical" },
+        { "status": "confirmed", "source": "live", "createdOn": "2026-11-01", "rating": "critical" },
+        { "status": "new", "source": "synthetic", "createdOn": "2026-11-01", "rating": "critical" }
+      ],
+      "expected": { "toReview": 3, "oldestWaiting": 3, "breach": true, "criticalWaiting": 3, "criticalBreach": true, "criticalToReview": 3 },
+      "note": "several Critical waiting: the count, and the oldest past the target; confirmed and demo ones don't count" }
+  ],
+  "criticalTile": [
+    { "id": "ct-01", "triage": { "criticalToReview": 0, "criticalWaiting": null, "criticalBreach": false }, "target": 1, "expected": { "value": 0, "sub": "no Critical exposure waiting", "warn": false }, "note": "none waiting" },
+    { "id": "ct-02", "triage": { "criticalToReview": 1, "criticalWaiting": 0, "criticalBreach": false }, "target": 1, "expected": { "value": 1, "sub": "oldest 0 working days · target 1", "warn": false }, "note": "arrived today" },
+    { "id": "ct-03", "triage": { "criticalToReview": 1, "criticalWaiting": 1, "criticalBreach": false }, "target": 1, "expected": { "value": 1, "sub": "oldest 1 working day · target 1", "warn": false }, "note": "one working day, singular, on target" },
+    { "id": "ct-04", "triage": { "criticalToReview": 3, "criticalWaiting": 3, "criticalBreach": true }, "target": 1, "expected": { "value": 3, "sub": "oldest 3 working days · target 1", "warn": true }, "note": "several, past the target: red" },
+    { "id": "ct-05", "triage": { "criticalToReview": 2, "criticalWaiting": 2, "criticalBreach": false }, "target": 3, "expected": { "value": 2, "sub": "oldest 2 working days · target 3", "warn": false }, "note": "the target is a setting" }
   ],
   "needs": [
     { "id": "needs-td-01", "range": "now",
@@ -183,11 +223,14 @@
         { "id": "A", "actionRequired": true, "keyDate": "2026-12-17" },
         { "id": "B", "actionRequired": true, "keyDate": "2026-12-27" },
         { "id": "C", "actionRequired": true, "keyDate": "2026-12-05" },
-        { "id": "D", "nature": "incident", "keyDate": "2026-12-04" },
-        { "id": "E", "theme": "Service incidents", "keyDate": "2026-11-17" }
+        { "id": "D", "nature": "incident", "keyDate": "2026-12-04", "source": "graph_health", "horizon": "now" },
+        { "id": "E", "theme": "Service incidents", "keyDate": "2026-11-17", "source": "graph_health", "horizon": "now" },
+        { "id": "F", "theme": "Service incidents", "keyDate": "2026-12-05", "source": "graph_health", "horizon": "future" },
+        { "id": "G", "nature": "incident", "keyDate": "2026-12-05", "source": "feed", "horizon": "future" },
+        { "id": "H", "nature": "incident", "keyDate": "2026-11-17", "source": "graph_mc", "horizon": "now" }
       ],
-      "expected": { "actionDue": ["A"], "incidents": ["D"] },
-      "note": "action due within 14 days, not past; incidents from the last 14 days" }
+      "expected": { "actionDue": ["A"], "incidents": ["D", "E", "G"] },
+      "note": "action due within 14 days, not past; incidents that aren't resolved, whatever their age (E started 20 days ago); F is resolved, so out though it started 2 days ago (0.7). G and H are not service health issues, so they keep the 14 days: G (2 days ago) in, H (20 days ago) out" }
   ],
   "personas": [
     { "id": "per-01", "persona": "admin", "expected": { "lead": ["run"], "part": ["obl", "est"], "lands": "run", "time": "now", "rail": ["run", "obl", "est", "val", "cap", "ado"], "costFirst": false } },
