@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Acceptance Pack
 document: CR-ACC-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: The service owner, testers and the platform admin who accept an install or upgrade
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,11 +15,11 @@ breaks: none
 # Acceptance pack
 
 > **For:** the service owner, testers and the platform admin who accept an install or upgrade. **Kind:** checklist.
-> **Status:** for release 0.6.1. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production. Some checks of what 0.6.0 and 0.6.1 add haven't yet been run by the project itself: each says so.
+> **Status:** for release 0.7.0. The checks come from the install test and the scripts in the repository. Run it in a test environment first, then repeat the parts marked *live* in production. Some checks of what 0.6.0 and 0.6.1 add haven't yet been run by the project itself: each says so.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=acceptance)
 
-Allow one night for the first collection, then about two hours. For an upgrade, run sections 2, 3 and 5, and section 4.1 for the upgrade to 0.6.0. For the upgrade to 0.6.1, section 5's digest rows check its Needs you block.
+Allow one night for the first collection, then about two hours. For an upgrade, run sections 2, 3 and 5, and section 4.1 for the upgrade to 0.6.0. For the upgrade to 0.6.1, section 5's digest rows check its Needs you block. For the upgrade to 0.7.0, also run section 4's row on the Keep running tiles, and section 4.1's **Change assignment** row with a **Due by** date (0.7.0 fixes assigning with a due date).
 
 ## 1. Acceptance criteria
 
@@ -42,7 +42,7 @@ Allow one night for the first collection, then about two hours. For an upgrade, 
 ./setup/Test-Install.ps1 -EnvironmentUrl https://<org>.crm.dynamics.com -ExpectedEnvironmentName '<environment name>'
 ```
 
-It only reads. Record the totals and keep the output. In the fresh install test, Core alone gave 52 passes and Core with the handlers gave 58. The upgrade to 0.6.0 gave 68 (install test, run 7). After the upgrade to 0.6.1 the same environment gave 66 passes, 1 warning and 1 failure, both for one feed, `ML-PR`, whose page's heading had lost its date: a fault that was there before, now said (install test, run 8; Troubleshooting, section 3). Your total depends on the feeds and handlers you switch on.
+It only reads. Record the totals and keep the output. In the fresh install test, Core alone gave 52 passes and Core with the handlers gave 58. The upgrade to 0.6.0 gave 68 (install test, run 7). After the upgrade to 0.6.1 the same environment gave 66 passes, 1 warning and 1 failure, both for one feed, `ML-PR`, whose page's heading had lost its date: a fault that was there before, now said (install test, run 8; Troubleshooting, section 3). After the upgrade to 0.7.0, which reads that heading, it gave 71 passes, no warnings and no failures (install test, run 9). Your total depends on the feeds and handlers you switch on.
 
 | Check | Expected | Pass or fail |
 |---|---|---|
@@ -66,7 +66,7 @@ It only reads. Record the totals and keep the output. In the fresh install test,
 
 ## 3. User role
 
-Use a real account that holds only **Basic User** and **Change Radar User**. Not an admin: an admin passes everything. `setup/dev/Test-UserRole.ps1` runs these checks, signed in as that account with the Azure CLI: 34, or 35 once the decision log holds a row. It writes values back unchanged. At the clean install it passed the 32 checks it then had; it hasn't been run on 0.6.0 or 0.6.1: running it needs an account of this kind. By hand:
+Use a real account that holds only **Basic User** and **Change Radar User**. Not an admin: an admin passes everything. `setup/dev/Test-UserRole.ps1` runs these checks, signed in as that account with the Azure CLI: 34, or 35 once the decision log holds a row. It writes values back unchanged. At the clean install it passed the 32 checks it then had. It wasn't run on 0.6.0 or 0.6.1; on 0.7.0, in its upgrade trial, it passed all 35 (install test, run 9, step 26). By hand:
 
 ### 3.1 Reading (23 checks)
 
@@ -84,7 +84,7 @@ Tables without a place in the app's menu (versions, fingerprints of assets, even
 
 ### 3.2 Allowed changes (4 checks)
 
-From 0.6.0 the forms show an exposure's status and a rating's override read-only: a person changes them on the Radar page, which records each change in the decision log. No Change Radar role can remove a decision, so do the first two by hand in a test environment, or on a change you mean to decide. The script writes the same four values back through the API and adds no decision. Recording a decision through the page isn't yet part of the project's own tests (install test, runs 7 and 8).
+From 0.6.0 the forms show an exposure's status and a rating's override read-only: a person changes them on the Radar page, which records each change in the decision log. No Change Radar role can remove a decision, so do the first two by hand in a test environment, or on a change you mean to decide. The script writes the same four values back through the API and adds no decision. The project first recorded decisions through the page in 0.7.0's upgrade trial, a confirm, a changed rating and a return to the worked-out rating among them, as an account that also held System Administrator (install test, run 9, steps 25, 30 and 33); as an account holding only Basic User and Change Radar User it hasn't yet.
 
 | Test | Expected | Pass or fail |
 |---|---|---|
@@ -127,6 +127,7 @@ Use a real account that holds only **Basic User** and **Change Radar Viewer**.
 |---|---|---|
 | Open the Radar page | It loads without an error; the header shows the access tier and when sources were read | ☐ |
 | Compare the Overview's By outcome table, or Keep running's **To review** count, with the matching view (for example **Exposures**, status New) | The numbers agree | ☐ |
+| From 0.7.0, on Keep running at **Now**, read the **Critical waiting** and **Active incidents** tiles | Critical waiting gives how many Critical exposures are waiting, with "oldest N working days · target T" under it (T is `triage_target_days_critical`, 1 unless you changed it), in red once the oldest has waited longer than T, or 0 and "no Critical exposure waiting". Active incidents counts a service health incident only while it isn't resolved, and any other incident for 14 days from its date, and reads "none active" when there is none. 0.7.0's upgrade trial saw Critical waiting "2" with "oldest 17 working days · target 1" in red, and Active incidents "1", equal to the kit's oracle, which leaves resolved ones out (install test, run 9, steps 12 and 13); "none active" and "no Critical exposure waiting" weren't on screen | ☐ |
 | Use a filter, then Clear filters | The page narrows, then everything returns | ☐ |
 | Set the Solution filter | Every view and count narrows to that solution | ☐ |
 | Open a signal and choose Open source | Microsoft's page opens | ☐ |
@@ -137,7 +138,7 @@ Use a real account that holds only **Basic User** and **Change Radar Viewer**.
 
 ### 4.1 Decisions and assignments (from 0.6.0)
 
-Do these in a test environment: a decision stays in the log. The project hasn't yet run them itself. Its upgrade trials didn't open the review dialog in a browser, record a decision through the page or make a Planner task (install test, runs 7 and 8), so a failure here may be the product's: report it.
+Do these in a test environment: a decision stays in the log. The project ran most of them in 0.7.0's upgrade trial, as an account that also held System Administrator (install test, run 9): a confirm and an assignment through the review dialog, "Reviewed by" on the change, a change of assignment, and one Planner task, kept when the change was assigned again. It didn't open the app's **Decisions** view or an exposure's form. A failure here may be the product's: report it.
 
 | Test | Expected | Pass or fail |
 |---|---|---|
@@ -145,7 +146,7 @@ Do these in a test environment: a decision stays in the log. The project hasn't 
 | Find the change on the Radar page again | If it has a rating for your estate, it says who reviewed it and when | ☐ |
 | Choose **Change assignment** on it, choose a person under **Assign to** and a date under **Due by** | The change shows the person and the date, and Decisions lists an assignment | ☐ |
 | Open an exposure's form in the app | Status is read-only | ☐ |
-| Only if the Create-Planner-Task handler is on: look in the plan you set | One task for the assigned change, and no second task when it is assigned again | ☐ |
+| Only if the Create-Planner-Task handler is on: look in the plan you set | One task for the assigned change, and no second task when it is assigned again. The person before may stay on the task (release notes, 0.7.0, "Known limits") | ☐ |
 
 ## 5. Alerts (live)
 
@@ -160,8 +161,8 @@ Agree the time with whoever receives them.
 | Turn Notify-Teams off, and wait for another event | No card, and no Notify-Teams run queued | ☐ |
 | Monday, 08:00 UTC, with Digest-Weekly on | The digest arrives | ☐ |
 | From 0.6.1, the same digest with **Ratings in the digest** enabled, read beside the Radar page's Needs you that day | It starts with **Needs you (N)**: every change the page lists under Needs you for an exposure waiting for review or an assignment, and none it lists only for being an incident or having an action date; the first ten, most serious first, then "and N more". The digest also lists a confirmed change that is assigned to someone and still open, which the page's Needs you shows only if it is assigned to the person signed in, or is an incident or has an action date in the range, so check any extra ones by name | ☐ |
-| From 0.6.1, a digest with **Ratings in the digest** disabled | It arrives with no Needs you block (so far run by the project in the development environment only) | ☐ |
-| Email, if used | The same content, from the connection owner's mailbox. In the Needs you block, "Not yet reviewed" is bold and amber (the email digest with the block has so far been sent by the project in the development environment only) | ☐ |
+| From 0.6.1, a digest with **Ratings in the digest** disabled | It arrives with no Needs you block (run by the project in the development environment, and in 0.7.0's upgrade trial in Teams and by email: install test, run 9, steps 33 and 34) | ☐ |
+| Email, if used | The same content, from the connection owner's mailbox. In the Needs you block, "Not yet reviewed" is bold and amber, and "overdue" bold and red (the email digest with the block was sent by the project in the development environment, then in 0.7.0's upgrade trial, read in Outlook, which showed the amber as olive-brown: install test, run 9, step 32) | ☐ |
 
 In a maintainer's development environment, `setup/dev/New-TestSignals.ps1` raises a test incident and `setup/dev/Remove-TestSignals.ps1` removes it. Don't use them in production.
 
@@ -184,7 +185,7 @@ In a maintainer's development environment, `setup/dev/New-TestSignals.ps1` raise
 | The same user asks it to change a setting | It declines, and nothing changes | ☐ |
 | An account with no Change Radar role asks | No signals, titles or counts | ☐ |
 
-The install test imported Ask Change Radar for the first time with 0.6.0, upgraded it to 0.6.1, and put no question to it (runs 7 and 8), so that it answers after a clean install isn't yet shown.
+The install test imported Ask Change Radar for the first time with 0.6.0, upgraded it to 0.6.1 and then 0.7.0, and put no question to it (runs 7 to 9), so that it answers after a clean install isn't yet shown.
 
 ## 8. Evidence to keep
 

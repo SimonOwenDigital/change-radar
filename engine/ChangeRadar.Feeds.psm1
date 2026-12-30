@@ -41,6 +41,25 @@ function ConvertTo-LifecycleDate([string]$text) {
     if ([datetime]::TryParseExact($t, 'MMMM d, yyyy', $script:Culture, 'None', [ref]$d)) { return @{ date = $d; month = [bool]$month } }
     $null
 }
+function Get-HeadingDateText([string]$text) {
+    <# ADR 0044, item 5: the date a heading holds, read step by step as the Learn tables flow reads it (its Months_found,
+       Heading_rest and Heading_date steps), so that the engine and the flow agree on any heading. The month is the first
+       of the twelve, in the order of the year, whose name and a space are in the text; what follows its first
+       appearance, up to the next, must start with a day of 1 or 2 digits, ', ' and a year of 4 digits ("June 3, 2027"),
+       or else with a year of 4 digits ("June 2027"). Anything else is no date: $null. #>
+    $digits = { param($x) $n = 0L; [long]::TryParse($x, [Globalization.NumberStyles]::Integer, [Globalization.CultureInfo]::InvariantCulture, [ref]$n) -and -not ($x.Contains(' ') -or $x.Contains('-') -or $x.Contains('+')) }
+    $months = 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'
+    $month = $months | Where-Object { $text.Contains("$_ ", [StringComparison]::Ordinal) } | Select-Object -First 1
+    if (-not $month) { return $null }
+    $rest = "$($text.Split("$month ")[1])"
+    if ($rest.Contains(', ', [StringComparison]::Ordinal)) {
+        $parts = $rest.Split(', '); $day = $parts[0]; $year = "$($parts[1])    ".Substring(0, 4)
+        if ($day.Length -le 2 -and (& $digits $day) -and (& $digits $year)) { return "$month $day, $year" }
+    }
+    $year = "$rest    ".Substring(0, 4)
+    if (& $digits $year) { return "$month $year" }
+    $null
+}
 function Get-HorizonForDate([datetime]$date, [datetime]$today, $config) {
     $days = ($date - $today).TotalDays
     if ($days -le [int](Get-Prop $config 'horizon_now_days' 14)) { 'now' } elseif ($days -le [int](Get-Prop $config 'horizon_imminent_days' 90)) { 'imminent' } else { 'future' }
@@ -100,8 +119,12 @@ function Get-LifecycleSignals {
                 $ht = ''
                 if ($prefix) { $at = $before.LastIndexOf($prefix, [StringComparison]::Ordinal); if ($at -ge 0) { $ht = ($before.Substring($at + $prefix.Length) -split '\)')[0] } }
                 else { $h = [regex]::Matches($before, '(?s)<h[23]\b[^>]*>(.*?)</h[23]>') | Select-Object -Last 1; if ($h) { $ht = Get-Text $h.Groups[1].Value } }
-                $dm = [regex]::Match($ht, '[A-Z][a-z]+ \d{1,2}, \d{4}')
-                if ($dm.Success) { $headingDate = ConvertTo-LifecycleDate $dm.Value }
+                # A date is a month's name, a space, then a day of 1 or 2 digits, ', ' and a year of 4 digits; or, with
+                # no day, the year of 4 digits straight after the space, read as the first of that month and due in that
+                # month (ADR 0044, item 5, addendum of 28 December 2026: Simon's option (v)). Get-HeadingDateText follows
+                # the flow's Months_found, Heading_rest and Heading_date steps, so the two read every heading alike.
+                $dt = Get-HeadingDateText $ht
+                if ($dt) { $headingDate = ConvertTo-LifecycleDate $dt }
                 if (-not $headingDate) { $out.gaps.Add('page shape changed: no date in the heading before the table'); $tableGap = $true; continue }
             }
             foreach ($tr in [regex]::Matches($match.t.Value, '(?s)<tr\b[^>]*>(.*?)</tr>')) {
@@ -111,7 +134,11 @@ function Get-LifecycleSignals {
                 $date = if ($headingDate) { $headingDate } else { ConvertTo-LifecycleDate (& $get 'date') }
                 if (-not $date) { $out.gaps.Add("unreadable date '$(& $get 'date')' for '$(& $get 'model')'"); continue }
                 $label = if ($col.ContainsKey('status')) { & $get 'status' } else { $tp.status }
-                $retired = $label -match '^Retired' -or $date.date -lt $Today
+                # A date has passed when it is before today. A month-only date taken from a heading is due in that month
+                # (ADR 0044, item 5, addendum of 28 December 2026: Simon's option (v)): it is stored as the first of the
+                # month, and passes only once the month has ended, after its last day. A date cell keeps the plain rule.
+                $passedOn = if ($headingDate -and $date.month) { $date.date.AddMonths(1).AddDays(-1) } else { $date.date }
+                $retired = $label -match '^Retired' -or $passedOn -lt $Today
                 if ($retired -and ($Today - $date.date).TotalDays -gt $retiredWithin) { continue }
                 $modelCell = & $get 'model'
                 $models = if (Get-Prop $tp 'split') { $modelCell -split [regex]::Escape($tp.split) } else { @($modelCell) }

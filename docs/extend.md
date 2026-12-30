@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Extending Change Radar
 document: CR-EXT-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Extend
 
 > **For:** platform teams and makers who add vocabulary, rules, watch topics, handlers, sources or tenant settings. **Kind:** how-to.
-> **Status:** describes release 0.6.1. Every extension here is data or a flow of your own: none needs a change to the core solution.
+> **Status:** describes release 0.7.0. Every extension here is data or a flow of your own: none needs a change to the core solution.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=extend)
 
@@ -76,7 +76,7 @@ A handler is a flow that does something when Change Radar raises an event: post 
 
 **Rules every handler keeps:**
 
-- **A handler that writes outside Change Radar ships switched off,** with `writes` = yes on its subscriptions, and its documentation says exactly **what it writes, where, and as whom** (for example "creates a Planner task in plan X, as the owner of connection Y"). `Set-Handlers.ps1` names such handlers before turning them on. The sixth handler in ChangeRadarHandlers, **Create-Planner-Task** (from 0.6.0), is the shipped example: its flow and its subscription arrive off, the subscription has `writes` = yes, and Security and Data Handling, section 6, says what it writes, where and as whom. It also shows the other rules at work: it makes one task for a change and updates that task afterwards, never a second, and it never deletes. It has passed its tests, but hadn't made a task in a real plan when 0.6.0 was released.
+- **A handler that writes outside Change Radar ships switched off,** with `writes` = yes on its subscriptions, and its documentation says exactly **what it writes, where, and as whom** (for example "creates a Planner task in plan X, as the owner of connection Y"). `Set-Handlers.ps1` names such handlers before turning them on. The sixth handler in ChangeRadarHandlers, **Create-Planner-Task** (from 0.6.0), is the shipped example: its flow and its subscription arrive off, the subscription has `writes` = yes, and Security and Data Handling, section 6, says what it writes, where and as whom. It also shows the other rules at work: it makes one task for a change and updates that task afterwards, never a second, and it never deletes. It has passed its tests, but hadn't made a task in a real plan when 0.6.0 was released. 0.7.0's upgrade trial made one, and updated the same task when the change was assigned again; Planner kept the person before on it, though the handler asks for them to be taken off (seen once; install test, run 9, steps 28 and 29; release notes, 0.7.0, "Known limits").
 - **Idempotent.** A run can be retried: use the event id to check you haven't already done the work, for example by storing it on what you create.
 - **Logged.** Always mark the run Succeeded or Failed, with a detail a person can read. A run left Queued for more than a day is reported by `Test-Install.ps1`.
 - **Live data only.** The dispatcher creates runs only for live events; demo and test data never reach a handler.

@@ -12,7 +12,7 @@ const m = /\/\/ ENGINE:BEGIN\r?\n([\s\S]*?)\/\/ ENGINE:END/.exec(page);
 if (!m) { console.error('ENGINE markers not found in radar-home.tsx'); process.exit(2); }
 const dir = mkdtempSync(join(tmpdir(), 'radar-parity-'));
 const mod = join(dir, 'engine.mts');
-writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument, getEstateLoading, formatAssetPresence, getPlacementDate, getSignalPlacementDate, textDateLine, getStoppedLine, testReadNothing, joinSourceNames, formatSourceDay, toUtcMs, SOURCE_IN_TEXT, decisionKindLabel, decisionReasonLabel, getDecisionReasons, getRatingChoices, testReviewInput, getReviewPlan, getAssignmentView, formatWaitingLine, getDecisionMismatches, selectRecentDecisions, formatWhoActs, testWhoActs, getReviewState, getFixedTextView, getPlannerLine };\n');
+writeFileSync(mod, m[1] + '\nexport { estateShown, demoDataValue, getTimeBucket, getItemImpact, getTimelineRow, formatRadarHeadline, getRadarSummary, getTimelineBin, getTimelineWindow, getTimelineBins, inPatternWindow, getSolutionGroups, getSolutionSummary, getRelatedSignals, isDemoDataOn, getRegulatoryItems, sectorLabel, getSignalOutcomes, getOverviewSector, getSignalForce, getCapabilityNeeds, getRiskArea, getAudienceGroup, inOutcomeWindow, getWorkingDays, getTriageStatus, getCriticalTile, getKeepRunningItems, getPersonaDefaults, outcomeConfigFromRows, getTriageTargets, getAgendaBins, getAgendaItemBin, getSameDocument, getEstateLoading, formatAssetPresence, getPlacementDate, getSignalPlacementDate, textDateLine, getStoppedLine, testReadNothing, joinSourceNames, formatSourceDay, toUtcMs, SOURCE_IN_TEXT, decisionKindLabel, decisionReasonLabel, getDecisionReasons, getRatingChoices, testReviewInput, getReviewPlan, getAssignmentView, formatWaitingLine, getDecisionMismatches, selectRecentDecisions, formatWhoActs, testWhoActs, getReviewState, getFixedTextView, getPlannerLine, dayToDate };\n');
 const e = await import(pathToFileURL(mod).href);
 
 const spec = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'radar', 'radar.json'), 'utf8'));
@@ -93,6 +93,8 @@ for (const c of out.audienceGroup) check(c.id, e.getAudienceGroup(c.signal), c.e
 for (const c of out.windows) check(c.id, e.inOutcomeWindow(c.signal, c.range, outToday), c.expected);
 for (const c of out.workingDays) check(c.id, e.getWorkingDays(dayOf(c.from), outToday), c.expected);
 for (const c of out.triage) check(c.id, e.getTriageStatus(c.exposures, c.targets, outToday), c.expected);
+if (!(out.criticalTile || []).length) { console.error('no "criticalTile" cases in outcomes.json'); process.exit(2); }
+for (const c of out.criticalTile) check(c.id, e.getCriticalTile(c.triage, c.target), c.expected);
 for (const c of out.keepRunning) { const g = e.getKeepRunningItems(c.signals, outToday); check(c.id, { actionDue: g.actionDue.map((s) => s.id), incidents: g.incidents.map((s) => s.id) }, c.expected); }
 // "Needs you" (outcomeNeeds) sits outside the ENGINE block and has no engine twin. It is run here from the page's own text,
 // so that it stays on the key date (ADR 0041, decision 6).
@@ -219,6 +221,12 @@ for (const c of none.page.cases) check(c.id, e.getFixedTextView(c.model, c.overr
 // The Planner line (ADR 0042 item 1): the cases engine/ChangeRadar.Handlers.psm1 passes.
 const plannerCases = JSON.parse(readFileSync(join(here, '..', '..', '..', '..', 'tests', 'handlers', 'planner.json'), 'utf8'));
 for (const c of plannerCases.line.cases) check('planner-' + c.id, e.getPlannerLine(c.handlerOn, c.taskId, c.assigned), c.expected);
+// Due by is written as a Date (RuntimeTypes.ts types crdr_dueby as Date; createRow calls toISOString() on it). Midnight UTC keeps the day.
+for (const [id, day, iso] of [['dueby-date-1', '2026-12-28', '2026-12-28T00:00:00.000Z'], ['dueby-date-2', '2027-01-01', '2027-01-01T00:00:00.000Z'], ['dueby-date-3', '2028-02-29', '2028-02-29T00:00:00.000Z']]) {
+  const v = e.dayToDate(day);
+  check(id, v instanceof Date && typeof v.toISOString === 'function' ? v.toISOString() : null, iso);
+}
+check('dueby-date-none', [e.dayToDate(''), e.dayToDate(null), e.dayToDate('soon')], [null, null, null]);
 for (const f of fails) console.log('FAIL ' + f);
 console.log(`${n - fails.length} of ${n} passed.`);
 process.exit(fails.length ? 1 : 0);

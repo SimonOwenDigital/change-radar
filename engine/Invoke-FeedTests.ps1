@@ -22,6 +22,8 @@ $casesDir = Split-Path $CasesPath
 $rows = [Collections.Generic.List[object]]::new()
 
 foreach ($c in $spec.cases) {
+    # A case can give its own day ('today', yyyy-MM-dd), for a date that depends on it; otherwise the file's.
+    $caseToday = if ($c.PSObject.Properties['today']) { [datetime]::ParseExact($c.today, 'yyyy-MM-dd', $null) } else { $today }
     $feed = $feeds[$c.feed]
     $profile = Get-Content -Raw (Join-Path $SeedDir 'feed-profiles' $feed.profile) -Encoding utf8 | ConvertFrom-Json -Depth 20
     if ($profile.PSObject.Properties['queryFile']) {
@@ -35,7 +37,7 @@ foreach ($c in $spec.cases) {
     if ($c.PSObject.Properties['options']) { foreach ($p in $c.options.PSObject.Properties) { if ($p.Name -eq 'lastMarker') { $last = $p.Value } elseif ($p.Name -eq 'lastInScope') { $more.LastInScope = $p.Value } else { $opts[$p.Name] = $p.Value } } }
     $problems = [Collections.Generic.List[string]]::new()
     $x = $c.expect
-    try { $r = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $today -Config $spec.config -LastMarker $last -Options $opts @more }
+    try { $r = Invoke-FeedAdapter -Content $content -Feed $feed -FeedProfile $profile -Today $caseToday -Config $spec.config -LastMarker $last -Options $opts @more }
     catch { $rows.Add([pscustomobject]@{ Case = $c.id; Result = 'FAIL'; Detail = "stopped: $($_.Exception.Message)"; Note = $c.note }); continue }
     if ($r.signals.Count -ne $x.count) { $problems.Add("count $($r.signals.Count), expected $($x.count)") }
     # inScope: the count the run leaves to be stored; null when the run leaves the stored count alone.

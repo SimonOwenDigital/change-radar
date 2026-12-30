@@ -2,19 +2,19 @@
 title: Change Radar
 subtitle: Quick Reference Cards
 document: CR-USE-02
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Platform owners and admins, solution owners and makers, leadership, and Change Radar admins
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 ---
 
 # Quick reference cards
 
 > **For:** platform owners and admins, solution owners and makers, leadership, and Change Radar admins. **Kind:** reference, one printed page per role.
-> **Status:** describes release 0.6.1. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
+> **Status:** describes release 0.7.0. Each card is a summary of the User Guide and the Operations Runbook; where they differ, those documents win.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=cards)
 
@@ -23,7 +23,7 @@ intro: keep
 | Step | Where | What to do |
 |---|---|---|
 | 1. Cards | Teams | Read any card: incident, High or Critical rating, deadline at 14 or 3 days, model change, watch match, and a regulatory date or a stopped source if that card is switched on (a regulatory date is for awareness only). **Open in Change Radar** or **Open source** |
-| 2. Keep running | Radar page (Viewing as Platform Admin lands here, for Now) | The tiles: exposures to review and the oldest waiting against your target (2 working days, 1 for Critical), actions due, incidents. Then any line above Needs you: **Waiting for you** (what is assigned to you, and what is overdue), a source that **has stopped**, or **Your estate is still loading** |
+| 2. Keep running | Radar page (Viewing as Platform Admin lands here, for Now) | The tiles: exposures to review and the oldest waiting against your target (2 working days), Critical exposures waiting and the oldest of them against the Critical target (1 working day), actions due, and incidents (a service health incident until it is resolved, any other for 14 days). Then any line above Needs you: **Waiting for you** (what is assigned to you, and what is overdue), a source that **has stopped**, or **Your estate is still loading** |
 | 3. Needs you | Keep running | Work down the list, oldest and most serious first. **Who acts** narrows it to Admins, Makers or End users. **Not yet reviewed** under a change means only the AI has looked at it |
 | 4. Exposures | **Radar** page, Keep running, **Needs you** | Select **Review**: **Confirm** if real (and assign it, with a date), **Dismiss** if not, with a reason |
 | 5. Ratings | The same **Review** dialog | Wrong for your estate? **Change the rating**, with a reason |
@@ -34,9 +34,11 @@ intro: keep
 
 **Exposure statuses:** New (found, not looked at) · Confirmed (you agree) · Dismissed (not relevant) · No longer matches (closed by the next match: the item was fixed or changed, or has gone from the tenant).
 
-**New in 0.6.0, and not yet proven in use:** who acts, the Planner task, the stopped-source email, and the Radar page's review dialog and its **Waiting for you** and **Your estate is still loading** lines, which hadn't been checked in a browser when 0.6.0 was released (User Guide, sections 3.1, 3.3 and 3.7). 0.6.1's upgrade trial sent a stopped-source card in Teams, and the stopped-source line was seen on the page. On 28 December 2026 the review dialog was opened and closed with the keyboard in the development environment, without recording a decision.
+**New in 0.6.0, and not all proven in use yet:** who acts, the stopped-source email, and the Radar page's **Your estate is still loading** line. The Planner task, the review dialog, and the page's **Waiting for you** line hadn't been checked when 0.6.0 was released (User Guide, sections 3.1, 3.3 and 3.7); 0.7.0's upgrade trial made a Planner task, and recorded decisions and assignments through the dialog, as an account that also held System Administrator, with **Waiting for you** showing (install test, run 9). When a change is assigned again, the person before stays on its Planner task (seen once; release notes, 0.7.0, "Known limits"). 0.6.1's upgrade trial sent a stopped-source card in Teams, and the stopped-source line was seen on the page. On 28 December 2026 the review dialog was opened and closed with the keyboard in the development environment, without recording a decision.
 
-**New in 0.6.1:** where your admin has switched it on, the weekly digest starts with **Needs you**, the changes in your live estate that still need someone, whenever they were rated. Each line gives a colour mark and the rating, the change's title, who acts, whether a person has reviewed the change, and who it is assigned to and whether it is overdue (User Guide, section 3.7). A digest with it was sent in Teams in 0.6.1's upgrade trial; a line with **Reviewed by** or an assignment hadn't yet been seen in a live environment. A stopped source whose latest run read nothing now says so, on the card, in the email and on the page; the card and the page line were seen in the upgrade trial, but the email hadn't been sent when this was written. The page's messages take their colour from what they say: red when something has stopped or is overdue, amber when it is your turn (User Guide, section 3.1). Only the stopped-source line's red has been seen on screen so far.
+**New in 0.6.1:** where your admin has switched it on, the weekly digest starts with **Needs you**, the changes in your live estate that still need someone, whenever they were rated. Each line gives a colour mark and the rating, the change's title, who acts, whether a person has reviewed the change, and who it is assigned to and whether it is overdue (User Guide, section 3.7). A digest with it was sent in Teams in 0.6.1's upgrade trial, and 0.7.0's showed lines with **Reviewed by** and an assignment, in Teams and in the email digest (install test, run 9). A stopped source whose latest run read nothing now says so, on the card, in the email and on the page; the card and the page line were seen in 0.6.1's upgrade trial, but the email hasn't yet been sent in a live environment (release notes, 0.7.0, "Known limits"). The page's messages take their colour from what they say: red when something has stopped or is overdue, amber when it is your turn (User Guide, section 3.1). So far the stopped-source line's red has been seen on screen, and, in 0.7.0's upgrade trial, **Waiting for you** in red for an overdue change.
+
+**New in 0.7.0:** **Critical waiting** counts the Critical exposures waiting, with "oldest N working days · target 1" under it; **Active incidents** counts a service health incident only until it is resolved, and any other for 14 days; and an assignment with a due date is recorded (in 0.6.0 and 0.6.1 it failed). Both tiles, and an assignment with a due date, were seen in 0.7.0's upgrade trial (install test, run 9). In that trial the review dialog's Planner line was missing for an account without System Administrator (release notes, 0.7.0, "Known limits").
 
 ## Card 2. Solution owners and makers
 

@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Learning Path
 document: CR-LRN-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: People new to Change Radar, including those who don't build apps or flows themselves
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Learning path
 
 > **For:** people new to Change Radar, including those who don't build apps or flows themselves. **Kind:** tutorial: six short modules, about two hours in all.
-> **Status:** written for release 0.6.1. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples. Labs 3 and 4 use the review dialog, which is new in 0.6.0: their steps were written from the page as built, and hadn't been walked through in a browser when 0.6.0 was released; 0.6.1's upgrade trial didn't use it either. On 28 December 2026 it was opened and closed with the keyboard in the development environment, without recording a decision.
+> **Status:** written for release 0.7.0. The labs use **demo data only**, in an **evaluation or training environment**, never production. Names in the labs come from the demo organisation, Harbourline Group (synthetic), so what you see may differ slightly from the examples. Labs 3 and 4 use the review dialog, which is new in 0.6.0: their steps were written from the page as built, and hadn't been walked through in a browser when 0.6.0 was released; 0.6.1's upgrade trial didn't use it either. 0.7.0's upgrade trial recorded decisions through it (confirm and assign, change an assignment, change a rating and go back to the worked-out one, dismiss; the dismissal was then reopened from **Evidence of response**) on a test environment's own estate, not demo data, as an account that also held System Administrator (install test, run 9); the labs themselves haven't been walked through. On 28 December 2026 it was opened and closed with the keyboard in the development environment, without recording a decision.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=learning-path)
 
@@ -84,7 +84,7 @@ Open the Change Radar app. The **Radar** page is the first entry in the menu. Co
 Find each part, top to bottom:
 
 1. **The header:** the title, a line saying which sources were read and when, and **Refresh**.
-2. **Viewing as:** choose **Platform Admin**. You land on **Keep running**, for **Now**. Read the tiles: exposures to review and the oldest waiting against its target, Critical waiting, actions due, incidents.
+2. **Viewing as:** choose **Platform Admin**. You land on **Keep running**, for **Now**. Read the tiles: exposures to review and the oldest waiting against its target, Critical exposures waiting and the oldest of them against the Critical target, actions due, and incidents (a service health incident until it is resolved, any other for 14 days).
 3. **Needs you:** the list below the tiles. On one card, notice **Why it matters here**, the AI's assessment, labelled as such, and under it **Not yet reviewed**, until a person decides. A newly rated change may show chips for who has to act. Open **What it touches** to list the items behind the change, then select the title to open the change.
 4. **Overview:** select it on the left. Each dot is a change: the nearer the centre, the sooner; orange pushes, blue pulls. Select a sector to open that outcome.
 5. **Viewing as CoE Lead:** you land on **Home**, for **90 days**, with a card for each outcome you lead. Scroll to **Patterns across the items** and select a theme.

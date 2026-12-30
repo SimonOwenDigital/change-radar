@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Governance Approval Checklist
 document: CR-GOV-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Change advisory, architecture, security and data protection boards
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Governance approval checklist
 
 > **For:** change advisory, architecture, security and data protection boards. **Kind:** checklist.
-> **Status:** pre-filled for release 0.6.1; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
+> **Status:** pre-filled for release 0.7.0; the release notes list, under "Known limits", the new parts not yet proved in a live environment. Each line gives the answer and where the evidence is; the reviewer marks whether it is accepted. The last section records what your organisation must decide, and the sign-off.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=approval-checklist)
 
@@ -42,7 +42,7 @@ breaks: none
 | Are permissions least privilege? | Yes: two read-only Graph permissions, a read-only Dataverse role (plus two SharePoint defaults every role gets), Global Reader for the inventory | Security and Data Handling, section 2; `Test-ReaderIdentity.ps1` proves read-only | ☐ |
 | Are there secrets in code or settings? | No. The reader's certificate is generated in Key Vault and its private key never leaves it | Security and Data Handling, section 7 | ☐ |
 | Does anything go outside Microsoft's cloud? | No external services and no telemetry. The optional regulatory feeds (from 0.4.0, off by default) read public government sites and send them only the `feed_user_agent` contact. The one exception is the organisation's choice: if it connects an AI tool from outside Microsoft ([Connect AI tools to Change Radar](../connect-ai-tools.md)), what that tool reads goes to the tool's provider | Security and Data Handling, section 5; Data Protection Screening, section 4 | ☐ |
-| Can users see more than they should? | Access is by Dataverse security role; the agent reads as the user; a User role was tested with a non-admin account at the first clean install (32 of 32; not run again on 0.6.0 or 0.6.1, where the test has more checks). The reader app can't read the decision log | Security and Data Handling, section 2 | ☐ |
+| Can users see more than they should? | Access is by Dataverse security role; the agent reads as the user; a User role was tested with a non-admin account at the first clean install (32 of 32), and again on 0.7.0 in its install test, as an account holding only Basic User and Change Radar User (35 of 35; not run on 0.6.0 or 0.6.1). The reader app can't read the decision log | Security and Data Handling, section 2 | ☐ |
 | Is the release what it claims to be? | Built from a named commit, solution checker passed, SHA-256 checksums | Open Source and Support, section 3 | ☐ |
 
 ## 3. Data protection

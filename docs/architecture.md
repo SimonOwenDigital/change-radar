@@ -2,18 +2,18 @@
 title: Change Radar
 subtitle: Architecture Definition
 document: CR-ARC-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 ---
 
 # Change Radar: Architecture Definition
 
 > **For:** platform owners, enterprise and solution architects, security reviewers, and anyone deciding whether to adopt Change Radar. **Kind:** explanation and reference.
-> **As built:** release 0.6.1. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
+> **As built:** release 0.7.0. Every list in this document comes from the repository's generated artefacts (flows, schema, solution exports, setup scripts) and from the install tests, not from intention.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=architecture)
 
@@ -50,7 +50,7 @@ The document follows the structure of TOGAF's Architecture Development Method (A
 
 ### 1.4 Status and evidence
 
-Releases are built and proved in a development environment and by install tests in a separate environment: fresh installs from the release files (runs 1 and 2), and an upgrade for each release since 0.3.0 (run 2 onwards; `install-test-log.md`). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved. Some parts of 0.6.0 and 0.6.1 are built and pass their tests but have not yet been seen working in a live environment, among them a Planner task, a decision recorded through the Radar page, an email for a stopped source, and "who acts"; the release notes list them under "Known limits".
+Releases are built and proved in a development environment and by install tests in a separate environment: fresh installs from the release files (runs 1 and 2), and an upgrade for each release since 0.3.0 (run 2 onwards; `install-test-log.md`). Where a statement depends on Microsoft's documentation, it was checked on Microsoft Learn on the date given in the referenced document. Statements marked **assumption** have not yet been proved. Some parts of 0.6.0 to 0.7.0 are built and pass their tests but have not yet been seen working in a live environment, among them a decision recorded through the Radar page by an account without System Administrator, an email for a stopped source, and "who acts"; the release notes list them under "Known limits". 0.7.0's install test (run 9) for the first time saw a Planner task made by the handler, and decisions recorded through the page by an account that also held System Administrator.
 
 ## 2. Architecture vision
 
@@ -266,7 +266,7 @@ Handlers depend on Core; Core never depends on Handlers. Core installed alone gi
 | Component | Kind | Trigger | Does |
 |---|---|---|---|
 | Collect service health, Message Center | Cloud flows | Every 15 minutes, hourly | Read Graph service announcements; write signals and versions |
-| Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals. Learn table and section feeds follow a moved page on the same site; web page and RSS feeds fail and name the new address. The stored address is never changed (ADR 0038). From 0.6.1 a Learn table feed also says when a table has lost a column it reads or the date in the heading above it, or when it reads no rows where it read some before: each feed row keeps the number in scope at its last read (ADR 0044; run in the install test of 0.6.1, where a feed whose heading gives no date, a fault that was there before, was reported as stopped; the other cases are tested in memory only) |
+| Collect roadmap; Learn page tables and sections; RSS and Atom feeds; web page sections; licensing guide change logs; JSON feeds (ADR 0028) | Cloud flows | Daily, 05:00 to 05:45 | Read public sources described by each feed's profile; write signals. Learn table and section feeds follow a moved page on the same site; web page and RSS feeds fail and name the new address. The stored address is never changed (ADR 0038). From 0.6.1 a Learn table feed also says when a table has lost a column it reads or the date in the heading above it, or when it reads no rows where it read some before: each feed row keeps the number in scope at its last read (ADR 0044; run in the install test of 0.6.1, where a feed whose heading gives no date, a fault that was there before, was reported as stopped; the other cases are tested in memory only). From 0.7.0 a heading that gives a month and no day is read as the first of that month, and its rows aren't taken as passed until the month ends (ADR 0044, item 5); in the install test of 0.7.0 the feed that had been reported as stopped read its page again and its source was no longer stopped (run 9, steps 7, 8 and 11) |
 | Collect estate inventory | Cloud flow | Daily, 04:00 | Read the tenant-wide Power Platform inventory; write assets and fingerprints, saving only what changed (at most 1,000 items a night by default) and marking what has gone (ADR 0040) |
 | Collect Dataverse detail | Cloud flow | Daily, 04:30 | Read solutions, components, prompts and their callers in each detail environment, and the environment's type and managed state from the inventory |
 | Fingerprint signals | Cloud flow with an AI Builder prompt | Daily, 05:30 | Describe new and changed signals in the vocabulary; capped per run |
@@ -314,13 +314,13 @@ Handlers that write anything outside Change Radar ship switched off, and their d
 
 ![Figure 7. The nightly orchestration in UTC: collection, AI steps, rules and events](diagrams/07-schedule.svg)
 
-The order matters: the estate is refreshed before matching, signals are collected before fingerprinting, fingerprints exist before matching, and exposures exist before rating. From 0.6.0 the rating flow makes sure of the last: it starts at 06:30, then waits up to two hours for that night's match run before it rates (ADR 0040). Check sources runs every 4 hours, from 02:00. Event-driven flows (signal events, decision events, dispatch, cards, Planner tasks) run whenever their trigger fires. Matching takes longest, and longer as the number of matches grows: 16 minutes in the install test of 0.6.0, and about half an hour in the development environment. The estate inventory takes about ten minutes longer on a night when it marks items as gone.
+The order matters: the estate is refreshed before matching, signals are collected before fingerprinting, fingerprints exist before matching, and exposures exist before rating. From 0.6.0 the rating flow makes sure of the last: it starts at 06:30, then waits up to two hours for that night's match run before it rates (ADR 0040). Check sources runs every 4 hours, from 02:00. Event-driven flows (signal events, decision events, dispatch, cards, Planner tasks) run whenever their trigger fires. Matching takes longest, and longer as the number of matches grows: 16 minutes in the install test of 0.6.0 and 18 in that of 0.7.0, and about half an hour in the development environment. The estate inventory takes about ten minutes longer on a night when it marks items as gone.
 
 ### 6.6 User experience
 
 - **The Radar page** (from 0.5.0, ADR 0029 to 0031) arranges the changes by **outcome**: Keep running, Obligations, Value, Capability, Adoption and Estate, with an **Overview** radar and a **Home** for each role. **Viewing as** sets where each role lands and its time range. Which changes belong to which outcome is decided by rules held as settings (`outcome_rule.*`, `capability_map.*`), and the page's logic is checked against `tests/outcomes/outcomes.json` (page parity). Filters and a Solution lens apply to every view. An admin can switch demo data on or off from the header.
 - **Deciding on the page (from 0.6.0, ADR 0033 and 0042).** A review dialog confirms or dismisses a change, changes its rating, and can assign it to a person with a due date. Each rated change says who acts, and "Reviewed by" with a name and date, or "Not yet reviewed". Keep running says when a source has stopped (ADR 0039) and when the estate is still loading (ADR 0040).
-- **Teams cards** bring incidents, High or Critical ratings, deadlines, model changes, watch matches and stopped sources to a chat or channel; a rating card says who acts and whether a person has reviewed the change. The **weekly digest** summarises the week every Monday; from 0.6.1, where its "Ratings" subscription is enabled, it starts with Needs you, the changes in the live estate that still need someone, and each line there says the rating, the change's title, who acts, whether a person has reviewed the change, and who it is assigned to and whether it is overdue. A digest with it was first sent from a live environment in the install test of 0.6.1, where no line yet named a reviewer or an assignee.
+- **Teams cards** bring incidents, High or Critical ratings, deadlines, model changes, watch matches and stopped sources to a chat or channel; a rating card says who acts and whether a person has reviewed the change. The **weekly digest** summarises the week every Monday; from 0.6.1, where its "Ratings" subscription is enabled, it starts with Needs you, the changes in the live estate that still need someone, and each line there says the rating, the change's title, who acts, whether a person has reviewed the change, and who it is assigned to and whether it is overdue. A digest with it was first sent from a live environment in the install test of 0.6.1, where no line yet named a reviewer or an assignee; in that of 0.7.0, its lines named the reviewer and the person assigned in Teams, and the reviewer in the email digest (run 9, steps 31 and 32).
 - **The Change Radar app** gives forms and views for every table, among them the Decisions view, and the operations pages for settings, vocabulary, rules, sources and subscriptions.
 - **Ask Change Radar** answers questions in Teams or Microsoft 365 Copilot, reading Change Radar's data as the person asking.
 
@@ -402,7 +402,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 
 ### 8.2 Security by design
 
-- **Least privilege.** The reader app has two read-only Graph permissions and a read-only Dataverse role (plus two SharePoint privileges Dataverse gives every role); the inventory connection needs only Global Reader; people get a User role that can't change settings (tested with a non-admin account at the first clean install: 32 of 32 checks; not run again on 0.6.0, where the test has more checks).
+- **Least privilege.** The reader app has two read-only Graph permissions and a read-only Dataverse role (plus two SharePoint privileges Dataverse gives every role); the inventory connection needs only Global Reader; people get a User role that can't change settings (tested with a non-admin account at the first clean install: 32 of 32 checks; not run on 0.6.0 or 0.6.1; run again on 0.7.0 in its install test, as an account holding only Basic User and Change Radar User: 35 of 35 checks, run 9, step 26).
 - **No secrets in code or settings.** The reader authenticates with a certificate whose private key is generated in Key Vault and never leaves it; Dataverse reads it through a secret environment variable.
 - **No writes outside Change Radar** except through handlers, which arrive switched off and are switched on deliberately with `Set-Handlers.ps1`, which names any handler that writes outside Change Radar. The release has one: Create-Planner-Task.
 - **A decision log no Change Radar role can rewrite.** The User and Admin roles add rows; no Change Radar role holds write or delete on it, and the table is set to be audited (ADR 0033). A System Administrator still can, and Dataverse auditing records it when the environment's auditing is on.
@@ -436,7 +436,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 | Tell the right people in time | Events, handlers, Teams cards, digest, deadline events | Test card delivered in both install tests |
 | Install in any tenant without code | Configuration, seed data, deployment settings, managed solutions | Fresh install from the release files |
 | Be read-only against the tenant | Read-only identities; own tables only; the one handler that writes elsewhere (Planner tasks) arrives off | Permissions review; role tests |
-| Show who decided what, when and why | The decision log, written from the review dialog; auditing behind it | `Test-Install.ps1`'s checks of the roles and of auditing (install test, run 7); a decision recorded through the page is not yet proved in a live environment |
+| Show who decided what, when and why | The decision log, written from the review dialog; auditing behind it | `Test-Install.ps1`'s checks of the roles and of auditing (install test, run 7); a decision recorded through the page was first seen in a live environment in 0.7.0's install test (run 9), as an account that also held System Administrator |
 | Keep AI cost predictable | Caps, catch-up, estimate | Measured cost per call |
 
 ### 9.2 Constraints
@@ -452,8 +452,8 @@ People who open the app need premium Power Apps use rights; the connection owner
 - Matching quality depends on the vocabulary and rules; new kinds of change may need new facet values.
 - Tenant settings that Change Radar can't read must be entered by an admin.
 - The Radar's "what lands when" depends on the dates Microsoft publishes, which can move.
-- "Who acts" is unproven: both ratings made with it in the install test of 0.6.0 came back as no action, though each recommended action asked makers or owners to test. Read the recommended action as well as the label.
-- The other parts of 0.6.0 and 0.6.1 not yet seen working in a live environment are in the release notes, under "Known limits".
+- "Who acts" is unproven: both ratings made with it in the install test of 0.6.0 came back as no action, though each recommended action asked makers or owners to test. In the install test of 0.7.0 the rating card and the Planner task that were read had no "Who acts" part (run 9, steps 28 and 30). Read the recommended action as well as the label.
+- The other parts of 0.6.0 to 0.7.0 not yet seen working in a live environment are in the release notes, under "Known limits".
 
 ## 10. Opportunities and roadmap
 
@@ -476,7 +476,7 @@ People who open the app need premium Power Apps use rights; the connection owner
 
 ### 10.3 Transition
 
-Release 0.6.0 completed the transition that was planned next, recorded decisions (ADR 0033): a log of who confirmed, dismissed or overrode what, when and why, with assignment beside it (ADR 0042). Release 0.6.1 adds who acts, "Reviewed by" and the assignee to the weekly digest, in its Needs you block. Still to come from those two records: the resourcing and enablement kinds of decision, and the assignee and what is overdue in Ask Change Radar. The guide to connecting AI tools (ADR 0042) ships in 0.6.1. A one-step installer (Package Deployer) that bundles the solutions and seed data remains an idea. Target items are proposals in the backlog, not commitments.
+Release 0.6.0 completed the transition that was planned next, recorded decisions (ADR 0033): a log of who confirmed, dismissed or overrode what, when and why, with assignment beside it (ADR 0042). Release 0.6.1 adds who acts, "Reviewed by" and the assignee to the weekly digest, in its Needs you block. Still to come from those two records: the resourcing and enablement kinds of decision, and the assignee and what is overdue in Ask Change Radar. The guide to connecting AI tools (ADR 0042) ships in 0.6.1. Release 0.7.0 makes two Keep running tiles read as they should (ADRs 0007 and 0029, addenda of 28 December 2026), fixes two accessibility faults on the Radar page and the recording of an assignment with a due date, and reads a Learn table heading that gives a month with no day (ADR 0044); it adds no table, flow, role or setting. A one-step installer (Package Deployer) that bundles the solutions and seed data remains an idea. Target items are proposals in the backlog, not commitments.
 
 ## 11. Architecture governance
 
@@ -529,7 +529,7 @@ Significant decisions are recorded as Architecture Decision Records (ADRs) in th
 | 0041 | Show the date a notice gives in its text | Accepted |
 | 0042 | From alert to action: tasks, who acts, reviewed, AI tools and Azure updates | Accepted; its guide to AI tools ships in 0.6.1 |
 | 0043 | Say when nothing is affected any more | Accepted |
-| 0044 | Say when a table feed runs and reads nothing | Accepted as a design; built in 0.6.1 |
+| 0044 | Say when a table feed runs and reads nothing | Accepted as a design; built in 0.6.1; item 5 changed in 0.7.0 (a heading with a month and no day) |
 | 0045 | Show the sized solutions a change reaches | Proposed; agreed as a design (#146); nothing is built |
 | 0046 | Publish assets and proposed links to the tenant registry | Proposed; agreed as a design (#148); nothing is built |
 

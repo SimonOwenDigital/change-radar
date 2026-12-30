@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Configuration Reference
 document: CR-CFG-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: The platform admin
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -81,7 +81,7 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | `crdr_outlook` | Office 365 Outlook | The mailbox email alerts are sent from (ChangeRadarHandlers; optional) |
 | `crdr_planner` | Planner | The account Planner tasks are made as (ChangeRadarHandlers; optional). It must be a member of the group that owns the plan in `crdr_plannerplan` |
 
-**Create a Planner task.** This handler makes one Planner task for each change that someone assigns in the review dialog, and keeps it in step when the change is assigned again. It writes outside Change Radar, so it ships off. To switch it on: set `crdr_plannerplan`, bind a connection to `crdr_planner`, then run `setup/Set-Handlers.ps1 -On Create-Planner-Task -Apply`, which turns on its flow and its subscription together; without `-Apply` it shows the plan. It warns, with or without `-Apply`, if the connection or the plan is missing, but doesn't stop. `setup/Test-Install.ps1` checks both while it is on. It is new in 0.6.0 and no task has been made with it in any environment yet (ADR 0042), so try it in a test environment first. What it writes, where and as whom is in [Permissions and data](governance/permissions-and-data.md), section 6. If someone deletes a task in Planner, the handler's next update of it fails and says so: clear **Planner task** on the signal's form, and the next assignment makes a new one.
+**Create a Planner task.** This handler makes one Planner task for each change that someone assigns in the review dialog, and updates it when the change is assigned again: the new person is added, but in the one trial so far the person before stayed on the task, so take them off in Planner by hand ([release notes](releases.md), 0.7.0, "Known limits"). It writes outside Change Radar, so it ships off. To switch it on: set `crdr_plannerplan`, bind a connection to `crdr_planner`, then run `setup/Set-Handlers.ps1 -On Create-Planner-Task -Apply`, which turns on its flow and its subscription together; without `-Apply` it shows the plan. It warns, with or without `-Apply`, if the connection or the plan is missing, but doesn't stop. `setup/Test-Install.ps1` checks both while it is on. It is new in 0.6.0. A task was first made with it in 0.7.0's upgrade trial, in a test environment, for a person who isn't a member of the plan's group (install test, run 9, step 28); try it in a test environment first. What it writes, where and as whom is in [Permissions and data](governance/permissions-and-data.md), section 6. If someone deletes a task in Planner, the handler's next update of it fails and says so: clear **Planner task** on the signal's form, and the next assignment makes a new one.
 
 ## Data you can change in the app
 
@@ -105,7 +105,7 @@ Set at import, in the deployment settings file (`deploymentSettings.template.jso
 | Stopped sources by email | `collection.stopped` | Notify-Email | The same as email |
 | Assigned change to Planner | `decision.assigned` | Create-Planner-Task | A Planner task for each assigned change (above). It writes outside Change Radar |
 
-`setup/Set-Handlers.ps1 -On <handler> -Apply` enables every subscription of that handler, these included. A stopped-source card was sent to Teams in the upgrade trial of 0.6.1 (install test, run 8); no stopped-source email has yet been sent for real.
+`setup/Set-Handlers.ps1 -On <handler> -Apply` enables every subscription of that handler, these included. A stopped-source card was sent to Teams in the upgrade trial of 0.6.1 (install test, run 8); no stopped-source email has yet been sent for real: in the upgrade trial of 0.7.0 no source was seen to stop while the email handler was on (run 9, step 36).
 
 **From 0.6.1, two subscriptions switch the digests' Needs you block.** **Ratings in the digest** (Digest-Weekly) and **Ratings in the email digest** (Digest-Email) keep their names, ship disabled, and now decide whether that digest starts with **Needs you**: what in the live estate still needs someone, which can name who reviewed a change and who it is assigned to. Each digest has its own, so the block can be on in Teams and off by email. `setup/Set-Handlers.ps1 -On` enables it with the digest's other subscriptions; to have the digest without names, disable it here afterwards. The digest looks for any enabled row with its handler and the event `assessment.rated`, not for this name, so a renamed row, or one of your own that sends ratings to the same digest, also switches the block on: disable those too. An enabled row whose handler was typed in another case (`digest-weekly`) still switched the block on in the development environment on 28 December 2026; whether ratings are still queued for the digest through such a row hasn't been tried.
 

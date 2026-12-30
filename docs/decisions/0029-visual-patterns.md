@@ -267,3 +267,24 @@ Added with the build, in #150. It changes nothing above: rating colours, the col
 **Not done here.** The page is not uploaded to any environment and was not loaded in a browser, so the new colours have not been seen, in light or dark mode. eyw-system's pattern note still says Change Radar does not follow pattern 14; it is told when this merges, with the two points left on the Fingerprint review page (proposal 11).
 
 **Uploaded since (Claude's note, 24 December 2026).** After #150 merged, the page was uploaded to the development environment from `main`, at 20:48 UK time. Simon was asked "After the merge, shall I upload the Radar page to pp-lab, the dev environment, so the new colours can be seen on screen? I recommend yes.", and answered "merge 150, yes upload the page to pp-lab" (recorded on #150). It has still not been loaded in a browser by Claude, so nobody is recorded as having seen the new colours, in light or dark mode. eyw-system was told by a handover note the same evening.
+
+## Addendum, 28 December 2026: the Critical waiting tile (Claude's note)
+
+Added with release plan 0.7, row 1. The red target text (the addendum of 24 December 2026, item 10) is unchanged: the tile's line is red only when the Critical target is missed.
+
+**What Simon decided.** Asked on 27 December 2026, among other options, "**(d) count, next release:** show the number of Critical exposures waiting, with "oldest N working days · target 1" under it, as the "To review" tile does, in the release after 0.6.1.", he answered "a, d" ((a) is the Active incidents tile: ADR 0007's addendum of 28 December 2026). The questions in full are in release plan 0.6.1, "Run 8's findings 3 and 4".
+
+**What the mock-up's merge agreed.** The mock-up `docs/decisions/mockups/0.7-keep-running-tiles.html` was merged on Simon's "merge 166, yes start row 3 and row 5" (28 December 2026). The merge line he saw said that merging agreed to these choices, among others: "Critical waiting counts exposures;", ""oldest N working days · target T", with "1 working day" and "0 working days" as described;" and "your wording on the Critical tile, and To review left as it is;". The merge record is on #166.
+
+**The tile now** (Keep running; `Get-CriticalTile` in the engine and `getCriticalTile` on the page, with the `criticalTile` cases in `tests/outcomes/outcomes.json`):
+
+- the number: the Critical exposures waiting, counted as "To review" counts exposures (live, status New), where the change's rating (a person's rating if there is one, otherwise the rating for the estate) is Critical;
+- under it: "oldest N working days · target T", where T is `triage_target_days_critical` (1 by default); "oldest 1 working day" in the singular, and "oldest 0 working days" on the day one arrives;
+- red when the oldest has waited more working days than T;
+- with none waiting: 0 and "no Critical exposure waiting", as before.
+
+The "To review" tile is unchanged: "oldest waiting N working days · target T".
+
+**Proposed (not Simon's).** The rating read for "Critical" is a person's rating if there is one, otherwise the rating for the estate: the page's existing rule, which no record names for this tile. `Get-TriageStatus` and `getTriageStatus` gain `criticalToReview`, the count; `criticalWaiting` keeps its meaning (the oldest Critical exposure's working days) and its name, so the cases and the browser kit's oracle that read it don't change meaning.
+
+**Not done here.** The page is not uploaded to any environment, and the browser kit was not run.

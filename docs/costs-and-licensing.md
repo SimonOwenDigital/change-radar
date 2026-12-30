@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Licensing and Cost Summary
 document: CR-COS-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Procurement, licensing and budget holders
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---

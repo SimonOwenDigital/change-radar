@@ -862,6 +862,14 @@ var PERSONAS = {
 function isIncidentSignal(s) {
     return s.nature === 'incident' || s.theme === 'Service incidents';
 }
+// Only a service health issue (source graph_health) can be resolved: the service health flow stores the horizon future for a
+// resolved issue and now for one that isn't (ADR 0007 and its addendum of 28 December 2026). No horizon: not known to be resolved.
+function isServiceHealthSignal(s) {
+    return s.source === 'graph_health';
+}
+function isResolvedSignal(s) {
+    return isServiceHealthSignal(s) && s.horizon === 'future';
+}
 // One cell: alternatives separated by |; a leading ! means none of them. Exact, or a case-insensitive substring.
 function testRuleCell(cell, value, substring) {
     var c = String(cell || '').trim();
@@ -938,9 +946,13 @@ function getAudienceGroup(s) {
     return 'Admins and others';
 }
 // The outcome lists and their time range use the placement date; "Needs you" and "Action due" stay on the key date
-// (byKeyDate; ADR 0041, decision 6).
+// (byKeyDate; ADR 0041, decision 6). A service health issue is in every window while it isn't resolved, whatever its age,
+// and in none once it is (ADR 0007's addendum of 28 December 2026; release plan 0.7, row 1). Any other incident is in from
+// 14 days ago onwards, as before.
 function inOutcomeWindow(s, range, todayMs, byKeyDate) {
     if (byKeyDate === void 0) { byKeyDate = false; }
+    if (isIncidentSignal(s) && isServiceHealthSignal(s))
+        return !isResolvedSignal(s);
     var day = toUtcDayMs(byKeyDate ? s.keyDate : getSignalPlacementDate(s, todayMs));
     if (day === null)
         return false;
@@ -965,8 +977,15 @@ function getTriageStatus(exposures, targets, todayMs) {
         var days = set.map(function (e) { return toUtcDayMs(e.createdOn); }).filter(function (d) { return d !== null; }).sort(function (a, b) { return a - b; });
         return days.length ? getWorkingDays(days[0], todayMs) : null;
     };
-    var all = oldest(open), crit = oldest(open.filter(function (e) { return e.rating === 'critical'; }));
-    return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical };
+    var critical = open.filter(function (e) { return e.rating === 'critical'; }), all = oldest(open), crit = oldest(critical);
+    return { toReview: open.length, oldestWaiting: all, breach: all !== null && all > targets.days, criticalWaiting: crit, criticalBreach: crit !== null && crit > targets.critical, criticalToReview: critical.length };
+}
+// The Critical waiting tile (release plan 0.7, row 1): the number of Critical exposures waiting, and the oldest one's working
+// days against the Critical target, red past it.
+function getCriticalTile(t, target) {
+    if (t.criticalWaiting === null)
+        return { value: 0, sub: 'no Critical exposure waiting', warn: false };
+    return { value: t.criticalToReview, sub: 'oldest ' + t.criticalWaiting + ' working day' + (t.criticalWaiting === 1 ? '' : 's') + ' · target ' + target, warn: t.criticalBreach };
 }
 function getKeepRunningItems(signals, todayMs) {
     return {
@@ -1105,6 +1124,12 @@ function isDayText(text) {
 function dayText(value) {
     var ms = toUtcDayMs(value);
     return ms === null ? '' : new Date(ms).toISOString().slice(0, 10);
+}
+// A date-only column is typed Date by the runtime (RuntimeTypes.ts), and its createRow calls toISOString() on it, so a
+// 'yyyy-MM-dd' text fails there. Midnight UTC of the chosen day keeps that calendar day in toISOString() for any user time zone.
+function dayToDate(value) {
+    var ms = toUtcDayMs(value);
+    return ms === null ? null : new Date(ms);
 }
 // 'Lee Okafor, due 15 January 2027', 'Lee Okafor', 'Nobody, due 1 February 2027' or 'Nobody'.
 function formatAssignment(a) {
@@ -2124,7 +2149,7 @@ var useStyles = makeStyles({
         ':focus-visible': { outline: '2px solid ' + tokens.colorStrokeFocus2 },
     },
     tlCount: { fontSize: tokens.fontSizeBase300, fontWeight: tokens.fontWeightSemibold, lineHeight: tokens.lineHeightBase300 },
-    tlAction: { fontSize: '10px', lineHeight: '12px', color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold, whiteSpace: 'nowrap' },
+    tlAction: { fontSize: '10px', lineHeight: '12px', color: tokens.colorPaletteRedForeground2, fontWeight: tokens.fontWeightSemibold, whiteSpace: 'nowrap' },
     tlPanel: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, padding: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
     tlPanelItem: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
     srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
@@ -2664,6 +2689,8 @@ var useViewStyles = makeStyles({
     body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' },
     title: { display: 'inline', textAlign: 'left', fontWeight: tokens.fontWeightSemibold },
     meta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, overflowWrap: 'anywhere' },
+    // A cell of "What it touches": a name with no spaces wraps inside its column and does not run into the next.
+    touchCell: { minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' },
     right: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, alignItems: 'flex-start', fontSize: tokens.fontSizeBase200 },
     chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
     empty: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, paddingTop: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalM, paddingLeft: tokens.spacingHorizontalM, paddingRight: tokens.spacingHorizontalM, backgroundColor: tokens.colorNeutralBackground3, borderRadius: tokens.borderRadiusMedium },
@@ -3061,7 +3088,7 @@ function ReviewDialog(props) {
                     case 1:
                         _a.trys.push([1, 6, 7, 8]);
                         _loop_2 = function () {
-                            var d, u, row, wanted_1, code;
+                            var d, u, row, dueDate, wanted_1, code;
                             return __generator(this, function (_b) {
                                 switch (_b.label) {
                                     case 0:
@@ -3084,8 +3111,9 @@ function ReviewDialog(props) {
                                                 row.crdr_assigneeid = d.assigneeId;
                                                 row.crdr_assigneename = cut(d.assigneeName || '', 200);
                                             }
-                                            if (d.dueBy)
-                                                row.crdr_dueby = d.dueBy;
+                                            dueDate = dayToDate(d.dueBy);
+                                            if (dueDate)
+                                                row.crdr_dueby = dueDate;
                                         }
                                         return [4 /*yield*/, api.createRow('crdr_decision', row)];
                                     case 1:
@@ -3470,10 +3498,10 @@ function ItemCard(props) {
                             React.createElement(TableHeaderCell, null, "Environment"),
                             React.createElement(TableHeaderCell, null, "Where it is"))),
                     React.createElement(TableBody, null, s.touches.map(function (t) { return (React.createElement(TableRow, { key: t.id, style: t.counted ? undefined : { color: tokens.colorNeutralForeground3 } },
-                        React.createElement(TableCell, null, t.name),
-                        React.createElement(TableCell, null, t.kind),
-                        React.createElement(TableCell, null, t.environment),
-                        React.createElement(TableCell, null, t.where))); })))))),
+                        React.createElement(TableCell, { className: v.touchCell }, t.name),
+                        React.createElement(TableCell, { className: v.touchCell }, t.kind),
+                        React.createElement(TableCell, { className: v.touchCell }, t.environment),
+                        React.createElement(TableCell, { className: v.touchCell }, t.where))); })))))),
         React.createElement("div", { className: v.right },
             regulatory ? React.createElement("span", null, "For awareness") : React.createElement("span", null,
                 React.createElement("strong", null, RATING_LABEL[rating] || 'Not rated'),
@@ -3569,13 +3597,14 @@ function KeepRunningView(props) {
     var _b = React.useState(''), acts = _b[0], setActs = _b[1];
     var mineOrAll = onlyMine && waiting.mine.length ? everything.filter(function (s) { return waiting.mine.indexOf(s) >= 0; }) : everything;
     var needs = mineOrAll.filter(function (s) { return testWhoActs(whoActsOf(s.item), acts); });
+    var crit = getCriticalTile(t, m.targets.critical);
     var waitText = t.oldestWaiting === null ? 'none waiting' : 'oldest waiting ' + t.oldestWaiting + ' working day' + (t.oldestWaiting === 1 ? '' : 's') + ' · target ' + m.targets.days;
     return (React.createElement(React.Fragment, null,
         React.createElement(CountTiles, { tiles: [
                 { label: 'To review', value: t.toReview, sub: waitText, warn: t.breach },
-                { label: 'Critical waiting', value: t.criticalWaiting === null ? 0 : t.criticalWaiting, sub: t.criticalWaiting === null ? 'no Critical exposure waiting' : 'working days · target ' + m.targets.critical, warn: t.criticalBreach },
+                { label: 'Critical waiting', value: crit.value, sub: crit.sub, warn: crit.warn },
                 { label: 'Action due in 14 days', value: kr.actionDue.length, sub: kr.actionDue.length ? 'needs someone to act' : 'none due' },
-                { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none in the last 14 days' },
+                { label: 'Active incidents', value: kr.incidents.length, sub: kr.incidents.length ? cut(kr.incidents[0].title, 60) : 'none active' },
             ] }),
         React.createElement(WaitingLine, { mine: waiting.mine, late: waiting.late, onlyMine: onlyMine, onShow: setOnlyMine }),
         React.createElement(StoppedSourcesLine, { dataApi: props.dataApi }),
@@ -4551,7 +4580,7 @@ function PageBody(props) {
             var ex = bySignal[i.id] || [];
             var rating = i.live ? i.live.overrideImpact || i.live.estateImpact : null;
             ex.forEach(function (x) { x.rating = rating; triageAll.push(x); });
-            var s = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, textDate: i.textDate, liveExposures: ex.length };
+            var s = { id: i.id, title: i.title, nature: i.nature, impactType: i.impactType, theme: i.theme, audience: i.audience, products: i.productsText, actionRequired: i.actionRequired, keyDate: i.keyDate, textDate: i.textDate, liveExposures: ex.length, horizon: i.horizon, source: i.source };
             return __assign(__assign({}, s), { id: i.id, title: i.title, item: i, outcomes: getSignalOutcomes(s, cfg.rules, cfg.map), sector: getOverviewSector(s, cfg.rules), force: getSignalForce(s), openExposures: ex.length, newExposures: ex.filter(function (x) { return x.status === 'new'; }).length, exposures: ex, reviewExposures: reviewBySignal[i.id] || [], sameAs: (same[i.ref] || []).map(sameLine), touches: Object.keys(touchedBySignal[i.id] || {}).map(function (k) { return touchedBySignal[i.id][k]; }).sort(function (a, b) { return Number(b.counted) - Number(a.counted) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name); }) });
         });
         return { items: items, map: cfg.map, problems: cfg.problems, targets: targets, triage: getTriageStatus(triageAll, targets, todayMs), hasRules: cfg.rules.length > 0 };

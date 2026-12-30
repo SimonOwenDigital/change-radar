@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Adding a Signal Source
 document: CR-SRC-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: The maintainer adding a new public source of change signals
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -67,9 +67,9 @@ Then write the profile, `seed/feed-profiles/<key>.json`. The keys it can use dep
 - `surface`: where the change happens, used in titles ("retires from *prompts in Copilot Studio, Power Automate and Power Apps*").
 - `retiredWithinDays`: rows already retired more than this many days ago are skipped.
 - `tables`: one entry per table shape:
-  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position. Every table that has them is read, so a list the page splits into several tables is read whole (from 0.6.0; before that, only the first such table was read). 0.6.0 left three limits here (ADR 0013, addendum of 23 December 2026). From 0.6.1 the engine and the collector treat each in the same way (ADR 0044; tested in memory). In a test environment, 0.6.1's upgrade trial ran the collector on the three Learn table feeds: two stored their count, and the third gave the heading gap described below. The other cases haven't been seen in a live environment:
+  - `requires`: the header texts that identify the table. Tables are matched by their headers, never by position. Every table that has them is read, so a list the page splits into several tables is read whole (from 0.6.0; before that, only the first such table was read). 0.6.0 left three limits here (ADR 0013, addendum of 23 December 2026). From 0.6.1 the engine and the collector treat each in the same way (ADR 0044; tested in memory). In a test environment, 0.6.1's upgrade trial ran the collector on the three Learn table feeds: two stored their count, and the third gave the heading gap described below. 0.7.0's upgrade trial ran it again, and all three stored their count, the third reading its heading's month with no day (install test, run 9, step 7). The other cases haven't been seen in a live environment:
     - **A model listed in two matching tables** is taken once, from its first row in scope in page order: a row retired longer ago than `retiredWithinDays` is passed over.
-    - **`dateFrom: "heading"`** gives each table its own date: with a `headingPrefix`, from the nearest place the prefix appears before that table; without one, from the nearest `h2` or `h3` heading before it. A heading holds a date only where an English month name is followed by a day of one or two digits, a comma and a four-digit year ("March 1, 2027"). A table whose heading holds no such date gives the gap `page shape changed: no date in the heading before the table`, and its rows aren't read; other matching tables are. As for any `page shape changed` gap, the page isn't recorded as read, the gap repeats each day, and the feed is reported as stopped after 48 hours (step 6), until the heading holds a date again or you correct the profile. `-AcceptEmptyPage` doesn't clear it. Use it only where the heading holds one date: the collector takes the first month of the year that the heading names, the engine the first date in the text.
+    - **`dateFrom: "heading"`** gives each table its own date: with a `headingPrefix`, from the nearest place the prefix appears before that table; without one, from the nearest `h2` or `h3` heading before it. A heading holds a date where an English month name is followed by a day of one or two digits, a comma and a four-digit year ("March 1, 2027"), or, with no day, by a four-digit year ("March 2027"), which is read as the first of that month and is due in that month: the rows don't count as retired until the month ends (from 0.7; ADR 0044, item 5). A table whose heading holds no such date gives the gap `page shape changed: no date in the heading before the table`, and its rows aren't read; other matching tables are. As for any `page shape changed` gap, the page isn't recorded as read, the gap repeats each day, and the feed is reported as stopped after 48 hours (step 6), until the heading holds a date again or you correct the profile. `-AcceptEmptyPage` doesn't clear it. Use it only where the heading holds one date: the engine and the collector take the first month of the year that the heading names, not the first in the text, so "December 2026 – January 2027" gives 1 January 2027, and a heading that names another month before the dated one ("May or June 2027") gives the heading gap (from 0.7; ADR 0044, item 5).
     - **A model or date column the profile names but the table doesn't have** (Microsoft renamed it, say) gives one gap for that table, `page shape changed: no column '<name>' in a table with headers …`. That table's rows aren't read; other matching tables are. As for any `page shape changed` gap, the page isn't recorded as read, the gap repeats each day, and the feed is reported as stopped after 48 hours (step 6).
   - Two limits remain. A date cell that is there but can't be read as a date: the engine gives the gap `unreadable date` for that row and reads the rest, but the collector's run fails for that feed, which is reported as any failed run is. And a column other than the model and the date (`status`, `replacement` and so on) that the page no longer has: the rows are read without it, and nothing says so.
   - `columns`: which header holds `model`, `date`, `status`, `replacement` and so on.

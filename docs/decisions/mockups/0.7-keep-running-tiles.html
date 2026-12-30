@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: Change Radar 0.7, Keep running tiles (run 8's findings 3 and 4)</title>
+<style>
+  :root { --ink:#242424; --soft:#616161; --line:#d1d1d1; --bg:#f5f5f5; --card:#fff; --brand:#0f6cbd; --red:#b10e1c; --amber:#8a5d00; --green:#0e700e; --note:#eaf3fb; --q:#fdf0e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:0 16px 48px; }
+  h1 { font-size:22px; margin:16px 0 4px; } h2 { font-size:17px; margin:32px 0 8px; } h3 { font-size:15px; margin:0 0 6px; }
+  p { margin:0 0 8px; } .soft { color:var(--soft); } .small { font-size:12px; }
+  .banner { background:#fff4ce; border:1px solid #f2c661; border-radius:4px; padding:8px 12px; margin-bottom:16px; }
+  .why { background:var(--note); border-left:3px solid var(--brand); padding:8px 12px; margin:8px 0 12px; font-size:13px; }
+  .prop { background:var(--q); border-left:3px solid var(--amber); padding:8px 12px; margin:8px 0 12px; font-size:13px; }
+  button { font:inherit; cursor:pointer; } button:focus-visible, a:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .who { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; background:#fff; border-bottom:1px solid var(--line); padding:8px 12px; margin:0 -16px; }
+  .who strong { font-weight:600; }
+  .switch { display:inline-flex; border:1px solid var(--brand); border-radius:4px; overflow:hidden; }
+  .switch button { border:0; background:#fff; color:var(--brand); padding:4px 12px; }
+  .switch button[aria-pressed="true"] { background:var(--brand); color:#fff; font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin:8px 0; }
+  .app { display:grid; grid-template-columns:170px 1fr; background:var(--card); border:1px solid var(--line); border-radius:4px; margin-top:12px; }
+  .nav { border-right:1px solid var(--line); padding:8px 0; }
+  .nav span { display:block; padding:6px 12px; color:var(--soft); } .nav span.on { color:var(--ink); font-weight:600; border-left:3px solid var(--brand); background:var(--note); }
+  .content { min-width:0; padding-bottom:8px; }
+  .tiles { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; padding:12px; }
+  .tile { border:1px solid var(--line); border-radius:4px; padding:8px 10px; display:flex; flex-direction:column; }
+  .tile.changed { box-shadow:0 0 0 2px var(--amber); }
+  .num { font-size:26px; font-weight:600; line-height:1.1; } .lab { font-weight:600; } .sub { font-size:12px; color:var(--soft); } .sub.warn { color:var(--red); font-weight:600; }
+  .section { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px 4px; border-top:1px solid var(--line); }
+  .section h3 { margin:0; }
+  .item { display:grid; grid-template-columns:1fr 200px; gap:12px; border-top:1px solid var(--line); padding:10px 12px; }
+  .item.gone { background:#f0f0f0; color:var(--soft); }
+  .item.gone .title { color:var(--soft); text-decoration:line-through; }
+  .title { font-weight:600; color:var(--brand); }
+  .rating { display:inline-block; border-radius:10px; padding:0 8px; font-size:12px; color:#fff; }
+  .critical { background:#7a0912; } .high { background:var(--red); } .unrated { background:#605e5c; }
+  .tag { display:inline-block; border:1px solid var(--line); border-radius:10px; padding:0 8px; font-size:12px; }
+  .reviewbtn { border:1px solid var(--brand); background:var(--brand); color:#fff; border-radius:4px; padding:3px 10px; margin-top:4px; }
+  .side { font-size:13px; margin:0; } .side dt { color:var(--soft); } .side dd { margin:0 0 4px; }
+  .homecard { border:1px solid var(--line); border-radius:4px; padding:10px 12px; background:#fff; max-width:420px; }
+  .homecard .nums { display:flex; gap:16px; margin:6px 0; } .homecard .nums b { font-size:18px; display:block; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:13px; } th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  @media (max-width:760px) { .app, .item { grid-template-columns:1fr; } .nav { border-right:0; border-bottom:1px solid var(--line); } .tiles { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="who" aria-label="Who is signed in">
+    <span>Signed in as <strong>Sam Taylor</strong> (made up)</span>
+    <span>Role: <strong id="roleName">Change Radar Admin</strong></span>
+    <span class="switch" role="group" aria-label="Try a role">
+      <button type="button" data-role="viewer" aria-pressed="false">Viewer</button>
+      <button type="button" data-role="user" aria-pressed="false">User</button>
+      <button type="button" data-role="admin" aria-pressed="true">Admin</button>
+    </span>
+  </div>
+
+  <h1>Change Radar 0.7: the Keep running tiles</h1>
+  <p class="soft">Row 1 of the 0.7 release plan: run 8's findings 3 (restored incidents counted as active) and 4 (the "Critical waiting" tile shows days). Only the tiles, the incidents in Needs you and the Home card change; everything else on Keep running is as built in 0.6.1 and is left out here.</p>
+  <div class="banner"><strong>Made-up data.</strong> Every person, incident and change here is invented. Nothing is built yet: this page is for agreeing what the tiles show and say. "Today" in this mock-up is Tuesday 12 January 2027.</div>
+  <div class="why" id="roleNote"></div>
+
+  <h2>1. Keep running: the four tiles and Needs you</h2>
+  <div class="why">Switch between <strong>0.6.1 (today)</strong> and <strong>0.7 (proposed)</strong> to see what changes. Tiles that change have an amber outline. The Critical choice shows the tile when Critical exposures wait past their target, within it, and when none wait.</div>
+  <div class="controls">
+    <span class="switch" role="group" aria-label="Which release">
+      <button type="button" data-ver="061" aria-pressed="false">0.6.1 (today)</button>
+      <button type="button" data-ver="07" aria-pressed="true">0.7 (proposed)</button>
+    </span>
+    <span class="switch" role="group" aria-label="Critical exposures waiting">
+      <button type="button" data-crit="over" aria-pressed="true">Critical: past target</button>
+      <button type="button" data-crit="within" aria-pressed="false">Critical: within target</button>
+      <button type="button" data-crit="none" aria-pressed="false">Critical: none waiting</button>
+    </span>
+  </div>
+
+  <div class="app">
+    <nav class="nav" aria-label="Outcomes"><span>Home</span><span class="on" aria-current="page">Keep running</span><span>Obligations</span><span>Value</span><span>Capability</span><span>Adoption</span><span>Estate</span></nav>
+    <div class="content">
+      <div class="tiles">
+        <div class="tile" role="group" aria-label="To review"><span class="num">7</span><span class="lab">To review</span><span class="sub warn">oldest waiting 4 working days · target 2</span></div>
+        <div class="tile" id="tCrit" role="group" aria-label="Critical waiting"><span class="num" id="critNum"></span><span class="lab">Critical waiting</span><span class="sub" id="critSub"></span></div>
+        <div class="tile" role="group" aria-label="Action due in 14 days"><span class="num">1</span><span class="lab">Action due in 14 days</span><span class="sub">needs someone to act</span></div>
+        <div class="tile" id="tInc" role="group" aria-label="Active incidents"><span class="num" id="incNum"></span><span class="lab">Active incidents</span><span class="sub" id="incSub"></span></div>
+      </div>
+
+      <div class="section"><h3 id="needsHead">Needs you</h3></div>
+      <div class="item" id="incA">
+        <div><span class="tag">Incident</span> <span class="title">Cloud flows start late for some users in one region</span>
+          <p class="small">Service health incident, started Monday 11 January 2027. Not resolved.</p></div>
+        <dl class="side"><dt>Status</dt><dd>Investigating</dd></dl>
+      </div>
+      <div class="item" id="incB">
+        <div><span class="tag">Incident</span> <span class="title">Maker portal: environment list slow to load</span>
+          <p class="small">Service health incident, started Thursday 7 January 2027. <strong>Resolved</strong> Friday 8 January 2027 (service restored).</p>
+          <p class="small" id="incBnote"></p></div>
+        <dl class="side"><dt>Status</dt><dd>Service restored</dd></dl>
+      </div>
+      <div class="item" id="critItem">
+        <div><span class="rating critical">Critical</span> <span class="title">Dataverse: an old sign-in method for connections stops working</span>
+          <p class="small" id="critText"></p>
+          <div data-needs="user"><button type="button" class="reviewbtn">Review</button></div></div>
+        <dl class="side"><dt>Assigned to</dt><dd>Nobody yet</dd><dt>Effective</dt><dd>1 March 2027</dd></dl>
+      </div>
+      <p class="small soft" style="padding:4px 12px">… the rest of Needs you is unchanged, and left out here. The count in the heading counts only the items drawn here; on the page it counts the whole list.</p>
+    </div>
+  </div>
+
+  <h2>2. Home: the Keep running card</h2>
+  <div class="why">The Home page's card for Keep running shows three counts. Its "incidents" count uses the same rule as the Active incidents tile, so it changes with it.</div>
+  <div class="homecard">
+    <strong>Keep running and safe</strong>
+    <div class="nums"><span><b>7</b>to review</span><span><b>1</b>action in 14 days</span><span><b id="homeInc"></b>incidents</span></div>
+    <span class="small soft">The first three items of Needs you follow here, as today.</span>
+  </div>
+
+  <h2>3. What changes, and what is proposed</h2>
+  <div class="why"><strong>Decided by Simon, 27 December 2026 ("a, d"):</strong> (a) count only incidents that aren't resolved, as ADR 0007 says, in the release after 0.6.1; (d) the "Critical waiting" tile shows the number of Critical exposures waiting, with "oldest N working days · target 1" under it, as the "To review" tile does, in the release after 0.6.1.</div>
+  <div class="prop"><strong>Proposed (not Simon's):</strong>
+    <ol>
+      <li><strong>An incident is shown on the outcome views only while it isn't resolved, whatever its age.</strong> That is the Active incidents tile, the incidents in Needs you, the Home card's "incidents" count, and the outcome lists and charts that list incidents. Today each counts an incident for 14 days after it starts, resolved or not. ADR 0007 puts an unresolved incident in Now and a resolved one in Future, and the older Radar view already counts "Active service incidents" this way. A resolved incident stays in Dataverse with the Future horizon ("kept for history and the digest", ADR 0007); today a resolved incident leaves the page 14 days after it starts; in 0.7, as soon as it is resolved.</li>
+      <li><strong>The Active incidents tile, with none:</strong> "none active", in place of "none in the last 14 days", since age no longer counts. With some, it still shows the first one's title.</li>
+      <li><strong>The Critical waiting tile counts exposures, not changes,</strong> as "To review" does: an exposure is one item a change touches, rated Critical for your estate and waiting for review.</li>
+      <li><strong>Its line under the count</strong> is "oldest N working days · target T", where T is your setting (<code>triage_target_days_critical</code>, 1 by default), in red when the oldest is past T, as today. One day reads "oldest 1 working day". On the day a Critical exposure arrives it reads "oldest 0 working days", as "To review" already does.</li>
+      <li><strong>With none waiting,</strong> the tile shows 0 and "no Critical exposure waiting", as today.</li>
+      <li><strong>The words "oldest N working days"</strong> are Simon's, in (d). The "To review" tile, which (d) points to, reads "oldest waiting N working days". The mock-up keeps Simon's words on the Critical tile and leaves "To review" as it is; the other way is to say "oldest waiting" on both.</li>
+    </ol>
+  </div>
+
+  <h2>4. Drawn from these records</h2>
+  <table>
+    <thead><tr><th>Record</th><th>What it says the screen shows</th></tr></thead>
+    <tbody>
+      <tr><td>ADR 0007 (horizons)</td><td>Now holds a service health issue "that isn't resolved"; Future holds "everything else, including resolved incidents"; "Resolved incidents leave Now automatically once the health flow sees them resolved".</td></tr>
+      <tr><td>ADR 0030 (user journeys), J2 "Clear the queue"</td><td>"Now: the counts to review, action due in 14 days, incidents". Summary as three counts.</td></tr>
+      <tr><td>ADR 0031 (outcome views), O1</td><td>Keep running: "Exposures, triage, deadlines, incidents".</td></tr>
+      <tr><td>ADR 0029, addendum of 24 December 2026, item 10</td><td>The red target text on the "To review" and "Critical waiting" tiles stays: red only when the target is missed.</td></tr>
+      <tr><td>ADR 0042 (from alert to action)</td><td>The "Waiting for you" line sits above Needs you; the digest's Needs you block adds nothing for being an incident (item 8), so the digest doesn't change.</td></tr>
+      <tr><td><code>seed/config.csv</code></td><td><code>triage_target_days</code> (2) and <code>triage_target_days_critical</code> (1), in working days.</td></tr>
+      <tr><td>Page: <code>getTriageStatus</code>, <code>getKeepRunningItems</code>, <code>inOutcomeWindow</code>, <code>outcomeNeeds</code>, <code>outcomeNumbers</code>, <code>KeepRunningView</code></td><td>Today's tile words, the 14-day rule for incidents, and the Home card's three counts.</td></tr>
+      <tr><td>Engine: <code>Get-TriageStatus</code>, <code>Get-KeepRunningItems</code>, <code>Test-InOutcomeWindow</code> (<code>engine/ChangeRadar.Outcomes.psm1</code>)</td><td>The same rules, for the parity tests and the browser kit's oracle.</td></tr>
+      <tr><td>Release plan 0.6.1, "Run 8's findings 3 and 4"</td><td>The questions Simon saw on 27 December 2026 and his answer "a, d".</td></tr>
+    </tbody>
+  </table>
+</main>
+<script>
+  const notes = {
+    viewer: 'Viewer: reads every table and changes nothing. Sees the same tiles, Needs you and Home card; no Review button.',
+    user: 'User: reviews changes. Sees the same tiles, Needs you and Home card, with the Review button on each change.',
+    admin: 'Admin: everything a User can do, plus settings, such as the Critical target (triage_target_days_critical). The tiles are the same for every role.'
+  };
+  const names = { viewer: 'Change Radar Viewer', user: 'Change Radar User', admin: 'Change Radar Admin' };
+  let ver = '07', crit = 'over';
+  function setRole(r) {
+    document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
+    document.getElementById('roleName').textContent = names[r];
+    document.getElementById('roleNote').textContent = notes[r];
+    document.querySelectorAll('[data-needs="user"]').forEach(e => { e.hidden = (r === 'viewer'); });
+  }
+  function render() {
+    document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ver === ver)));
+    document.querySelectorAll('[data-crit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crit === crit)));
+    const now = ver === '07';
+    // Critical waiting. Past target: 2 waiting, oldest 3 working days. Within: 1 waiting, oldest 1. None: 0.
+    const c = { over: { n: 2, d: 3 }, within: { n: 1, d: 1 }, none: { n: 0, d: null } }[crit];
+    const num = document.getElementById('critNum'), sub = document.getElementById('critSub');
+    if (c.d === null) { num.textContent = '0'; sub.textContent = 'no Critical exposure waiting'; sub.className = 'sub'; }
+    else {
+      num.textContent = now ? String(c.n) : String(c.d);
+      sub.textContent = now ? 'oldest ' + c.d + ' working day' + (c.d === 1 ? '' : 's') + ' · target 1' : 'working days · target 1';
+      sub.className = c.d > 1 ? 'sub warn' : 'sub';
+    }
+    document.getElementById('tCrit').classList.toggle('changed', now && c.d !== null);
+    // Active incidents: 0.6.1 counts both (14-day rule); 0.7 counts the unresolved one only.
+    document.getElementById('incNum').textContent = now ? '1' : '2';
+    document.getElementById('incSub').textContent = 'Cloud flows start late for some users in one region';
+    document.getElementById('tInc').classList.toggle('changed', now);
+    document.getElementById('homeInc').textContent = now ? '1' : '2';
+    const b = document.getElementById('incB');
+    b.classList.toggle('gone', now);
+    document.getElementById('incBnote').textContent = now ? '0.7: not on the outcome views, because it is resolved. It stays in Dataverse, with the Future horizon.' : '0.6.1: shown, and counted as active, until 14 days after it started.';
+    // With none waiting, the Critical change has nothing new, no action date and no assignee, so it leaves Needs you.
+    document.getElementById('critItem').hidden = c.n === 0;
+    document.getElementById('critText').textContent = '2 of your flows still use the old sign-in method. ' + c.n + (c.n === 1 ? ' exposure waits' : ' exposures wait') + ' for review.';
+    document.getElementById('needsHead').textContent = 'Needs you (' + ((now ? 2 : 3) - (c.n === 0 ? 1 : 0)) + ')';
+  }
+  document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+  document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => { ver = b.dataset.ver; render(); }));
+  document.querySelectorAll('[data-crit]').forEach(b => b.addEventListener('click', () => { crit = b.dataset.crit; render(); }));
+  setRole('admin'); render();
+</script>
+</body>
+</html>

@@ -35,7 +35,12 @@ foreach ($c in $t.windows) { $g = Test-InOutcomeWindow $c.signal $c.range $today
 foreach ($c in $t.workingDays) { $g = Get-WorkingDays ([datetime]::ParseExact($c.from, 'yyyy-MM-dd', $null)) $today; Add-Row $c.id ($g -eq $c.expected) $g (Note $c) }
 foreach ($c in $t.triage) {
     $g = Get-TriageStatus @($c.exposures) $c.targets $today
-    foreach ($k in 'toReview', 'oldestWaiting', 'breach', 'criticalWaiting', 'criticalBreach') { Add-Row "$($c.id).$k" ("$($g.$k)" -ceq "$($c.expected.$k)") $g.$k (Note $c) }
+    foreach ($k in 'toReview', 'oldestWaiting', 'breach', 'criticalWaiting', 'criticalBreach', 'criticalToReview') { Add-Row "$($c.id).$k" ("$($g.$k)" -ceq "$($c.expected.$k)") $g.$k (Note $c) }
+}
+if (-not @($t.criticalTile).Count) { throw 'no criticalTile cases in outcomes.json' }
+foreach ($c in $t.criticalTile) {
+    $g = Get-CriticalTile $c.triage ([int]$c.target)
+    foreach ($k in 'value', 'sub', 'warn') { Add-Row "$($c.id).$k" ("$($g.$k)" -ceq "$($c.expected.$k)") $g.$k (Note $c) }
 }
 foreach ($c in $t.keepRunning) {
     $g = Get-KeepRunningItems @($c.signals) $today

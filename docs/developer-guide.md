@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Developer Guide
 document: CR-DEV-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: People who build, test, change or release Change Radar from source
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # Developer guide
 
 > **For:** people who build, test, change or release Change Radar from source. **Kind:** explanation and how-to.
-> **Status:** describes the repository at release 0.6.1. Adopters who only install Change Radar don't need this guide.
+> **Status:** describes the repository at release 0.7.0. Adopters who only install Change Radar don't need this guide.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=developer-guide) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=developer-guide)
 
@@ -91,7 +91,7 @@ Each module in `engine/` has cases in `tests/` and a runner. All run locally, on
 | `Invoke-LoadTestFlowTests.ps1` | The load test's copy of the estate flow, run in memory beside the real one on the same made-up items: the same rows and counts, and no other row touched | `setup/dev/load-test/` |
 | `Invoke-FlowTests.ps1` | The generated flows: start times of the nightly chain, the inventory types left out, the environment capabilities given to prompts, no inner loop set to run side by side, and no step that reads a step which doesn't run before it | `tests/flows/` |
 | `Invoke-RadarTests.ps1`, `Invoke-TextTests.ps1`, `Invoke-ThemeTests.ps1` | Radar page figures and the Regulatory change section, readable text, themes | `tests/radar/`, `tests/text/`, `tests/themes/` |
-| `Invoke-OutcomeTests.ps1` | The outcome rules and the capability map | `tests/outcomes/` |
+| `Invoke-OutcomeTests.ps1` | The outcome rules and the capability map; which changes each time range holds; the triage targets and Keep running's tiles (from 0.7.0: a service health incident counts only while it isn't resolved, and the Critical waiting tile's count and line; ADR 0007, ADR 0029) | `tests/outcomes/` |
 | `Invoke-DocTests.ps1` | Retired terms, counts and rendered diagrams in what ships (ADR 0034) | `tests/docs/` |
 
 Run one with `pwsh -File engine/Invoke-MatchingTests.ps1`. Every runner reports pass or fail per case and exits with 1 on any failure. The release script refuses to build unless every suite passes.
@@ -110,7 +110,7 @@ The schema (`schema.json`, with `schema.md` generated from it), roles (`roles.js
 
 ## 6. The pages
 
-The Radar page and the Fingerprint review page are Power Apps generative pages in `solutions/design/pages/` (one `.tsx` each). Logic shared with the engine sits between `// ENGINE:BEGIN` and `// ENGINE:END`, so the parity check can run it. Pages write only Change Radar's own tables: the review page writes a fingerprint's status; the Radar page writes the `demo_data` setting (admins only) and, from 0.6.0, what its review dialog records: a row in the decision log, then the exposure's status or the assessment's override (ADR 0033). The 0.6.0 parts of the Radar page pass page parity; they hadn't been checked in a browser when 0.6.0 was released. In 0.6.1's upgrade trial, the parts 0.6.1 changes that were on screen (the two captions and the stopped-sources line, with its colour) were seen in a browser; the review dialog was not (install test log, run 8, step 20).
+The Radar page and the Fingerprint review page are Power Apps generative pages in `solutions/design/pages/` (one `.tsx` each). Logic shared with the engine sits between `// ENGINE:BEGIN` and `// ENGINE:END`, so the parity check can run it. Pages write only Change Radar's own tables: the review page writes a fingerprint's status; the Radar page writes the `demo_data` setting (admins only) and, from 0.6.0, what its review dialog records: a row in the decision log, then the exposure's status or the assessment's override (ADR 0033). The 0.6.0 parts of the Radar page pass page parity; they hadn't been checked in a browser when 0.6.0 was released. In 0.6.1's upgrade trial, the parts 0.6.1 changes that were on screen (the two captions and the stopped-sources line, with its colour) were seen in a browser; the review dialog was not (install test log, run 8, step 20). In 0.7.0's upgrade trial the review dialog was used in a browser to record decisions and assignments (run 9, steps 25, 29, 30, 33 and 35). It found that recording an assignment with a due date had failed since 0.6.0, fixed in 0.7.0 (finding 1), and that the dialog's Planner line didn't show for an account without System Administrator, a known issue in 0.7.0 (finding 3).
 
 **Putting a changed page into the development environment.** A page reaches an environment by an upload, not by the app deploy or a flow deploy, so a change to a `.tsx` file is not in pp-lab until this is done. Each page's `workflow-log.md`, beside its `.tsx`, records every upload so far; read its last entries first.
 
@@ -147,7 +147,7 @@ The Radar page's log calls the upload attended (its entry of 22 December 2026), 
 1. **Get ready to build.** Every change to the solutions, scripts and seed data is tested in the development environment, exported to `solutions/` and committed. `docs/install.md` has this release's upgrade steps. The documentation checks pass (`Invoke-DocTests.ps1`: counts, retired terms, diagrams), because the build refuses without them.
 2. **Build** with `New-Release.ps1`, then commit the version change and the release entry it adds to `docs/releases.md`. The packages go to `out/release/<version>` in the checkout the script is in, which git ignores. If that checkout is a git worktree, copy the version's folder to the main checkout's `out/release` before removing the worktree, because `git worktree remove` deletes ignored files too. If the main checkout already has a folder for that version from an earlier build, rename the earlier one first (for example `<version>-first-build`), so that `out/release/<version>` always holds the current build. Check each package against `SHA256SUMS` after copying.
 3. **Trial upgrade.** Write the expected results in `docs/install-test-log.md`, then upgrade a test environment that holds the previous release, following `docs/install.md`. Run the collection, matching and rating flows, the parity checks (`Test-FeedParity.ps1`, `Test-EstateParity.ps1`, `Test-ExposureParity.ps1`, `Test-AssessmentParity.ps1` and `Test-ReadableSummaries.ps1`, with the test environment's name in `-ExpectedEnvironmentName`) and `Test-Install.ps1`.
-4. **If the trial finds a fault,** fix it and export the solutions. Remove the version's entry from `docs/releases.md`, because the build refuses a version that has one. Commit, build again, and repeat the checks the fix affects.
+4. **If the trial finds a fault,** fix it and export the solutions. Remove the version's entry from `docs/releases.md`, because the build refuses a version that has one. Commit, build again, and repeat the checks the fix affects. 0.7.0 was rebuilt this way after its trial found that an assignment with a due date couldn't be recorded (install test log, run 9, finding 1).
 5. **Documents.** Read and stamp every document and figure for the release, write "What's new", and commit. If that changes a script or seed file, repeat the checks that use it. Before the documents' pull request is offered for merge, run the publish plan on its last commit: `setup/dev/Publish-Public.ps1 -Version <x.y.z>` with no `-Apply`, `-Target` or `-Assets`. It copies and writes nothing; it checks every public file for identifiers and for links to files that aren't public, and every public Markdown file for the Empower Your World link. Run the copy in the checkout that holds the commit, with a clean working tree, and again if the head changes. Fix whatever it names in that pull request, or in one before it. To look for the tenant's ids it reads them from the signed-in Azure CLI and `pac`; if no one is signed in it refuses, which is not a fault in the files. For 0.6.0 the plan was first run after the documents had merged, and it refused over one file, which took a second pull request.
 6. **Documentation pack** with `New-DocsPack.ps1`, then publish. `Publish-Public.ps1` checks the public files and prepares the public copy: with `-Target` and `-Apply` it commits and tags in a checkout of the public repository, and never pushes. A Claude session can't push the public repository's `main`, so it publishes through a branch:
    1. In the public checkout, make a branch `publish-<x.y.z>` from `origin/main`, and run `Publish-Public.ps1 -Version <x.y.z> -Target <the checkout> -Apply` there. Its last line suggests pushing `main`: push the branch and the tag `v<x.y.z>` instead.
@@ -158,7 +158,7 @@ The Radar page's log calls the upload attended (its entry of 22 December 2026), 
 
 In 0.5.1 the full review came first. The trial then found three faults, and documents that had already been reviewed had to be corrected again. A fault still means a second build, but the full review is done once, after the trial.
 
-`setup/dev/New-Release.ps1 -Version <x.y.z>` plans by default and builds with `-Apply`. It refuses unless the working tree is clean, every engine suite passes, and the version is higher than every solution's. It sets the version, packs each solution as managed, runs the solution checker, writes `SHA256SUMS`, copies `LICENSE` and `NOTICE`, and prints the publish command. It adds the release's entry to `docs/releases.md`: commit that with the version change, write "What's new" at step 5, and publish with `gh release create`. Releases build three solutions: Core, Handlers and Ask, installed in that order. After writing "What's new", `setup/dev/New-DocsPack.ps1 -Version <x.y.z> -Apply` rebuilds every document, checks each file for identifiers, and adds `Change-Radar-Docs-<x.y.z>.zip` to the release. It refuses while the notes hold a placeholder.
+`setup/dev/New-Release.ps1 -Version <x.y.z>` plans by default and builds with `-Apply`. It refuses unless the working tree is clean, every engine suite passes, and the version is higher than every solution's, or the same while `docs/releases.md` has no entry for it (step 4). It sets the version, packs each solution as managed, runs the solution checker, writes `SHA256SUMS`, copies `LICENSE` and `NOTICE`, and prints the publish command. It adds the release's entry to `docs/releases.md`: commit that with the version change, write "What's new" at step 5, and publish with `gh release create`. Releases build three solutions: Core, Handlers and Ask, installed in that order. After writing "What's new", `setup/dev/New-DocsPack.ps1 -Version <x.y.z> -Apply` rebuilds every document, checks each file for identifiers, and adds `Change-Radar-Docs-<x.y.z>.zip` to the release. It refuses while the notes hold a placeholder.
 
 ## 9. Documents and diagrams
 

@@ -427,10 +427,11 @@ $found['Cols'] = [ordered]@{ type = 'Compose'; runAfter = (After 'T'); inputs = 
 # ADR 0044, item 5 (engine Get-LifecycleSignals): a date taken from a heading belongs to its own table. 'Before' is the
 # page up to this table. With a headingPrefix, 'Heading' is the text after the nearest place the prefix appears before
 # the table, up to ')'; without one, what the nearest h2 or h3 before the table holds. The date is the first month
-# name in that text (in the order of the year) when a day of 1 or 2 digits, ', ' and a year of 4 digits follow it, as
-# the engine's pattern asks; anything else is no date, and the table's gap. Expressions have no pattern matching, so a
-# heading that holds two dates, or a date after other text of that shape, or splits its date with a tag, can still be
-# read differently from the engine.
+# name in that text (in the order of the year) when a day of 1 or 2 digits, ', ' and a year of 4 digits follow it; or,
+# with no day, when a year of 4 digits follows it straight away, read as the first of that month (item 5, as changed on
+# 28 December 2026), as the engine's pattern asks. Anything else is no date, and the table's gap. Expressions have no
+# pattern matching, so a heading that holds two dates, or a date after other text of that shape, or splits its date
+# with a tag, can still be read differently from the engine.
 $isHeading = "equals(coalesce(${tp}?['dateFrom'], ''), 'heading')"
 $found['Before'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Cols'); inputs = "@if($isHeading, first(split(outputs('Page'), items('Each_match'))), '')" }
 $hb = "outputs('Before')"
@@ -444,13 +445,16 @@ $found['Heading'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Before'); i
 $found['Months_found'] = [ordered]@{ type = 'Query'; runAfter = (After 'Heading'); inputs = @{ from = "@createArray('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')"; where = "@contains(outputs('Heading'), concat(item(), ' '))" } }
 $hMonth = "coalesce(first(body('Months_found')), '')"
 # 'Heading_rest' is what follows the month's first appearance; the day is what it holds before its first ', ' and the
-# year the four characters after that (padded, so a short text is never cut past its end).
+# year the four characters after that (padded, so a short text is never cut past its end). With no such day, the year
+# is its own first four characters (padded too), and 'Heading_date' is the month and the year with no day, which
+# 'Shaped' below reads as the first of the month, as it reads a month-only date cell.
 $found['Heading_rest'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Months_found'); inputs = "@coalesce(first(skip(split(outputs('Heading'), concat($hMonth, ' ')), 1)), '')" }
 $hRest = "outputs('Heading_rest')"
 $hDay = "first(split($hRest, ', '))"
 $hYear = "substring(concat(coalesce(first(skip(split($hRest, ', '), 1)), ''), '    '), 0, 4)"
 $digits = { param($x) "and(isInt($x), not(contains($x, ' ')), not(contains($x, '-')), not(contains($x, '+')))" }
-$found['Heading_date'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Heading_rest'); inputs = "@if(and(not(empty(body('Months_found'))), contains($hRest, ', '), lessOrEquals(length($hDay), 2), $(& $digits $hDay), $(& $digits $hYear)), concat($hMonth, ' ', $hDay, ', ', $hYear), '')" }
+$hYearOnly = "substring(concat($hRest, '    '), 0, 4)"
+$found['Heading_date'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Heading_rest'); inputs = "@if(and(not(empty(body('Months_found'))), contains($hRest, ', '), lessOrEquals(length($hDay), 2), $(& $digits $hDay), $(& $digits $hYear)), concat($hMonth, ' ', $hDay, ', ', $hYear), if(and(not(empty(body('Months_found'))), $(& $digits $hYearOnly)), concat($hMonth, ' ', $hYearOnly), ''))" }
 # ADR 0044, item 1: a table that has the profile's headers but not its model column, or its date column (unless the date
 # comes from a heading), is a changed page: one gap for the table, naming the first that is missing (the header the
 # profile gives it, or 'model' or 'date' when the profile names none), and its rows are not read. A table whose heading
@@ -461,7 +465,7 @@ $colGap = { param($role) "concat('page shape changed: no column ''', $(& $colNam
 $found['Problem'] = [ordered]@{ type = 'Compose'; runAfter = (After 'Heading_date')
     inputs = "@if(equals(outputs('Cols')?['model'], 0), $(& $colGap 'model'), if(and(not($isHeading), equals(outputs('Cols')?['date'], 0)), $(& $colGap 'date'), if(and($isHeading, equals(outputs('Heading_date'), '')), 'page shape changed: no date in the heading before the table', '')))" }
 function Cell([string]$name) { "xpath(outputs('T'), concat('normalize-space(/table/tbody/tr[', string(item()), ']/td[', string(outputs('Cols')?['$name']), '])'))" }
-$rest = "concat('" + [char]0x00B6 + "', if(equals(outputs('Cols')?['status'], 0), coalesce(${tp}?['status'], ''), $(Cell 'status')), '" + [char]0x00A6 + "', if($isHeading, outputs('Heading_date'), $(Cell 'date')), '" + [char]0x00A6 + "', $(Cell 'replacement'), '" + [char]0x00A6 + "', $(Cell 'harness'), '" + [char]0x00A6 + "', $(Cell 'tier'), '" + [char]0x00A6 + "', $(Cell 'extension'), '" + [char]0x00A6 + "', $(Cell 'provider'))"
+$rest = "concat('" + [char]0x00B6 + "', if(equals(outputs('Cols')?['status'], 0), coalesce(${tp}?['status'], ''), $(Cell 'status')), '" + [char]0x00A6 + "', if($isHeading, outputs('Heading_date'), $(Cell 'date')), '" + [char]0x00A6 + "', $(Cell 'replacement'), '" + [char]0x00A6 + "', $(Cell 'harness'), '" + [char]0x00A6 + "', $(Cell 'tier'), '" + [char]0x00A6 + "', $(Cell 'extension'), '" + [char]0x00A6 + "', $(Cell 'provider'), '" + [char]0x00A6 + "', if($isHeading, 'heading', ''))"
 $sepRec = [string][char]0x2016
 $readable = [ordered]@{}
 # A matched table can have no rows at all, and range() refuses a count below 1: so one row is always asked for. A row
@@ -476,7 +480,8 @@ $eachMatch = [ordered]@{ Each_match = [ordered]@{ type = 'Foreach'; foreach = "@
 $tt['If_found'] = [ordered]@{ type = 'If'; runAfter = (After 'Match'); expression = @{ equals = @("@empty(body('Match'))", $false) }; actions = $eachMatch; else = @{ actions = $notFound } }
 $ltc['Each_table'] = [ordered]@{ type = 'Foreach'; foreach = "@if(outputs('Changed_page'), coalesce(outputs('Profile')?['tables'], json('[]')), json('[]'))"; runAfter = (After 'Tables'); runtimeConfiguration = @{ concurrency = @{ repetitions = 1 } }; actions = $tt }
 $ltc['Records'] = [ordered]@{ type = 'Query'; runAfter = (After 'Each_table'); inputs = @{ from = "@split(variables('records'), '$sepRec')"; where = "@not(equals(trim(first(split(item(), '" + [char]0x00B6 + "'))), ''))" } }
-# One shaped signal per record "model¶status¦date¦replacement¦harness¦tier¦extension¦provider" (engine Get-LifecycleSignals).
+# One shaped signal per record "model¶status¦date¦replacement¦harness¦tier¦extension¦provider¦from", where 'from' is
+# 'heading' when the table takes its date from a heading and empty otherwise (engine Get-LifecycleSignals).
 $m = "trim(first(split(item(), '" + [char]0x00B6 + "')))"
 function RestPart([int]$i) { "trim(coalesce(split(last(split(item(), '" + [char]0x00B6 + "')), '" + [char]0x00A6 + "')?[$i], ''))" }
 $dt = RestPart 1
@@ -484,7 +489,12 @@ $dateNorm = "if(equals($dt, ''), 'January 1, 1900', if(contains($dt, ','), $dt, 
 $date = "parseDateTime($dateNorm, 'en-US', 'MMMM d, yyyy')"
 $isMonth = "and(not(equals($dt, '')), not(contains($dt, ',')))"
 $today0 = 'startOfDay(utcNow())'
-$retired = "or(startsWith($(RestPart 0), 'Retired'), less(ticks($date), ticks($today0)))"
+# A date has passed when it is before today. A month-only date taken from a heading is due in that month (ADR 0044,
+# item 5, addendum of 28 December 2026: Simon's option (v)): stored as the first of the month, it passes only once the
+# month has ended, that is when it is before the first of today's month. A date cell keeps the plain rule. ($date is
+# written once here: 'Shaped' is near the 8,192 characters an expression may have.)
+$headingMonth = "and($isMonth, equals($(RestPart 7), 'heading'))"
+$retired = "or(startsWith($(RestPart 0), 'Retired'), less(ticks($date), ticks(if($headingMonth, startOfMonth($today0), $today0))))"
 $days = "div(sub(ticks($date), ticks($today0)), 864000000000)"
 $rep = RestPart 2
 $extId = "concat(items('Each_feed')?['crdr_key'], '-', $(Slug $m))"

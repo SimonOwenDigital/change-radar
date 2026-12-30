@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: Connecting AI Tools
 document: CR-AIT-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: The platform admin, with an Entra admin for one consent, and whoever approves where the organisation's data may go
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---

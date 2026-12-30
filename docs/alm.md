@@ -2,12 +2,12 @@
 title: Change Radar
 subtitle: ALM and Deployment
 document: CR-ALM-01
-version: "0.6.1"
-date: 28 December 2026
+version: "0.7.0"
+date: 30 December 2026
 status: Released
 audience: Platform admins who deploy and upgrade Change Radar, and maintainers who build releases
 owner: Simon Owen
-release: Change Radar 0.6.1
+release: Change Radar 0.7.0
 intro: keep
 breaks: none
 ---
@@ -15,7 +15,7 @@ breaks: none
 # ALM and deployment
 
 > **For:** platform admins who deploy and upgrade Change Radar, and maintainers who build releases. **Kind:** explanation and how-to.
-> **Status:** describes release 0.6.1. Install was proved in install test runs 1 and 2 (24 November 2026), and the upgrade to each release since in run 3 onwards (`install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
+> **Status:** describes release 0.7.0. Install was proved in install test runs 1 and 2 (24 November 2026), and the upgrade to each release since in run 3 onwards (`install-test-log.md`). Rollback has **not** been tested: section 7 says what Microsoft documents and what is still to verify.
 >
 > **From:** [Empower Your World](https://www.empoweryour.world/?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm) · [The story behind Change Radar](https://www.empoweryour.world/blog/change-radar?utm_source=github&utm_medium=docs&utm_campaign=change-radar&utm_content=alm)
 
@@ -94,7 +94,7 @@ The Installation Guide has the commands. Core never depends on Handlers or Ask, 
    - **ChangeRadarCore**, with `--stage-and-upgrade`;
    - **ChangeRadarHandlers** (if you use it), as a normal import. Coming from 0.2.0, import it **before** Core (Installation Guide, Upgrade). For 0.6.0, first add `crdr_planner` and `crdr_plannerplan` to your `deploymentSettings.handlers.json` from the release's template;
    - **ChangeRadarAsk** (if you use it).
-5. Check that any flow the release adds to Core is on. 0.6.0 adds two, **check sources** and **raise decision events**; both arrived on in the trial upgrade (install test, run 7). 0.6.1 adds none (run 8).
+5. Check that any flow the release adds to Core is on. 0.6.0 adds two, **check sources** and **raise decision events**; both arrived on in the trial upgrade (install test, run 7). 0.6.1 adds none (run 8), and 0.7 adds none (run 9).
 6. Load the release's new starting data, in the order the Installation Guide's Upgrade section gives: `setup/Import-MatchingData.ps1`, `setup/Import-Feeds.ps1`, `setup/Import-Register.ps1` (if you use the register) and `setup/Import-Config.ps1`. Run each without `-Apply` first and read its plan. Where the guide asks for it (0.5.1, with `PP-CHANGES` on), run `setup/Import-MatchingData.ps1` a second time, at the time it gives. For 0.6.0, run `setup/Update-TextDates.ps1` once, as step 8 of the guide's Upgrade section sets out. For 0.6.1, run `setup/Import-Feeds.ps1 -ClearTableMarkers` once, as step 4 sets out. After the next morning's runs, run `setup/Test-Install.ps1`.
 
 ```powershell
@@ -128,7 +128,7 @@ Sources: [Back up and restore environments](https://learn.microsoft.com/power-pl
 
 1. **Change the source.** Flows, tables, roles and pages are generated or kept as code under `solutions/design/` and deployed to the development environment by `setup/dev/` scripts.
 2. **Export** each solution with `setup/dev/Export-CoreSolution.ps1` (`-SolutionName`). It scans for tenant ids, environment URLs and email addresses, compares every flow with its generated definition, checks the roles and that Core holds no handler parts, then unpacks to `solutions/`.
-3. **Commit,** then run `setup/dev/New-Release.ps1 -Version <x.y.z> ...`. It plans by default. It refuses unless the working tree is clean, every engine test suite passes and the version is higher than the current one.
+3. **Commit,** then run `setup/dev/New-Release.ps1 -Version <x.y.z> ...`. It plans by default. It refuses unless the working tree is clean, every engine test suite passes and the version is higher than the current one, or the same as it while the Release Notes have no entry for that version: a rebuild, as 0.7.0 was after its upgrade trial found a fault (install test, run 9, finding 1).
 4. With `-Apply` it sets the version, packs the three managed zips to `out/release/<version>/`, runs Microsoft's solution checker on each, and writes the checksums, `LICENSE`, `NOTICE` and a Release Notes entry.
 5. **A person** writes "What's new", commits, and publishes the release with the `gh` command the script prints. The script never publishes.
 

@@ -27,7 +27,7 @@ Microsoft lists these changes on one Learn page, [Important changes (deprecation
 
 ## Consequences
 
-- **Tests:** cases `feed-44` to `feed-46`. Their expected counts (14 within 90 days and 19 within 300 days, before 22 November 2026) come from an independent regex reader, not from the engine. Feed tests pass 29 of 29.
+- **Tests:** cases `feed-81`, `feed-45` and `feed-46` (`feed-81` was numbered `feed-44` until 28 December 2026, an id another case also had). Their expected counts (14 within 90 days and 19 within 300 days, before 22 November 2026) come from an independent regex reader, not from the engine. Feed tests pass 29 of 29.
 - **pp-lab, 10 December 2026:** the collector was redeployed and run. It stored 12 signals, and feed parity matches the engine. Developer environments: key date 15 January 2027, horizon Imminent, Action required.
 - **The intermediate phase dates aren't separate signals.** Developer environments are keyed to deletion, not suspension on 15 December. The section summary still holds the timeline, and the readable summary and rating show it.
 - **Sections without a full date or month and year aren't collected.** On 10 December, all 49 of them were years old.
