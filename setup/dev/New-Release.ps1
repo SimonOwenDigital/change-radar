@@ -35,7 +35,11 @@ $out = Join-Path $repo 'out' 'release' $Version
 
 # Guards
 $who = pac org who --environment $EnvironmentUrl 2>&1 | Out-String
-if ($who -notmatch [regex]::Escape($ExpectedEnvironmentName)) { throw "Refusing: '$EnvironmentUrl' isn't '$ExpectedEnvironmentName' (pac org who)." }
+# The friendly name must equal the expected one, as the setup scripts check it: a name that only contains it
+# (pp-lab-agent-kit for pp-lab, say) is refused.
+$friendly = if ($who -match '(?m)^[ \t]*Friendly Name:[ \t]*(\S.*?)\s*$') { $Matches[1] } else { $null }
+if ($null -eq $friendly) { throw "Refusing: couldn't read the friendly name of '$EnvironmentUrl' (pac org who)." }
+if ($friendly -ne $ExpectedEnvironmentName) { throw "Refusing: '$EnvironmentUrl' is '$friendly', not '$ExpectedEnvironmentName' (pac org who)." }
 $dirty = git -C $repo status --porcelain
 if ($dirty) { throw "Refusing: the working tree has uncommitted changes. Commit or stash them first.`n$($dirty -join "`n")" }
 $current = foreach ($s in $Solutions) {

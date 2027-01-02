@@ -36,7 +36,7 @@ Tools on the installing machine: PowerShell 7, the `Az.Accounts` module (`Connec
 
 ## 2. Create the reader app (Azure and Entra)
 
-The reader is an app registration that reads service health and Message Center (Microsoft Graph application permissions), and later reads solution detail in Dataverse with a read-only role. Its certificate is generated in an Azure Key Vault and its private key never leaves it. One reader serves every environment in a tenant: for a second environment, skip to step 3 and reuse its values.
+The reader is an app registration that reads service health and Message Center (Microsoft Graph application permissions), and later reads solution detail in Dataverse with a read-only role. Its certificate is generated and kept in an Azure Key Vault; the flows and the setup scripts read it, with its private key, to sign in. One reader serves every environment in a tenant: for a second environment, skip to step 3 and reuse its values.
 
 - Needs: an Azure subscription (Key Vault and role assignments), and a **Privileged Role Administrator** or Global Administrator for the Graph admin consent.
 - Run `setup/New-ReaderIdentity.ps1` with `-SkipDataverse`: it does the Azure and Entra part only, because the Dataverse part (step 4) needs the Reader role that arrives with the solution. Without `-Apply` it only prints its plan.
@@ -56,7 +56,7 @@ Change Radar ships as three managed solutions (ADR 0023): **ChangeRadarCore** (t
    - Microsoft Dataverse
    - Power Platform for Admins V2: the account must be a **Global Reader** (least privilege) or a Power Platform administrator
 2. Copy `deploymentSettings.template.json` (repo root) to `deploymentSettings.json` and fill in the three environment variables (tenant id, reader client id, and the Key Vault secret reference for the certificate, in the form shown in its description) and both connections' ids. Keep the filled-in copy out of source control: it holds tenant data.
-3. Import `ChangeRadarCore` as a **managed** solution. Use `--async`: a long synchronous import can drop its connection.
+3. Import `ChangeRadarCore` as a **managed** solution. Whoever imports it should hold **Key Vault Secrets User** on the reader's vault, because the settings file points at the certificate and Microsoft asks it of anyone who sets such a variable: `New-ReaderIdentity.ps1` gives it to the person who ran step 2. Grant it first if someone else is importing, or if it was removed after an earlier install (step 4). Use `--async`: a long synchronous import can drop its connection.
    ```powershell
    pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_managed.zip --settings-file deploymentSettings.json --async
    ```
@@ -73,6 +73,21 @@ Connect-AzAccount -Tenant <tenant id>
 ```
 
 It reuses whatever already exists (vault, certificate, app registration, consent) and creates the application user in this environment with only the Change Radar Reader role.
+
+**Then remove your own two roles on the Key Vault.** `New-ReaderIdentity.ps1` gives whoever runs it **Key Vault Certificates Officer** and **Key Vault Secrets User** on the reader's vault, and doesn't take them away. With the second, you can read the certificate's private key and so sign in as the reader. Once `Test-ReaderIdentity.ps1` has passed in the last environment you're setting up, open the vault in the Azure portal, **Access control (IAM)**, **Role assignments**, and remove both from each person who ran the script, and Key Vault Secrets User from anyone you gave it to for the import. Leave the Dataverse service principal's Key Vault Secrets User role: the flows need it. Removing a role needs the same Azure role as granting it ([`requirements.md`](requirements.md)).
+
+**Then check the flows still sign in:** in Power Automate, open **Change Radar: collect service health**, which runs every 15 minutes, and see that a run started at least 15 minutes after the removal succeeds (a removed role can take some minutes to stop working). This matters most if you are also the connection owner: the flows read the certificate through that person's Dataverse connection, and whether that person needs a vault role of their own hasn't been tested. If the run fails where it fetches the certificate, grant Key Vault Secrets User back to the connection owner, and keep it.
+
+Grant the two roles to yourself again when you need them, sign in again (`Connect-AzAccount`), and remove them afterwards:
+
+| Before you | You need |
+|---|---|
+| Run `New-ReaderIdentity.ps1` again, for another environment | Both. Without them it can't read the certificate, its plan reports a conflict on the app registration's certificate, and `-Apply` refuses |
+| Run `Test-ReaderIdentity.ps1`, or the scripts in `queries/` that sign in as the reader | Key Vault Secrets User |
+| Renew the certificate ([Operations Runbook](operate/runbook.md), 5.6) | Both |
+| Import ChangeRadarCore with its settings file, or change the certificate's environment variable | Key Vault Secrets User: Microsoft asks it of anyone who creates or uses a secret environment variable ([Learn](https://learn.microsoft.com/power-apps/maker/data-platform/environmentvariables-azure-key-vault-secrets), checked 2 January 2027). An import without it hasn't been tried |
+
+This step was added on 2 January 2027, after 0.7.0's install test, so it hasn't been through one.
 
 ## 5. Load the starting data
 
@@ -162,6 +177,8 @@ Import each new release's solutions over the installed ones, then load its new s
    pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarCore_<version>_managed.zip --settings-file deploymentSettings.json --stage-and-upgrade --async
    pac solution import --environment https://<org>.crm.dynamics.com --path ChangeRadarHandlers_<version>_managed.zip --settings-file deploymentSettings.handlers.json --async
    ```
+
+   If you removed your Key Vault Secrets User role after the install (step 4), grant it to yourself again before importing Core, and remove it afterwards.
 
    Use `--stage-and-upgrade` for Core. A plain import of a higher version updates what's in the new release but never removes what it no longer contains; an upgrade does. **For 0.6.0,** ChangeRadarHandlers has a new connection reference, `crdr_planner`, and a new environment variable, `crdr_plannerplan`: add both to your `deploymentSettings.handlers.json` from the release's `deploymentSettings.handlers.template.json` before you import it. Leave the Planner connection's id empty and the plan as `not set` unless you mean to use the Create-Planner-Task handler, which arrives switched off ([`configure.md`](configure.md)). **For 0.6.1,** there is nothing to add to either settings file: it has no new connection reference or environment variable (install test, run 8). Core gains one column, on the feed table, and the Radar page arrives changed with Core. **For 0.7,** there is nothing to add to either settings file either, and no table, column, role or setting is added. Core brings a changed Radar page and a changed **Change Radar: collect Learn page tables (feeds)** flow; ChangeRadarHandlers and ChangeRadarAsk change only in their version number.
 2. **Check that any flow the release adds is on.** A flow that's new in an upgrade can arrive switched off. Existing flows keep their state. In 0.4.0 that's **Change Radar: collect JSON feeds**: switch it on in the solution before you switch on a regulatory feed. `setup/Test-Install.ps1` lists any core flow that's off (install test, run 3). 0.5.1 adds none. 0.6.0 adds two to Core, **Change Radar: check sources** and **Change Radar: raise decision events**. In the trial upgrade both arrived switched on (install test, run 7); check that they are, and switch on either that isn't. Without the first, nobody is told when a source stops being collected; without the second, assigning a change raises no event. Its new handler flow, **Change Radar handler: Create-Planner-Task**, stays off unless you set it up ([`configure.md`](configure.md)). 0.6.1 adds none, and none changed state in its trial upgrade (install test, run 8). 0.7 adds none, and none changed state in its trial upgrade (install test, run 9).

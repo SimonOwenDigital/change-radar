@@ -29,7 +29,7 @@ You need up to five roles. One person can hold several of them.
 |---|---|---|
 | **Power Platform admin** (the installer) | Creates the environment, imports the solutions, loads the starting data, turns on alerts, gives people access | **System Administrator** in the Change Radar environment. A Global Administrator or Power Platform administrator can give it to themselves |
 | **Entra admin** | Creates the reader app registration, and grants admin consent for two read-only Microsoft Graph permissions (service health and Message Center) | Application Developer or Cloud Application Administrator to create the app; **Privileged Role Administrator** or Global Administrator for the consent |
-| **Azure owner** | Provides a resource group for a Key Vault, in which the reader's certificate is generated and stays | Contributor on the subscription or resource group, plus Owner, User Access Administrator or Role Based Access Control Administrator to assign the vault's roles |
+| **Azure owner** | Provides a resource group for a Key Vault, in which the reader's certificate is generated and kept | Contributor on the subscription or resource group, plus Owner, User Access Administrator or Role Based Access Control Administrator to assign the vault's roles |
 | **Connection owner** | The account every flow runs as. A named admin or a service account, not a person who may leave | **Global Reader** in Entra (read-only, the least that the Power Platform inventory accepts), and System Administrator in the Change Radar environment |
 | **Teams admin** (optional) | Makes the Ask Change Radar agent available to the whole organisation. Sharing it with named people needs no admin | Teams administrator |
 
