@@ -52,7 +52,12 @@ def pdf_text(path):
     """Every byte a reader could recover: the raw file, every decoded stream, the properties and the page text."""
     reader = PdfReader(path)
     parts = [open(path, "rb").read().decode("latin-1"), str(reader.metadata)]
+    # Only the object numbers the file holds: clean_pdf drops unused objects, and asking for a
+    # number that is no longer there makes pypdf print "Object N 0 not defined." for each one.
+    present = set(reader.xref_objStm).union(*(gen.keys() for gen in reader.xref.values()))
     for num in range(1, int(reader.trailer["/Size"])):
+        if num not in present:
+            continue
         try:
             obj = reader.get_object(num)
         except Exception:

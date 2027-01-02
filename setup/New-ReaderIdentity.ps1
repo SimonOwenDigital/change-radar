@@ -16,9 +16,11 @@
         - Role assignments on the vault only:
             signed-in user  : Key Vault Certificates Officer (to create the certificate)
                               Key Vault Secrets User (to create the secret environment variable)
+                              This script never removes them: remove both after the install (docs/install.md step 4)
             Dataverse SP    : Key Vault Secrets User (app id 00000007-0000-0000-c000-000000000000;
                               Learn, checked 2026-11-19)
-        - Self-signed certificate generated inside the vault; the private key never leaves it
+        - Self-signed certificate generated and kept in the vault; the flows and the setup
+          scripts read it, with its private key, to sign in
       Entra ID (as the signed-in user, via Microsoft Graph)
         - App registration (single tenant) with the certificate's public key only
         - Service principal, and admin consent for Graph application permissions

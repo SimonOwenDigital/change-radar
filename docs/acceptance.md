@@ -62,7 +62,8 @@ It only reads. Record the totals and keep the output. In the fresh install test,
 | Auditing | The decision log and an exposure's status are set to be audited. Whether the environment's own auditing is on is reported as information | ☐ |
 | Alerts | No failures since the alert settings were last changed | ☐ |
 | Status | Demo data off in production; catch-up as expected | ☐ |
-| `./setup/Test-ReaderIdentity.ps1` | Passes: the reader reads and can't write | ☐ |
+| `./setup/Test-ReaderIdentity.ps1` | Passes: the reader reads and can't write. Use the output saved at install step 4, or grant yourself Key Vault Secrets User to run it again, and remove it afterwards | ☐ |
+| The reader's Key Vault, **Access control (IAM)**, **Role assignments** | The installer's two roles are gone (unless the connection owner had to keep Key Vault Secrets User), and **Change Radar: collect service health** has succeeded since (Installation Guide, step 4) | ☐ |
 
 ## 3. User role
 

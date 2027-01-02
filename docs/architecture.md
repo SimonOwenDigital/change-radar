@@ -342,7 +342,7 @@ Change Radar runs entirely on Microsoft cloud services in the organisation's own
 | Microsoft Graph | Service health and Message Center | Application permissions, read-only |
 | Power Platform inventory | Tenant-wide estate | Power Platform for Admins V2, delegated |
 | Microsoft Entra ID | The reader app registration; the names of people, when someone assigns a change | Single tenant, certificate credential. The Radar page searches the directory through Dataverse, as the person signed in |
-| Azure Key Vault | The reader certificate | The private key is generated in, and never leaves, the vault |
+| Azure Key Vault | The reader certificate | The certificate and its private key are generated and kept in the vault. The flows and the setup scripts read both, to sign in as the reader |
 | Microsoft Teams, Exchange Online | Cards, digest, email | Only through handlers, which arrive off |
 | Microsoft Planner (optional) | A task for each assigned change | Only through the Create-Planner-Task handler, which arrives off; it needs a Planner connection and a plan you name |
 | Public Microsoft sites | Roadmap, Learn, blogs, licensing guides, Book of News; Azure updates on AI services (that feed arrives off) | Plain HTTPS requests. Feeds send the name in `feed_user_agent`, or Change Radar's own if it isn't set; the roadmap collector always sends its own |
@@ -398,12 +398,13 @@ People who open the app need premium Power Apps use rights; the connection owner
 | People | Read; a User can confirm, dismiss, override and assign, and adds rows to the decision log; an Admin can also configure; a Viewer only reads. No Change Radar role can change or delete a row of the decision log | Change Radar's tables | Change Radar Viewer, User or Admin role |
 | | Search people by name when assigning a change, as the person signed in | The tenant's directory, through Dataverse | Their own sign-in; which permission the search needs is not yet proved in a live environment |
 | Agent users | Read, as themselves; without a role they see nothing | Change Radar's tables | Copilot Studio sharing |
-| Dataverse service principal | Read the reader certificate | The Key Vault, only | Key Vault Secrets User |
+| Dataverse service principal | Read the reader certificate, with its private key | The Key Vault, only | Key Vault Secrets User |
+| Whoever runs the install | Create and manage the certificate, and read it with its private key. Remove both roles after the install (Installation Guide, step 4) | The Key Vault, only | `New-ReaderIdentity.ps1`: Key Vault Certificates Officer and Key Vault Secrets User |
 
 ### 8.2 Security by design
 
 - **Least privilege.** The reader app has two read-only Graph permissions and a read-only Dataverse role (plus two SharePoint privileges Dataverse gives every role); the inventory connection needs only Global Reader; people get a User role that can't change settings (tested with a non-admin account at the first clean install: 32 of 32 checks; not run on 0.6.0 or 0.6.1; run again on 0.7.0 in its install test, as an account holding only Basic User and Change Radar User: 35 of 35 checks, run 9, step 26).
-- **No secrets in code or settings.** The reader authenticates with a certificate whose private key is generated in Key Vault and never leaves it; Dataverse reads it through a secret environment variable.
+- **No secrets in code or settings.** The reader authenticates with a certificate that is generated and kept in Key Vault. The flows (through a secret environment variable) and the setup scripts read it, with its private key, to sign in; it is never stored in code or settings, and the flows hide it in their run history.
 - **No writes outside Change Radar** except through handlers, which arrive switched off and are switched on deliberately with `Set-Handlers.ps1`, which names any handler that writes outside Change Radar. The release has one: Create-Planner-Task.
 - **A decision log no Change Radar role can rewrite.** The User and Admin roles add rows; no Change Radar role holds write or delete on it, and the table is set to be audited (ADR 0033). A System Administrator still can, and Dataverse auditing records it when the environment's auditing is on.
 - **No data egress.** The AI runs in the organisation's environment; there is no external service and no telemetry. The one exception is the organisation's own choice to connect an AI tool from outside Microsoft (section 5.4).

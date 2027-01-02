@@ -105,7 +105,7 @@ A night's run took about 13 minutes in a small, newly installed environment, run
 | Service health or Message Center: 401 or 403 | The reader's certificate expired, or consent was removed | Renew the certificate (5.6); check the app registration's Graph consent |
 | Estate inventory: 403 | The connection owner lost Global Reader, or the connection's sign-in expired | Restore the role; fix the connection (4.3) |
 | Dataverse detail: fails at **Env_inventory** | It asks the same inventory for its environment's type and managed state, through the connection owner's connection | As for the estate inventory, above |
-| Dataverse detail: 403 for one environment | The reader's application user is missing there | Run `New-ReaderIdentity.ps1` for that environment |
+| Dataverse detail: 403 for one environment | The reader's application user is missing there | Run `New-ReaderIdentity.ps1` for that environment (5.3) |
 | A public source: no rows, or a parse error | Microsoft changed the page | Check the page; adjust the feed's profile (Adding a Signal Source) |
 | A public source: `address redirects to <address>` | Microsoft moved the page | Check the new address, then set it with `Import-Feeds.ps1` (Troubleshooting, section 3) |
 | A Learn table feed: its run succeeds with `in scope 0` and no gap, and nothing new arrives (0.6.0 and earlier) | Microsoft renamed the table's date column. The collector skipped a row whose date it couldn't find, and recorded no gap | Compare the page's table headings with the feed's profile (Troubleshooting, section 3) |
@@ -167,10 +167,10 @@ The Create-Planner-Task handler ships off, and makes a task only while it's on, 
 |---|---|
 | 5.1 Turn a handler on or off | `./setup/Set-Handlers.ps1 ... -On Notify-Teams -Apply` (or `-Off`). Its flow and subscriptions switch together: `-On` enables every subscription of that handler, including one you had disabled |
 | 5.2 Change who gets alerts | Config: `alert_destinations` (`chat:`, `channel:`, `email:` entries) and `alert_recipient` |
-| 5.3 Read another environment in detail | Add its URL to `detail_environments`, then run `New-ReaderIdentity.ps1` for it to add the reader's application user |
+| 5.3 Read another environment in detail | Add its URL to `detail_environments`, then run `New-ReaderIdentity.ps1` for it to add the reader's application user. Grant yourself the two Key Vault roles first if they were removed after the install (Installation Guide, step 4) |
 | 5.4 Change the credit caps | Config: `fingerprint_max_per_run`, `rating_max_per_run`, `assessment_max_per_run` |
 | 5.5 Add or switch off a source | Operations, Feeds: the **Active** column. To add a new one, see Adding a Signal Source |
-| 5.6 Renew the reader's certificate | In Key Vault, create a **new version** of the reader certificate; download its public certificate (.cer) and add it to the reader app registration's **Certificates**; run `./setup/Test-ReaderIdentity.ps1`, which proves the reader signs in and reads; remove the old certificate from the app registration. **Not yet exercised on a live renewal: follow it carefully the first time and record what you find** |
+| 5.6 Renew the reader's certificate | Grant yourself Key Vault Certificates Officer and Key Vault Secrets User on the vault, if you removed them after the install (Installation Guide, step 4), and remove both when you finish. In Key Vault, create a **new version** of the reader certificate; download its public certificate (.cer) and add it to the reader app registration's **Certificates**; run `./setup/Test-ReaderIdentity.ps1`, which proves the reader signs in and reads; remove the old certificate from the app registration. **Not yet exercised on a live renewal: follow it carefully the first time and record what you find** |
 | 5.7 Record a setting Change Radar can't read | Operations, Tenant settings, or `Import-MatchingData.ps1 -TenantSetting @{...}` |
 | 5.8 Set retention | Dataverse bulk delete jobs (Power Platform admin centre, the environment, Settings, Data management, Bulk deletion) on collection runs, handler runs, events and the alert log, as decided in the Data Protection Screening |
 | 5.9 Switch demo data on or off | The **Demo data** switch in the Radar page header (Admin role), or the `demo_data` setting. Never load demo data in production |

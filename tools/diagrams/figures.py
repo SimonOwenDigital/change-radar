@@ -416,7 +416,7 @@ def technology():
     f.group(45, 80, 340, 250, "Microsoft Entra ID", "#ffffff", T)
     f.lines(65, 140, ["Reader app registration", "(single tenant, certificate credential)", "", "Users, admin consent for Graph", "application permissions"], 14, 500)
     f.group(45, 350, 340, 200, "Azure subscription", "#ffffff", T)
-    f.box(65, 410, 300, 110, "Key Vault", ["Reader certificate; private key", "never leaves the vault"], C["technology"], T, size=15.5, body_size=13)
+    f.box(65, 410, 300, 110, "Key Vault", ["Keeps the reader certificate;", "the flows read it to sign in"], C["technology"], T, size=15.5, body_size=13)
     f.group(45, 570, 340, 170, "Microsoft Graph", "#ffffff", T)
     f.lines(65, 630, ["Service announcements:", "service health, Message Center"], 14, 500)
     f.group(45, 760, 340, 180, "Microsoft 365", "#ffffff", T)
@@ -472,7 +472,9 @@ def security():
             ("Agent users", ["Anyone chatting with", "Ask Change Radar"],
              [("Change Radar's tables", "Read, as themselves: no role, no data", AI, "5 4")]),
             ("Dataverse service", ["The platform's service", "principal"],
-             [("Key Vault", "Key Vault Secrets User, on this vault only", K, None)])]
+             [("Key Vault", "Key Vault Secrets User, on this vault only", K, None)]),
+            ("Installer", ["Whoever runs", "the install"],
+             [("Key Vault", "Key Vault Certificates Officer and Secrets User, on this vault only: remove after the install", K, None)])]
     slot, top = 92, 70
     n = sum(len(r[2]) for r in rows)
     f = Figure(1600, top + n * slot + 90, "Identities and permissions")
